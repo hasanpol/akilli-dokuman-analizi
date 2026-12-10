@@ -53,15 +53,17 @@ def pdf_oku(pdf_verisi):
     return sayfalar
 
 
-def parcala(sayfalar):
-    """Sayfaları 500 karakterlik, 50 karakter örtüşen parçalara böler."""
-    bolucu = RecursiveCharacterTextSplitter(chunk_size=PARCA_BOYUTU, chunk_overlap=ORTUSME)
+def parcala(sayfalar, boyut=PARCA_BOYUTU, ortusme=ORTUSME):
+    """Sayfaları parçalara böler (varsayılan: 500 karakter, 50 karakter örtüşme).
+    boyut ve ortusme (Faz 5): deneylerde farklı değerler denemek için; verilmezse ayarlardaki değerler kullanılır."""
+    bolucu = RecursiveCharacterTextSplitter(chunk_size=boyut, chunk_overlap=ortusme)
     return bolucu.split_documents(sayfalar)
 
 
-def vektor_db_olustur(parcalar):
-    """Parçaları embedding modeliyle vektöre çevirir ve bellekte bir Chroma veritabanına koyar."""
-    gomme_modeli = OllamaEmbeddings(model=EMBEDDING_MODELI)
+def vektor_db_olustur(parcalar, embedding_modeli=EMBEDDING_MODELI):
+    """Parçaları embedding modeliyle vektöre çevirir ve bellekte bir Chroma veritabanına koyar.
+    embedding_modeli (Faz 5): deneylerde başka bir model denemek için; verilmezse ayarlardaki model kullanılır."""
+    gomme_modeli = OllamaEmbeddings(model=embedding_modeli)
     vektor_db = Chroma(embedding_function=gomme_modeli)
     vektor_db.reset_collection()
     vektor_db.add_documents(parcalar)
@@ -88,10 +90,13 @@ def baglam_hazirla(bulunanlar):
 def rag_mesajlari(soru, baglam, gecmis=None):
     """Sistem talimatı, doküman parçaları ve sorudan modele gönderilecek mesaj listesini kurar.
     gecmis (Faz 4): verilirse son soru-cevaplar sistem talimatıyla soru arasına konur.
-    Verilmezse (test_calistir.py böyle çağırır) liste Faz 0'daki ile birebir aynıdır."""
+    Verilmezse (test_calistir.py böyle çağırır) geçmiş eklenmez.
+    Faz 5: "yok" kuralı yumuşatıldı (olcum.py'deki "yumusak" deneyi). Eski kural modeli,
+    cevap parçalarda olsa bile "dokümanda yok" demeye itiyordu; 3B doğruluğu %67'den %80'e çıktı."""
     rag_istemi = "Aşağıda bir dokümandan alınmış parçalar var.\n"
     rag_istemi += "Soruyu sadece bu parçalardaki bilgiyle cevapla.\n"
-    rag_istemi += "Parçalarda soruyla ilgili bilgi yoksa sadece şu cümleyi yaz: Bu bilgi dokümanda yok.\n\n"
+    rag_istemi += "Cevap parçalarda açıkça ya da farklı kelimelerle geçiyorsa onu kısaca yaz.\n"
+    rag_istemi += "Sadece parçaların hiçbiri soruyu cevaplamıyorsa şu cümleyi yaz: Bu bilgi dokümanda yok.\n\n"
     rag_istemi += f"Doküman parçaları:\n\n{baglam}Soru: {soru}"
     mesajlar = [{"role": "system", "content": SISTEM_TALIMATI}]
     if gecmis:
