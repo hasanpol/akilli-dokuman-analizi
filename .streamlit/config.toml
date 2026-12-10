@@ -1,0 +1,30 @@
+# Streamlit tema ayarları (Çukurova Üniversitesi renkleri: siyah, beyaz, yeşil)
+# Streamlit bu dosyayı, komutun çalıştırıldığı klasördeki .streamlit klasöründen okur
+# (yani C:\Bitirmeprojesi\.streamlit\config.toml).
+
+[theme]
+# Koyu temayı temel al: ana sayfa siyah zemin, beyaz yazı olsun.
+base = "dark"
+# Çukurova yeşili (logodaki yeşilden ölçüldü). Butonlar, kaydırıcı, gönder butonu bu rengi alır.
+primaryColor = "#01692C"
+# Ana sayfanın zemin rengi: siyah.
+backgroundColor = "#000000"
+# Kutuların zemin rengi (mesaj yazma kutusu, metin kutuları): siyah.
+secondaryBackgroundColor = "#000000"
+# Yazı rengi: beyaz.
+textColor = "#FFFFFF"
+# Kutuların etrafına çerçeve çiz; siyah zeminde siyah kutu kaybolmasın.
+showWidgetBorder = true
+# Çerçeve rengi: gri. Kutuya tıklanınca çerçeve otomatik olarak yeşile döner.
+borderColor = "#5A5A5A"
+
+[theme.sidebar]
+# Sol menü (sidebar) koyu gri bir menü olsun (yazılar, butonlar buna göre açık renkli ayarlanır).
+# Not: Menüyü yarı saydam yapan kural arayuz.py'deki CSS'te; buradaki ayar saydamlığı desteklemiyor.
+backgroundColor = "#2E2E2E"
+# Sol menüdeki yazılar beyaz olsun.
+textColor = "#FFFFFF"
+# Sol menüdeki kutuların (model seçimi, arama kutusu) zemini: menüden biraz daha koyu gri.
+secondaryBackgroundColor = "#1E1E1E"
+# Sol menüdeki kutuların çerçevesi: orta gri.
+borderColor = "#6A6A6A"
