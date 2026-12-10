@@ -1,9 +1,9 @@
-# Proje durumu (güncelleme: 10 Aralık 2026, Faz 4 sonrası)
+# Proje durumu (güncelleme: 10 Aralık 2026, Faz 5 sonrası)
 
 Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içerir. Her aşama sonunda güncellenir.
 
 ## Aktif plan: Mükemmelleştirme Planı
-10 Aralık'ta ürünü eksiksizleştirmek için 8 fazlık bir plan hazırlandı: `Notlar\Mukemmellestirme_Plani_2026-12-10.pdf` (Bağlam'da da var). Faz 0–4 bitti (10 Aralık). **Sıradaki iş: Faz 5 – Cevap kalitesi** (50+ soruluk test seti, Recall@k, deneyler).
+10 Aralık'ta ürünü eksiksizleştirmek için 8 fazlık bir plan hazırlandı: `Notlar\Mukemmellestirme_Plani_2026-12-10.pdf` (Bağlam'da da var). Faz 0–5 bitti (10 Aralık). **Sıradaki iş: Faz 6 – Sağlamlık** (hata mesajları, ilerleme çubuğu).
 
 | Faz | Konu | Durum |
 |---|---|---|
@@ -12,8 +12,8 @@ Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içer
 | 2 | Saçma cevapların teşhisi: kayıt, kaynak parçalar (kısa sürüm) | Bitti (10 Aralık) |
 | 3 | Doküman kütüphanesi: çoklu PDF, kalıcı Chroma | Bitti (10 Aralık) |
 | 4 | Sohbet hafızası: devam soruları, kalıcı sohbetler | Bitti (10 Aralık) |
-| 5 | Cevap kalitesi: 50+ soruluk test seti, Recall@k, deneyler | Sıradaki |
-| 6 | Sağlamlık: hata mesajları, ilerleme çubuğu | Başlamadı |
+| 5 | Cevap kalitesi: 50+ soruluk test seti, Recall@k, deneyler | Bitti (10 Aralık) |
+| 6 | Sağlamlık: hata mesajları, ilerleme çubuğu | Sıradaki |
 | 7 | Teslime hazırlık: README, demo, kurulum testi | Başlamadı |
 
 **Numaralandırma:** Plandaki "Faz 0–7", aşağıdaki tamamlanmış "Arayüz Faz 1–6"dan farklıdır. "Faz N" dendiğinde plandaki faz kastedilir.
@@ -72,7 +72,20 @@ Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içer
 - **Regresyon:** retrieval 15/15, 36/36 cevap ve getirilen sayfalar birebir aynı; 3B 0,67 sn / 76,7 t/s, 8B 3,99 sn / 14,4 t/s.
 - 10 Aralık'ta kütüphane boş bulundu (sebebi bilinmiyor); deneme.pdf ve isg_kanunu_6331.pdf yeniden eklendi.
 - **Rapor için:** devam soruları tablosu (yöntem karşılaştırması), "önce ölç" örneği; sınırlar: 10 soru, tek puanlayıcı, kural tabanlı devam sorusu tespiti ("Ya cezası?" gibi bağlantı kelimesiz soruları kaçırır).
+- **Commit:** 5acf029 "Faz 4: sohbet hafızası" + 6a1997f "Faz 4: durum notu" (Hasan arayüzü denedi, onayladı).
 - Kod açıklama notu: proje dosyalarında `faz4/Faz4_Kod_Aciklamasi.md`. Faz 4'ü proje thread'indeki Claude yazdı; test ve commit'i Remote Control oturumu yaptı.
+
+## Faz 5 sonucu (10 Aralık)
+- **Test seti:** `Veri\test_seti_v2.csv`, 63 soru (İSG kanunu 40, deneme.pdf 17, hiçbirinde olmayan 6). Sütunlar `no;dokuman;kategori;onceki_sorular;soru;beklenen_cevap;kanit`. Kategoriler: basit 30, sayi 13, coklu 7, devam 7, yok 6. Kanıt = dokümandan birebir kısa ifade (çoklu kanıt ` | `, önceki sorular ` / ` ile ayrılır). Claude taslak yazdı, Hasan kontrol etti (kararı Hasan verdi). Kanıtlar tek PDF satırı içinden seçildi; satır aşan kanıtlar parça sınırında bölünüyordu. Eski 18 soruluk `test_seti.csv` regresyon için duruyor.
+- **`Kod\olcum.py` (yeni):** `python Kod\olcum.py --etiket X [--boyut --ortusme --embedding --k --model --istem]`. Bellekte Chroma (diskteki kütüphaneye dokunmaz), Recall@1/2/4/6/8 + kategori bazında, isteğe bağlı üretim. Soru soru sonuç `Veri\olcumler\<etiket>.csv`, özet `Veri\deneyler.csv` (18 satır). İstem sürümleri `ISTEM_KURALLARI` sözlüğünde (`eski`, `yumusak`, `once_bul`, `kaynakli`, `yumusak_duz`; `mevcut` = rag.py). `yok_dedi_mi` üç kalıbı yakalar.
+- **`rag.py`:** `parcala(sayfalar, boyut, ortusme)` ve `vektor_db_olustur(parcalar, embedding_modeli)` varsayılanlı parametre aldı. **İstem değişti (tek kalıcı değişiklik):** "Cevap parçalarda açıkça ya da farklı kelimelerle geçiyorsa onu kısaca yaz. Sadece parçaların hiçbiri soruyu cevaplamıyorsa şu cümleyi yaz: Bu bilgi dokümanda yok."
+- **Arama sonuçları (Recall@4, 57 soru):** 500/50 **0,95** (basit .97, sayi 1, coklu .86, devam .86; @1 .72, @2 .91, @8 .98) · 300/30 .84 · 800/80 .91 · 500/0 .95 · 500/150 .88 · 1000/100 .95. Ayarlar değişmedi. Örtüşme pratikte işlemiyor: bölücü satır sonundan böler, kanun satırı ~90 karakter > 50.
+- **Üretim sonuçları (57 soru, 0/1/2 elle, en çok 114; puanlayan Claude, `Veri\olcumler\puanlama_istem.csv`):** eski istem 3B 76 (%67, yanlış "yok" 12) · **yumuşak 3B 91 (%80, yanlış yok 4–5)** · önce-bul 3B kötü (18 yanlış yok) · sayfa yazdır 3B 86 · yumuşak+düz metin 3B 90 ama bir yok sorusunda uydurdu · yumuşak k=2 85, k=6 86 · eski 8B 86 (%75, 13 yanlış yok, 4,6 sn) · yumuşak 8B 97 (%85, 3,7 sn). Yok soruları hep 6/6 (düz metin hariç). Tekrar ölçümü 59/63 cevap aynı (gürültü düşük).
+- **Ana bulgu:** Sorun arama değil üretimdi: model doğru parça önündeyken "dokümanda yok" diyordu (Hasan'ın "küçük model" görüşü kısmen doğru; 8B de aynı hatayı yapıyordu, çare istem oldu).
+- **Karar (Hasan):** Varsayılan model 3B kalır (hız); 8B kenar menüsünden seçilebilir.
+- **Regresyon (eski 18 soru, yeni istem):** retrieval 15/15; 3B doğruluk 29/36 → 33/36, 8B 34/36 → 36/36; 15. soru (önceden "arama hatası" sanılan) artık doğru. 3B 0,53 sn / 76,4 t/s, 8B 2,73 sn / 14,0 t/s. Cevaplar istem değiştiği için birebir aynı değil (bilinçli).
+- **Kalan hatalar (rapora):** yazıyla aralık/sayma ("ellibir ile yüz arası" → 80 kişi), olumsuzluk ("zorunlu değildir" → "evet"), 2. ve 43. sorularda arama kaçırması (hibrit arama/BM25 ve bge-m3 denenmedi; Recall@4 0,95 olduğu için ertelendi), tek puanlayıcı, markdown `**` (Streamlit kalın gösterdiği için sorun değil).
+- Kod açıklama notu: proje dosyalarında `faz5/Faz5_Kod_Aciklamasi.md`. Faz 5'i proje thread'indeki Claude yazdı; ölçümleri Remote Control oturumu çalıştırdı.
 
 ## Şu anki durum
 Arayüz görevinin 5 fazı 2 Aralık'ta bitti. 7 Aralık'ta arayüzün **görünümü** Claude Code ile yenilendi (Çukurova Üniversitesi teması, sekmeler, PDF yüklemenin mesaj kutusuna taşınması). RAG mantığı değişmedi.
@@ -113,6 +126,7 @@ Hocanın gerçek dokümanları henüz `Veri` klasöründe yok. Sıradaki büyük
 - `Kod\sohbetler.py`: Sohbet kaydetme (Faz 4). `Veri\sohbetler\`: sohbet JSON'ları (Git'te yok). `Kod\devam_testi.py`, `Veri\devam_test_seti.csv`, `Veri\devam_sonuclari*.csv`: devam soruları testi (Faz 4).
 - `Baslat.bat`: Uygulamayı başlatan dosya (Faz 1). Masaüstündeki "Akıllı Doküman Analizi" simgesi bunu açar.
 - `Gorseller\cu_logo.ico`: Kısayol simgesi.
+- `Kod\olcum.py`, `Veri\test_seti_v2.csv`, `Veri\deneyler.csv`, `Veri\olcumler\`: Faz 5 ölçüm betiği, 63 soruluk test seti ve deney sonuçları.
 - `Kod\test_calistir.py`: Test setini iki modele sorup süre ve hız ölçen betik. Sonuçları `Veri\sonuclar.csv` dosyasına yazar. Arayüz Faz 6'da değişmedi. 10 Aralık'ta klasörde yoktu, 7 Aralık'taki birebir kopyasından geri kondu.
 - `Notlar\arayuz_ilk_hali.py`: Görünüm değişikliklerinden önceki ilk arayüz (referans için).
 - `arayuz_yedek2.py`–`arayuz_yedek5.py` ve `ilk_test.py` 10 Aralık'ta silindi.
@@ -126,7 +140,7 @@ Hocanın gerçek dokümanları henüz `Veri` klasöründe yok. Sıradaki büyük
 - `Notlar\Mukemmellestirme_Plani_2026-12-10.pdf`: 8 fazlık mükemmelleştirme planı.
 
 ## RAG ayarları (arayüz ve test aynı, Arayüz Faz 6'da değişmedi)
-PyMuPDF ile sayfa sayfa okuma · `RecursiveCharacterTextSplitter` parça 500 karakter, örtüşme 50 · embedding modeli `embeddinggemma` (Ollama) · Chroma: testte bellekte, arayüzde kalıcı kütüphane (Faz 3) · k=4 · temperature 0 (varsayılan) · num_ctx 4096 · arayüzde RAG istemine son 3 soru-cevap gider, testte gitmez (Faz 4) · "Bu bilgi dokümanda yok." kuralı.
+PyMuPDF ile sayfa sayfa okuma · `RecursiveCharacterTextSplitter` parça 500 karakter, örtüşme 50 · embedding modeli `embeddinggemma` (Ollama) · Chroma: testte bellekte, arayüzde kalıcı kütüphane (Faz 3) · k=4 · temperature 0 (varsayılan) · num_ctx 4096 · arayüzde RAG istemine son 3 soru-cevap gider, testte gitmez (Faz 4) · "Bu bilgi dokümanda yok." kuralı, Faz 5'ten beri yumuşatılmış hâliyle (cevap farklı kelimelerle geçiyorsa yaz). Bu ayarların seçilme gerekçesi: Faz 5 deneyleri (`Veri\deneyler.csv`).
 
 ## Arayüz Faz 5 sonuçları: 3B–8B karşılaştırması (deneme.pdf, 18 soru)
 | Ölçüt | 3B | 8B |
