@@ -1,9 +1,9 @@
-# Proje durumu (güncelleme: 10 Aralık 2026, Faz 3 sonrası)
+# Proje durumu (güncelleme: 10 Aralık 2026, Faz 4 sonrası)
 
 Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içerir. Her aşama sonunda güncellenir.
 
 ## Aktif plan: Mükemmelleştirme Planı
-10 Aralık'ta ürünü eksiksizleştirmek için 8 fazlık bir plan hazırlandı: `Notlar\Mukemmellestirme_Plani_2026-12-10.pdf` (Bağlam'da da var). Faz 0, 1, 2 ve 3 bitti (10 Aralık). **Sıradaki iş: Faz 4 – Sohbet hafızası** (soruyu yeniden yazma, kalıcı sohbetler).
+10 Aralık'ta ürünü eksiksizleştirmek için 8 fazlık bir plan hazırlandı: `Notlar\Mukemmellestirme_Plani_2026-12-10.pdf` (Bağlam'da da var). Faz 0–4 bitti (10 Aralık). **Sıradaki iş: Faz 5 – Cevap kalitesi** (50+ soruluk test seti, Recall@k, deneyler).
 
 | Faz | Konu | Durum |
 |---|---|---|
@@ -11,8 +11,8 @@ Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içer
 | 1 | Tek tıkla açılış: `Baslat.bat` + masaüstü kısayolu | Bitti (10 Aralık) |
 | 2 | Saçma cevapların teşhisi: kayıt, kaynak parçalar (kısa sürüm) | Bitti (10 Aralık) |
 | 3 | Doküman kütüphanesi: çoklu PDF, kalıcı Chroma | Bitti (10 Aralık) |
-| 4 | Sohbet hafızası: soruyu yeniden yazma, kalıcı sohbetler | Sıradaki |
-| 5 | Cevap kalitesi: 50+ soruluk test seti, Recall@k, deneyler | Başlamadı |
+| 4 | Sohbet hafızası: devam soruları, kalıcı sohbetler | Bitti (10 Aralık) |
+| 5 | Cevap kalitesi: 50+ soruluk test seti, Recall@k, deneyler | Sıradaki |
 | 6 | Sağlamlık: hata mesajları, ilerleme çubuğu | Başlamadı |
 | 7 | Teslime hazırlık: README, demo, kurulum testi | Başlamadı |
 
@@ -60,6 +60,20 @@ Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içer
 - **Commit:** 974b03b "Faz 3: doküman kütüphanesi". Kod açıklama notu: proje dosyalarında `faz3/Faz3_Kod_Aciklamasi.md`.
 - Faz 3'ü proje thread'indeki Claude yazdı; test ve commit'i Remote Control oturumu yaptı.
 
+## Faz 4 sonucu (10 Aralık)
+- **num_ctx = 4096** (`rag.py` `NUM_CTX`, arayüzdeki `ChatOllama`'ya verildi). Model 262.144'e kadar destekliyor; 4096 ile `ollama ps` 2,7 GB, %100 GPU. Gerekçe: Faz 2 kaydında PDF'siz sohbet istemi 11 soruda 3310 token'a çıkmıştı; ölçülen en büyük PDF'li istem ~1100.
+- **Geçmiş penceresi:** `gecmisi_kisalt` (son `GECMIS_SAYISI=3` soru-cevap, sadece role/content). Genel sohbette ve RAG cevabında kullanılıyor. 24 mesajlık sohbette istem 724–1074 token'da sabit, cevaplar Türkçe, "dokümanda yok" kuralı korunuyor.
+- **`rag_mesajlari(soru, baglam, gecmis=None)`:** geçmiş verilmezse liste Faz 0 ile birebir aynı (test_calistir.py böyle çağırıyor).
+- **Devam soruları – karar (Hasan): soruları birleştirme.** `arama_sorusu_birlestir`: soruda bağlantı kelimesi varsa (`devam_sorusu_mu`, `BAGLANTI_KELIMELERI`: bu, bunun, peki, neden...) son 2 kullanıcı sorusu + yeni soru birleşik metinle aranır; modele asıl soru + son 3 soru-cevap gider. Bağlantı kelimesi yoksa soru aynen aranır (konu değişimi sorunu böyle çözüldü: İSG'den sonra "Embedding nedir?" kanuna çekiliyordu). Birleşik metin "Kullanılan parçalar" kutusunda "Aramada kullanılan metin" olarak görünüyor.
+- **Soruyu yeniden yazma (plandaki yol) denendi, seçilmedi:** `soruyu_yeniden_yaz` + `YENIDEN_YAZMA_TALIMATI` (few-shot, 3 örnek) + `ilk_soru_satiri` güvenlik kemeri rag.py'de karşılaştırma için duruyor. 3B soruyu cevaplıyor/uzatıyor/uyduruyor, bir kez örnekteki "Ankara'nın nüfusu"nu soruya karıştırdı. 8B temiz ama 3B ile birlikte her devam sorusu ~35–40 sn (iki model 6 GB VRAM'e sığmıyor, tahmin).
+- **Devam testi:** `Kod\devam_testi.py`, `Veri\devam_test_seti.csv` (7 zincir: 10 devam sorusu + 2 kontrol). 10 devam sorusunda doğru: önce 5/10 · 3B yeniden yazma ilk istem 4/10 · örnekli istem 7/10 · 8B yeniden yazma 8/10 · birleştirme 8/10 (son çalıştırmada 7/10 + 1 çelişkili; ±1 gürültü). Kontroller (konu dışı, konu değişimi) birleştirmede geçti. Sonuç dosyaları: `devam_sonuclari_ilk.csv`, `_2`, `_3`, `devam_sonuclari.csv` (son). 2.1 ("maliyet yansıtılabilir mi") doğru parça gelse de 3B "yok" diyor: üretim hatası, Faz 5'e.
+- **Kalıcı sohbetler:** `Kod\sohbetler.py` → `Veri\sohbetler\<YYYYMMDD_HHMMSS>.json` (kimlik, baslik = ilk sorunun 40 karakteri, mesajlar). Kenar menüsünde "Sohbetler": ➕ Yeni sohbet (eski "Sohbeti temizle"nin yerine), ⬇ Sohbeti indir (.md), sohbet düğmeleri (açık olan yeşil) ve 🗑. Her cevaptan sonra kaydediliyor; ilk soruda `st.rerun()` ile listeye ekleniyor. AppTest: yeniden açılışta 24/24 mesaj geri geldi, silme çalıştı.
+- **kayit.py:** yeni sütun `arama_sorusu` (soru'dan sonra). Faz 2 kaydı `Veri\kayit_faz2.csv`'ye ayrıldı; `.gitignore`: `Veri/kayit*.csv`, `Veri/sohbetler/`.
+- **Regresyon:** retrieval 15/15, 36/36 cevap ve getirilen sayfalar birebir aynı; 3B 0,67 sn / 76,7 t/s, 8B 3,99 sn / 14,4 t/s.
+- 10 Aralık'ta kütüphane boş bulundu (sebebi bilinmiyor); deneme.pdf ve isg_kanunu_6331.pdf yeniden eklendi.
+- **Rapor için:** devam soruları tablosu (yöntem karşılaştırması), "önce ölç" örneği; sınırlar: 10 soru, tek puanlayıcı, kural tabanlı devam sorusu tespiti ("Ya cezası?" gibi bağlantı kelimesiz soruları kaçırır).
+- Kod açıklama notu: proje dosyalarında `faz4/Faz4_Kod_Aciklamasi.md`. Faz 4'ü proje thread'indeki Claude yazdı; test ve commit'i Remote Control oturumu yaptı.
+
 ## Şu anki durum
 Arayüz görevinin 5 fazı 2 Aralık'ta bitti. 7 Aralık'ta arayüzün **görünümü** Claude Code ile yenilendi (Çukurova Üniversitesi teması, sekmeler, PDF yüklemenin mesaj kutusuna taşınması). RAG mantığı değişmedi.
 
@@ -96,6 +110,7 @@ Hocanın gerçek dokümanları henüz `Veri` klasöründe yok. Sıradaki büyük
 - `Kod\rag.py`: RAG motoru (Faz 0'da ayrıldı, yukarıya bak).
 - `Kod\rag.py` Faz 3'te kütüphane fonksiyonları eklendi. `Veri\vektor_db`, `Veri\dokumanlar`: kütüphane (Git'te yok). `Veri\isg_kanunu_6331.pdf`: ikinci test dokümanı.
 - `Kod\kayit.py`: Kayıt sistemi (Faz 2). `Veri\kayit.csv`: her sorunun kaydı (Git'te yok).
+- `Kod\sohbetler.py`: Sohbet kaydetme (Faz 4). `Veri\sohbetler\`: sohbet JSON'ları (Git'te yok). `Kod\devam_testi.py`, `Veri\devam_test_seti.csv`, `Veri\devam_sonuclari*.csv`: devam soruları testi (Faz 4).
 - `Baslat.bat`: Uygulamayı başlatan dosya (Faz 1). Masaüstündeki "Akıllı Doküman Analizi" simgesi bunu açar.
 - `Gorseller\cu_logo.ico`: Kısayol simgesi.
 - `Kod\test_calistir.py`: Test setini iki modele sorup süre ve hız ölçen betik. Sonuçları `Veri\sonuclar.csv` dosyasına yazar. Arayüz Faz 6'da değişmedi. 10 Aralık'ta klasörde yoktu, 7 Aralık'taki birebir kopyasından geri kondu.
@@ -111,7 +126,7 @@ Hocanın gerçek dokümanları henüz `Veri` klasöründe yok. Sıradaki büyük
 - `Notlar\Mukemmellestirme_Plani_2026-12-10.pdf`: 8 fazlık mükemmelleştirme planı.
 
 ## RAG ayarları (arayüz ve test aynı, Arayüz Faz 6'da değişmedi)
-PyMuPDF ile sayfa sayfa okuma · `RecursiveCharacterTextSplitter` parça 500 karakter, örtüşme 50 · embedding modeli `embeddinggemma` (Ollama) · Chroma bellekte · k=4 · temperature 0 (varsayılan) · RAG isteminde geçmiş gönderilmiyor · "Bu bilgi dokümanda yok." kuralı.
+PyMuPDF ile sayfa sayfa okuma · `RecursiveCharacterTextSplitter` parça 500 karakter, örtüşme 50 · embedding modeli `embeddinggemma` (Ollama) · Chroma: testte bellekte, arayüzde kalıcı kütüphane (Faz 3) · k=4 · temperature 0 (varsayılan) · num_ctx 4096 · arayüzde RAG istemine son 3 soru-cevap gider, testte gitmez (Faz 4) · "Bu bilgi dokümanda yok." kuralı.
 
 ## Arayüz Faz 5 sonuçları: 3B–8B karşılaştırması (deneme.pdf, 18 soru)
 | Ölçüt | 3B | 8B |
