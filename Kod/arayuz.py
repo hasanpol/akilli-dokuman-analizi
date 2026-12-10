@@ -5,9 +5,12 @@ from langchain_ollama import ChatOllama
 # RAG motoru (PDF okuma, parçalama, arama, istem) ve doküman kütüphanesi Kod/rag.py dosyasında.
 from rag import (SISTEM_TALIMATI, baglam_hazirla, rag_mesajlari, parmak_izi_hesapla, kutuphaneyi_ac,
                  kutuphanede_var_mi, dokuman_ekle, kutuphane_listesi, dokuman_sil, dokuman_parcalari,
-                 dokuman_sayfalari, kutuphanede_ara, kaynaklari_yaz)
+                 dokuman_sayfalari, kutuphanede_ara, kaynaklari_yaz,
+                 NUM_CTX, gecmisi_kisalt, arama_sorusu_birlestir)
 # Kayıt sistemi (her soru-cevabı Veri/kayit.csv'ye yazar) Kod/kayit.py dosyasında.
 from kayit import kayit_yaz
+# Sohbetleri Veri/sohbetler klasörüne JSON olarak kaydetme (Faz 4) Kod/sohbetler.py dosyasında.
+from sohbetler import yeni_kimlik, sohbet_kaydet, sohbet_listesi, sohbet_ac, sohbet_sil, sohbeti_metne_cevir
 
 # ------------------------------------------------------------------
 # GÖRÜNÜM (CSS): Streamlit'in kendi ayarlarıyla yapılamayan her şey
@@ -235,14 +238,45 @@ if gonderi:
 
 dokumanlar = kutuphane_listesi(kutuphane)
 
+# Açık sohbetin mesajları ve kimliği (dosya adı). Uygulama ilk açıldığında boş, yeni bir sohbet başlar.
+if "mesajlar" not in st.session_state:
+    st.session_state.mesajlar = []
+if "sohbet_kimligi" not in st.session_state:
+    st.session_state.sohbet_kimligi = yeni_kimlik()
+
 with st.sidebar:
     with st.container(horizontal_alignment="center"):
         st.image("Gorseller/cu_logo.webp", width=200)
     st.header("Ayarlar")
     secilen_model = st.selectbox("Model", ["ministral-3:3b", "ministral-3:8b"])
     secilen_sicaklik = st.slider("Yaratıcılık (temperature)", 0.0, 1.0, 0.0, 0.1, help="0: hep aynı, tutarlı cevap. 1: daha çeşitli ama uydurma riski yüksek.")
-    if st.button("Sohbeti temizle"):
+
+    # Sohbetler (Faz 4): yeni sohbet, indirme, kayıtlı sohbetleri açma ve silme.
+    st.header("Sohbetler")
+    if st.button("➕ Yeni sohbet", width="stretch"):
         st.session_state.mesajlar = []
+        st.session_state.sohbet_kimligi = yeni_kimlik()
+    if st.session_state.mesajlar:
+        st.download_button("⬇ Sohbeti indir (.md)", data=sohbeti_metne_cevir(st.session_state.mesajlar),
+                           file_name=f"sohbet_{st.session_state.sohbet_kimligi}.md", mime="text/markdown",
+                           width="stretch")
+    for sohbet in sohbet_listesi():
+        sol, sag = st.columns([5, 1], vertical_alignment="center")
+        acik_olan = sohbet["kimlik"] == st.session_state.sohbet_kimligi
+        with sol:
+            # Açık olan sohbetin düğmesi yeşil (primary), diğerleri gri görünür.
+            if st.button(sohbet["baslik"], key=f"ac_{sohbet['kimlik']}", width="stretch",
+                         type="primary" if acik_olan else "secondary"):
+                st.session_state.mesajlar = sohbet_ac(sohbet["kimlik"])
+                st.session_state.sohbet_kimligi = sohbet["kimlik"]
+                st.rerun()
+        with sag:
+            if st.button("🗑", key=f"sohbet_sil_{sohbet['kimlik']}", help="Sohbeti sil"):
+                sohbet_sil(sohbet["kimlik"])
+                if acik_olan:  # açık sohbet silindiyse boş, yeni bir sohbete geç
+                    st.session_state.mesajlar = []
+                    st.session_state.sohbet_kimligi = yeni_kimlik()
+                st.rerun()
 
     # Kütüphane: her doküman için "aramaya kat" kutucuğu, sayfa/parça sayısı ve silme butonu.
     st.header("Kütüphane")
@@ -308,7 +342,8 @@ with sekme_arama:
         else:
             st.warning("Önce bir PDF yükle.")
 
-model = ChatOllama(model=secilen_model, temperature=secilen_sicaklik)
+# num_ctx (Faz 4): bağlam penceresini açıkça 4096 token yapar, Ollama'nın kendi seçimine bırakmaz.
+model = ChatOllama(model=secilen_model, temperature=secilen_sicaklik, num_ctx=NUM_CTX)
 
 
 def akisi_olc(akis, olcum):
@@ -320,16 +355,16 @@ def akisi_olc(akis, olcum):
         yield kisim.content
 
 
-def parcalari_goster(kullanilan_parcalar):
-    """Modele giden parçaları, cevabın altında açılır bir kutuda tam metinleriyle gösterir."""
+def parcalari_goster(kullanilan_parcalar, arama_sorusu=""):
+    """Modele giden parçaları, cevabın altında açılır bir kutuda tam metinleriyle gösterir.
+    Devam sorusunda aramada kullanılan birleşik metin de kutunun en üstünde görünür (Faz 4)."""
     with st.expander("Kullanılan parçalar"):
+        if arama_sorusu:
+            st.markdown(f"**Aramada kullanılan metin:** {arama_sorusu}")
         for parca_no, p in enumerate(kullanilan_parcalar, start=1):
             st.markdown(f"**{parca_no}. parça – {p['dosya']} – Sayfa {p['sayfa']}**")
             st.text(p["metin"])
 
-
-if "mesajlar" not in st.session_state:
-    st.session_state.mesajlar = []
 
 with sekme_sohbet:
     for mesaj in st.session_state.mesajlar:
@@ -338,31 +373,44 @@ with sekme_sohbet:
             if mesaj.get("kaynaklar"):
                 st.caption(mesaj["kaynaklar"])
             if mesaj.get("parcalar"):
-                parcalari_goster(mesaj["parcalar"])
+                parcalari_goster(mesaj["parcalar"], mesaj.get("arama_sorusu", ""))
 
     if soru:
         with st.chat_message("user"):
             st.write(soru)
+        # Geçmiş penceresi (Faz 4): yeni sorudan önceki son 3 soru-cevap.
+        # Bütün sohbet gönderilirse istem her soruda büyür ve bağlam penceresi dolar.
+        gecmis = gecmisi_kisalt(st.session_state.mesajlar)
         st.session_state.mesajlar.append({"role": "user", "content": soru})
 
-        tum_mesajlar = [{"role": "system", "content": SISTEM_TALIMATI}] + st.session_state.mesajlar
+        # Genel sohbet (doküman işaretli değil): sistem talimatı + son 3 soru-cevap + yeni soru.
+        tum_mesajlar = [{"role": "system", "content": SISTEM_TALIMATI}] + gecmis + [{"role": "user", "content": soru}]
 
+        baslangic = time.perf_counter()
         kaynaklar = ""
         baglam = ""
         kaynak_metni = ""
+        arama_sorusu = ""
+        birlesik_metin = ""
         kullanilan_parcalar = []
         if dokuman_secili:
-            bulunanlar = kutuphanede_ara(kutuphane, soru, secili_izler)
+            # Devam sorusu ("Peki bunun cezası ne?"): önceki 2 soru yeni sorunun önüne eklenip aranır.
+            # Böylece "bunun"un neyi kastettiği önceki sorudan gelir. Soruda "bu", "peki" gibi
+            # bir bağlantı kelimesi yoksa (yeni konu ya da ilk soru) soru aynen aranır.
+            # (Model ile yeniden yazma da denendi; 10 soruluk testte birleştirme daha iyi çıktı.)
+            arama_sorusu = arama_sorusu_birlestir(gecmis, soru)
+            bulunanlar = kutuphanede_ara(kutuphane, arama_sorusu, secili_izler)
+            birlesik_metin = arama_sorusu if arama_sorusu != soru else ""  # sadece değiştiyse gösterilir
             kullanilan_parcalar = [{"dosya": b.metadata["dosya"], "sayfa": b.metadata["sayfa"],
                                     "metin": b.page_content} for b in bulunanlar]
             baglam, _ = baglam_hazirla(bulunanlar)  # sayfa listesi burada kullanılmıyor, "_" ile atlanıyor
             kaynak_metni = kaynaklari_yaz(bulunanlar)
             kaynaklar = "Kaynak: " + kaynak_metni
-            tum_mesajlar = rag_mesajlari(soru, baglam)
+            # Modele birleşik metin değil asıl soru gider; "bunun"u son 3 soru-cevaptan anlar.
+            tum_mesajlar = rag_mesajlari(soru, baglam, gecmis)
 
         olcum = {"istem_token": "", "cevap_token": ""}
         with st.chat_message("assistant"):
-            baslangic = time.perf_counter()
             cevap = st.write_stream(akisi_olc(model.stream(tum_mesajlar), olcum))
             sure = time.perf_counter() - baslangic
             if "dokümanda yok" in cevap:
@@ -370,11 +418,16 @@ with sekme_sohbet:
             if kaynaklar:
                 st.caption(kaynaklar)
             if kullanilan_parcalar:
-                parcalari_goster(kullanilan_parcalar)
+                parcalari_goster(kullanilan_parcalar, birlesik_metin)
         st.session_state.mesajlar.append({"role": "assistant", "content": cevap, "kaynaklar": kaynaklar,
-                                          "parcalar": kullanilan_parcalar})
+                                          "parcalar": kullanilan_parcalar, "arama_sorusu": birlesik_metin})
+        # Her cevaptan sonra sohbet diske yazılır; uygulama kapansa da kaybolmaz.
+        sohbet_kaydet(st.session_state.sohbet_kimligi, st.session_state.mesajlar)
 
-        yazildi = kayit_yaz(secilen_model, secilen_sicaklik, ", ".join(secili_adlar), soru,
+        yazildi = kayit_yaz(secilen_model, secilen_sicaklik, ", ".join(secili_adlar), soru, arama_sorusu,
                             kaynak_metni, baglam, cevap, sure, olcum["istem_token"], olcum["cevap_token"])
         if not yazildi:
             st.warning("Bu soru kayda yazılamadı. Veri/kayit.csv Excel'de açıksa kapatıp tekrar dene.")
+        # Sohbetin ilk sorusuysa kenar menüsündeki listeye yeni sohbet eklensin diye sayfa yenilenir.
+        elif len(st.session_state.mesajlar) == 2:
+            st.rerun()

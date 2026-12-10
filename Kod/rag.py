@@ -11,9 +11,12 @@
 #      veritabanı bellekte kurulur, değişmedi.
 #   2) Doküman kütüphanesi (Faz 3): arayuz.py bunları kullanır,
 #      veritabanı diskte (Veri/vektor_db) kalıcıdır.
+#   3) Sohbet hafızası (Faz 4): geçmiş penceresi, soruları birleştirme
+#      (arayüzde kullanılan) ve soruyu yeniden yazma (karşılaştırma için).
 # ------------------------------------------------------------------
 import hashlib
 import os
+import re
 import pymupdf
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -30,6 +33,10 @@ K = 4                               # bir soru için kaç parça getirileceği
 KUTUPHANE_KLASORU = "Veri/vektor_db"   # Chroma'nın vektörleri diske yazdığı klasör
 DOKUMAN_KLASORU = "Veri/dokumanlar"    # yüklenen PDF'lerin kopyaları (PDF Metni sekmesi için)
 KOLEKSIYON_ADI = "kutuphane"           # Chroma içindeki tablonun adı
+
+# Sohbet hafızası ayarları (Faz 4)
+NUM_CTX = 4096        # bağlam penceresi: modelin tek seferde görebildiği en fazla token
+GECMIS_SAYISI = 3     # modele gönderilecek son soru-cevap sayısı (geçmiş penceresi)
 
 SISTEM_TALIMATI = """Sen bir doküman analiz asistanısın.
 Kullanıcıya her zaman düzgün ve doğal Türkçe ile cevap ver.
@@ -78,13 +85,19 @@ def baglam_hazirla(bulunanlar):
     return baglam, kaynak_sayfalar
 
 
-def rag_mesajlari(soru, baglam):
-    """Sistem talimatı, doküman parçaları ve sorudan modele gönderilecek mesaj listesini kurar."""
+def rag_mesajlari(soru, baglam, gecmis=None):
+    """Sistem talimatı, doküman parçaları ve sorudan modele gönderilecek mesaj listesini kurar.
+    gecmis (Faz 4): verilirse son soru-cevaplar sistem talimatıyla soru arasına konur.
+    Verilmezse (test_calistir.py böyle çağırır) liste Faz 0'daki ile birebir aynıdır."""
     rag_istemi = "Aşağıda bir dokümandan alınmış parçalar var.\n"
     rag_istemi += "Soruyu sadece bu parçalardaki bilgiyle cevapla.\n"
     rag_istemi += "Parçalarda soruyla ilgili bilgi yoksa sadece şu cümleyi yaz: Bu bilgi dokümanda yok.\n\n"
     rag_istemi += f"Doküman parçaları:\n\n{baglam}Soru: {soru}"
-    return [{"role": "system", "content": SISTEM_TALIMATI}, {"role": "user", "content": rag_istemi}]
+    mesajlar = [{"role": "system", "content": SISTEM_TALIMATI}]
+    if gecmis:
+        mesajlar += gecmis
+    mesajlar.append({"role": "user", "content": rag_istemi})
+    return mesajlar
 
 
 # ==================================================================
@@ -197,3 +210,100 @@ def kaynaklari_yaz(bulunanlar):
         sayfalar.sort()
         satirlar.append(f"{dosya} – s. " + ", ".join(map(str, sayfalar)))
     return "; ".join(satirlar)
+
+
+# ==================================================================
+# SOHBET HAFIZASI (Faz 4)
+# Sorun: "Peki bunun cezası ne?" gibi bir devam sorusuyla arama yapınca
+# "bunun"un ne olduğu bilinmediği için doğru parça bulunamıyor.
+# Çözüm: aramadan önce modele soruyu, sohbete bakarak tek başına
+# anlaşılır hâle getirtmek (soruyu yeniden yazma, query rewriting).
+# ==================================================================
+
+YENIDEN_YAZMA_TALIMATI = """Görevin: Kullanıcının son sorusunu, önceki sorularına bakarak tek başına anlaşılır bir soruya çevirmek.
+Kurallar:
+- "Bu", "bunun", "o", "peki" gibi kelimelerin yerine neyi kastettiğini açıkça yaz.
+- Soru zaten tek başına anlaşılırsa hiç değiştirmeden aynen yaz.
+- Soruyu cevaplama, açıklama ya da yeni bilgi ekleme.
+- Sadece tek satırlık soruyu yaz. Başlık, yıldız ya da tırnak işareti kullanma.
+
+Örnekler:
+Önceki sorular: Fotosentez nedir?
+Son soru: Bunu hangi canlılar yapar?
+Yeniden yazılmış soru: Fotosentezi hangi canlılar yapar?
+
+Önceki sorular: Kira sözleşmesi kaç yıllık yapılır?
+Son soru: Peki erken bitirilirse ne olur?
+Yeniden yazılmış soru: Kira sözleşmesi erken bitirilirse ne olur?
+
+Önceki sorular: Fotosentez nedir?
+Son soru: Kahve nasıl demlenir?
+Yeniden yazılmış soru: Kahve nasıl demlenir?"""
+
+
+def gecmisi_kisalt(mesajlar, n=GECMIS_SAYISI):
+    """Sohbetin sadece son n soru-cevabını (2n mesaj) döndürür (geçmiş penceresi).
+    Mesajlardaki "kaynaklar", "parcalar" gibi ek bilgiler atılır; modele sadece rol ve metin gider."""
+    son_mesajlar = mesajlar[-2 * n:]
+    return [{"role": m["role"], "content": m["content"]} for m in son_mesajlar]
+
+
+def ilk_soru_satiri(metin):
+    """Modelin çıktısından yıldız, tırnak ve "Yeniden yazılmış soru:" başlığını temizler,
+    ilk dolu satırı döndürür (küçük model bazen başlık ya da açıklama ekliyor)."""
+    for satir in metin.splitlines():
+        satir = satir.replace("Yeniden yazılmış soru:", "")
+        for isaret in ["*", '"', "“", "”"]:
+            satir = satir.replace(isaret, "")
+        satir = satir.strip()
+        if satir:
+            return satir
+    return ""
+
+
+def soruyu_yeniden_yaz(model, gecmis, soru):
+    """Önceki sorulara bakarak son soruyu tek başına anlaşılır hâle getirir; aramada bu soru kullanılır.
+    Modele asistanın cevapları değil, sadece kullanıcının önceki soruları verilir: cevaplar uzun,
+    içlerindeki "Sayfa 3" gibi ifadeler yeniden yazılan soruya karışıyordu (ilk denemede görüldü).
+    Geçmiş boşsa (sohbetin ilk sorusu) modele hiç sormadan soruyu aynen döndürür."""
+    onceki_sorular = [m["content"] for m in gecmis if m["role"] == "user"]
+    if not onceki_sorular:
+        return soru
+    istem = (f"{YENIDEN_YAZMA_TALIMATI}\n\nŞimdi senin sıran:\n"
+             f"Önceki sorular: {' / '.join(onceki_sorular)}\n"
+             f"Son soru: {soru}\n"
+             f"Yeniden yazılmış soru:")
+    cevap = model.invoke([{"role": "user", "content": istem}])
+    yeni_soru = ilk_soru_satiri(cevap.content)
+    # Güvenlik kemeri: çıktı boşsa ya da sorudan çok uzunsa (model cevap/yorum yazmış demektir)
+    # orijinal soruyla devam edilir.
+    if not yeni_soru or len(yeni_soru) > 3 * len(soru) + 80:
+        return soru
+    return yeni_soru
+
+
+# Bir önceki konuya bağlanan kelimeler. Soruda bunlardan biri varsa devam sorusu sayılır.
+BAGLANTI_KELIMELERI = {"bu", "bunu", "bunun", "buna", "bunda", "bundan", "bunlar", "bunları", "bunların",
+                       "şu", "şunu", "şunun", "o", "onu", "onun", "ona", "onda", "ondan", "onlar", "onları",
+                       "peki", "neden", "niye", "niçin", "ayrıca", "ikincisi", "diğeri"}
+
+
+def devam_sorusu_mu(soru):
+    """Soruda "bu", "bunun", "peki", "neden" gibi bir bağlantı kelimesi varsa True döndürür.
+    re.findall soruyu noktalama işaretlerinden ayırıp kelimelere böler."""
+    kelimeler = re.findall(r"\w+", soru.lower())
+    return any(k in BAGLANTI_KELIMELERI for k in kelimeler)
+
+
+def arama_sorusu_birlestir(gecmis, soru, n=2):
+    """Modele hiç sormadan, kullanıcının son n sorusunu yeni sorunun önüne ekler.
+    Ör. "Embedding nedir? Bu işi hangi model yapar?" Arama bu birleşik metinle yapılır;
+    "bu"nun neyi kastettiği önceki sorudan gelir. Arayüzde kullanılan yöntem budur:
+    10 devam sorusunda 8/10 doğru (yeniden yazma 3B ile 7/10), model çağrısı olmadığı için
+    ek süre yok ve uydurma yapamaz. soruyu_yeniden_yaz karşılaştırma için duruyor (devam_testi.py).
+    Konu değişince (ör. İSG sorularından sonra "Embedding nedir?") birleştirme aramayı eski
+    konuya çekiyordu; bu yüzden sadece devam sorularında birleştirilir, diğerleri aynen aranır."""
+    if not devam_sorusu_mu(soru):
+        return soru
+    onceki_sorular = [m["content"] for m in gecmis if m["role"] == "user"]
+    return " ".join(onceki_sorular[-n:] + [soru])
