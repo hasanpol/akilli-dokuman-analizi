@@ -1,15 +1,9 @@
 import csv
 import time
-import pymupdf
-from langchain_core.documents import Document
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_ollama import ChatOllama, OllamaEmbeddings
-from langchain_chroma import Chroma
+from langchain_ollama import ChatOllama
+# RAG motoru arayüzle aynı: Kod/rag.py
+from rag import pdf_oku, parcala, vektor_db_olustur, parca_ara, baglam_hazirla, rag_mesajlari
 
-SISTEM_TALIMATI = """Sen bir doküman analiz asistanısın.
-Kullanıcıya her zaman düzgün ve doğal Türkçe ile cevap ver.
-Cevaplarını kısa ve net tut.
-Emin olmadığın bir şeyi uydurma, bilmiyorsan bilmediğini söyle."""
 MODELLER = ["ministral-3:3b", "ministral-3:8b"]
 
 # 1) Test setini oku
@@ -19,34 +13,22 @@ with open("Veri/test_seti.csv", encoding="utf-8-sig") as dosya:
 print(f"{len(sorular)} soru okundu.")
 
 # 2) PDF'i sayfa sayfa oku
-belge = pymupdf.open("Veri/deneme.pdf")
-sayfalar = []
-for sayfa_no, sayfa in enumerate(belge, start=1):
-    sayfalar.append(Document(page_content=sayfa.get_text(), metadata={"sayfa": sayfa_no}))
+with open("Veri/deneme.pdf", "rb") as dosya:
+    sayfalar = pdf_oku(dosya.read())
 
 # 3) Parçala
-bolucu = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
-parcalar = bolucu.split_documents(sayfalar)
+parcalar = parcala(sayfalar)
 print(f"{len(parcalar)} parça oluşturuldu.")
 
 # 4) Vektör veritabanına koy
-gomme_modeli = OllamaEmbeddings(model="embeddinggemma")
-vektor_db = Chroma(embedding_function=gomme_modeli)
-vektor_db.reset_collection()
-vektor_db.add_documents(parcalar)
+vektor_db = vektor_db_olustur(parcalar)
 
 # 5) Retrieval testi ve bağlamın hazırlanması
 bulunan_sayisi = 0
 olan_soru_sayisi = 0
 for s in sorular:
-    bulunanlar = vektor_db.similarity_search(s["soru"], k=4)
-    getirilen_sayfalar = []
-    baglam = ""
-    for b in bulunanlar:
-        baglam += f"[Sayfa {b.metadata['sayfa']}]\n{b.page_content}\n\n"
-        if b.metadata["sayfa"] not in getirilen_sayfalar:
-            getirilen_sayfalar.append(b.metadata["sayfa"])
-    getirilen_sayfalar.sort()
+    bulunanlar = parca_ara(vektor_db, s["soru"])
+    baglam, getirilen_sayfalar = baglam_hazirla(bulunanlar)
     beklenen = int(s["beklenen_sayfa"])
     if beklenen == 0:
         sonuc = "(dokümanda yok)"
@@ -69,11 +51,7 @@ for model_adi in MODELLER:
     model = ChatOllama(model=model_adi, temperature=0)
     model.invoke("Merhaba")
     for s in sorular:
-        rag_istemi = "Aşağıda bir dokümandan alınmış parçalar var.\n"
-        rag_istemi += "Soruyu sadece bu parçalardaki bilgiyle cevapla.\n"
-        rag_istemi += "Parçalarda soruyla ilgili bilgi yoksa sadece şu cümleyi yaz: Bu bilgi dokümanda yok.\n\n"
-        rag_istemi += f"Doküman parçaları:\n\n{s['baglam']}Soru: {s['soru']}"
-        mesajlar = [{"role": "system", "content": SISTEM_TALIMATI}, {"role": "user", "content": rag_istemi}]
+        mesajlar = rag_mesajlari(s["soru"], s["baglam"])
 
         baslangic = time.perf_counter()
         cevap = model.invoke(mesajlar)
@@ -101,4 +79,4 @@ with open("Veri/sonuclar.csv", "w", encoding="utf-8-sig", newline="") as dosya:
                      "getirilen_sayfalar", "retrieval", "cevap", "toplam_sure_sn",
                      "token_sayisi", "token_per_sn", "yok_dedi", "dogruluk", "sadakat"])
     yazici.writerows(sonuclar)
-print("\nSonuçlar Veri/sonuclar.csv dosyasına kaydedildi.")
+print("\nSonuçlar Veri/sonuclar.csv dosyasına kaydedildi.")

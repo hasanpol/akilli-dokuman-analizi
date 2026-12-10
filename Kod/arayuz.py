@@ -1,15 +1,8 @@
 import base64
 import streamlit as st
-import pymupdf
-from langchain_ollama import ChatOllama, OllamaEmbeddings
-from langchain_core.documents import Document
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_chroma import Chroma
-
-SISTEM_TALIMATI = """Sen bir doküman analiz asistanısın.
-Kullanıcıya her zaman düzgün ve doğal Türkçe ile cevap ver.
-Cevaplarını kısa ve net tut.
-Emin olmadığın bir şeyi uydurma, bilmiyorsan bilmediğini söyle."""
+from langchain_ollama import ChatOllama
+# RAG motoru (PDF okuma, parçalama, arama, istem) Kod/rag.py dosyasında.
+from rag import SISTEM_TALIMATI, pdf_oku, parcala, vektor_db_olustur, parca_ara, baglam_hazirla, rag_mesajlari
 
 # ------------------------------------------------------------------
 # GÖRÜNÜM (CSS): Streamlit'in kendi ayarlarıyla yapılamayan her şey
@@ -216,26 +209,17 @@ if gonderi:
 
 if yuklenen_pdf is not None:
     if st.session_state.get("pdf_adi") != yuklenen_pdf.name:
-        belge = pymupdf.open(stream=yuklenen_pdf.getvalue(), filetype="pdf")
-        pdf_metni = ""
-        sayfalar = []
-        for sayfa_no, sayfa in enumerate(belge, start=1):
-            sayfa_metni = sayfa.get_text()
-            pdf_metni += sayfa_metni
-            sayfalar.append(Document(page_content=sayfa_metni, metadata={"sayfa": sayfa_no}))
-        bolucu = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
-        parcalar = bolucu.split_documents(sayfalar)
+        sayfalar = pdf_oku(yuklenen_pdf.getvalue())
+        pdf_metni = "".join(s.page_content for s in sayfalar)
+        parcalar = parcala(sayfalar)
         with st.spinner("Parçalar vektöre çevriliyor..."):
-            gomme_modeli = OllamaEmbeddings(model="embeddinggemma")
-            vektor_db = Chroma(embedding_function=gomme_modeli)
-            vektor_db.reset_collection()
-            vektor_db.add_documents(parcalar)
+            vektor_db = vektor_db_olustur(parcalar)
         st.session_state.pdf_adi = yuklenen_pdf.name
         st.session_state.pdf_metni = pdf_metni
         st.session_state.sayfalar = sayfalar
         st.session_state.parcalar = parcalar
         st.session_state.vektor_db = vektor_db
-        st.session_state.sayfa_sayisi = len(belge)
+        st.session_state.sayfa_sayisi = len(sayfalar)
 
 pdf_yuklu = "vektor_db" in st.session_state
 
@@ -288,7 +272,7 @@ with sekme_arama:
         if pdf_yuklu:
             arama = st.text_input("Bir kelime ya da soru yaz")
             if arama:
-                bulunanlar = st.session_state.vektor_db.similarity_search(arama, k=3)
+                bulunanlar = parca_ara(st.session_state.vektor_db, arama, k=3)
                 for b in bulunanlar:
                     st.markdown(f"**Sayfa {b.metadata['sayfa']}**")
                     st.text(b.page_content)
@@ -316,20 +300,10 @@ with sekme_sohbet:
 
         kaynaklar = ""
         if pdf_yuklu:
-            bulunanlar = st.session_state.vektor_db.similarity_search(soru, k=4)
-            baglam = ""
-            kaynak_sayfalar = []
-            for b in bulunanlar:
-                baglam += f"[Sayfa {b.metadata['sayfa']}]\n{b.page_content}\n\n"
-                if b.metadata["sayfa"] not in kaynak_sayfalar:
-                    kaynak_sayfalar.append(b.metadata["sayfa"])
-            kaynak_sayfalar.sort()
+            bulunanlar = parca_ara(st.session_state.vektor_db, soru)
+            baglam, kaynak_sayfalar = baglam_hazirla(bulunanlar)
             kaynaklar = "Kaynak sayfalar: " + ", ".join(map(str, kaynak_sayfalar))
-            rag_istemi = "Aşağıda bir dokümandan alınmış parçalar var.\n"
-            rag_istemi += "Soruyu sadece bu parçalardaki bilgiyle cevapla.\n"
-            rag_istemi += "Parçalarda soruyla ilgili bilgi yoksa sadece şu cümleyi yaz: Bu bilgi dokümanda yok.\n\n"
-            rag_istemi += f"Doküman parçaları:\n\n{baglam}Soru: {soru}"
-            tum_mesajlar = [{"role": "system", "content": SISTEM_TALIMATI}, {"role": "user", "content": rag_istemi}]
+            tum_mesajlar = rag_mesajlari(soru, baglam)
 
         with st.chat_message("assistant"):
             cevap = st.write_stream(model.stream(tum_mesajlar))
@@ -337,4 +311,4 @@ with sekme_sohbet:
                 kaynaklar = ""
             if kaynaklar:
                 st.caption(kaynaklar)
-        st.session_state.mesajlar.append({"role": "assistant", "content": cevap, "kaynaklar": kaynaklar})
+        st.session_state.mesajlar.append({"role": "assistant", "content": cevap, "kaynaklar": kaynaklar})
