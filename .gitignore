@@ -1,3 +1,5 @@
 .venv/
 __pycache__/
 Veri/kayit.csv
+Veri/vektor_db/
+Veri/dokumanlar/

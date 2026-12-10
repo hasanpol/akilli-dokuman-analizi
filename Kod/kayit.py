@@ -18,7 +18,8 @@ SUTUNLAR = ["tarih_saat", "model", "sicaklik", "pdf", "soru", "kaynak_sayfalar",
 
 
 def kayit_yaz(model, sicaklik, pdf, soru, kaynak_sayfalar, parcalar, cevap, sure_sn, istem_token, cevap_token):
-    """Bir soru-cevabı kayit.csv'ye yeni satır olarak ekler. Yazabilirse True, yazamazsa False döndürür."""
+    """Bir soru-cevabı kayit.csv'ye yeni satır olarak ekler. Yazabilirse True, yazamazsa False döndürür.
+    kaynak_sayfalar: hazır metin, ör. "deneme.pdf – s. 1, 3; kanun.pdf – s. 5" (Faz 3)."""
     dosya_yeni = not os.path.exists(KAYIT_DOSYASI)
     satir = [
         datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -26,7 +27,7 @@ def kayit_yaz(model, sicaklik, pdf, soru, kaynak_sayfalar, parcalar, cevap, sure
         str(sicaklik).replace(".", ","),
         pdf,
         soru,
-        ", ".join(map(str, kaynak_sayfalar)),
+        kaynak_sayfalar,
         parcalar,
         cevap,
         f"{sure_sn:.2f}".replace(".", ","),

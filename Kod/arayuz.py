@@ -2,8 +2,10 @@ import base64
 import time
 import streamlit as st
 from langchain_ollama import ChatOllama
-# RAG motoru (PDF okuma, parçalama, arama, istem) Kod/rag.py dosyasında.
-from rag import SISTEM_TALIMATI, pdf_oku, parcala, vektor_db_olustur, parca_ara, baglam_hazirla, rag_mesajlari
+# RAG motoru (PDF okuma, parçalama, arama, istem) ve doküman kütüphanesi Kod/rag.py dosyasında.
+from rag import (SISTEM_TALIMATI, baglam_hazirla, rag_mesajlari, parmak_izi_hesapla, kutuphaneyi_ac,
+                 kutuphanede_var_mi, dokuman_ekle, kutuphane_listesi, dokuman_sil, dokuman_parcalari,
+                 dokuman_sayfalari, kutuphanede_ara, kaynaklari_yaz)
 # Kayıt sistemi (her soru-cevabı Veri/kayit.csv'ye yazar) Kod/kayit.py dosyasında.
 from kayit import kayit_yaz
 
@@ -201,30 +203,37 @@ st.html(TASARIM_CSS.replace("KAMPUS_RESMI", kampus_base64))
 
 st.title("Akıllı Doküman Analizi")
 
-# Mesaj kutusu: hem soru hem PDF alır. Kodda en üstte dursa da ekranda hep en altta görünür.
-gonderi = st.chat_input("Sorunu yaz ya da PDF ekle...", accept_file=True, file_type=["pdf"])
+
+# Kütüphane (diskteki kalıcı Chroma) uygulama açıkken bir kez açılır.
+# @st.cache_resource: Streamlit her tıklamada dosyayı baştan çalıştırır; bu işaret sayesinde
+# fonksiyon sadece ilk seferde çalışır, sonraki seferlerde aynı kütüphane nesnesi geri verilir.
+@st.cache_resource
+def kutuphaneyi_getir():
+    return kutuphaneyi_ac()
+
+
+kutuphane = kutuphaneyi_getir()
+
+# Mesaj kutusu: hem soru hem PDF alır, aynı anda birden fazla PDF eklenebilir (accept_file="multiple").
+# Kodda en üstte dursa da ekranda hep en altta görünür.
+gonderi = st.chat_input("Sorunu yaz ya da PDF ekle...", accept_file="multiple", file_type=["pdf"])
 soru = None
-yuklenen_pdf = None
 if gonderi:
     soru = gonderi.text
-    if gonderi.files:
-        yuklenen_pdf = gonderi.files[0]
+    # Gelen her PDF için: parmak izi kütüphanede varsa uyar, yoksa işleyip kütüphaneye ekle.
+    for yuklenen_pdf in gonderi.files:
+        pdf_verisi = yuklenen_pdf.getvalue()
+        if kutuphanede_var_mi(kutuphane, parmak_izi_hesapla(pdf_verisi)):
+            st.toast(f"{yuklenen_pdf.name}: Bu doküman zaten kütüphanede.", icon="⚠️")
+            continue
+        with st.spinner(f"{yuklenen_pdf.name} işleniyor (parçalar vektöre çevriliyor)..."):
+            parca_sayisi = dokuman_ekle(kutuphane, pdf_verisi, yuklenen_pdf.name)
+        if parca_sayisi == 0:
+            st.toast(f"{yuklenen_pdf.name}: Okunabilir metin bulunamadı (taranmış PDF olabilir).", icon="⚠️")
+        else:
+            st.toast(f"{yuklenen_pdf.name} kütüphaneye eklendi ({parca_sayisi} parça).", icon="✅")
 
-if yuklenen_pdf is not None:
-    if st.session_state.get("pdf_adi") != yuklenen_pdf.name:
-        sayfalar = pdf_oku(yuklenen_pdf.getvalue())
-        pdf_metni = "".join(s.page_content for s in sayfalar)
-        parcalar = parcala(sayfalar)
-        with st.spinner("Parçalar vektöre çevriliyor..."):
-            vektor_db = vektor_db_olustur(parcalar)
-        st.session_state.pdf_adi = yuklenen_pdf.name
-        st.session_state.pdf_metni = pdf_metni
-        st.session_state.sayfalar = sayfalar
-        st.session_state.parcalar = parcalar
-        st.session_state.vektor_db = vektor_db
-        st.session_state.sayfa_sayisi = len(sayfalar)
-
-pdf_yuklu = "vektor_db" in st.session_state
+dokumanlar = kutuphane_listesi(kutuphane)
 
 with st.sidebar:
     with st.container(horizontal_alignment="center"):
@@ -235,27 +244,41 @@ with st.sidebar:
     if st.button("Sohbeti temizle"):
         st.session_state.mesajlar = []
 
-    st.header("Doküman")
-    if pdf_yuklu:
-        st.success(f"Yüklendi: {st.session_state.pdf_adi}")
-        st.write(f"Sayfa sayısı: {st.session_state.sayfa_sayisi}")
-        st.write(f"Karakter sayısı: {len(st.session_state.pdf_metni)}")
-        st.write(f"Parça sayısı: {len(st.session_state.parcalar)}")
-        if st.button("PDF'i kaldır"):
-            for anahtar in ["pdf_adi", "pdf_metni", "sayfalar", "parcalar", "vektor_db", "sayfa_sayisi"]:
-                st.session_state.pop(anahtar, None)
-            st.rerun()
+    # Kütüphane: her doküman için "aramaya kat" kutucuğu, sayfa/parça sayısı ve silme butonu.
+    st.header("Kütüphane")
+    secili_izler = []
+    secili_adlar = []
+    if dokumanlar:
+        st.caption("İşaretli dokümanlar aramaya katılır.")
+        for d in dokumanlar:
+            sol, sag = st.columns([5, 1], vertical_alignment="center")
+            with sol:
+                secili = st.checkbox(d["dosya"], value=True, key=f"sec_{d['parmak_izi']}")
+                st.caption(f"{d['sayfa_sayisi']} sayfa · {d['parca_sayisi']} parça")
+            with sag:
+                if st.button("🗑", key=f"sil_{d['parmak_izi']}", help="Kütüphaneden sil"):
+                    dokuman_sil(kutuphane, d["parmak_izi"])
+                    st.rerun()
+            if secili:
+                secili_izler.append(d["parmak_izi"])
+                secili_adlar.append(d["dosya"])
     else:
-        st.info("PDF yüklemek için mesaj kutusunun sağındaki yükleme düğmesini kullan.")
+        st.info("Kütüphane boş. PDF eklemek için mesaj kutusunun sağındaki yükleme düğmesini kullan.")
+
+# Sohbette ve Arama Denemesi'nde en az bir doküman işaretliyse RAG kullanılır.
+dokuman_secili = len(secili_izler) > 0
 
 # Ana ekranı dört sekmeye böler. Mesaj kutusu sekmelerin dışında olduğu için her sekmede altta kalır.
 sekme_sohbet, sekme_metin, sekme_parcalar, sekme_arama = st.tabs(["Sohbet", "PDF Metni", "Parçalar", "Arama Denemesi"])
 
 # "key" ile verilen ad ("okuma_..."), CSS'te bu kutulara yarı saydam zemin vermek için kullanılıyor.
+# PDF Metni ve Parçalar sekmelerinde kütüphanedeki herhangi bir doküman seçilip incelenebilir.
+# format_func: seçim kutusunda sözlüğün tamamı yerine sadece dosya adı görünsün.
 with sekme_metin:
     with st.container(key="okuma_metin"):
-        if pdf_yuklu:
-            for s in st.session_state.sayfalar:
+        if dokumanlar:
+            d = st.selectbox("Doküman", dokumanlar, format_func=lambda d: d["dosya"], key="metin_dokuman")
+            for s in dokuman_sayfalari(d["parmak_izi"]):
                 st.markdown(f"**Sayfa {s.metadata['sayfa']}**")
                 st.text(s.page_content)
         else:
@@ -263,22 +286,25 @@ with sekme_metin:
 
 with sekme_parcalar:
     with st.container(key="okuma_parcalar"):
-        if pdf_yuklu:
-            for parca_no, p in enumerate(st.session_state.parcalar, start=1):
-                st.markdown(f"**Parça {parca_no} – Sayfa {p.metadata['sayfa']}** ({len(p.page_content)} karakter)")
+        if dokumanlar:
+            d = st.selectbox("Doküman", dokumanlar, format_func=lambda d: d["dosya"], key="parca_dokuman")
+            for p in dokuman_parcalari(kutuphane, d["parmak_izi"]):
+                st.markdown(f"**Parça {p.metadata['parca_no']} – Sayfa {p.metadata['sayfa']}** ({len(p.page_content)} karakter)")
                 st.text(p.page_content)
         else:
             st.warning("Önce bir PDF yükle.")
 
 with sekme_arama:
     with st.container(key="okuma_arama"):
-        if pdf_yuklu:
-            arama = st.text_input("Bir kelime ya da soru yaz")
+        if dokuman_secili:
+            arama = st.text_input("Bir kelime ya da soru yaz (işaretli dokümanlarda aranır)")
             if arama:
-                bulunanlar = parca_ara(st.session_state.vektor_db, arama, k=3)
+                bulunanlar = kutuphanede_ara(kutuphane, arama, secili_izler, k=3)
                 for b in bulunanlar:
-                    st.markdown(f"**Sayfa {b.metadata['sayfa']}**")
+                    st.markdown(f"**{b.metadata['dosya']} – Sayfa {b.metadata['sayfa']}**")
                     st.text(b.page_content)
+        elif dokumanlar:
+            st.warning("Kenar menüsünden en az bir doküman işaretle.")
         else:
             st.warning("Önce bir PDF yükle.")
 
@@ -298,7 +324,7 @@ def parcalari_goster(kullanilan_parcalar):
     """Modele giden parçaları, cevabın altında açılır bir kutuda tam metinleriyle gösterir."""
     with st.expander("Kullanılan parçalar"):
         for parca_no, p in enumerate(kullanilan_parcalar, start=1):
-            st.markdown(f"**{parca_no}. parça – Sayfa {p['sayfa']}**")
+            st.markdown(f"**{parca_no}. parça – {p['dosya']} – Sayfa {p['sayfa']}**")
             st.text(p["metin"])
 
 
@@ -323,13 +349,15 @@ with sekme_sohbet:
 
         kaynaklar = ""
         baglam = ""
-        kaynak_sayfalar = []
+        kaynak_metni = ""
         kullanilan_parcalar = []
-        if pdf_yuklu:
-            bulunanlar = parca_ara(st.session_state.vektor_db, soru)
-            kullanilan_parcalar = [{"sayfa": b.metadata["sayfa"], "metin": b.page_content} for b in bulunanlar]
-            baglam, kaynak_sayfalar = baglam_hazirla(bulunanlar)
-            kaynaklar = "Kaynak sayfalar: " + ", ".join(map(str, kaynak_sayfalar))
+        if dokuman_secili:
+            bulunanlar = kutuphanede_ara(kutuphane, soru, secili_izler)
+            kullanilan_parcalar = [{"dosya": b.metadata["dosya"], "sayfa": b.metadata["sayfa"],
+                                    "metin": b.page_content} for b in bulunanlar]
+            baglam, _ = baglam_hazirla(bulunanlar)  # sayfa listesi burada kullanılmıyor, "_" ile atlanıyor
+            kaynak_metni = kaynaklari_yaz(bulunanlar)
+            kaynaklar = "Kaynak: " + kaynak_metni
             tum_mesajlar = rag_mesajlari(soru, baglam)
 
         olcum = {"istem_token": "", "cevap_token": ""}
@@ -346,7 +374,7 @@ with sekme_sohbet:
         st.session_state.mesajlar.append({"role": "assistant", "content": cevap, "kaynaklar": kaynaklar,
                                           "parcalar": kullanilan_parcalar})
 
-        yazildi = kayit_yaz(secilen_model, secilen_sicaklik, st.session_state.get("pdf_adi", ""), soru,
-                            kaynak_sayfalar, baglam, cevap, sure, olcum["istem_token"], olcum["cevap_token"])
+        yazildi = kayit_yaz(secilen_model, secilen_sicaklik, ", ".join(secili_adlar), soru,
+                            kaynak_metni, baglam, cevap, sure, olcum["istem_token"], olcum["cevap_token"])
         if not yazildi:
             st.warning("Bu soru kayda yazılamadı. Veri/kayit.csv Excel'de açıksa kapatıp tekrar dene.")

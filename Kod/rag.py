@@ -5,7 +5,15 @@
 # arayuz.py ve test_calistir.py bu dosyadaki fonksiyonları kullanır:
 #     from rag import pdf_oku, parcala, ...
 # Böylece bir ayarı burada değiştirince ikisi de aynı kodu kullanır.
+#
+# Dosya iki bölümden oluşur:
+#   1) Temel RAG fonksiyonları (Faz 0): test_calistir.py bunları kullanır,
+#      veritabanı bellekte kurulur, değişmedi.
+#   2) Doküman kütüphanesi (Faz 3): arayuz.py bunları kullanır,
+#      veritabanı diskte (Veri/vektor_db) kalıcıdır.
 # ------------------------------------------------------------------
+import hashlib
+import os
 import pymupdf
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -17,6 +25,11 @@ PARCA_BOYUTU = 500                  # bir parçanın en fazla kaç karakter olac
 ORTUSME = 50                        # art arda iki parçanın ortak karakter sayısı
 EMBEDDING_MODELI = "embeddinggemma" # metni sayı dizisine (vektöre) çeviren model
 K = 4                               # bir soru için kaç parça getirileceği
+
+# Kütüphane ayarları (Faz 3)
+KUTUPHANE_KLASORU = "Veri/vektor_db"   # Chroma'nın vektörleri diske yazdığı klasör
+DOKUMAN_KLASORU = "Veri/dokumanlar"    # yüklenen PDF'lerin kopyaları (PDF Metni sekmesi için)
+KOLEKSIYON_ADI = "kutuphane"           # Chroma içindeki tablonun adı
 
 SISTEM_TALIMATI = """Sen bir doküman analiz asistanısın.
 Kullanıcıya her zaman düzgün ve doğal Türkçe ile cevap ver.
@@ -72,3 +85,115 @@ def rag_mesajlari(soru, baglam):
     rag_istemi += "Parçalarda soruyla ilgili bilgi yoksa sadece şu cümleyi yaz: Bu bilgi dokümanda yok.\n\n"
     rag_istemi += f"Doküman parçaları:\n\n{baglam}Soru: {soru}"
     return [{"role": "system", "content": SISTEM_TALIMATI}, {"role": "user", "content": rag_istemi}]
+
+
+# ==================================================================
+# DOKÜMAN KÜTÜPHANESİ (Faz 3)
+# Her parça Chroma'da şu etiketlerle (metadata) saklanır:
+#   dosya        : PDF'in adı, ör. "deneme.pdf"
+#   parmak_izi   : PDF'in içeriğinden hesaplanan kod (aynı dosya = aynı kod)
+#   sayfa        : parçanın geldiği sayfa
+#   sayfa_sayisi : PDF'in toplam sayfa sayısı
+#   parca_no     : parçanın PDF içindeki sırası (1, 2, 3, ...)
+# Kütüphane listesi ayrı bir dosyada tutulmaz; bu etiketlerden çıkarılır.
+# ==================================================================
+
+def parmak_izi_hesapla(pdf_verisi):
+    """PDF'in baytlarından 16 karakterlik bir parmak izi (SHA-256 özeti) üretir."""
+    return hashlib.sha256(pdf_verisi).hexdigest()[:16]
+
+
+def kutuphaneyi_ac():
+    """Diskteki kalıcı Chroma veritabanını açar; klasör yoksa Chroma onu ilk eklemede oluşturur."""
+    gomme_modeli = OllamaEmbeddings(model=EMBEDDING_MODELI)
+    return Chroma(collection_name=KOLEKSIYON_ADI, embedding_function=gomme_modeli,
+                  persist_directory=KUTUPHANE_KLASORU)
+
+
+def kutuphanede_var_mi(kutuphane, parmak_izi):
+    """Bu parmak izine sahip bir doküman kütüphanede varsa True döndürür."""
+    bulunan = kutuphane.get(where={"parmak_izi": parmak_izi}, limit=1)
+    return len(bulunan["ids"]) > 0
+
+
+def dokuman_ekle(kutuphane, pdf_verisi, dosya_adi):
+    """PDF'i okur, parçalar, etiketler ve kütüphaneye ekler. Eklenen parça sayısını döndürür
+    (0 ise PDF'te okunabilir metin yok demektir, ör. taranmış PDF)."""
+    parmak_izi = parmak_izi_hesapla(pdf_verisi)
+    sayfalar = pdf_oku(pdf_verisi)
+    for s in sayfalar:
+        s.metadata["dosya"] = dosya_adi
+        s.metadata["parmak_izi"] = parmak_izi
+        s.metadata["sayfa_sayisi"] = len(sayfalar)
+    parcalar = parcala(sayfalar)
+    if len(parcalar) == 0:
+        return 0
+    for parca_no, p in enumerate(parcalar, start=1):
+        p.metadata["parca_no"] = parca_no
+    kimlikler = [f"{parmak_izi}_{p.metadata['parca_no']}" for p in parcalar]
+    kutuphane.add_documents(parcalar, ids=kimlikler)
+    os.makedirs(DOKUMAN_KLASORU, exist_ok=True)
+    with open(f"{DOKUMAN_KLASORU}/{parmak_izi}.pdf", "wb") as dosya:
+        dosya.write(pdf_verisi)
+    return len(parcalar)
+
+
+def kutuphane_listesi(kutuphane):
+    """Kütüphanedeki dokümanları listeler: her biri için dosya adı, parmak izi, sayfa ve parça sayısı."""
+    veriler = kutuphane.get(include=["metadatas"])
+    dokumanlar = {}
+    for m in veriler["metadatas"]:
+        iz = m["parmak_izi"]
+        if iz not in dokumanlar:
+            dokumanlar[iz] = {"parmak_izi": iz, "dosya": m["dosya"],
+                              "sayfa_sayisi": m["sayfa_sayisi"], "parca_sayisi": 0}
+        dokumanlar[iz]["parca_sayisi"] += 1
+    return list(dokumanlar.values())
+
+
+def dokuman_sil(kutuphane, parmak_izi):
+    """Dokümanın bütün parçalarını kütüphaneden, PDF kopyasını da diskten siler."""
+    kimlikler = kutuphane.get(where={"parmak_izi": parmak_izi})["ids"]
+    if kimlikler:
+        kutuphane.delete(ids=kimlikler)
+    yol = f"{DOKUMAN_KLASORU}/{parmak_izi}.pdf"
+    if os.path.exists(yol):
+        os.remove(yol)
+
+
+def dokuman_parcalari(kutuphane, parmak_izi):
+    """Bir dokümanın parçalarını PDF'teki sırasıyla (parca_no) döndürür."""
+    veriler = kutuphane.get(where={"parmak_izi": parmak_izi}, include=["documents", "metadatas"])
+    parcalar = []
+    for metin, m in zip(veriler["documents"], veriler["metadatas"]):
+        parcalar.append(Document(page_content=metin, metadata=m))
+    parcalar.sort(key=lambda p: p.metadata["parca_no"])
+    return parcalar
+
+
+def dokuman_sayfalari(parmak_izi):
+    """Dokümanın diskteki kopyasını açar, sayfalarını döndürür (PDF Metni sekmesi için)."""
+    with open(f"{DOKUMAN_KLASORU}/{parmak_izi}.pdf", "rb") as dosya:
+        return pdf_oku(dosya.read())
+
+
+def kutuphanede_ara(kutuphane, soru, secili_izler, k=K):
+    """Soruya en yakın k parçayı sadece seçili dokümanlarda arar (filtreli arama)."""
+    filtre = {"parmak_izi": {"$in": secili_izler}}
+    return kutuphane.similarity_search(soru, k=k, filter=filtre)
+
+
+def kaynaklari_yaz(bulunanlar):
+    """Bulunan parçaların kaynağını "dosya – s. 1, 3" biçiminde tek satır metne çevirir."""
+    dosya_sayfalari = {}
+    for b in bulunanlar:
+        dosya = b.metadata["dosya"]
+        if dosya not in dosya_sayfalari:
+            dosya_sayfalari[dosya] = []
+        if b.metadata["sayfa"] not in dosya_sayfalari[dosya]:
+            dosya_sayfalari[dosya].append(b.metadata["sayfa"])
+    satirlar = []
+    for dosya, sayfalar in dosya_sayfalari.items():
+        sayfalar.sort()
+        satirlar.append(f"{dosya} – s. " + ", ".join(map(str, sayfalar)))
+    return "; ".join(satirlar)
