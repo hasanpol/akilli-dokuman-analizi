@@ -1,17 +1,17 @@
-# Proje durumu (güncelleme: 10 Aralık 2026, Faz 2 sonrası)
+# Proje durumu (güncelleme: 10 Aralık 2026, Faz 3 sonrası)
 
 Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içerir. Her aşama sonunda güncellenir.
 
 ## Aktif plan: Mükemmelleştirme Planı
-10 Aralık'ta ürünü eksiksizleştirmek için 8 fazlık bir plan hazırlandı: `Notlar\Mukemmellestirme_Plani_2026-12-10.pdf` (Bağlam'da da var). Faz 0, 1 ve 2 bitti (10 Aralık). **Sıradaki iş: Faz 3 – Doküman kütüphanesi** (çoklu PDF, kalıcı Chroma).
+10 Aralık'ta ürünü eksiksizleştirmek için 8 fazlık bir plan hazırlandı: `Notlar\Mukemmellestirme_Plani_2026-12-10.pdf` (Bağlam'da da var). Faz 0, 1, 2 ve 3 bitti (10 Aralık). **Sıradaki iş: Faz 4 – Sohbet hafızası** (soruyu yeniden yazma, kalıcı sohbetler).
 
 | Faz | Konu | Durum |
 |---|---|---|
 | 0 | Sağlam zemin: Git, `rag.py`, baseline | Bitti (10 Aralık) |
 | 1 | Tek tıkla açılış: `Baslat.bat` + masaüstü kısayolu | Bitti (10 Aralık) |
 | 2 | Saçma cevapların teşhisi: kayıt, kaynak parçalar (kısa sürüm) | Bitti (10 Aralık) |
-| 3 | Doküman kütüphanesi: çoklu PDF, kalıcı Chroma | Sıradaki |
-| 4 | Sohbet hafızası: soruyu yeniden yazma, kalıcı sohbetler | Başlamadı |
+| 3 | Doküman kütüphanesi: çoklu PDF, kalıcı Chroma | Bitti (10 Aralık) |
+| 4 | Sohbet hafızası: soruyu yeniden yazma, kalıcı sohbetler | Sıradaki |
 | 5 | Cevap kalitesi: 50+ soruluk test seti, Recall@k, deneyler | Başlamadı |
 | 6 | Sağlamlık: hata mesajları, ilerleme çubuğu | Başlamadı |
 | 7 | Teslime hazırlık: README, demo, kurulum testi | Başlamadı |
@@ -43,7 +43,22 @@ Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içer
 - **Test (AppTest, 3B):** PDF'siz soru istem 83 token; PDF'li "Embedding nedir?" istem 788 token, 1,57 sn, doğru; "Türkiye'nin başkenti" → "Bu bilgi dokümanda yok." (516 token); PDF kaldırılınca geçmişte parçalı mesajlar varken hata yok. Gerçek uygulama açılıyor. **Gözlem:** PDF'li istem ~800 token, bağlam penceresinin dolması bu dokümanda olası değil; Faz 4'te num_ctx kararı bu ölçümlerle verilecek.
 - **Commit:** e3dcbed "Faz 2: kayıt ve kaynak gösterimi". Not: git arayuz.py'de satır sonu (CRLF/LF) farkı yüzünden ~666 satır değişmiş gösteriyor, gerçek değişiklik 42 satır.
 - Faz 2'yi proje thread'indeki Claude yazdı (dosyaları doğrudan), test ve commit'i Hasan'ın bilgisayarındaki Remote Control oturumu yaptı (Hasan tam yetki verdi).
-- **Bekleyen ürün kararı (plan, Faz 2 sonu):** PDF yüklenmeden soru sorulunca ne olsun? Genel sohbet (şu anki) / "Önce doküman yükle" uyarısı / "dokümana dayanmıyor" etiketli genel cevap.
+- **Ürün kararı (Hasan, 10 Aralık):** PDF yüklenmeden soru sorulunca **genel sohbet devam eder** (şu anki hâli; geçmiş modele gider). Diğer seçenekler ("Önce doküman yükle" uyarısı, "dokümana dayanmıyor" etiketi) seçilmedi.
+
+## Faz 3 sonucu (10 Aralık)
+- **Kalıcı kütüphane:** Chroma artık diskte: `Veri\vektor_db` (koleksiyon `kutuphane`). Yüklenen PDF'lerin kopyaları `Veri\dokumanlar\<parmak_izi>.pdf` (PDF Metni sekmesi buradan okur). İki klasör de `.gitignore`'da (PDF'lerden yeniden üretilebilir). Kütüphane listesi ayrı dosyada tutulmuyor, Chroma'daki etiketlerden çıkarılıyor (tek bilgi kaynağı).
+- **Metadata:** her parçada `dosya`, `parmak_izi` (SHA-256'nın ilk 16 karakteri, `hashlib`), `sayfa`, `sayfa_sayisi`, `parca_no`. Parça kimliği `<parmak_izi>_<parca_no>`.
+- **`rag.py` yeni fonksiyonlar:** `parmak_izi_hesapla`, `kutuphaneyi_ac`, `kutuphanede_var_mi`, `dokuman_ekle` (0 parça = metinsiz/taranmış PDF), `kutuphane_listesi`, `dokuman_sil`, `dokuman_parcalari`, `dokuman_sayfalari`, `kutuphanede_ara` (filtre `{"parmak_izi": {"$in": secili_izler}}`), `kaynaklari_yaz` ("deneme.pdf – s. 1, 3; kanun.pdf – s. 5"). Eski fonksiyonlar aynen duruyor, `test_calistir.py` onları (bellekte Chroma) kullanıyor.
+- **`arayuz.py`:** `@st.cache_resource` ile kütüphane bir kez açılıyor. `st.chat_input(accept_file="multiple")`; aynı parmak izi gelirse toast "Bu doküman zaten kütüphanede". Kenar menüsünde "Kütüphane": her doküman için "aramaya kat" kutucuğu, "x sayfa · y parça", 🗑 silme. Hiçbiri işaretli değilse genel sohbet. PDF Metni ve Parçalar sekmelerinde doküman seçimi; Arama Denemesi sadece işaretli dokümanlarda. "Kullanılan parçalar" kutusunda dosya adı da var. Eski "Doküman" bölümü ve "PDF'i kaldır" kalktı (karakter sayısı gösterimi de).
+- **`kayit.py`:** `kaynak_sayfalar` sütununa hazır kaynak metni, `pdf` sütununa işaretli doküman adları yazılıyor (sütun adları aynı).
+- **Bilinçli karar:** Modele giden istemdeki etiket `[Sayfa N]` değiştirilmedi (dosya adı yok), regresyon temiz ölçülsün diye. Dosya adını isteme eklemek Faz 5'te denenebilir.
+- **İkinci test dokümanı:** `Veri\isg_kanunu_6331.pdf` (6331 sayılı İSG Kanunu, mevzuat.gov.tr, 28 sayfa, 72.017 karakter, 168 parça). Site normal curl'e cevap vermedi, tarayıcı User-Agent'ı ile indi.
+- **Regresyon testi:** retrieval 15/15, 36/36 cevap ve getirilen sayfalar birebir aynı. Süre 3B 0,68 sn / 76,0 t/s; 8B 4,34 sn / 13,1 t/s (gürültü).
+- **Uçtan uca test (AppTest, gerçek Ollama, 3B):** İki PDF tek gönderide 6,0 sn'de işlendi (18 + 168 parça). Kopya ad ile tekrar yükleme → uyarı. "Embedding nedir?" → doğru, kaynak deneme.pdf – s. 2, 3. "İşveren risk değerlendirmesi yapmak zorunda mı?" → "Evet, işveren risk değerlendirmesi yapmakla yükümlüdür.", kaynak isg_kanunu_6331.pdf – s. 3, 8, 20. **Yeniden açılış 2,3 sn** (ilk işleme 6,0 sn), PDF'ler yeniden işlenmedi. Kanun silinince aynı soru → "Bu bilgi dokümanda yok." Hiç işaret yokken genel sohbet çalıştı. Gerçek uygulama açıldı (HTTP 200). Test satırları kayit.csv'den çıkarıldı. Kütüphanede şu an deneme.pdf ve kanun var.
+- **Rapor için (Sistem tasarımı):** kalıcı vektör DB, metadata, filtreli arama; ilk işleme 6,0 sn vs yeniden açılış 2,3 sn (186 parça).
+- **Dikkat:** Embedding modeli değişirse kütüphane silinip (`Veri\vektor_db`, `Veri\dokumanlar`) PDF'ler yeniden yüklenmeli.
+- **Commit:** 974b03b "Faz 3: doküman kütüphanesi". Kod açıklama notu: proje dosyalarında `faz3/Faz3_Kod_Aciklamasi.md`.
+- Faz 3'ü proje thread'indeki Claude yazdı; test ve commit'i Remote Control oturumu yaptı.
 
 ## Şu anki durum
 Arayüz görevinin 5 fazı 2 Aralık'ta bitti. 7 Aralık'ta arayüzün **görünümü** Claude Code ile yenilendi (Çukurova Üniversitesi teması, sekmeler, PDF yüklemenin mesaj kutusuna taşınması). RAG mantığı değişmedi.
@@ -79,6 +94,7 @@ Hocanın gerçek dokümanları henüz `Veri` klasöründe yok. Sıradaki büyük
 ## Dosyalar
 - `Kod\arayuz.py`: Streamlit RAG arayüzü, en güncel hâl (Arayüz Faz 6 görünümüyle). Çalıştırma: VS Code terminalinde `streamlit run Kod\arayuz.py`. Görselleri `Gorseller\...` yoluyla okuduğu için terminal `C:\Bitirmeprojesi` klasöründe olmalı.
 - `Kod\rag.py`: RAG motoru (Faz 0'da ayrıldı, yukarıya bak).
+- `Kod\rag.py` Faz 3'te kütüphane fonksiyonları eklendi. `Veri\vektor_db`, `Veri\dokumanlar`: kütüphane (Git'te yok). `Veri\isg_kanunu_6331.pdf`: ikinci test dokümanı.
 - `Kod\kayit.py`: Kayıt sistemi (Faz 2). `Veri\kayit.csv`: her sorunun kaydı (Git'te yok).
 - `Baslat.bat`: Uygulamayı başlatan dosya (Faz 1). Masaüstündeki "Akıllı Doküman Analizi" simgesi bunu açar.
 - `Gorseller\cu_logo.ico`: Kısayol simgesi.
@@ -117,8 +133,7 @@ Gözlemler: 3B Türkçede daha kusurlu (bozuk ifade, uydurma kelime, zamir karı
 4. Retrieval ölçütü sayfa bazında. Parça bazında ölçmek daha sağlıklı olur.
 
 ## Hocanın dokümanları gelince olası sorunlar
-- **Birden fazla PDF:** Mesaj kutusu şu an tek PDF alıyor (`gonderi.files[0]`). Çoklu yükleme gerekebilir.
-- **Uzun dokümanlar:** Her yeni PDF'te tüm parçalar yeniden embedding'e çevriliyor, Chroma bellekte. Uzun dokümanda bekleme artar. Kalıcı Chroma (diske kaydetme) düşünülebilir.
+- **Birden fazla PDF / uzun dokümanlar:** Faz 3'te çözüldü (çoklu yükleme, kalıcı kütüphane).
 - **Taranmış PDF:** Metin resimse PyMuPDF boş metin döner, OCR gerekir. Yüklemede karakter sayısının sıfıra yakın çıkması bunun işareti.
 - **Tablolar:** Parçalama tablo satırlarını başlıklarından ayırabilir.
 - **Word/Excel:** Doküman PDF değilse okuma kodu ve `file_type` listesi genişletilmeli.
