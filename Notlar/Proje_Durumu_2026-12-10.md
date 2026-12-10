@@ -3,12 +3,12 @@
 Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içerir. Her aşama sonunda güncellenir.
 
 ## Aktif plan: Mükemmelleştirme Planı
-10 Aralık'ta ürünü eksiksizleştirmek için 8 fazlık bir plan hazırlandı: `Notlar\Mukemmellestirme_Plani_2026-12-10.pdf` (Bağlam'da da var). **Sıradaki iş: Faz 0 – Sağlam zemin** (Git, RAG kodunu `rag.py`'ye ayırma, başlangıç ölçümü).
+10 Aralık'ta ürünü eksiksizleştirmek için 8 fazlık bir plan hazırlandı: `Notlar\Mukemmellestirme_Plani_2026-12-10.pdf` (Bağlam'da da var). Faz 0 bitti (10 Aralık). **Sıradaki iş: Faz 1 – Tek tıkla açılış** (`Baslat.bat` + masaüstü kısayolu).
 
 | Faz | Konu | Durum |
 |---|---|---|
-| 0 | Sağlam zemin: Git, `rag.py`, baseline | Sıradaki (yedek dosya temizliği yapıldı) |
-| 1 | Tek tıkla açılış: `Baslat.bat` + masaüstü kısayolu | Başlamadı |
+| 0 | Sağlam zemin: Git, `rag.py`, baseline | Bitti (10 Aralık) |
+| 1 | Tek tıkla açılış: `Baslat.bat` + masaüstü kısayolu | Sıradaki |
 | 2 | Saçma cevapların teşhisi: kayıt, kaynak parçalar, geri bildirim | Başlamadı |
 | 3 | Doküman kütüphanesi: çoklu PDF, kalıcı Chroma | Başlamadı |
 | 4 | Sohbet hafızası: soruyu yeniden yazma, kalıcı sohbetler | Başlamadı |
@@ -17,6 +17,15 @@ Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içer
 | 7 | Teslime hazırlık: README, demo, kurulum testi | Başlamadı |
 
 **Numaralandırma:** Plandaki "Faz 0–7", aşağıdaki tamamlanmış "Arayüz Faz 1–6"dan farklıdır. "Faz N" dendiğinde plandaki faz kastedilir.
+
+## Faz 0 sonucu (10 Aralık)
+- **Git:** Git for Windows 2.56.1 kuruldu (editör VS Code, dal adı `main`), `user.name` / `user.email` global ayarlı. Depo `C:\Bitirmeprojesi`, VS Code Source Control ile yönetiliyor. `.gitignore`: `.venv/`, `__pycache__/`. GitHub'a bağlı değil (sadece yerel).
+- **Commit'ler:** 1) "Arayüz tamamlandı" (baseline dahil) 2) "Faz 0: RAG kodu rag.py'ye taşındı". Kural: her anlamlı adımdan sonra commit; yedek dosya kopyalama yok.
+- **`Kod\rag.py` (RAG motoru):** Ayarlar en üstte (`PARCA_BOYUTU=500`, `ORTUSME=50`, `EMBEDDING_MODELI="embeddinggemma"`, `K=4`) ve `SISTEM_TALIMATI`. Fonksiyonlar: `pdf_oku(pdf_verisi)` (baytlar → sayfa Document'ları), `parcala(sayfalar)`, `vektor_db_olustur(parcalar)` (bellekte Chroma), `parca_ara(vektor_db, soru, k=K)`, `baglam_hazirla(bulunanlar)` → `(baglam, kaynak_sayfalar)`, `rag_mesajlari(soru, baglam)` → mesaj listesi.
+- `arayuz.py` ve `test_calistir.py` artık `from rag import ...` kullanıyor; PDF okuma/parçalama/arama/istem kodu içlerinde yok. Model çağrısı (`ChatOllama`) ikisinde kaldı (arayüzde akış, testte süre ölçümü). Arama Denemesi sekmesi `parca_ara(..., k=3)`.
+- **Doğrulama:** Refactoring sonrası test: retrieval 15/15, getirilen sayfalar aynı, 36/36 cevap harfi harfine aynı, süre/hız gürültü düzeyinde (3B 0,68 sn / 76,7 t/s; 8B 4,12 sn / 13,7 t/s). Arayüz de denendi, çalışıyor.
+- `arayuz_orjinal.py` silindi (ilk commit'te duruyor).
+- Bu adımı Claude Code değil, proje thread'indeki Claude yaptı (dosyaları doğrudan yazdı).
 
 ## Şu anki durum
 Arayüz görevinin 5 fazı 2 Aralık'ta bitti. 7 Aralık'ta arayüzün **görünümü** Claude Code ile yenilendi (Çukurova Üniversitesi teması, sekmeler, PDF yüklemenin mesaj kutusuna taşınması). RAG mantığı değişmedi.
@@ -51,7 +60,7 @@ Hocanın gerçek dokümanları henüz `Veri` klasöründe yok. Sıradaki büyük
 
 ## Dosyalar
 - `Kod\arayuz.py`: Streamlit RAG arayüzü, en güncel hâl (Arayüz Faz 6 görünümüyle). Çalıştırma: VS Code terminalinde `streamlit run Kod\arayuz.py`. Görselleri `Gorseller\...` yoluyla okuduğu için terminal `C:\Bitirmeprojesi` klasöründe olmalı.
-- `Kod\arayuz_orjinal.py`: `arayuz.py`'nin 7 Aralık'taki son hâlinin birebir kopyası (yedek). Git kurulunca gereksiz olur.
+- `Kod\rag.py`: RAG motoru (Faz 0'da ayrıldı, yukarıya bak).
 - `Kod\test_calistir.py`: Test setini iki modele sorup süre ve hız ölçen betik. Sonuçları `Veri\sonuclar.csv` dosyasına yazar. Arayüz Faz 6'da değişmedi. 10 Aralık'ta klasörde yoktu, 7 Aralık'taki birebir kopyasından geri kondu.
 - `Notlar\arayuz_ilk_hali.py`: Görünüm değişikliklerinden önceki ilk arayüz (referans için).
 - `arayuz_yedek2.py`–`arayuz_yedek5.py` ve `ilk_test.py` 10 Aralık'ta silindi.
@@ -110,7 +119,7 @@ Gözlemler: 3B Türkçede daha kusurlu (bozuk ifade, uydurma kelime, zamir karı
 
 ## Claude Code ile çalışma yöntemi
 - Hasan istediğini günlük dille anlatıyor, mesaj Claude Code'a gönderilecek biçime çevrilip yapıştırılıyor.
-- Her mesajda önce `arayuz.py`'nin yedeği alınıyor. Kurallar: RAG mantığına ve model ayarlarına dokunma, yeni kütüphane kurma, Streamlit'i Claude Code çalıştırmasın (Hasan çalıştırır).
+- Yedek artık Git ile: değişiklikten önce commit atılmış olmalı (dosya kopyası alınmıyor). Kurallar: RAG mantığına ve model ayarlarına dokunma, yeni kütüphane kurma, Streamlit'i Claude Code çalıştırmasın (Hasan çalıştırır).
 - Hasan sonucu ekran görüntüsüyle kontrol edip düzeltme istiyor.
 
 ## Hasan'la çalışırken dikkat
