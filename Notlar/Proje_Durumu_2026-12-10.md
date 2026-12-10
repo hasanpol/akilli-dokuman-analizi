@@ -1,16 +1,16 @@
-# Proje durumu (güncelleme: 10 Aralık 2026)
+# Proje durumu (güncelleme: 10 Aralık 2026, Faz 2 sonrası)
 
 Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içerir. Her aşama sonunda güncellenir.
 
 ## Aktif plan: Mükemmelleştirme Planı
-10 Aralık'ta ürünü eksiksizleştirmek için 8 fazlık bir plan hazırlandı: `Notlar\Mukemmellestirme_Plani_2026-12-10.pdf` (Bağlam'da da var). Faz 0 bitti (10 Aralık). **Sıradaki iş: Faz 1 – Tek tıkla açılış** (`Baslat.bat` + masaüstü kısayolu).
+10 Aralık'ta ürünü eksiksizleştirmek için 8 fazlık bir plan hazırlandı: `Notlar\Mukemmellestirme_Plani_2026-12-10.pdf` (Bağlam'da da var). Faz 0, 1 ve 2 bitti (10 Aralık). **Sıradaki iş: Faz 3 – Doküman kütüphanesi** (çoklu PDF, kalıcı Chroma).
 
 | Faz | Konu | Durum |
 |---|---|---|
 | 0 | Sağlam zemin: Git, `rag.py`, baseline | Bitti (10 Aralık) |
-| 1 | Tek tıkla açılış: `Baslat.bat` + masaüstü kısayolu | Sıradaki |
-| 2 | Saçma cevapların teşhisi: kayıt, kaynak parçalar, geri bildirim | Başlamadı |
-| 3 | Doküman kütüphanesi: çoklu PDF, kalıcı Chroma | Başlamadı |
+| 1 | Tek tıkla açılış: `Baslat.bat` + masaüstü kısayolu | Bitti (10 Aralık) |
+| 2 | Saçma cevapların teşhisi: kayıt, kaynak parçalar (kısa sürüm) | Bitti (10 Aralık) |
+| 3 | Doküman kütüphanesi: çoklu PDF, kalıcı Chroma | Sıradaki |
 | 4 | Sohbet hafızası: soruyu yeniden yazma, kalıcı sohbetler | Başlamadı |
 | 5 | Cevap kalitesi: 50+ soruluk test seti, Recall@k, deneyler | Başlamadı |
 | 6 | Sağlamlık: hata mesajları, ilerleme çubuğu | Başlamadı |
@@ -26,6 +26,24 @@ Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içer
 - **Doğrulama:** Refactoring sonrası test: retrieval 15/15, getirilen sayfalar aynı, 36/36 cevap harfi harfine aynı, süre/hız gürültü düzeyinde (3B 0,68 sn / 76,7 t/s; 8B 4,12 sn / 13,7 t/s). Arayüz de denendi, çalışıyor.
 - `arayuz_orjinal.py` silindi (ilk commit'te duruyor).
 - Bu adımı Claude Code değil, proje thread'indeki Claude yaptı (dosyaları doğrudan yazdı).
+
+## Faz 1 sonucu (10 Aralık)
+- **`C:\Bitirmeprojesi\Baslat.bat`** (Hasan kendisi yazdı, 3 satır): `@echo off` · `cd /d C:\Bitirmeprojesi` · `.venv\Scripts\python.exe -m streamlit run Kod\arayuz.py`. Sanal ortamın Python'unu doğrudan çağırıyor, aktivasyon gerekmiyor.
+- **`Gorseller\cu_logo.ico`**: `cu_logo.webp`'den çevrildi (Claude, Pillow ile; 16–256 px, 7 boyut).
+- **Masaüstü kısayolu** "Akıllı Doküman Analizi": `Baslat.bat`'ı gösteriyor, simgesi `cu_logo.ico`, Çalıştır: "Simge durumuna küçültülmüş" (siyah pencere görev çubuğunda bekler). Kısayol proje klasörü dışında olduğu için Git'te yok; bilgisayar değişirse Gönder → Masaüstü ile yeniden yapılır.
+- **Test:** Çift tıklayınca arayüz açılıyor; siyah pencere kapanınca uygulama duruyor (F5'te "bağlanamıyor").
+- **Commit 3:** "Faz 1: masaüstü başlatıcı".
+- Kod geliştirirken yine VS Code terminali kullanılmalı (hatalar orada okunur). Kısayol günlük kullanım ve hocaya gösterim için. Ollama açık değilse uygulama hata verir (Faz 6'da ele alınacak). Kısayolla açılmış bir Streamlit açıkken VS Code'dan başlatılırsa port 8502 olur.
+
+## Faz 2 sonucu (10 Aralık, kısa sürüm)
+- **Kapsam kararı (Hasan):** Kısa sürüm. Kayıt + "Kullanılan parçalar" kutusu yapıldı. 👍/👎 (`st.feedback`), kötü cevap toplama ve sınıflandırma **yapılmadı**. Hasan'ın görüşü: saçma cevapların ana sebebi 3B modelin zayıflığı. Karşı kanıt not edildi: Faz 5'te 15. soruda 8B de bulamadı (arama hatası). Raporda "hata analizi" bölümü ölçüme değil bu gözleme dayanacak.
+- **`Kod\kayit.py` (yeni):** `kayit_yaz(...)` her soruyu `Veri\kayit.csv`'ye bir satır olarak ekler (`;` ayraç, utf-8-sig, ondalık virgül). Sütunlar: tarih_saat, model, sicaklik, pdf, soru, kaynak_sayfalar, parcalar (modele giden parçaların tam metni), cevap, sure_sn, istem_token, cevap_token. Excel dosyayı açık tutarsa `PermissionError` yakalanır, arayüzde uyarı çıkar.
+- **`arayuz.py` değişiklikleri:** `akisi_olc(akis, olcum)` üreteci akışı ekrana aktarırken son kısımdaki `usage_metadata`'dan token sayılarını alır. `time.perf_counter` ile süre. `parcalari_goster(...)` her cevabın altında "Kullanılan parçalar" expander'ı (sayfa no + tam metin); parçalar mesaj sözlüğünde `"parcalar"` anahtarıyla saklanıyor, geçmişte de görünüyor. "Dokümanda yok" cevabında kaynak caption gizlenir ama parçalar kutusu ve kayıt kalır (teşhis için).
+- `Veri/kayit.csv` .gitignore'da (kişisel kullanım kaydı). `rag.py` değişmedi, 36 cevaplık test yeniden çalıştırılmadı.
+- **Test (AppTest, 3B):** PDF'siz soru istem 83 token; PDF'li "Embedding nedir?" istem 788 token, 1,57 sn, doğru; "Türkiye'nin başkenti" → "Bu bilgi dokümanda yok." (516 token); PDF kaldırılınca geçmişte parçalı mesajlar varken hata yok. Gerçek uygulama açılıyor. **Gözlem:** PDF'li istem ~800 token, bağlam penceresinin dolması bu dokümanda olası değil; Faz 4'te num_ctx kararı bu ölçümlerle verilecek.
+- **Commit:** e3dcbed "Faz 2: kayıt ve kaynak gösterimi". Not: git arayuz.py'de satır sonu (CRLF/LF) farkı yüzünden ~666 satır değişmiş gösteriyor, gerçek değişiklik 42 satır.
+- Faz 2'yi proje thread'indeki Claude yazdı (dosyaları doğrudan), test ve commit'i Hasan'ın bilgisayarındaki Remote Control oturumu yaptı (Hasan tam yetki verdi).
+- **Bekleyen ürün kararı (plan, Faz 2 sonu):** PDF yüklenmeden soru sorulunca ne olsun? Genel sohbet (şu anki) / "Önce doküman yükle" uyarısı / "dokümana dayanmıyor" etiketli genel cevap.
 
 ## Şu anki durum
 Arayüz görevinin 5 fazı 2 Aralık'ta bitti. 7 Aralık'ta arayüzün **görünümü** Claude Code ile yenilendi (Çukurova Üniversitesi teması, sekmeler, PDF yüklemenin mesaj kutusuna taşınması). RAG mantığı değişmedi.
@@ -61,6 +79,9 @@ Hocanın gerçek dokümanları henüz `Veri` klasöründe yok. Sıradaki büyük
 ## Dosyalar
 - `Kod\arayuz.py`: Streamlit RAG arayüzü, en güncel hâl (Arayüz Faz 6 görünümüyle). Çalıştırma: VS Code terminalinde `streamlit run Kod\arayuz.py`. Görselleri `Gorseller\...` yoluyla okuduğu için terminal `C:\Bitirmeprojesi` klasöründe olmalı.
 - `Kod\rag.py`: RAG motoru (Faz 0'da ayrıldı, yukarıya bak).
+- `Kod\kayit.py`: Kayıt sistemi (Faz 2). `Veri\kayit.csv`: her sorunun kaydı (Git'te yok).
+- `Baslat.bat`: Uygulamayı başlatan dosya (Faz 1). Masaüstündeki "Akıllı Doküman Analizi" simgesi bunu açar.
+- `Gorseller\cu_logo.ico`: Kısayol simgesi.
 - `Kod\test_calistir.py`: Test setini iki modele sorup süre ve hız ölçen betik. Sonuçları `Veri\sonuclar.csv` dosyasına yazar. Arayüz Faz 6'da değişmedi. 10 Aralık'ta klasörde yoktu, 7 Aralık'taki birebir kopyasından geri kondu.
 - `Notlar\arayuz_ilk_hali.py`: Görünüm değişikliklerinden önceki ilk arayüz (referans için).
 - `arayuz_yedek2.py`–`arayuz_yedek5.py` ve `ilk_test.py` 10 Aralık'ta silindi.
