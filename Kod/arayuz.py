@@ -1,8 +1,11 @@
 import base64
+import time
 import streamlit as st
 from langchain_ollama import ChatOllama
 # RAG motoru (PDF okuma, parçalama, arama, istem) Kod/rag.py dosyasında.
 from rag import SISTEM_TALIMATI, pdf_oku, parcala, vektor_db_olustur, parca_ara, baglam_hazirla, rag_mesajlari
+# Kayıt sistemi (her soru-cevabı Veri/kayit.csv'ye yazar) Kod/kayit.py dosyasında.
+from kayit import kayit_yaz
 
 # ------------------------------------------------------------------
 # GÖRÜNÜM (CSS): Streamlit'in kendi ayarlarıyla yapılamayan her şey
@@ -281,6 +284,24 @@ with sekme_arama:
 
 model = ChatOllama(model=secilen_model, temperature=secilen_sicaklik)
 
+
+def akisi_olc(akis, olcum):
+    """Modelden gelen akışı ekrana aktarırken, son kısımdaki token sayılarını "olcum" sözlüğüne yazar."""
+    for kisim in akis:
+        if kisim.usage_metadata:
+            olcum["istem_token"] = kisim.usage_metadata["input_tokens"]
+            olcum["cevap_token"] = kisim.usage_metadata["output_tokens"]
+        yield kisim.content
+
+
+def parcalari_goster(kullanilan_parcalar):
+    """Modele giden parçaları, cevabın altında açılır bir kutuda tam metinleriyle gösterir."""
+    with st.expander("Kullanılan parçalar"):
+        for parca_no, p in enumerate(kullanilan_parcalar, start=1):
+            st.markdown(f"**{parca_no}. parça – Sayfa {p['sayfa']}**")
+            st.text(p["metin"])
+
+
 if "mesajlar" not in st.session_state:
     st.session_state.mesajlar = []
 
@@ -290,6 +311,8 @@ with sekme_sohbet:
             st.write(mesaj["content"])
             if mesaj.get("kaynaklar"):
                 st.caption(mesaj["kaynaklar"])
+            if mesaj.get("parcalar"):
+                parcalari_goster(mesaj["parcalar"])
 
     if soru:
         with st.chat_message("user"):
@@ -299,16 +322,31 @@ with sekme_sohbet:
         tum_mesajlar = [{"role": "system", "content": SISTEM_TALIMATI}] + st.session_state.mesajlar
 
         kaynaklar = ""
+        baglam = ""
+        kaynak_sayfalar = []
+        kullanilan_parcalar = []
         if pdf_yuklu:
             bulunanlar = parca_ara(st.session_state.vektor_db, soru)
+            kullanilan_parcalar = [{"sayfa": b.metadata["sayfa"], "metin": b.page_content} for b in bulunanlar]
             baglam, kaynak_sayfalar = baglam_hazirla(bulunanlar)
             kaynaklar = "Kaynak sayfalar: " + ", ".join(map(str, kaynak_sayfalar))
             tum_mesajlar = rag_mesajlari(soru, baglam)
 
+        olcum = {"istem_token": "", "cevap_token": ""}
         with st.chat_message("assistant"):
-            cevap = st.write_stream(model.stream(tum_mesajlar))
+            baslangic = time.perf_counter()
+            cevap = st.write_stream(akisi_olc(model.stream(tum_mesajlar), olcum))
+            sure = time.perf_counter() - baslangic
             if "dokümanda yok" in cevap:
                 kaynaklar = ""
             if kaynaklar:
                 st.caption(kaynaklar)
-        st.session_state.mesajlar.append({"role": "assistant", "content": cevap, "kaynaklar": kaynaklar})
+            if kullanilan_parcalar:
+                parcalari_goster(kullanilan_parcalar)
+        st.session_state.mesajlar.append({"role": "assistant", "content": cevap, "kaynaklar": kaynaklar,
+                                          "parcalar": kullanilan_parcalar})
+
+        yazildi = kayit_yaz(secilen_model, secilen_sicaklik, st.session_state.get("pdf_adi", ""), soru,
+                            kaynak_sayfalar, baglam, cevap, sure, olcum["istem_token"], olcum["cevap_token"])
+        if not yazildi:
+            st.warning("Bu soru kayda yazılamadı. Veri/kayit.csv Excel'de açıksa kapatıp tekrar dene.")
