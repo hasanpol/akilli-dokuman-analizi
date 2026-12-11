@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 1**: Backend çekirdeği ve doküman işleme |
-| Sürmekte olan adım | 🔄 F1.2 `core/errors.py` + `core/logging.py` |
-| Sıradaki adım | F1.3 `rag/ingestion` |
-| Son commit | `F1.1: ayarlar ve mutlak yollar` |
+| Sürmekte olan adım | 🔄 F1.3 `rag/ingestion` |
+| Sıradaki adım | F1.4 `storage` |
+| Son commit | `F1.2: hata türleri ve günlük` |
 | Engeller | yok (F0.1'deki iki silme kullanıcı eylemi bekliyor, engelleyici değil) |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -45,7 +45,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 
 ### Faz 1: Backend çekirdeği ve doküman işleme
 - [x] F1.1 `core/config.py` + `.env.example` (mutlak yollar, `ADA_DATA_DIR`)
-- [ ] F1.2 `core/errors.py` + `core/logging.py`
+- [x] F1.2 `core/errors.py` + `core/logging.py`
 - [ ] F1.3 `rag/ingestion` (loader, cleaner, chunker v1, fingerprint)
 - [ ] F1.4 `storage` (SQLite şeması, dosya deposu, Chroma adaptörü, telemetri kapalı)
 - [ ] F1.5 `rag/embedding`
@@ -147,6 +147,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F1.2 Hata türleri ve günlük
+- **Yapılan:** `app/core/errors.py`: `AppError` (code, http_status, user_message, detail, `to_dict()`), `PdfUnreadable/Encrypted/NoText`, `DocumentExists/NotFound`, `OllamaUnavailable`, `ModelMissing` (`ollama pull` komutlu), `ProviderError`. v1 mesajları birebir. `map_ollama_error()`: bağlantı → Ollama kapalı, 404 → model eksik (ad hata metninden), diğerleri → sağlayıcı hatası. `core` katmanı ollama/httpx içe aktarmıyor. `app/core/logging.py`: konsol + `data/logs/app.log` (2 MB × 5 dosya döner).
+- **Doğrulama:** 13 yeni test (her hata sınıfının kodu, durumu, mesajı; eşleme senaryoları; Türkçe karakterli günlük satırı dosyada). `check.ps1` çıkış 0, 20 passed.
+- **Commit:** `F1.2: hata türleri ve günlük`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F1.1 Ayarlar
 - **Yapılan:** `app/core/config.py`: pydantic-settings, `ADA_` öneki, kökteki `.env`, `PROJECT_ROOT` mutlak; türetilen yollar (`db_path`, `chroma_dir`, `documents_dir`, `logs_dir`), `ensure_dirs()`, önbellekli `get_settings()` (göreli `ADA_DATA_DIR` köke göre çözülür). v1 ayarları varsayılan. Yeni ayarlar: `clean_mode` (varsayılan `none`, v1 eşdeğerliği için), `embed_num_gpu` (V4), embedding önekleri (boş), `vector_distance=l2` (v1/langchain-chroma varsayılanı), BİLGE yolları. `.env.example`. `tests/conftest.py`: **otomatik fikstür her testte `ADA_DATA_DIR`'i geçici klasöre yönlendirir.**

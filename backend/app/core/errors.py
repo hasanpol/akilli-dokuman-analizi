@@ -1,0 +1,121 @@
+"""Uygulamanın hata türleri (F1.2).
+
+Her hata üç şey taşır:
+  code         : makinenin okuyacağı sabit kod (API yanıtında ve arayüzde kullanılır)
+  http_status  : API'nin döndüreceği HTTP durum kodu
+  user_message : kullanıcıya gösterilecek, ne yapacağını söyleyen Türkçe mesaj
+Teknik ayrıntı (detail) yalnızca günlüğe ve geliştirici görünümüne gider.
+
+Mesajlar v1'den (Kod/rag.py, Kod/arayuz.py) birebir taşındı.
+"""
+
+import re
+
+
+class AppError(Exception):
+    """Bütün uygulama hatalarının atası."""
+
+    code = "INTERNAL_ERROR"
+    http_status = 500
+    default_message = "Beklenmeyen bir hata oluştu. Tekrar dene; sürerse uygulamayı yeniden başlat."
+
+    def __init__(self, detail: str = "", user_message: str | None = None) -> None:
+        self.detail = detail
+        self.user_message = user_message or self.default_message
+        super().__init__(f"{self.code}: {self.user_message}" + (f" ({detail})" if detail else ""))
+
+    def to_dict(self) -> dict[str, str]:
+        """API hata yanıtının gövdesi: {"code", "message", "detail"}."""
+        return {"code": self.code, "message": self.user_message, "detail": self.detail}
+
+
+# ---------------- Doküman hataları ----------------
+
+
+class PdfUnreadableError(AppError):
+    code = "PDF_UNREADABLE"
+    http_status = 422
+    default_message = "Bu PDF açılamadı. Dosya bozuk ya da gerçek bir PDF değil."
+
+
+class PdfEncryptedError(AppError):
+    code = "PDF_ENCRYPTED"
+    http_status = 422
+    default_message = "Bu PDF parolalı. Parolasız bir kopyasını kaydedip onu yükle."
+
+
+class PdfNoTextError(AppError):
+    code = "PDF_NO_TEXT"
+    http_status = 422
+    default_message = (
+        "Okunabilir metin bulunamadı. Taranmış (resim) PDF olabilir; "
+        "metni seçilebilen bir PDF yükle."
+    )
+
+
+class DocumentExistsError(AppError):
+    code = "DOCUMENT_EXISTS"
+    http_status = 409
+    default_message = "Bu doküman zaten kütüphanede."
+
+
+class DocumentNotFoundError(AppError):
+    code = "DOCUMENT_NOT_FOUND"
+    http_status = 404
+    default_message = "Doküman bulunamadı. Silinmiş olabilir."
+
+
+# ---------------- Model / sağlayıcı hataları ----------------
+
+OLLAMA_DOWN_MESSAGE = (
+    "Ollama çalışmıyor. Başlat menüsünden Ollama'yı aç, "
+    "sağ altta simgesi görünene kadar bekle, sonra tekrar dene."
+)
+
+
+class OllamaUnavailableError(AppError):
+    code = "OLLAMA_UNAVAILABLE"
+    http_status = 503
+    default_message = OLLAMA_DOWN_MESSAGE
+
+
+class ModelMissingError(AppError):
+    code = "MODEL_MISSING"
+    http_status = 503
+
+    def __init__(self, model_name: str, detail: str = "") -> None:
+        self.model_name = model_name
+        super().__init__(
+            detail=detail,
+            user_message=(
+                f"'{model_name}' modeli indirilmemiş. Bir terminal açıp şu komutu yaz, "
+                f"indirme bitince tekrar dene: ollama pull {model_name}"
+            ),
+        )
+
+
+class ProviderError(AppError):
+    code = "PROVIDER_ERROR"
+    http_status = 502
+    default_message = (
+        "Model sunucusu bir hata verdi. Ollama'yı sağ alttaki simgesinden kapatıp "
+        "(Quit Ollama) Başlat menüsünden yeniden aç ve tekrar dene."
+    )
+
+
+def map_ollama_error(exc: Exception, model_name: str = "") -> AppError:
+    """Ollama çağrısında çıkan bir hatayı uygulama hatasına çevirir.
+
+    Bu katman ollama ya da httpx paketini içe aktarmaz; hatanın özelliklerine bakar:
+      - bağlantı kurulamadı (ConnectionError ya da httpx'in ConnectError'ı) → Ollama kapalı
+      - durum kodu 404 → model indirilmemiş (adı hata metninden okunur)
+      - diğer her şey → genel sağlayıcı hatası
+    """
+    if isinstance(exc, AppError):
+        return exc
+    if isinstance(exc, ConnectionError) or type(exc).__name__ in {"ConnectError", "ConnectTimeout"}:
+        return OllamaUnavailableError(detail=str(exc))
+    if getattr(exc, "status_code", None) == 404:
+        found = re.search(r"model ['\"]([^'\"]+)['\"] not found", str(exc))
+        return ModelMissingError(found.group(1) if found else model_name, detail=str(exc))
+    return ProviderError(detail=f"{type(exc).__name__}: {exc}")
