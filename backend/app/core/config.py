@@ -1,0 +1,107 @@
+"""Uygulama ayarları (F1.1).
+
+Ayarlar üç yerden okunur, öncelik sırasıyla:
+  1) Ortam değişkenleri (ör. ADA_DATA_DIR)
+  2) Proje kökündeki .env dosyası (makineye özel, git dışı; örnek: .env.example)
+  3) Aşağıdaki varsayılan değerler
+
+Bütün yollar proje köküne göre MUTLAK hesaplanır. v1'de "Veri/vektor_db" gibi göreli
+yollar, program başka bir klasörden çalıştırılınca boş bir kütüphane açıyordu (PLAN A4).
+"""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Bu dosya: <kök>/backend/app/core/config.py → 3 üst klasör yukarısı proje kökü.
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+
+class Settings(BaseSettings):
+    """Bütün ayarlar tek yerde. Ortam değişkeni adı = "ADA_" + alan adı (büyük harf)."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="ADA_",
+        env_file=PROJECT_ROOT / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    # ---- Çalışma verisi ----
+    data_dir: Path = Field(
+        default=PROJECT_ROOT / "data",
+        description="Veritabanı, vektörler, PDF kopyaları ve günlüklerin klasörü (git dışı).",
+    )
+
+    # ---- Doküman işleme (v1-Faz 5'te ölçülerek seçildi) ----
+    chunk_size: int = 500
+    chunk_overlap: int = 50
+    clean_mode: str = Field(
+        default="none",
+        description="Metin temizliği: 'none' (v1 ile birebir) ya da 'basic'. F2'de ölçülür.",
+    )
+    ingest_batch_size: int = 32
+
+    # ---- Embedding ----
+    ollama_host: str = "http://127.0.0.1:11434"
+    embedding_model: str = "embeddinggemma"
+    embed_num_gpu: int | None = Field(
+        default=None,
+        description="None: Ollama karar verir (GPU). 0: CPU'da çalıştır (F0.6, V4 kararı).",
+    )
+    embed_query_prefix: str = ""
+    embed_document_prefix: str = ""
+    vector_distance: str = Field(
+        default="l2",
+        description="Chroma mesafe türü. v1 (langchain-chroma) varsayılanı l2 idi.",
+    )
+
+    # ---- Arama ve üretim ----
+    top_k: int = 4
+    num_ctx: int = 4096
+    history_turns: int = 3
+    default_model: str = "ministral-3b"
+
+    # ---- BİLGE 9B (llama.cpp sunucusu; makineye özel yollar .env'de) ----
+    bilge_model_path: Path | None = None
+    llama_server_path: Path | None = None
+    cuda_bin_dir: Path | None = Field(
+        default=None,
+        description="Boşsa CUDA_PATH'ten bulunur. llama-server'ın PATH'ine eklenir (F0.6).",
+    )
+    llama_server_port: int = 8081
+
+    # ---- Türetilen yollar ----
+    @property
+    def db_path(self) -> Path:
+        return self.data_dir / "app.db"
+
+    @property
+    def chroma_dir(self) -> Path:
+        return self.data_dir / "chroma"
+
+    @property
+    def documents_dir(self) -> Path:
+        return self.data_dir / "documents"
+
+    @property
+    def logs_dir(self) -> Path:
+        return self.data_dir / "logs"
+
+    def ensure_dirs(self) -> None:
+        """Çalışma verisi klasörlerini yoksa oluşturur."""
+        for folder in (self.data_dir, self.chroma_dir, self.documents_dir, self.logs_dir):
+            folder.mkdir(parents=True, exist_ok=True)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Ayarları bir kez okur, sonra aynı nesneyi döndürür.
+    Testler ayarı değiştirince get_settings.cache_clear() çağırır."""
+    settings = Settings()
+    # .env'de göreli yol yazılmışsa (ör. ADA_DATA_DIR=data_test) proje köküne göre çöz.
+    if not settings.data_dir.is_absolute():
+        settings.data_dir = PROJECT_ROOT / settings.data_dir
+    return settings

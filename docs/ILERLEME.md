@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 1**: Backend çekirdeği ve doküman işleme |
-| Sürmekte olan adım | 🔄 F1.1 `core/config.py` + `.env.example` |
-| Sıradaki adım | F1.2 `core/errors.py` + `core/logging.py` |
-| Son commit | `F0.8: Faz 0 kapanışı` (etiket `v2-faz0`) |
+| Sürmekte olan adım | 🔄 F1.2 `core/errors.py` + `core/logging.py` |
+| Sıradaki adım | F1.3 `rag/ingestion` |
+| Son commit | `F1.1: ayarlar ve mutlak yollar` |
 | Engeller | yok (F0.1'deki iki silme kullanıcı eylemi bekliyor, engelleyici değil) |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -44,7 +44,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F0.8 Kapanış (`check.ps1` yeşil, legacy açılıyor, `v2-faz0`)
 
 ### Faz 1: Backend çekirdeği ve doküman işleme
-- [ ] F1.1 `core/config.py` + `.env.example` (mutlak yollar, `ADA_DATA_DIR`)
+- [x] F1.1 `core/config.py` + `.env.example` (mutlak yollar, `ADA_DATA_DIR`)
 - [ ] F1.2 `core/errors.py` + `core/logging.py`
 - [ ] F1.3 `rag/ingestion` (loader, cleaner, chunker v1, fingerprint)
 - [ ] F1.4 `storage` (SQLite şeması, dosya deposu, Chroma adaptörü, telemetri kapalı)
@@ -147,6 +147,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F1.1 Ayarlar
+- **Yapılan:** `app/core/config.py`: pydantic-settings, `ADA_` öneki, kökteki `.env`, `PROJECT_ROOT` mutlak; türetilen yollar (`db_path`, `chroma_dir`, `documents_dir`, `logs_dir`), `ensure_dirs()`, önbellekli `get_settings()` (göreli `ADA_DATA_DIR` köke göre çözülür). v1 ayarları varsayılan. Yeni ayarlar: `clean_mode` (varsayılan `none`, v1 eşdeğerliği için), `embed_num_gpu` (V4), embedding önekleri (boş), `vector_distance=l2` (v1/langchain-chroma varsayılanı), BİLGE yolları. `.env.example`. `tests/conftest.py`: **otomatik fikstür her testte `ADA_DATA_DIR`'i geçici klasöre yönlendirir.**
+- **Sapma:** PLAN'da `BILGE_MODEL_PATH` gibi önek siz adlar geçiyordu; tutarlılık için hepsi `ADA_` önekli (`ADA_BILGE_MODEL_PATH`…).
+- **Doğrulama:** 6 yeni test (çalışma klasörü değişince de aynı mutlak yol, göreli yol çözümü, v1 varsayılanları, klasör oluşturma). `check.ps1` çıkış 0, 7 passed.
+- **Commit:** `F1.1: ayarlar ve mutlak yollar`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F0.1 tamamlama + Faz 1 başlangıcı
 - **Yapılan:** Kullanıcı onayıyla kökteki kopya `Proje_Durumu_2026-12-10.md` ve `Veri/yedek_faz6/` silindi; `git status` temiz. Kullanıcı "Faz 1'e başla" dedi.
