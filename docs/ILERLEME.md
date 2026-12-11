@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 1**: Backend çekirdeği ve doküman işleme |
-| Sürmekte olan adım | 🔄 F1.7 uç durum testleri |
-| Sıradaki adım | F1.8 walkthrough + `v2-faz1` |
-| Son commit | `F1.6: yükleme servisi (tekilleştirme, ilerleme, geri alma)` |
+| Sürmekte olan adım | 🔄 F1.8 walkthrough + `v2-faz1` |
+| Sıradaki adım | Faz 2 (kullanıcı "Faz 2'ye başla" deyince) |
+| Son commit | `F1.7: uç durum testleri (112 sayfa 14,4 sn)` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -50,7 +50,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F1.4 `storage` (SQLite şeması, dosya deposu, Chroma adaptörü, telemetri kapalı)
 - [x] F1.5 `rag/embedding`
 - [x] F1.6 `services/ingestion.py` (tekilleştirme, ilerleme, geri alma, index_version)
-- [ ] F1.7 Uç durum testleri (bozuk, şifreli, taranmış, 112 sayfa)
+- [x] F1.7 Uç durum testleri (bozuk, şifreli, taranmış, 112 sayfa)
 - [ ] F1.8 Walkthrough + `v2-faz1`
 
 ### Faz 2: Arama ve değerlendirme altyapısı
@@ -138,7 +138,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 | "Yok" soruları | 6/6 | | | |
 | Devam soruları | 8/10 | | | |
 | İlk token 3B (sn) | – | | | |
-| 112 sayfa işleme (sn) | 19,9 | | | |
+| 112 sayfa işleme (sn) | 19,9 | 14,4 (F1.7'de ölçüldü) | | |
 
 ## AÇIK SORULAR
 
@@ -147,6 +147,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F1.7 Uç durum testleri
+- **Yapılan:** `tests/integration/test_edge_cases.py`: bozuk → `PDF_UNREADABLE`, şifreli → `PDF_ENCRYPTED`, taranmış → `PDF_NO_TEXT` (hepsi 422, iz yok); aynı gönderide bozuk + deneme + şifreli → deneme yine yükleniyor (v1'de bozuk dosya diğerlerini durduruyordu); **Ollama kapalı** (gerçek istemci, kapalı port) → `OLLAMA_UNAVAILABLE`, iz yok. `@ollama`: gerçek embedding ile deneme yükle + kapsamlı arama; 112 sayfa süresi.
+- **Q9 ölçümü:** `uzun_112_sayfa.pdf` → 112 sayfa / **672 parça**, 3 koşu: 14,7 / 14,4 / 14,2 sn (medyan **14,4 sn**; v1 19,9 sn, kabul ≤ 25, hedef ≤ 20). Model önceden ısıtıldı; ölçüm yalnız işleme süresi. v1'de bu dosya tek istekte Ollama'yı çökertiyordu; 32'lik paketlerle sorun yok.
+- **Doğrulama:** `check.ps1` çıkış 0, 71 passed (3 `ollama` testi varsayılan koşuda seçilmiyor; elle koşuldu, geçti).
+- **Sapma:** ILERLEME güncellemesi betik hatası yüzünden `F1.7` commit'ine girmedi; geçmiş yeniden yazılmadığı için ayrı commit'le eklendi.
+- **Commit:** `F1.7: uç durum testleri (112 sayfa 14,4 sn)` + `F1.7: ILERLEME kaydı`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F1.6 Yükleme servisi
 - **Yapılan:** `app/services/ingestion.py`: `IngestionService.ingest(data, filename, progress)`: parmak izi → hazırsa `DocumentExistsError`; oku → temizle → parçala (buraya kadar hiçbir şey yazılmaz; 0 parça → `PdfNoTextError`); "processing" satırı → 32'lik paketlerle embed + Chroma, her pakette `progress(oran, "sayfa X / Y")` → PDF dosyası → "ready" + sayılar + `index_version`. 3.–4. adımda **her** hata (iptal dahil, `BaseException`) vektör + dosya + satırı geri alır. Ayrıca `list_documents`, `get`, `delete`, `get_chunks`, `get_pages` (ham sayfa metni, v1 gibi), `index_is_current`, `recover_incomplete` (başlangıçta yarım kalanları temizler), `build_ingestion_service(settings, embedder=None)`. `compute_index_version` = SHA-256(parçalayıcı adı + embedder adı + clean_mode)[:12]; kütüphanenin sürümü `meta`'da.
