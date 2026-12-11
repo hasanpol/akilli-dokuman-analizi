@@ -6,7 +6,8 @@ from langchain_ollama import ChatOllama
 from rag import (SISTEM_TALIMATI, baglam_hazirla, rag_mesajlari, parmak_izi_hesapla, kutuphaneyi_ac,
                  kutuphanede_var_mi, dokuman_ekle, kutuphane_listesi, dokuman_sil, dokuman_parcalari,
                  dokuman_sayfalari, kutuphanede_ara, kaynaklari_yaz,
-                 NUM_CTX, gecmisi_kisalt, arama_sorusu_birlestir)
+                 NUM_CTX, gecmisi_kisalt, arama_sorusu_birlestir,
+                 EMBEDDING_MODELI, PdfOkunamadi, ollama_durumu, hata_mesaji)
 # Kayıt sistemi (her soru-cevabı Veri/kayit.csv'ye yazar) Kod/kayit.py dosyasında.
 from kayit import kayit_yaz
 # Sohbetleri Veri/sohbetler klasörüne JSON olarak kaydetme (Faz 4) Kod/sohbetler.py dosyasında.
@@ -217,6 +218,13 @@ def kutuphaneyi_getir():
 
 kutuphane = kutuphaneyi_getir()
 
+# Ollama kontrolü (Faz 6): Ollama açık mı, gerekli modeller indirilmiş mi?
+# Sorun varsa sayfanın en üstünde ne yapılacağını söyleyen kırmızı bir kutu çıkar.
+MODELLER = ["ministral-3:3b", "ministral-3:8b"]
+ollama_sorunu = ollama_durumu(MODELLER + [EMBEDDING_MODELI])
+if ollama_sorunu:
+    st.error(ollama_sorunu, icon="🚫")
+
 # Mesaj kutusu: hem soru hem PDF alır, aynı anda birden fazla PDF eklenebilir (accept_file="multiple").
 # Kodda en üstte dursa da ekranda hep en altta görünür.
 gonderi = st.chat_input("Sorunu yaz ya da PDF ekle...", accept_file="multiple", file_type=["pdf"])
@@ -225,16 +233,30 @@ if gonderi:
     soru = gonderi.text
     # Gelen her PDF için: parmak izi kütüphanede varsa uyar, yoksa işleyip kütüphaneye ekle.
     for yuklenen_pdf in gonderi.files:
+        ad = yuklenen_pdf.name
         pdf_verisi = yuklenen_pdf.getvalue()
         if kutuphanede_var_mi(kutuphane, parmak_izi_hesapla(pdf_verisi)):
-            st.toast(f"{yuklenen_pdf.name}: Bu doküman zaten kütüphanede.", icon="⚠️")
+            st.toast(f"{ad}: Bu doküman zaten kütüphanede.", icon="⚠️")
             continue
-        with st.spinner(f"{yuklenen_pdf.name} işleniyor (parçalar vektöre çevriliyor)..."):
-            parca_sayisi = dokuman_ekle(kutuphane, pdf_verisi, yuklenen_pdf.name)
+        # İlerleme çubuğu (Faz 6): dokuman_ekle her parça paketinden sonra "ilerleme" fonksiyonunu
+        # çağırır, o da çubuğu doldurur ve kaçıncı sayfada olunduğunu yazar.
+        cubuk = st.progress(0.0, text=f"{ad} okunuyor...")
+        try:
+            parca_sayisi = dokuman_ekle(kutuphane, pdf_verisi, ad,
+                                        ilerleme=lambda oran, metin: cubuk.progress(oran, text=f"{ad} işleniyor: {metin}"))
+        except PdfOkunamadi as hata:   # bozuk ya da parolalı PDF: mesajı rag.py'de yazılı
+            st.error(f"{ad}: {hata}", icon="🚫")
+            continue                   # bu dosyayı atla, sıradaki PDF'e geç
+        except Exception as hata:      # Ollama kaynaklı hata (kapalı, model yok, çöktü)
+            st.error(f"{ad} eklenemedi. {hata_mesaji(hata, EMBEDDING_MODELI)}", icon="🚫")
+            continue
+        finally:
+            cubuk.empty()              # iş bitince (hata olsa da) çubuğu ekrandan kaldır
         if parca_sayisi == 0:
-            st.toast(f"{yuklenen_pdf.name}: Okunabilir metin bulunamadı (taranmış PDF olabilir).", icon="⚠️")
+            st.toast(f"{ad}: Okunabilir metin bulunamadı. Taranmış (resim) PDF olabilir; "
+                     "metni seçilebilen bir PDF yükle.", icon="⚠️")
         else:
-            st.toast(f"{yuklenen_pdf.name} kütüphaneye eklendi ({parca_sayisi} parça).", icon="✅")
+            st.toast(f"{ad} kütüphaneye eklendi ({parca_sayisi} parça).", icon="✅")
 
 dokumanlar = kutuphane_listesi(kutuphane)
 
@@ -248,7 +270,7 @@ with st.sidebar:
     with st.container(horizontal_alignment="center"):
         st.image("Gorseller/cu_logo.webp", width=200)
     st.header("Ayarlar")
-    secilen_model = st.selectbox("Model", ["ministral-3:3b", "ministral-3:8b"])
+    secilen_model = st.selectbox("Model", MODELLER)
     secilen_sicaklik = st.slider("Yaratıcılık (temperature)", 0.0, 1.0, 0.0, 0.1, help="0: hep aynı, tutarlı cevap. 1: daha çeşitli ama uydurma riski yüksek.")
 
     # Sohbetler (Faz 4): yeni sohbet, indirme, kayıtlı sohbetleri açma ve silme.
@@ -393,32 +415,39 @@ with sekme_sohbet:
         arama_sorusu = ""
         birlesik_metin = ""
         kullanilan_parcalar = []
-        if dokuman_secili:
-            # Devam sorusu ("Peki bunun cezası ne?"): önceki 2 soru yeni sorunun önüne eklenip aranır.
-            # Böylece "bunun"un neyi kastettiği önceki sorudan gelir. Soruda "bu", "peki" gibi
-            # bir bağlantı kelimesi yoksa (yeni konu ya da ilk soru) soru aynen aranır.
-            # (Model ile yeniden yazma da denendi; 10 soruluk testte birleştirme daha iyi çıktı.)
-            arama_sorusu = arama_sorusu_birlestir(gecmis, soru)
-            bulunanlar = kutuphanede_ara(kutuphane, arama_sorusu, secili_izler)
-            birlesik_metin = arama_sorusu if arama_sorusu != soru else ""  # sadece değiştiyse gösterilir
-            kullanilan_parcalar = [{"dosya": b.metadata["dosya"], "sayfa": b.metadata["sayfa"],
-                                    "metin": b.page_content} for b in bulunanlar]
-            baglam, _ = baglam_hazirla(bulunanlar)  # sayfa listesi burada kullanılmıyor, "_" ile atlanıyor
-            kaynak_metni = kaynaklari_yaz(bulunanlar)
-            kaynaklar = "Kaynak: " + kaynak_metni
-            # Modele birleşik metin değil asıl soru gider; "bunun"u son 3 soru-cevaptan anlar.
-            tum_mesajlar = rag_mesajlari(soru, baglam, gecmis)
+        # Faz 6: arama ve cevap üretimi Ollama'ya bağlı. Ollama kapalıysa ya da model yoksa
+        # kırmızı Python hatası yerine anlaşılır bir mesaj gösterilir, cevapsız soru geçmişten çıkarılır.
+        try:
+            if dokuman_secili:
+                # Devam sorusu ("Peki bunun cezası ne?"): önceki 2 soru yeni sorunun önüne eklenip aranır.
+                # Böylece "bunun"un neyi kastettiği önceki sorudan gelir. Soruda "bu", "peki" gibi
+                # bir bağlantı kelimesi yoksa (yeni konu ya da ilk soru) soru aynen aranır.
+                # (Model ile yeniden yazma da denendi; 10 soruluk testte birleştirme daha iyi çıktı.)
+                arama_sorusu = arama_sorusu_birlestir(gecmis, soru)
+                bulunanlar = kutuphanede_ara(kutuphane, arama_sorusu, secili_izler)
+                birlesik_metin = arama_sorusu if arama_sorusu != soru else ""  # sadece değiştiyse gösterilir
+                kullanilan_parcalar = [{"dosya": b.metadata["dosya"], "sayfa": b.metadata["sayfa"],
+                                        "metin": b.page_content} for b in bulunanlar]
+                baglam, _ = baglam_hazirla(bulunanlar)  # sayfa listesi burada kullanılmıyor, "_" ile atlanıyor
+                kaynak_metni = kaynaklari_yaz(bulunanlar)
+                kaynaklar = "Kaynak: " + kaynak_metni
+                # Modele birleşik metin değil asıl soru gider; "bunun"u son 3 soru-cevaptan anlar.
+                tum_mesajlar = rag_mesajlari(soru, baglam, gecmis)
 
-        olcum = {"istem_token": "", "cevap_token": ""}
-        with st.chat_message("assistant"):
-            cevap = st.write_stream(akisi_olc(model.stream(tum_mesajlar), olcum))
-            sure = time.perf_counter() - baslangic
-            if "dokümanda yok" in cevap:
-                kaynaklar = ""
-            if kaynaklar:
-                st.caption(kaynaklar)
-            if kullanilan_parcalar:
-                parcalari_goster(kullanilan_parcalar, birlesik_metin)
+            olcum = {"istem_token": "", "cevap_token": ""}
+            with st.chat_message("assistant"):
+                cevap = st.write_stream(akisi_olc(model.stream(tum_mesajlar), olcum))
+                sure = time.perf_counter() - baslangic
+                if "dokümanda yok" in cevap:
+                    kaynaklar = ""
+                if kaynaklar:
+                    st.caption(kaynaklar)
+                if kullanilan_parcalar:
+                    parcalari_goster(kullanilan_parcalar, birlesik_metin)
+        except Exception as hata:
+            st.error(hata_mesaji(hata, secilen_model), icon="🚫")
+            st.session_state.mesajlar.pop()  # cevapsız kalan soruyu sohbet geçmişinden çıkar
+            st.stop()                        # bu turda kaydetme ve kayıt yazma adımlarına geçme
         st.session_state.mesajlar.append({"role": "assistant", "content": cevap, "kaynaklar": kaynaklar,
                                           "parcalar": kullanilan_parcalar, "arama_sorusu": birlesik_metin})
         # Her cevaptan sonra sohbet diske yazılır; uygulama kapansa da kaybolmaz.

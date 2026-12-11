@@ -1,9 +1,9 @@
-# Proje durumu (güncelleme: 10 Aralık 2026, Faz 5 sonrası)
+# Proje durumu (güncelleme: 11 Aralık 2026, Faz 6 sonrası)
 
 Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içerir. Her aşama sonunda güncellenir.
 
 ## Aktif plan: Mükemmelleştirme Planı
-10 Aralık'ta ürünü eksiksizleştirmek için 8 fazlık bir plan hazırlandı: `Notlar\Mukemmellestirme_Plani_2026-12-10.pdf` (Bağlam'da da var). Faz 0–5 bitti (10 Aralık). **Sıradaki iş: Faz 6 – Sağlamlık** (hata mesajları, ilerleme çubuğu).
+10 Aralık'ta ürünü eksiksizleştirmek için 8 fazlık bir plan hazırlandı: `Notlar\Mukemmellestirme_Plani_2026-12-10.pdf` (Bağlam'da da var). Faz 0–5 bitti (10 Aralık), Faz 6 bitti (11 Aralık). **Sıradaki iş: Faz 7 – Teslime hazırlık** (README, demo, kurulum testi).
 
 | Faz | Konu | Durum |
 |---|---|---|
@@ -13,8 +13,8 @@ Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içer
 | 3 | Doküman kütüphanesi: çoklu PDF, kalıcı Chroma | Bitti (10 Aralık) |
 | 4 | Sohbet hafızası: devam soruları, kalıcı sohbetler | Bitti (10 Aralık) |
 | 5 | Cevap kalitesi: 50+ soruluk test seti, Recall@k, deneyler | Bitti (10 Aralık) |
-| 6 | Sağlamlık: hata mesajları, ilerleme çubuğu | Sıradaki |
-| 7 | Teslime hazırlık: README, demo, kurulum testi | Başlamadı |
+| 6 | Sağlamlık: hata mesajları, ilerleme çubuğu | Bitti (11 Aralık) |
+| 7 | Teslime hazırlık: README, demo, kurulum testi | Sıradaki |
 
 **Numaralandırma:** Plandaki "Faz 0–7", aşağıdaki tamamlanmış "Arayüz Faz 1–6"dan farklıdır. "Faz N" dendiğinde plandaki faz kastedilir.
 
@@ -86,6 +86,16 @@ Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içer
 - **Regresyon (eski 18 soru, yeni istem):** retrieval 15/15; 3B doğruluk 29/36 → 33/36, 8B 34/36 → 36/36; 15. soru (önceden "arama hatası" sanılan) artık doğru. 3B 0,53 sn / 76,4 t/s, 8B 2,73 sn / 14,0 t/s. Cevaplar istem değiştiği için birebir aynı değil (bilinçli).
 - **Kalan hatalar (rapora):** yazıyla aralık/sayma ("ellibir ile yüz arası" → 80 kişi), olumsuzluk ("zorunlu değildir" → "evet"), 2. ve 43. sorularda arama kaçırması (hibrit arama/BM25 ve bge-m3 denenmedi; Recall@4 0,95 olduğu için ertelendi), tek puanlayıcı, markdown `**` (Streamlit kalın gösterdiği için sorun değil).
 - Kod açıklama notu: proje dosyalarında `faz5/Faz5_Kod_Aciklamasi.md`. Faz 5'i proje thread'indeki Claude yazdı; ölçümleri Remote Control oturumu çalıştırdı.
+
+## Faz 6 sonucu (11 Aralık)
+- **Uç durum dosyaları:** `Veri\uc_durumlar\` (Claude üretti): `bozuk.pdf` (PDF olmayan metin), `sifreli.pdf` (parola 1234), `taranmis.pdf` (deneme.pdf sayfaları resim), `uzun_112_sayfa.pdf` (İSG kanunu 4 kez, 672 parça).
+- **Önce (Hasan denedi):** bozuk → kırmızı `FileDataError` ve aynı gönderideki diğer PDF'ler işlenmedi; şifreli → kırmızı `ValueError` (sayfa okurken); taranmış → Faz 3 uyarısı, hata yok; 112 sayfa → kırmızı `ollama ResponseError 400` (Ollama açıkken embedding programı 672 parçalık tek istekte çöktü). Ollama kapatma denemesi Hasan'ın kararıyla atlandı.
+- **`rag.py`:** `PdfOkunamadi` hata türü; `pdf_oku` açılamayan dosyada ve `needs_pass`'te Türkçe mesajlı hata verir. `dokuman_ekle(..., ilerleme=None)` parçaları `PAKET_BOYUTU=32`'lik paketlerle ekler, her paketten sonra `ilerleme(oran, "sayfa X / Y")` çağırır; hata olursa yarım dokümanı `dokuman_sil` ile temizleyip hatayı iletir. Yeni: `ollama_durumu(gerekli_modeller)` (`ollama.list()` ile; sorun yoksa None, varsa mesaj + `ollama pull` komutları), `hata_mesaji(hata, model_adi)` (ConnectionError/httpx ConnectError → "Ollama çalışmıyor", ResponseError 404 → "`ollama pull x`", diğer → genel mesaj + ayrıntı).
+- **`arayuz.py`:** `MODELLER` listesi; açılışta `ollama_durumu` sorun bulursa üstte `st.error`. PDF yüklemede `st.spinner` yerine `st.progress` + `try/except PdfOkunamadi / Exception` + `continue` (kötü dosya atlanır) + `finally: cubuk.empty()`. Soru bölümü (arama + akış) `try` içinde; hata olursa `st.error`, cevapsız soru `pop()`, `st.stop()`.
+- **Test (RC):** bozuk/şifreli doğru mesaj, taranmış 0 parça, 112 sayfa hatasız **672 parça 19,9 sn**, çubuk 21 güncelleme; dört dosya art arda birbirini engellemedi; sahte model `yok-model:1b` → `ollama pull` mesajı; AppTest "Embedding nedir?" doğru, hata yok; gerçek uygulama HTTP 200. Ollama kapalı durumu test edilmedi (adım atlandı; teslimden önce elle bir kez denenmeli).
+- **Regresyon:** retrieval 15/15, sayfalar 36/36 aynı, cevaplar 33/36 harfi harfine aynı (3B'de 5, 14, 15. sorular ifade farkı, istem değişmediği için GPU gürültüsü). 3B 0,55 sn / 77,6 t/s, 8B 2,73 sn / 13,9 t/s. Faz 5 sonrası sonuçlar `Veri\sonuclar_faz5_once.csv`.
+- **Not:** Kütüphane test başlarken yine boş bulundu (Faz 4'te de olmuştu, sebebi bilinmiyor); deneme.pdf ve isg_kanunu_6331.pdf yeniden eklendi. `Veri\yedek_faz6\` test yedeği (silinebilir).
+- **Commit:** "Faz 6: hata mesajları". Kod açıklama notu: proje dosyalarında `faz6/Faz6_Kod_Aciklamasi.md`. Faz 6'yı proje thread'indeki Claude yazdı, testleri Remote Control oturumu yaptı; Hasan tam yetki verdi.
 
 ## Şu anki durum
 Arayüz görevinin 5 fazı 2 Aralık'ta bitti. 7 Aralık'ta arayüzün **görünümü** Claude Code ile yenilendi (Çukurova Üniversitesi teması, sekmeler, PDF yüklemenin mesaj kutusuna taşınması). RAG mantığı değişmedi.

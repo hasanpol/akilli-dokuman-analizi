@@ -13,10 +13,14 @@
 #      veritabanı diskte (Veri/vektor_db) kalıcıdır.
 #   3) Sohbet hafızası (Faz 4): geçmiş penceresi, soruları birleştirme
 #      (arayüzde kullanılan) ve soruyu yeniden yazma (karşılaştırma için).
+#   4) Sağlamlık (Faz 6): Ollama ve model kontrolü, hataları anlaşılır
+#      Türkçe mesaja çevirme. PDF okumada bozuk/şifreli dosya kontrolü
+#      ve parçaları paket paket ekleme (ilerleme çubuğu için) de Faz 6'da.
 # ------------------------------------------------------------------
 import hashlib
 import os
 import re
+import ollama
 import pymupdf
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -33,6 +37,7 @@ K = 4                               # bir soru için kaç parça getirileceği
 KUTUPHANE_KLASORU = "Veri/vektor_db"   # Chroma'nın vektörleri diske yazdığı klasör
 DOKUMAN_KLASORU = "Veri/dokumanlar"    # yüklenen PDF'lerin kopyaları (PDF Metni sekmesi için)
 KOLEKSIYON_ADI = "kutuphane"           # Chroma içindeki tablonun adı
+PAKET_BOYUTU = 32                      # kütüphaneye tek seferde eklenen parça sayısı (Faz 6)
 
 # Sohbet hafızası ayarları (Faz 4)
 NUM_CTX = 4096        # bağlam penceresi: modelin tek seferde görebildiği en fazla token
@@ -44,9 +49,20 @@ Cevaplarını kısa ve net tut.
 Emin olmadığın bir şeyi uydurma, bilmiyorsan bilmediğini söyle."""
 
 
+class PdfOkunamadi(Exception):
+    """PDF açılamadığında (bozuk, PDF değil ya da parolalı) pdf_oku'nun verdiği hata (Faz 6).
+    Kendi hata türümüz olduğu için arayüz bunu diğer hatalardan ayırıp kullanıcıya mesajını gösterebilir."""
+
+
 def pdf_oku(pdf_verisi):
-    """PDF'in baytlarını alır, her sayfayı sayfa numarasıyla birlikte bir Document olarak döndürür."""
-    belge = pymupdf.open(stream=pdf_verisi, filetype="pdf")
+    """PDF'in baytlarını alır, her sayfayı sayfa numarasıyla birlikte bir Document olarak döndürür.
+    Faz 6: dosya açılamazsa ya da parolalıysa anlaşılır mesajlı PdfOkunamadi hatası verir."""
+    try:
+        belge = pymupdf.open(stream=pdf_verisi, filetype="pdf")
+    except Exception:
+        raise PdfOkunamadi("Bu PDF açılamadı. Dosya bozuk ya da gerçek bir PDF değil.")
+    if belge.needs_pass:
+        raise PdfOkunamadi("Bu PDF parolalı. Parolasız bir kopyasını kaydedip onu yükle.")
     sayfalar = []
     for sayfa_no, sayfa in enumerate(belge, start=1):
         sayfalar.append(Document(page_content=sayfa.get_text(), metadata={"sayfa": sayfa_no}))
@@ -134,9 +150,12 @@ def kutuphanede_var_mi(kutuphane, parmak_izi):
     return len(bulunan["ids"]) > 0
 
 
-def dokuman_ekle(kutuphane, pdf_verisi, dosya_adi):
+def dokuman_ekle(kutuphane, pdf_verisi, dosya_adi, ilerleme=None):
     """PDF'i okur, parçalar, etiketler ve kütüphaneye ekler. Eklenen parça sayısını döndürür
-    (0 ise PDF'te okunabilir metin yok demektir, ör. taranmış PDF)."""
+    (0 ise PDF'te okunabilir metin yok demektir, ör. taranmış PDF).
+    Faz 6: parçalar PAKET_BOYUTU'luk paketlerle eklenir. Her paketten sonra, verilmişse,
+    ilerleme(oran, metin) çağrılır (oran 0 ile 1 arası; arayüz bununla ilerleme çubuğunu günceller).
+    Ekleme yarıda hata verirse eklenmiş parçalar silinir, hata arayüze iletilir."""
     parmak_izi = parmak_izi_hesapla(pdf_verisi)
     sayfalar = pdf_oku(pdf_verisi)
     for s in sayfalar:
@@ -149,7 +168,17 @@ def dokuman_ekle(kutuphane, pdf_verisi, dosya_adi):
     for parca_no, p in enumerate(parcalar, start=1):
         p.metadata["parca_no"] = parca_no
     kimlikler = [f"{parmak_izi}_{p.metadata['parca_no']}" for p in parcalar]
-    kutuphane.add_documents(parcalar, ids=kimlikler)
+    try:
+        for bas in range(0, len(parcalar), PAKET_BOYUTU):
+            son = bas + PAKET_BOYUTU
+            kutuphane.add_documents(parcalar[bas:son], ids=kimlikler[bas:son])
+            if ilerleme:
+                eklenen = min(son, len(parcalar))
+                sayfa = parcalar[eklenen - 1].metadata["sayfa"]
+                ilerleme(eklenen / len(parcalar), f"sayfa {sayfa} / {len(sayfalar)}")
+    except Exception:
+        dokuman_sil(kutuphane, parmak_izi)  # yarım kalan doküman kütüphanede kalmasın
+        raise                               # hatayı olduğu gibi arayüze ilet
     os.makedirs(DOKUMAN_KLASORU, exist_ok=True)
     with open(f"{DOKUMAN_KLASORU}/{parmak_izi}.pdf", "wb") as dosya:
         dosya.write(pdf_verisi)
@@ -312,3 +341,43 @@ def arama_sorusu_birlestir(gecmis, soru, n=2):
         return soru
     onceki_sorular = [m["content"] for m in gecmis if m["role"] == "user"]
     return " ".join(onceki_sorular[-n:] + [soru])
+
+
+# ==================================================================
+# SAĞLAMLIK (Faz 6)
+# Ollama kapalıysa ya da model indirilmemişse kırmızı Python hatası
+# yerine ne yapılacağını söyleyen Türkçe bir mesaj üretir.
+# ==================================================================
+
+OLLAMA_KAPALI_MESAJI = ("Ollama çalışmıyor. Başlat menüsünden Ollama'yı aç, "
+                        "sağ altta simgesi görünene kadar bekle, sonra tekrar dene.")
+
+
+def ollama_durumu(gerekli_modeller):
+    """Ollama'ya bağlanıp gerekli modellerin indirilmiş olduğunu kontrol eder.
+    Her şey yolundaysa None, sorun varsa kullanıcıya gösterilecek mesajı döndürür."""
+    try:
+        yuklu = [m.model for m in ollama.list().models]
+    except Exception:
+        return OLLAMA_KAPALI_MESAJI
+    # Ollama etiketsiz modelleri "embeddinggemma:latest" diye listeler; iki yazımı da kabul et.
+    eksikler = [ad for ad in gerekli_modeller if ad not in yuklu and f"{ad}:latest" not in yuklu]
+    if not eksikler:
+        return None
+    komutlar = "\n".join(f"`ollama pull {ad}`  " for ad in eksikler)
+    return ("Şu model(ler) indirilmemiş: " + ", ".join(eksikler) +
+            ". Bir terminal açıp şu komutu yaz, indirme bitince sayfayı yenile:\n\n" + komutlar)
+
+
+def hata_mesaji(hata, model_adi=""):
+    """Ollama ya da model çağrısında çıkan bir hatayı kullanıcıya gösterilecek Türkçe mesaja çevirir."""
+    # Ollama hiç açık değil (bağlantı kurulamadı; httpx kütüphanesinin hatası ConnectError adını taşır)
+    if isinstance(hata, ConnectionError) or type(hata).__name__ == "ConnectError":
+        return OLLAMA_KAPALI_MESAJI
+    if isinstance(hata, ollama.ResponseError) and hata.status_code == 404:  # model indirilmemiş
+        bulunan = re.search(r"model '([^']+)' not found", str(hata))
+        ad = bulunan.group(1) if bulunan else model_adi
+        return (f"'{ad}' modeli indirilmemiş. Bir terminal açıp şu komutu yaz, "
+                f"indirme bitince tekrar dene:\n\n`ollama pull {ad}`")
+    return ("Ollama bir hata verdi. Ollama'yı sağ alttaki simgesinden kapatıp (Quit Ollama) "
+            f"Başlat menüsünden yeniden aç ve tekrar dene.\n\nAyrıntı: {hata}")
