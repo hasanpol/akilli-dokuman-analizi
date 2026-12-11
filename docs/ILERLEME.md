@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 0**: Zemin, araçlar, teknik keşif |
-| Sürmekte olan adım | yok |
-| Sıradaki adım | **F0.2** Repo hijyeni (`.gitattributes`, `.editorconfig`, `.gitignore`, renormalize) |
-| Son commit | `F0.1: plan belgeleri ve v1 etiketi` (etiket `v1-streamlit` → `6c35e89`) |
+| Sürmekte olan adım | 🔄 F0.3 Node.js LTS kurulumu |
+| Sıradaki adım | F0.4 Hedef klasör iskeleti |
+| Son commit | `F0.2: ilerleme kaydı` |
 | Engeller | Node.js kurulu değil → F0.3'te kurulacak |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -35,7 +35,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 
 ### Faz 0: Zemin, araçlar ve teknik keşif
 - [x] F0.1 v1'i dondur (commit, `v1-streamlit` etiketi, kopya dosyaları ve `Veri/yedek_faz6` temizliği). Silme kısmı kullanıcı onayı bekliyor (bkz. AÇIK SORULAR)
-- [ ] F0.2 Repo hijyeni (`.gitattributes`, `.editorconfig`, `.gitignore`, renormalize)
+- [x] F0.2 Repo hijyeni (`.gitattributes`, `.editorconfig`, `.gitignore`, renormalize)
 - [ ] F0.3 Node.js LTS kurulumu
 - [ ] F0.4 Hedef klasör iskeleti + klasör README'leri
 - [ ] F0.5 Python v2 ortamı (`pyproject.toml`, `backend\.venv`, `scripts/check.ps1`)
@@ -148,6 +148,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F0.2 Repo hijyeni
+- **Yapılan:** `.gitattributes` (her şey `text=auto eol=lf`; `.bat/.cmd/.ps1` CRLF; pdf, görsel, docx, gguf, font ikili), `.editorconfig` (UTF-8, LF, Python 4 boşluk, diğerleri 2), `.gitignore` v2 için genişletildi (backend/.venv, node_modules, frontend/dist, data/, .env, önbellekler). `git add --renormalize .` ayrı commit'te.
+- **Bulgular:** Sistem genelinde `core.autocrlf=true` (Git for Windows varsayılanı). `Kod/test_calistir.py` depoda CRLF'li ve Git tarafından **ikili** sanılıyordu, bu yüzden diff'leri hiç görünmüyordu. Renormalize yalnızca bu dosyayı değiştirdi. `Veri/devam_sonuclari_ilk.csv` hücre içi satır sonları yüzünden "mixed" görünüyor; içerik olduğu için dokunulmadı.
+- **Doğrulama:** `git diff --cached --ignore-cr-at-eol --stat` → 0 satır (fark yalnızca satır sonu). Sonrasında `git ls-files --eol`: 51 `i/lf`, 15 `i/-text` (ikililer), CRLF'li dosya kalmadı.
+- **Commit:** `F0.2: .gitattributes, .editorconfig ve .gitignore` + `F0.2: satır sonu normalizasyonu` + bu kayıt
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F0.1 v1'i dondur
 - **Yapılan:** `v1-streamlit` etiketi (annotated) `6c35e89`'a atıldı. Plan belgeleri (PLAN, ILERLEME, AGENTS, CLAUDE) ve `Veri/sonuclar_faz5_once.csv` (v1-Faz 5 öncesi sonuçlar) commit'lendi.
