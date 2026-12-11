@@ -58,9 +58,11 @@ strict = true
 packages = ["app"]
 
 [[tool.mypy.overrides]]
-# Tip bilgisi yayınlamayan üçüncü parti paketler
-module = ["pymupdf.*", "fitz.*", "chromadb.*"]
+# Tip bilgisi eksik ya da yarım olan üçüncü parti paketler: içlerine bakılmaz (Any sayılır).
+# Bunları kullanan kodun sınırında kendi tiplerimiz (Page, Chunk...) dönülür.
+module = ["pymupdf", "pymupdf.*", "fitz", "fitz.*"]
 ignore_missing_imports = true
+follow_imports = "skip"
 
 # ---------------- pytest ----------------
 [tool.pytest.ini_options]

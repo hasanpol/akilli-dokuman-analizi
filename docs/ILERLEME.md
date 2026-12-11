@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 1**: Backend çekirdeği ve doküman işleme |
-| Sürmekte olan adım | 🔄 F1.3 `rag/ingestion` |
-| Sıradaki adım | F1.4 `storage` |
-| Son commit | `F1.2: hata türleri ve günlük` |
+| Sürmekte olan adım | 🔄 F1.4 `storage` |
+| Sıradaki adım | F1.5 `rag/embedding` |
+| Son commit | `F1.3: PDF okuma, temizlik, parçalama (v1 ile 18/168 eşdeğer)` |
 | Engeller | yok (F0.1'deki iki silme kullanıcı eylemi bekliyor, engelleyici değil) |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -46,7 +46,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 ### Faz 1: Backend çekirdeği ve doküman işleme
 - [x] F1.1 `core/config.py` + `.env.example` (mutlak yollar, `ADA_DATA_DIR`)
 - [x] F1.2 `core/errors.py` + `core/logging.py`
-- [ ] F1.3 `rag/ingestion` (loader, cleaner, chunker v1, fingerprint)
+- [x] F1.3 `rag/ingestion` (loader, cleaner, chunker v1, fingerprint)
 - [ ] F1.4 `storage` (SQLite şeması, dosya deposu, Chroma adaptörü, telemetri kapalı)
 - [ ] F1.5 `rag/embedding`
 - [ ] F1.6 `services/ingestion.py` (tekilleştirme, ilerleme, geri alma, index_version)
@@ -147,6 +147,14 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F1.3 Doküman işleme birimleri
+- **Yapılan:** `app/rag/types.py` (`Page`, `Chunk`); `app/rag/ingestion/`: `loader.load_pdf` (bozuk → `PdfUnreadableError`, parolalı → `PdfEncryptedError`, metinsiz → boş sayfalar), `cleaner` (`none` = v1 birebir, varsayılan; `basic` = NFC + tire birleştirme + boşluk/boş satır sadeleştirme), `chunker` (`Chunker` protokolü + `RecursiveChunker`: sayfa sayfa, index 1'den, `name="recursive-500-50"`), `fingerprint` (SHA-256[:16]).
+- **v1 eşdeğerliği:** deneme.pdf → 4 sayfa / **18 parça**, isg_kanunu_6331.pdf → 28 sayfa / **168 parça** (v1 ile aynı). Parmak izi v1 formülüyle aynı.
+- **Karar:** PyMuPDF'in yarım tip bilgisi mypy strict'i bozuyordu → `pyproject.toml`'da `follow_imports="skip"` (kodda `type: ignore` yok; sınırda kendi tiplerimiz dönülüyor).
+- **Not (kullanıcıya):** VS Code'un Python yorumlayıcısı hâlâ kök `.venv` (v1). v2 dosyalarında "fastapi kurulu değil" ipuçları bundan. Çözüm: VS Code → `Ctrl+Shift+P` → "Python: Select Interpreter" → `backend\.venv`.
+- **Doğrulama:** 15 yeni test (v1 parça sayıları, uç durum PDF'leri, parçalayıcı, temizleyici). `check.ps1` çıkış 0, 35 passed, mypy 12 dosya temiz.
+- **Commit:** `F1.3: PDF okuma, temizlik, parçalama (v1 ile 18/168 eşdeğer)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F1.2 Hata türleri ve günlük
 - **Yapılan:** `app/core/errors.py`: `AppError` (code, http_status, user_message, detail, `to_dict()`), `PdfUnreadable/Encrypted/NoText`, `DocumentExists/NotFound`, `OllamaUnavailable`, `ModelMissing` (`ollama pull` komutlu), `ProviderError`. v1 mesajları birebir. `map_ollama_error()`: bağlantı → Ollama kapalı, 404 → model eksik (ad hata metninden), diğerleri → sağlayıcı hatası. `core` katmanı ollama/httpx içe aktarmıyor. `app/core/logging.py`: konsol + `data/logs/app.log` (2 MB × 5 dosya döner).
