@@ -204,7 +204,7 @@ def build_ingestion_service(
         files=FileStore(settings.documents_dir),
         vectors=VectorStore(settings.chroma_dir, settings.vector_distance),
         embedder=embedder if embedder is not None else build_embedder(settings),
-        chunker=RecursiveChunker(settings.chunk_size, settings.chunk_overlap),
+        chunker=RecursiveChunker(settings.chunk_size, settings.chunk_overlap, settings.chunker),
         clean_mode=settings.clean_mode,
         batch_size=settings.ingest_batch_size,
     )

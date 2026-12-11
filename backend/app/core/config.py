@@ -42,6 +42,10 @@ class Settings(BaseSettings):
         default="none",
         description="Metin temizliği: 'none' (v1 ile birebir) ya da 'basic'. F2'de ölçülür.",
     )
+    chunker: str = Field(
+        default="recursive",
+        description="Parçalama ön ayarı: recursive (v1), sentence, structure. F2.5'te ölçüldü.",
+    )
     ingest_batch_size: int = 32
 
     # ---- Embedding ----
@@ -60,6 +64,14 @@ class Settings(BaseSettings):
 
     # ---- Arama ve üretim ----
     top_k: int = 4
+    retriever: str = Field(
+        default="dense",
+        description="Arama yöntemi: dense (v1), bm25, hybrid (dense + BM25, RRF), mmr.",
+    )
+    hybrid_candidates: int = 20  # hibrit/MMR: her yöntemden alınan aday sayısı
+    rrf_k: int = 60  # RRF sabiti: 1 / (rrf_k + sıra)
+    bm25_stem: int = 0  # BM25: kelimeyi ilk N harfine kırp (Türkçe ekler için); 0 = kırpma
+    mmr_lambda: float = 0.7  # MMR: 1 = yalnız alaka, 0 = yalnız çeşitlilik
     num_ctx: int = 4096
     history_turns: int = 3
     default_model: str = "ministral-3b"

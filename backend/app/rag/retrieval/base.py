@@ -25,6 +25,20 @@ class VectorIndex(Protocol):
     ) -> Sequence[VectorMatch]: ...
 
 
+class ChunkSource(Protocol):
+    """Sözcük aramasının dizin kurmak için okuduğu parça kaynağı."""
+
+    def count(self, document_id: str | None = None) -> int: ...
+
+    def all_chunks(self) -> list[StoredChunk]: ...
+
+
+class EmbeddingSource(Protocol):
+    """MMR'nin aday parçaların vektörlerini okuduğu kaynak."""
+
+    def get_embeddings(self, chunk_ids: Sequence[str]) -> dict[str, list[float]]: ...
+
+
 class Retriever(Protocol):
     @property
     def name(self) -> str:

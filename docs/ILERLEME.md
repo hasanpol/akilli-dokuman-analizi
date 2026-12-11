@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 2**: Arama ve değerlendirme altyapısı (önce ölç) |
-| Sürmekte olan adım | 🔄 F2.5 deneyler |
-| Sıradaki adım | F2.6 v2 arama yapılandırması + `reindex` |
-| Son commit | `F2.4: v1 eşdeğerliği kanıtlandı (Recall@4 0,95; 63/63 soru aynı)` |
+| Sürmekte olan adım | 🔄 F2.6 v2 arama yapılandırması + `reindex` |
+| Sıradaki adım | F2.7 devam soruları |
+| Son commit | `F2.5: arama deneyleri (hibrit BM25+RRF kazandı, R@4 0,96)` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -58,7 +58,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F2.2 `rag/retrieval` (dense + filtre)
 - [x] F2.3 `eval/runners/retrieval.py` (Recall@k, MRR)
 - [x] F2.4 v1 eşdeğerliği kapısı (Recall@4 = 0,95 ± 0,02)
-- [ ] F2.5 Deneyler: önekler, parçalama, BM25+RRF, MMR, k/eşik, (pymupdf4llm)
+- [x] F2.5 Deneyler: önekler, parçalama, BM25+RRF, MMR, k/eşik, (pymupdf4llm)
 - [ ] F2.6 v2 arama yapılandırması + `index_version` + `reindex`
 - [ ] F2.7 `rag/query/followup.py` + devam seti ölçümü
 - [ ] F2.8 Testler, walkthrough, `v2-faz2`
@@ -147,6 +147,14 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F2.5 Arama deneyleri
+- **Yapılan (kod):** Parçalayıcı ön ayarları `recursive` (v1), `sentence`, `structure` (fıkra/bent); v1 adı ve `index_version` değişmedi. `rag/retrieval/`: `lexical.py` (BM25, ek paket yok; Türkçe küçük harf İ/I; isteğe bağlı kök kırpma), `hybrid.py` (RRF), `mmr.py`, `factory.py` (`build_retriever(settings, store, embedder)`: uygulama ve ölçüm aynı fabrikayı kullanır). `VectorStore.all_chunks()` ve `get_embeddings()`. Ayarlar: `chunker`, `retriever`, `hybrid_candidates`, `rrf_k`, `bm25_stem`, `mmr_lambda` (varsayılanlar v1 davranışı). Betiğe karşılık gelen seçenekler eklendi.
+- **Deneyler:** 24 koşu; tablo ve bulgular `eval/results/F2_deneyler.md`. Kısaca: (a) embeddinggemma görev önekleri R@1'i 0,72 → 0,67 düşürdü ✗; (b) cümle/yapı parçalama R@1'i 0,79'a kadar çıkarıp R@2/@4'ü düşürdü ✗ (backlog B10); temizlik `basic` ✗; (c) BM25 tek başına zayıf (R@4 0,82), **hibrit + 5 harf kök** taban ile eşit ya da üstünde; (d) MMR ✗; (e) güvenli skor eşiği yok ("yok" soruları 0,41–0,60; cevaplıların 26/57'si < 0,60), k=4 kalıyor (v1 üretim: k2 85, k4 91, k6 86); (f) pymupdf4llm denenmedi: test PDF'lerinde tablo yok, yeni bağımlılık (backlog B11).
+- **Kazanan:** `e3_hibrit_kok5_n10`: R@1 0,72 · R@2 0,91 · **R@4 0,96** · R@8 **1,00** · MRR **0,835** (taban 0,72 / 0,91 / 0,95 / 0,98 / 0,830). Duyarlılık: aday 8/12/15/20 → R@4 0,95–0,96, MRR 0,830–0,835 (kararlı plato). Kök 4 ya da 6 R@1'i düşürüyor. Devam @4 0,86 → 1,00 (43. soru çözüldü). Kalan: 2 ve 57.
+- **Karar:** PLAN §11 **K-18** (v2 arama yapılandırması). Backlog B10 (yapı parçalama, üretimde ölç), B11 (pymupdf4llm).
+- **Doğrulama:** 14 yeni birim testi (Türkçe küçük harf, kök kırpma, BM25 sıralaması ve kapsam, RRF ve eşitlik, hibrit, MMR tekrar bastırma, fabrika, parçalayıcı ön ayarları). v1 eşdeğerlik testi yeni kodla yine geçiyor. `check.ps1` çıkış 0, 107 passed.
+- **Commit:** `F2.5: arama deneyleri (hibrit BM25+RRF kazandı, R@4 0,96)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F2.4 v1 eşdeğerliği kapısı ✅
 - **Ölçüm:** `python -m eval.runners.retrieval --label v2_esdeger --compare eval/results/v1/olcumler/baseline.csv` → 186 parça; Recall@1/2/4/6/8 = **0,72 / 0,91 / 0,95 / 0,96 / 0,98** (v1 ile aynı), MRR **0,830** (yeni ölçüt; v2 başlangıç değeri). Kategori @4: basit 0,97, sayı 1,00, çoklu 0,86, devam 0,86.

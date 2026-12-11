@@ -22,10 +22,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from app.core.config import Settings
 from app.rag.query import build_search_query
-from app.rag.retrieval import DenseRetriever, Retriever
-from app.services.ingestion import IngestionService
+from app.rag.retrieval import build_retriever
 from eval.common import (
     RUNS_DIR,
     QaItem,
@@ -56,13 +54,13 @@ SETTING_OPTIONS = {
     "clean": "clean_mode",
     "query_prefix": "embed_query_prefix",
     "doc_prefix": "embed_document_prefix",
+    "chunker": "chunker",
+    "retriever": "retriever",
+    "candidates": "hybrid_candidates",
+    "rrf_k": "rrf_k",
+    "stem": "bm25_stem",
+    "mmr_lambda": "mmr_lambda",
 }
-
-
-def build_retriever(name: str, service: IngestionService, settings: Settings) -> Retriever:
-    if name == "dense":
-        return DenseRetriever(service.vectors, service.embedder, settings.vector_distance)
-    raise SystemExit(f"Bilinmeyen arama yöntemi: {name}")
 
 
 def format_ranks(ranks: Sequence[int | None]) -> str:
@@ -82,7 +80,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     with temporary_library(overrides) as (service, settings):
         k = args.k or settings.top_k
         chunk_count = service.vectors.count()
-        retriever = build_retriever(args.retriever, service, settings)
+        retriever = build_retriever(settings, service.vectors, service.embedder)
         rows = []
         measured: list[tuple[QaItem, list[int | None]]] = []
         for item in items:
@@ -139,7 +137,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "git": git_revision(),
         "index_version": index_version,
         "parcalayici": chunker_name,
-        "temizlik": overrides.get("clean_mode", Settings.model_fields["clean_mode"].default),
+        "temizlik": settings.clean_mode,
         "embedding": embedder_name,
         "arama": retriever.name,
         "k": k,
@@ -194,7 +192,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--clean", choices=["none", "basic"])
     parser.add_argument("--query-prefix", dest="query_prefix")
     parser.add_argument("--doc-prefix", dest="doc_prefix")
-    parser.add_argument("--retriever", default="dense")
+    parser.add_argument("--chunker", choices=["recursive", "sentence", "structure"])
+    parser.add_argument("--retriever", choices=["dense", "bm25", "hybrid", "mmr"])
+    parser.add_argument("--candidates", type=int, help="hibrit/MMR aday sayısı")
+    parser.add_argument("--rrf-k", type=int, dest="rrf_k")
+    parser.add_argument("--stem", type=int, help="BM25 kök uzunluğu (0 = kırpma)")
+    parser.add_argument("--mmr-lambda", type=float, dest="mmr_lambda")
     parser.add_argument("--k", type=int, help="kategori kırılımı için k (varsayılan top_k)")
     parser.add_argument("--compare", help="soru soru karşılaştırılacak v1 koşusu (CSV)")
     parser.add_argument("--no-save", action="store_true", help="sonuçları dosyaya yazma")

@@ -108,6 +108,27 @@ class VectorStore:
         ]
         return sorted(chunks, key=lambda c: c.chunk_index)
 
+    def all_chunks(self) -> list[StoredChunk]:
+        """Kütüphanedeki bütün parçalar (sözcük araması dizini için), doküman ve sıra düzeninde."""
+        result = self._collection.get(include=["documents", "metadatas"])
+        chunks = [
+            _to_stored(cid, text, meta)
+            for cid, text, meta in zip(
+                result["ids"], result["documents"] or [], result["metadatas"] or [], strict=True
+            )
+        ]
+        return sorted(chunks, key=lambda c: (c.document_id, c.chunk_index))
+
+    def get_embeddings(self, chunk_ids: Sequence[str]) -> dict[str, list[float]]:
+        """Parça kimliği → saklanan vektör (MMR'nin parçalar arası benzerlik hesabı için)."""
+        if not chunk_ids:
+            return {}
+        result = self._collection.get(ids=list(chunk_ids), include=["embeddings"])
+        embeddings: Any = result["embeddings"]
+        return {
+            cid: [float(x) for x in e] for cid, e in zip(result["ids"], embeddings, strict=True)
+        }
+
     def document_ids(self) -> list[str]:
         """Koleksiyonda parçası olan dokümanlar (sözcük araması dizini için)."""
         metadatas = self._collection.get(include=["metadatas"])["metadatas"] or []

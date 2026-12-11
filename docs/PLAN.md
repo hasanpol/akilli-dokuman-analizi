@@ -705,6 +705,8 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 | B7 | Masaüstü sarmalayıcı (Tauri/pywebview) | Tarayıcısız görünüm |
 | B8 | Çok kullanıcı / giriş | – |
 | B9 | **Hocanın dokümanları gelince:** yeni test seti + değerlendirme | Tetiklemeli iş; herhangi bir fazdan sonra araya alınabilir |
+| B10 | Yapı farkındalıklı parçalama (`structure`, 700/70): F2.5'te R@1 0,79, MRR 0,849 ama R@2 0,84 (taban 0,91). Üretim puanına etkisi Faz 3 ölçüm altyapısıyla ölçülebilir | `eval/results/F2_deneyler.md` |
+| B11 | pymupdf4llm (başlık/tablo korumalı okuma) | Test dokümanlarında tablo yok; B9 ile birlikte değerlendirilir |
 
 ---
 
@@ -729,3 +731,4 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 | K-15 | 2026-12-12 | Devam sorusunda kural tabanlı birleştirme varsayılan kalır | v1 ölçümü (8/10, sıfır ek süre) | v1-Faz 4 |
 | K-16 | 2026-12-12 | 3 model: ministral-3:3b, ministral-3:8b, BİLGE 9B Base | Kullanıcı isteği | Kullanıcı |
 | K-17 | 2026-12-12 | Yürütme komutu "Faz N'e başla"; bu komut o fazın plandaki kurulum adımlarını da onaylar | Kullanıcı isteği: tek görev faz başlatmak | Kullanıcı |
+| K-18 | 2026-12-12 | v2 arama: hibrit (dense + BM25, 5 harf kök, RRF k=60, aday 10); parçalama v1 500/50, öneksiz, temizlik yok, k=4, skor eşiği yok | F2.5: R@4 0,95→0,96, R@8 0,98→1,00, MRR 0,830→0,835, R@1/R@2 eşit; aday 8–20 aralığında kararlı. Önekler, MMR, temizlik, yapı parçalama kapıyı geçmedi (`eval/results/F2_deneyler.md`) | Ölçüm |
