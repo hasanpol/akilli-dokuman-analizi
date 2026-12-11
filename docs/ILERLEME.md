@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 1**: Backend çekirdeği ve doküman işleme |
-| Sürmekte olan adım | 🔄 F1.8 walkthrough + `v2-faz1` |
-| Sıradaki adım | Faz 2 (kullanıcı "Faz 2'ye başla" deyince) |
-| Son commit | `F1.7: uç durum testleri (112 sayfa 14,4 sn)` |
+| Aktif faz | **Faz 1 bitti**: kullanıcının "Faz 2'ye başla" demesi bekleniyor |
+| Sürmekte olan adım | yok |
+| Sıradaki adım | F2.1 veri setlerini `eval/`'e kopyala (kullanıcı "Faz 2'ye başla" deyince) |
+| Son commit | `F1.8: Faz 1 kapanışı` (etiket `v2-faz1`) |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -19,7 +19,7 @@
 | Faz | Ad | Durum | Başladı | Bitti | Etiket |
 |---|---|---|---|---|---|
 | 0 | Zemin, araçlar, teknik keşif | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz0` |
-| 1 | Backend çekirdeği ve doküman işleme | 🔄 | 2026-12-12 | | |
+| 1 | Backend çekirdeği ve doküman işleme | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz1` |
 | 2 | Arama ve değerlendirme altyapısı | ⬜ | | | |
 | 3 | LLM katmanı, 3 model, istem sistemi | ⬜ | | | |
 | 4 | API katmanı | ⬜ | | | |
@@ -51,7 +51,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F1.5 `rag/embedding`
 - [x] F1.6 `services/ingestion.py` (tekilleştirme, ilerleme, geri alma, index_version)
 - [x] F1.7 Uç durum testleri (bozuk, şifreli, taranmış, 112 sayfa)
-- [ ] F1.8 Walkthrough + `v2-faz1`
+- [x] F1.8 Walkthrough + `v2-faz1`
 
 ### Faz 2: Arama ve değerlendirme altyapısı
 - [ ] F2.1 Veri setlerini ve v1 sonuçlarını `eval/`'e kopyala
@@ -147,6 +147,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F1.8 Faz 1 kapanışı
+- **Yapılan:** `docs/walkthrough/faz1.md` (Hasan için: katmanlar, ayarlar, hatalar, ingestion, depolama, embedding, servis ve geri alma, testler, jüri soruları). ILERLEME faz özeti güncellendi, etiket `v2-faz1`.
+- **Faz kabul (PLAN §8 Faz 1):** parça sayıları v1 ile aynı (18 / 168 / 672) ✅; Q9: 112 sayfa 14,4 sn ≤ 25 ✅; testler gerçek `data/`'ya dokunmuyor (otomatik fikstür) ✅; `check.ps1` yeşil (71 passed + 3 `ollama` elle geçti) ✅. Ek: embedding vektörleri v1 ile birebir aynı.
+- **Faz 2'ye not:** chromadb'nin "legacy embedding function config" uyarısı zararsız, izlenecek. F2.6'da `index_is_current()` + `reindex` komutu bağlanacak. `recover_incomplete()` F4'te uygulama açılışına bağlanacak.
+- **Commit:** `F1.8: Faz 1 kapanışı`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F1.7 Uç durum testleri
 - **Yapılan:** `tests/integration/test_edge_cases.py`: bozuk → `PDF_UNREADABLE`, şifreli → `PDF_ENCRYPTED`, taranmış → `PDF_NO_TEXT` (hepsi 422, iz yok); aynı gönderide bozuk + deneme + şifreli → deneme yine yükleniyor (v1'de bozuk dosya diğerlerini durduruyordu); **Ollama kapalı** (gerçek istemci, kapalı port) → `OLLAMA_UNAVAILABLE`, iz yok. `@ollama`: gerçek embedding ile deneme yükle + kapsamlı arama; 112 sayfa süresi.
