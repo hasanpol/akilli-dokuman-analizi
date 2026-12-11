@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 2**: Arama ve değerlendirme altyapısı (önce ölç) |
-| Sürmekte olan adım | 🔄 F2.7 devam soruları |
-| Sıradaki adım | F2.8 testler, walkthrough, `v2-faz2` |
-| Son commit | `F2.6: v2 arama yapılandırması (hibrit) + reindex komutu` |
+| Sürmekte olan adım | 🔄 F2.8 testler, walkthrough, `v2-faz2` |
+| Sıradaki adım | Faz 3 (kullanıcı "Faz 3'e başla" deyince) |
+| Son commit | `F2.7: devam soruları ölçümü (v1 kural + hibrit 10/10)` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -60,7 +60,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F2.4 v1 eşdeğerliği kapısı (Recall@4 = 0,95 ± 0,02)
 - [x] F2.5 Deneyler: önekler, parçalama, BM25+RRF, MMR, k/eşik, (pymupdf4llm)
 - [x] F2.6 v2 arama yapılandırması + `index_version` + `reindex`
-- [ ] F2.7 `rag/query/followup.py` + devam seti ölçümü
+- [x] F2.7 `rag/query/followup.py` + devam seti ölçümü
 - [ ] F2.8 Testler, walkthrough, `v2-faz2`
 
 ### Faz 3: LLM katmanı, 3 model ve istem sistemi
@@ -136,7 +136,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 | Üretim BİLGE (114) | – | | | |
 | Yanlış "yok" 3B | 4–5 | | | |
 | "Yok" soruları | 6/6 | | | |
-| Devam soruları | 8/10 | | | |
+| Devam soruları | 8/10 | arama düzeyi 10/10 (cevap düzeyi F3) | | |
 | İlk token 3B (sn) | – | | | |
 | 112 sayfa işleme (sn) | 19,9 | 14,4 (F1.7'de ölçüldü) | | |
 
@@ -147,6 +147,14 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F2.7 Devam soruları
+- **Yapılan:** `app/rag/query/followup.py`: kural değer nesnesi `FollowupRule` (bağlantı kelimeleri, "kısa soru" eşiği, n). `V1_RULE` (birebir), `V2A_RULE` (+ ek bağlantı kelimeleri: ya, hani, onunla, bunlara…), `V2_RULE` (v2a + "≤ 3 kelimelik soru devamdır"). Türkçe küçük harf: v1'in `lower()`'ı "İkincisi"ni kaçırıyordu, düzeltildi (63'lük sette etkisi yok). Ayar `followup_rule` (varsayılan v1). Retrieval betiğine `--followup` eklendi.
+- **Veri:** `eval/datasets/devam_seti.csv` kopyasına `dokuman` + `kanit` sütunları eklendi (11 kanıt, PDF metninde birebir doğrulandı). Asıl `Veri/devam_test_seti.csv` değişmedi.
+- **Ölçüm** (`eval/runners/followup.py`, arama düzeyi, @4): v1+dense 9/10 · **v1+hibrit 10/10**, kontrol ihlali 0/2 · v2a+hibrit 10/10 (fark yok) · v2: 1/2 kontrol ihlali (7.1 "Embedding nedir?" konu değişimi birleşti, kanıt kayboldu). 63'lük sette v2a/v2 = v1. Ayrıntı: `eval/results/F2_deneyler.md` (F2.7 bölümü).
+- **Karar:** PLAN **K-19**: devam kuralı v1 kalır (K-15 doğrulandı), "kısa soru" kuralı reddedildi; v2a kodda aday. Devam sorularındaki kazanç hibrit aramadan geldi.
+- **Doğrulama:** 3 yeni birim testi (v2a kelimeleri, kısa soru kuralının konu değişimini birleştirmesi, İ harfi) + `@ollama` regresyon testi (10/10, 0/2). `check.ps1` çıkış 0, 117 passed; `-m ollama` 6 passed.
+- **Commit:** `F2.7: devam soruları ölçümü (v1 kural + hibrit 10/10)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F2.6 v2 arama yapılandırması + reindex
 - **Yapılan:** Varsayılanlar K-18'e göre: `retriever=hybrid`, `bm25_stem=5`, `hybrid_candidates=10`, `rrf_k=60` (v1 için `ADA_RETRIEVER=dense`). Arama yöntemi `index_version`'a girmiyor (indeks değişmez). `IngestionService.stale_documents()`, `index_is_current()` artık dokümanların kendi sürümünden hesaplanıyor (boş kütüphane güncel). `reindex()`: yalnız eskimiş dokümanları yükleme sırasıyla, saklanan PDF'ten yeniden işler; hata olursa o dokümanın vektörleri silinir ve sürümü boşaltılır, yeniden çalıştırınca kaldığı yerden devam eder; bitince `meta.index_version` yazılır. `app/cli.py`: `python -m app.cli status` (çıkış 0 güncel / 2 eski) ve `reindex` (çıkış 1 + Türkçe mesaj hata durumunda). Eval CSV'leri LF satır sonuyla yazılıyor (git uyarıları bitti).

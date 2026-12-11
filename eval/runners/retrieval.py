@@ -22,7 +22,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from app.rag.query import build_search_query
+from app.rag.query import RULES, build_search_query
 from app.rag.retrieval import build_retriever
 from eval.common import (
     RUNS_DIR,
@@ -60,6 +60,7 @@ SETTING_OPTIONS = {
     "rrf_k": "rrf_k",
     "stem": "bm25_stem",
     "mmr_lambda": "mmr_lambda",
+    "followup": "followup_rule",
 }
 
 
@@ -84,7 +85,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         rows = []
         measured: list[tuple[QaItem, list[int | None]]] = []
         for item in items:
-            search_query = build_search_query(item.previous_questions, item.question)
+            search_query = build_search_query(
+                item.previous_questions, item.question, RULES[settings.followup_rule]
+            )
             hits = retriever.retrieve(search_query, max_k)
             retrieved = [RetrievedText(h.chunk.filename, h.chunk.text) for h in hits]
             ranks: list[int | None] = []
@@ -140,6 +143,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "temizlik": settings.clean_mode,
         "embedding": embedder_name,
         "arama": retriever.name,
+        "devam_kurali": settings.followup_rule,
         "k": k,
         "parca_sayisi": chunk_count,
         "soru_sayisi": len(measured),
@@ -198,6 +202,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--rrf-k", type=int, dest="rrf_k")
     parser.add_argument("--stem", type=int, help="BM25 kök uzunluğu (0 = kırpma)")
     parser.add_argument("--mmr-lambda", type=float, dest="mmr_lambda")
+    parser.add_argument("--followup", choices=sorted(RULES), help="devam sorusu kuralı")
     parser.add_argument("--k", type=int, help="kategori kırılımı için k (varsayılan top_k)")
     parser.add_argument("--compare", help="soru soru karşılaştırılacak v1 koşusu (CSV)")
     parser.add_argument("--no-save", action="store_true", help="sonuçları dosyaya yazma")

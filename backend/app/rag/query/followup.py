@@ -5,11 +5,13 @@ bağlantı kelimesi ("bu", "peki"...) varsa kullanıcının son 2 sorusu yeni so
 eklenir ve arama bu birleşik metinle yapılır. Modele giden soru değişmez; birleşik metin
 yalnız aramada kullanılır. Konu değişince (bağlantı kelimesi yoksa) soru aynen aranır.
 
-F2.3: v1 ile birebir (eşdeğerlik ölçümü için). F2.7'de genişletilecek (PLAN §5.3).
+F2.7: kural bir değer nesnesi (`FollowupRule`) oldu; PLAN §5.3'teki genişletmeler
+(`V2_RULE`: ek bağlantı kelimeleri + "kısa soru" kuralı) aynı kodla ölçülür.
 """
 
 import re
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 # v1 BAGLANTI_KELIMELERI, birebir.
 V1_CONNECTIVES = frozenset(
@@ -20,18 +22,58 @@ V1_CONNECTIVES = frozenset(
     }
 )  # fmt: skip
 
+# PLAN §5.3 adayları: konuşma dilindeki bağlayıcılar ve "bu"/"o" çekimlerinin eksikleri.
+V2_EXTRA_CONNECTIVES = frozenset(
+    {
+        "ya", "hani", "bununla", "onunla", "bunlarla", "onlarla", "bunlara", "onlara",
+        "bunlarda", "onlarda", "bunlardan", "onlardan", "onların", "şunlar", "şuna", "şunda",
+        "burada", "orada", "buradaki", "oradaki", "böyle", "öyle", "yani",
+    }
+)  # fmt: skip
 
-def is_followup(question: str, connectives: frozenset[str] = V1_CONNECTIVES) -> bool:
-    """Soruda bağlantı kelimesi varsa devam sorusudur (v1 `devam_sorusu_mu`)."""
-    words = re.findall(r"\w+", question.lower())
-    return any(w in connectives for w in words)
 
+@dataclass(frozen=True)
+class FollowupRule:
+    """Bir soru ne zaman devam sorusu sayılır ve kaç önceki soruyla birleştirilir?
 
-def build_search_query(previous_questions: Sequence[str], question: str, n: int = 2) -> str:
-    """Arama metni: devam sorusuysa son n kullanıcı sorusu + soru, değilse soru (v1 birebir).
-
-    previous_questions: sohbetteki önceki KULLANICI soruları, eskiden yeniye.
+    connectives: bağlantı kelimeleri (biri soruda geçerse devam sorusu).
+    short_question_max_words: > 0 ise, en çok bu kadar kelimelik soru da (geçmiş varsa)
+        devam sorusu sayılır ("Neden?", "Kaç gün?"). 0 = kapalı (v1).
+    n: arama metnine eklenecek önceki kullanıcı sorusu sayısı.
     """
-    if not is_followup(question):
+
+    name: str
+    connectives: frozenset[str]
+    short_question_max_words: int = 0
+    n: int = 2
+
+
+V1_RULE = FollowupRule("v1", V1_CONNECTIVES)
+V2A_RULE = FollowupRule("v2a", V1_CONNECTIVES | V2_EXTRA_CONNECTIVES)  # yalnız ek kelimeler
+V2_RULE = FollowupRule("v2", V1_CONNECTIVES | V2_EXTRA_CONNECTIVES, short_question_max_words=3)
+RULES = {rule.name: rule for rule in (V1_RULE, V2A_RULE, V2_RULE)}
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"\w+", text.replace("I", "ı").replace("İ", "i").lower())
+
+
+def is_followup(question: str, rule: FollowupRule = V1_RULE) -> bool:
+    """Soru bir önceki konuya mı bağlanıyor? (v1 `devam_sorusu_mu` + kural genişletmeleri)"""
+    words = _words(question)
+    if any(w in rule.connectives for w in words):
+        return True
+    return 0 < len(words) <= rule.short_question_max_words
+
+
+def build_search_query(
+    previous_questions: Sequence[str], question: str, rule: FollowupRule = V1_RULE
+) -> str:
+    """Arama metni: devam sorusuysa son n kullanıcı sorusu + soru, değilse soru.
+
+    previous_questions: sohbetteki önceki KULLANICI soruları, eskiden yeniye. Boşsa
+    (sohbetin ilk sorusu) soru her zaman aynen aranır.
+    """
+    if not previous_questions or rule.n <= 0 or not is_followup(question, rule):
         return question
-    return " ".join([*list(previous_questions)[-n:], question]) if n > 0 else question
+    return " ".join([*list(previous_questions)[-rule.n :], question])

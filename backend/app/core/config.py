@@ -75,6 +75,10 @@ class Settings(BaseSettings):
     mmr_lambda: float = 0.7  # MMR: 1 = yalnız alaka, 0 = yalnız çeşitlilik
     num_ctx: int = 4096
     history_turns: int = 3
+    followup_rule: str = Field(
+        default="v1",
+        description="Devam sorusu birleştirme kuralı: v1 (ölçülmüş, 8/10) ya da v2 (F2.7 adayı).",
+    )
     default_model: str = "ministral-3b"
 
     # ---- BİLGE 9B (llama.cpp sunucusu; makineye özel yollar .env'de) ----

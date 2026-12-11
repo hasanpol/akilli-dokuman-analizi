@@ -6,7 +6,7 @@ v1'den **kopyalanan** değerlendirme verileri (F2.1). Asılları `Veri/` altınd
 |---|---|---|
 | `test_seti_63.csv` | `Veri/test_seti_v2.csv` | 63 soru, 2 doküman. Kategoriler: basit 30, sayı 13, çoklu 7, devam 7, yok 6. Arama ölçümü (Recall@k) "yok" dışındaki **57 soru** üzerinden yapılır |
 | `test_seti_18.csv` | `Veri/test_seti.csv` | deneme.pdf üzerinde 18 soru (v1'in ilk regresyon seti) |
-| `devam_seti.csv` | `Veri/devam_test_seti.csv` | 4 zincir, 10 devam sorusu (her zincirin `sira=0` satırı konuyu açar, puanlanmaz) |
+| `devam_seti.csv` | `Veri/devam_test_seti.csv` + F2.7 | 7 zincir: 10 devam sorusu + 2 kontrol (6.1 yok, 7.1 konu değişimi). Her zincirin `sira=0` satırı konuyu açar, puanlanmaz. **F2.7'de eklenen sütunlar:** `dokuman`, `kanit` (PDF metninde birebir doğrulandı) |
 | `documents/` | `Veri/*.pdf` | `deneme.pdf` (4 sayfa, 18 parça), `isg_kanunu_6331.pdf` (28 sayfa, 168 parça) |
 | `edge_cases/` | `Veri/uc_durumlar/` | `bozuk.pdf` (PDF değil), `sifreli.pdf` (parola 1234), `taranmis.pdf` (resim), `uzun_112_sayfa.pdf` (İSG × 4, 672 parça) |
 

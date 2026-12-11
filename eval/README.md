@@ -21,3 +21,9 @@ backend\.venv\Scripts\python -m eval.runners.retrieval --label <ad> [--descripti
 - Devam sorularında arama metni uygulamadaki `build_search_query` ile kurulur.
 - Çıktı: `results/runs/<ad>.csv` (soru soru: arama metni, kanıt sıraları, ilk k parça ve skorları) ve `results/experiments.csv`'ye bir satır (ayarlar, `index_version`, git commit'i, Recall@1/2/4/6/8, MRR, kategori kırılımı, bulunamayan sorular).
 - Tanımlar `metrics.py`'de (v1 `olcum.py` ile aynı). **Recall@k:** bütün kanıtları doğru dokümandan ilk k parçada gelen soruların oranı ("yok" kategorisi hariç, 57 soru). **MRR** (v2 eki): bir sorunun sırası, kanıtlarından en geç gelenin sırasıdır; 1/sıra'ların ortalaması alınır (8 parçada yoksa 0).
+
+## Devam sorusu ölçümü (F2.7)
+```
+backend\.venv\Scripts\python -m eval.runners.followup --label <ad> [--followup v1|v2a|v2] [--retriever dense|hybrid] [--no-save]
+```
+Zincirleri sohbet gibi oynatır; arama metnini uygulamanın `build_search_query`'siyle kurar. Kanıt ilk k parçada mı diye bakar; kontrol sorularının (yok, konu değişimi) birleştirilmediğini denetler. Özet `results/followup_experiments.csv`'ye yazılır.

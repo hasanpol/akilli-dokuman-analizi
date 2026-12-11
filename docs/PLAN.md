@@ -732,3 +732,4 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 | K-16 | 2026-12-12 | 3 model: ministral-3:3b, ministral-3:8b, BİLGE 9B Base | Kullanıcı isteği | Kullanıcı |
 | K-17 | 2026-12-12 | Yürütme komutu "Faz N'e başla"; bu komut o fazın plandaki kurulum adımlarını da onaylar | Kullanıcı isteği: tek görev faz başlatmak | Kullanıcı |
 | K-18 | 2026-12-12 | v2 arama: hibrit (dense + BM25, 5 harf kök, RRF k=60, aday 10); parçalama v1 500/50, öneksiz, temizlik yok, k=4, skor eşiği yok | F2.5: R@4 0,95→0,96, R@8 0,98→1,00, MRR 0,830→0,835, R@1/R@2 eşit; aday 8–20 aralığında kararlı. Önekler, MMR, temizlik, yapı parçalama kapıyı geçmedi (`eval/results/F2_deneyler.md`) | Ölçüm |
+| K-19 | 2026-12-12 | Devam sorusu kuralı v1 kalır; "kısa soru" kuralı reddedildi, ek bağlantı kelimeleri (v2a) aday olarak kodda | F2.7: v1 + hibrit arama 10/10, kontrol ihlali 0/2; kısa soru kuralı konu değişimini birleştirdi (1/2 ihlal); v2a fark yaratmadı | Ölçüm |

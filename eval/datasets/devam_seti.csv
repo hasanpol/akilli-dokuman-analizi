@@ -1,20 +1,20 @@
-zincir;sira;soru;beklenen_cevap
-1;0;İşveren risk değerlendirmesi yapmak zorunda mı?;(başlangıç sorusu, puanlanmaz)
-1;1;Peki bunu yapmayan işverenin cezası ne?;Üç bin TL idari para cezası, aykırılık devam ettiği her ay için dört bin beş yüz TL
-1;2;Hangi işyerlerinde bu durumda iş durdurulur?;Çok tehlikeli sınıftaki maden, metal ve yapı işleri, tehlikeli kimyasallarla çalışılan ve büyük endüstriyel kaza olabilecek işyerleri
-2;0;Çalışanların iş sağlığı ve güvenliği eğitimini kim sağlar?;(başlangıç sorusu, puanlanmaz)
-2;1;Bu eğitimin maliyeti çalışanlara yansıtılabilir mi?;Hayır, yansıtılamaz
-2;2;Peki eğitimde geçen süre çalışma süresinden sayılır mı?;Evet, çalışma süresinden sayılır
-3;0;Embedding nedir?;(başlangıç sorusu, puanlanmaz)
-3;1;Bu işi hangi model yapar?;Ayrı, küçük bir embedding modeli (LLM'den farklı bir model)
-3;2;Bunun sonucunda her parça kaç sayılık bir listeye dönüşür?;768
-4;0;Kuantizasyon nedir?;(başlangıç sorusu, puanlanmaz)
-4;1;Bu, modeli kaç kat küçültür?;3-4 kat
-4;2;Peki kaliteye etkisi ne olur?;Kalite biraz düşer
-5;0;Temperature nedir?;(başlangıç sorusu, puanlanmaz)
-5;1;Doküman analizinde bu değer nasıl tutulur?;Düşük tutulur (0'a yakın)
-5;2;Neden?;Çünkü yaratıcılık değil doğruluk istenir
-6;0;Embedding nedir?;(başlangıç sorusu, puanlanmaz)
-6;1;Türkiye'nin başkenti neresidir?;Bu bilgi dokümanda yok. (kontrol sorusu: devam sorusu değil)
-7;0;İşveren risk değerlendirmesi yapmak zorunda mı?;(başlangıç sorusu, puanlanmaz)
-7;1;Embedding nedir?;Metni anlamını temsil eden bir sayı listesine çevirmek (kontrol sorusu: konu değişimi)
+﻿zincir;sira;soru;beklenen_cevap;dokuman;kanit
+1;0;İşveren risk değerlendirmesi yapmak zorunda mı?;(başlangıç sorusu, puanlanmaz);;
+1;1;Peki bunu yapmayan işverenin cezası ne?;Üç bin TL idari para cezası, aykırılık devam ettiği her ay için dört bin beş yüz TL;isg_kanunu_6331.pdf;risk değerlendirmesi yapmayan veya yaptırmayan işverene üçbin Türk Lirası
+1;2;Hangi işyerlerinde bu durumda iş durdurulur?;Çok tehlikeli sınıftaki maden, metal ve yapı işleri, tehlikeli kimyasallarla çalışılan ve büyük endüstriyel kaza olabilecek işyerleri;isg_kanunu_6331.pdf;maden, metal ve yapı işleri ile tehlikeli kimyasallarla çalışılan işlerin yapıldığı
+2;0;Çalışanların iş sağlığı ve güvenliği eğitimini kim sağlar?;(başlangıç sorusu, puanlanmaz);;
+2;1;Bu eğitimin maliyeti çalışanlara yansıtılabilir mi?;Hayır, yansıtılamaz;isg_kanunu_6331.pdf;eğitimin maliyeti çalışanlara yansıtılamaz
+2;2;Peki eğitimde geçen süre çalışma süresinden sayılır mı?;Evet, çalışma süresinden sayılır;isg_kanunu_6331.pdf;Eğitimlerde geçen süre çalışma süresinden sayılır
+3;0;Embedding nedir?;(başlangıç sorusu, puanlanmaz);;
+3;1;Bu işi hangi model yapar?;Ayrı, küçük bir embedding modeli (LLM'den farklı bir model);deneme.pdf;Bu işi ayrı, küçük bir embedding modeli yapar
+3;2;Bunun sonucunda her parça kaç sayılık bir listeye dönüşür?;768;deneme.pdf;her parça 768 sayılık bir liste olur
+4;0;Kuantizasyon nedir?;(başlangıç sorusu, puanlanmaz);;
+4;1;Bu, modeli kaç kat küçültür?;3-4 kat;deneme.pdf;modeli 3-4 kat küçültür
+4;2;Peki kaliteye etkisi ne olur?;Kalite biraz düşer;deneme.pdf;kalite biraz düşer
+5;0;Temperature nedir?;(başlangıç sorusu, puanlanmaz);;
+5;1;Doküman analizinde bu değer nasıl tutulur?;Düşük tutulur (0'a yakın);deneme.pdf;Doküman analizinde düşük tutulur
+5;2;Neden?;Çünkü yaratıcılık değil doğruluk istenir;deneme.pdf;yaratıcılık değil, doğruluk
+6;0;Embedding nedir?;(başlangıç sorusu, puanlanmaz);;
+6;1;Türkiye'nin başkenti neresidir?;Bu bilgi dokümanda yok. (kontrol sorusu: devam sorusu değil);-;
+7;0;İşveren risk değerlendirmesi yapmak zorunda mı?;(başlangıç sorusu, puanlanmaz);;
+7;1;Embedding nedir?;Metni anlamını temsil eden bir sayı listesine çevirmek (kontrol sorusu: konu değişimi);deneme.pdf;Bir metni anlamını temsil eden bir sayı listesine çevirmek

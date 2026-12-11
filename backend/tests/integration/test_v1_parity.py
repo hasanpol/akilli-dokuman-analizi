@@ -30,3 +30,13 @@ def test_v2_arama_yapilandirmasi() -> None:
         "0,72", "0,91", "0,96", "0,96", "1,0",
     ]  # fmt: skip
     assert summary["bulunamayan@k"] == "2 57"
+
+
+@pytest.mark.ollama
+def test_devam_sorulari_arama_duzeyi() -> None:
+    """F2.7: v1 birleştirme kuralı + v2 hibrit arama → 10/10, kontrol soruları birleşmiyor."""
+    from eval.runners import followup
+
+    summary = followup.run(followup.parse_args(["--label", "devam-test", "--no-save"]))
+    assert summary["devam_bulundu@4"] == "10/10"
+    assert summary["kontrol_ihlali"] == "0/2"

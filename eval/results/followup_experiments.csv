@@ -1,0 +1,6 @@
+﻿tarih;etiket;git;devam_kurali;arama;k;devam_bulundu@4;kontrol_ihlali
+2026-12-12 02:55;devam_v1_dense;d89070d-degisik;v1;dense;4;9/10;0/2
+2026-12-12 02:55;devam_v1_hybrid;d89070d-degisik;v1;hybrid(dense+bm25-stem5,n=10,rrf=60);4;10/10;0/2
+2026-12-12 02:55;devam_v2_dense;d89070d-degisik;v2;dense;4;9/10;1/2
+2026-12-12 02:55;devam_v2_hybrid;d89070d-degisik;v2;hybrid(dense+bm25-stem5,n=10,rrf=60);4;10/10;1/2
+2026-12-12 02:55;devam_v2a_hybrid;d89070d-degisik;v2a;hybrid(dense+bm25-stem5,n=10,rrf=60);4;10/10;0/2

@@ -40,3 +40,27 @@ def test_v1_fonksiyonuyla_ayni_sonuc() -> None:
         "Yeni konu nedir?",
     ]
     assert [build_search_query(p, q) for p, q in cases] == expected
+
+
+def test_v2a_ek_baglanti_kelimeleri() -> None:
+    from app.rag.query import RULES
+
+    assert not is_followup("Ya işveren yapmazsa?")  # v1'de "ya" yok
+    assert is_followup("Ya işveren yapmazsa?", RULES["v2a"])
+    assert is_followup("Onlarla ne yapılır?", RULES["v2a"])
+
+
+def test_v2_kisa_soru_kurali_konu_degisimini_de_birlestirir() -> None:
+    """F2.7'de reddedilme sebebi: "Embedding nedir?" (2 kelime) konu değişimi de birleşiyor."""
+    from app.rag.query import V2_RULE
+
+    assert is_followup("Kaç gün?", V2_RULE)
+    assert is_followup("Embedding nedir?", V2_RULE)
+    assert build_search_query(["İşveren ne yapar?"], "Embedding nedir?", V2_RULE) == (
+        "İşveren ne yapar? Embedding nedir?"
+    )
+
+
+def test_buyuk_i_ile_yazilmis_baglanti_kelimesi() -> None:
+    # v1 str.lower() "İkincisi"ni "i̇kincisi" yapıp kaçırıyordu; Türkçe küçük harf düzeltir.
+    assert is_followup("İkincisi nedir?")

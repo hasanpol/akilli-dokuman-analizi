@@ -50,3 +50,23 @@ v2 arama: **hibrit (dense + BM25 kök 5, RRF k=60, aday 10)**, parçalama v1 (50
 - Ek kazanç: kelimesi kelimesine aramalar (madde numarası, sayı, özel ad) artık anlamsal aramaya takılmıyor.
 - İndeks değişmiyor: arama yöntemi `index_version`'a girmez, yeniden indeksleme gerekmez.
 - Kalan: 2. soru ("c) Ev hizmetleri." tek satırlık bent) ve 57. soru (deneme.pdf, kanıtlardan biri 7. sırada).
+
+---
+
+# F2.7 devam soruları (2026-12-12)
+
+**Set:** `devam_seti.csv`: 7 zincir. 10 devam sorusu kanıtlı; 2 kontrol sorusu: 6.1 "yok", 7.1 konu değişimi.
+F2.7'de kopyaya `dokuman` ve `kanit` sütunları eklendi. Kanıtlar PDF metninde birebir doğrulandı (11/11).
+v1 bu seti cevap düzeyinde elle puanlamıştı (birleştirme 8/10). Burada **arama düzeyi** ölçülüyor: kanıt ilk 4 parçada mı? Cevap düzeyi Faz 3'te ölçülecek.
+Betik: `python -m eval.runners.followup`. Özet `followup_experiments.csv`'de, soru soru sonuçlar `runs/devam_*.csv`'de.
+
+| Kural | Arama | Devam @4 | Kontrol ihlali | Not |
+|---|---|---|---|---|
+| v1 | dense | 9/10 | 0/2 | 2.1 ("Bu eğitimin maliyeti…") kaçıyor |
+| **v1** | **hibrit** | **10/10** | **0/2** | **seçilen** |
+| v2a (ek bağlantı kelimeleri) | hibrit | 10/10 | 0/2 | v1 ile aynı; bu sette fark ölçülemedi |
+| v2 (v2a + "kısa soru ≤ 3 kelime") | dense / hibrit | 9/10 / 10/10 | **1/2** | 7.1 "Embedding nedir?" konu değişimi birleşti, kanıt kayboldu |
+
+63'lük sette v2a ve v2 kuralları v1 ile birebir aynı sonucu verdi (R@4 0,96; `f1_devam_kurali_*`).
+
+**Karar (PLAN K-19):** Devam kuralı **v1** kalıyor (K-15 doğrulandı). "Kısa soru" kuralı reddedildi: kısa konu değişimi sorularını ("Embedding nedir?") da birleştiriyor. Ek bağlantı kelimeleri (v2a) zararsız ama bu setlerde fayda göstermedi; kodda ölçülebilir aday olarak duruyor (`ADA_FOLLOWUP_RULE=v2a`). Devam sorularındaki asıl kazanç hibrit aramadan geldi (9/10 → 10/10).
