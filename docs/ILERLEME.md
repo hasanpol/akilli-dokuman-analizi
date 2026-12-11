@@ -8,10 +8,10 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 1**: Backend çekirdeği ve doküman işleme |
-| Sürmekte olan adım | 🔄 F1.4 `storage` |
-| Sıradaki adım | F1.5 `rag/embedding` |
-| Son commit | `F1.3: PDF okuma, temizlik, parçalama (v1 ile 18/168 eşdeğer)` |
-| Engeller | yok (F0.1'deki iki silme kullanıcı eylemi bekliyor, engelleyici değil) |
+| Sürmekte olan adım | 🔄 F1.5 `rag/embedding` |
+| Sıradaki adım | F1.6 `services/ingestion.py` |
+| Son commit | `F1.4: depolama katmanı (SQLite, dosya deposu, Chroma)` |
+| Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
 ## FAZ ÖZETİ
@@ -47,7 +47,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F1.1 `core/config.py` + `.env.example` (mutlak yollar, `ADA_DATA_DIR`)
 - [x] F1.2 `core/errors.py` + `core/logging.py`
 - [x] F1.3 `rag/ingestion` (loader, cleaner, chunker v1, fingerprint)
-- [ ] F1.4 `storage` (SQLite şeması, dosya deposu, Chroma adaptörü, telemetri kapalı)
+- [x] F1.4 `storage` (SQLite şeması, dosya deposu, Chroma adaptörü, telemetri kapalı)
 - [ ] F1.5 `rag/embedding`
 - [ ] F1.6 `services/ingestion.py` (tekilleştirme, ilerleme, geri alma, index_version)
 - [ ] F1.7 Uç durum testleri (bozuk, şifreli, taranmış, 112 sayfa)
@@ -147,6 +147,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F1.4 Depolama katmanı
+- **Yapılan:** `app/storage/db.py` (SQLAlchemy 2 motoru; SQLite'ta `foreign_keys=ON` ve WAL; `init_db` şemayı kurar ve `meta.schema_version=1` yazar). `models.py`: `documents`, `ingestion_jobs`, `conversations` (kapsam JSON), `messages` (sohbet silinince mesajlar da silinir), `query_logs`, `meta`. `repositories/documents.py` (`DocumentInfo` değer nesnesi; her işlem kendi oturumunda), `repositories/meta.py`. `file_store.py`: PDF'ler `data/documents/<id>.pdf`; kimlik `[0-9a-f]{16}` dışındaysa reddedilir (yol geçişi engeli). `vector_store.py`: chromadb doğrudan, koleksiyon `library`, mesafe ayarla açıkça (`l2`), telemetri kapalı, embedding'i biz veriyoruz (`embedding_function=None`); parça kimliği v1 biçiminde `<id>_<no>`; kapsam süzgeci `$in`, boş kapsam → boş sonuç.
+- **Kontrol:** v1'in Chroma koleksiyonu da `l2` mesafesiyle kurulmuş (168 parça). v2 aynı mesafeyle başlıyor; değişiklik F2 değerlendirme kapısından geçerse yapılır.
+- **Not:** chromadb kendi içinden "legacy embedding function config" DeprecationWarning'i veriyor (bizim kodumuz değil, işlevi etkilemiyor).
+- **Doğrulama:** 13 yeni bütünleşme testi (şema + `schema_version`, doküman deposu CRUD/süzgeç, sohbet silinince mesajların silinmesi, dosya deposu ve yol geçişi reddi, vektör ekle/ara/süz/sil, kapatıp yeniden açınca kalıcılık). `check.ps1` çıkış 0, 48 passed.
+- **Commit:** `F1.4: depolama katmanı (SQLite, dosya deposu, Chroma)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F1.3 Doküman işleme birimleri
 - **Yapılan:** `app/rag/types.py` (`Page`, `Chunk`); `app/rag/ingestion/`: `loader.load_pdf` (bozuk → `PdfUnreadableError`, parolalı → `PdfEncryptedError`, metinsiz → boş sayfalar), `cleaner` (`none` = v1 birebir, varsayılan; `basic` = NFC + tire birleştirme + boşluk/boş satır sadeleştirme), `chunker` (`Chunker` protokolü + `RecursiveChunker`: sayfa sayfa, index 1'den, `name="recursive-500-50"`), `fingerprint` (SHA-256[:16]).
