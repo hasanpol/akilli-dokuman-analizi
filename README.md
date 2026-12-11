@@ -60,13 +60,13 @@ py -3.13 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-İkinci komut birkaç dakika sürer. `requirements.txt` kütüphaneleri, projede denenmiş **tam sürümleriyle** kurar (tekrarlanabilirlik). Streamlit 1.68.0'da kalmalıdır: görünüm (CSS) Streamlit'in iç adlarına bağlıdır, sürüm değişirse görünüm bozulabilir.
+İkinci komut birkaç dakika sürer. `requirements.txt` kütüphaneleri, projede denenmiş **tam sürümleriyle** kurar (tekrarlanabilirlik). Kurulum testinde 128 paket hatasız kuruldu, `.venv` ~850 MB tuttu; internet hızına göre 5–15 dakika sürer. `requirements.txt` UTF-8 kodlamalı olmalıdır: PowerShell'de `pip freeze > requirements.txt` dosyayı UTF-16 yazar, güncellemek gerekirse VS Code'da Claude Code'a yaptır. Streamlit 1.68.0'da kalmalıdır: görünüm (CSS) Streamlit'in iç adlarına bağlıdır, sürüm değişirse görünüm bozulabilir.
 
 **4. (İsteğe bağlı) Masaüstü kısayolu.** `Baslat.bat`'a sağ tık → Gönder → Masaüstü (kısayol oluştur). Kısayolun Özellikler'inden simgeyi `Gorseller\cu_logo.ico`, Çalıştır'ı "Simge durumuna küçültülmüş" yap.
 
 ## Çalıştırma
 
-- **Kolay yol:** `Baslat.bat`'a (ya da masaüstü kısayoluna) çift tıkla. Tarayıcıda `http://localhost:8501` açılır. Siyah pencere açık kaldığı sürece uygulama çalışır; kapatınca durur.
+- **Kolay yol:** `Baslat.bat`'a (ya da masaüstü kısayoluna) çift tıkla. Tarayıcıda `http://localhost:8501` kendiliğinden açılır. Siyah pencere açık kaldığı sürece uygulama çalışır; kapatınca durur. Yeni bir bilgisayarda ilk açılışta siyah pencere e-posta sorabilir: boş bırakıp Enter'a bas.
 - **Geliştirirken:** VS Code terminalinde (proje klasöründe):
 
 ```
@@ -92,7 +92,9 @@ Taranmış (resim) PDF'lerde metin olmadığı için 0 parça çıkar; OCR bu pr
 |---|---|
 | `.venv\Scripts\python.exe Kod\test_calistir.py` | 18 soruluk regresyon testi: iki modele sorar, cevap, kaynak sayfa, süre ve hızı `Veri\sonuclar.csv`'ye yazar |
 | `.venv\Scripts\python.exe Kod\olcum.py --etiket deneme` | 63 soruluk test setiyle (`Veri\test_seti_v2.csv`) Recall@k ölçümü ve deney kaydı (`Veri\deneyler.csv`) |
-| `.venv\Scripts\python.exe Kod\devam_testi.py` | Devam sorularının doğru parçayı bulup bulmadığı |
+| `.venv\Scripts\python.exe Kod\devam_testi.py` | 19 devam sorusunu kütüphanede (`Veri\vektor_db`) arar, sonucu `Veri\devam_sonuclari.csv`'ye yazar; doğru/yanlış puanlaması elle yapılır. Önce arayüzden `deneme.pdf` ve `isg_kanunu_6331.pdf` yüklenmiş olmalı |
+
+`test_calistir.py` kütüphaneyi kullanmaz (dokümanı her seferinde bellekte yeniden işler), bu yüzden temiz kurulumda doğrudan çalışır.
 
 ## Klasör yapısı
 
@@ -124,7 +126,7 @@ Bitirmeprojesi\
 | Belirti | Sebep | Çözüm |
 |---|---|---|
 | Üstte "Ollama çalışmıyor" | Ollama programı kapalı | Başlat menüsünden Ollama'yı aç, F5 |
-| "`ollama pull ...` komutunu çalıştır" | Model indirilmemiş | Mesajdaki komutu terminalde çalıştır |
+| "Şu model(ler) indirilmemiş: …" | Model indirilmemiş | Mesajdaki `ollama pull …` komutunu terminalde çalıştır, bitince F5 |
 | Adres 8501 yerine 8502 | Arkada başka bir Streamlit açık | Tüm siyah pencereleri/terminalleri kapat (Ctrl+C), yeniden başlat |
 | `'.venv\Scripts\python.exe' is not recognized` | Sanal ortam kurulmamış ya da yanlış klasör | Kurulum 3. adımı proje klasöründe yap |
 | Logo/arka plan yok, kütüphane boş | Uygulama proje klasörü dışından başlatılmış | `Baslat.bat` ile ya da proje klasöründen başlat |

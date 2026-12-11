@@ -21,7 +21,9 @@ Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıy
 **Yap:** "Embedding nedir?" diye sor. Cevabın altındaki kaynağı (deneme.pdf – s. …) ve **Kullanılan parçalar** kutusunu aç.
 **Söyle:** "Soru da vektöre çevriliyor, en yakın 4 parça bulunuyor ve modele sadece bu parçalar veriliyor. Cevabın hangi sayfadan geldiği her zaman görünüyor, yani cevap kontrol edilebilir."
 
-İkinci doküman için (zaman varsa): "İşveren risk değerlendirmesi yapmak zorunda mı?" → kaynak isg_kanunu_6331.pdf.
+İkinci doküman için (zaman varsa): "İşveren risk değerlendirmesi yapmak zorunda mı?" → cevap kısa ("Evet, zorundadır."), kaynak isg_kanunu_6331.pdf – s. 3, 8, 20. Kaynak sayfayı **PDF Metni** sekmesinde açıp maddeyi göstermek etkili olur.
+
+Provada (11 Aralık, iki kez, boş kütüphaneyle) süreler: iki PDF'in yüklenmesi 4–9 sn, ilk soru 2–11 sn (ilk soruda model belleğe yüklenir), sonraki sorular 1–2 sn. İki provada cevaplar birebir aynı çıktı.
 
 ## 4. Devam sorusu (2:00–2:45)
 **Yap:** Hemen ardından "Bunun RAG'deki görevi ne?" diye sor.

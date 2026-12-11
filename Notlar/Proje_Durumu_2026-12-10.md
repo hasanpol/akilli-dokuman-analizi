@@ -1,9 +1,9 @@
-# Proje durumu (güncelleme: 11 Aralık 2026, Faz 6 sonrası)
+# Proje durumu (güncelleme: 11 Aralık 2026, Faz 7 sonrası)
 
 Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içerir. Her aşama sonunda güncellenir.
 
 ## Aktif plan: Mükemmelleştirme Planı
-10 Aralık'ta ürünü eksiksizleştirmek için 8 fazlık bir plan hazırlandı: `Notlar\Mukemmellestirme_Plani_2026-12-10.pdf` (Bağlam'da da var). Faz 0–5 bitti (10 Aralık), Faz 6 bitti (11 Aralık). **Sıradaki iş: Faz 7 – Teslime hazırlık** (README, demo, kurulum testi).
+10 Aralık'ta ürünü eksiksizleştirmek için 8 fazlık bir plan hazırlandı: `Notlar\Mukemmellestirme_Plani_2026-12-10.pdf` (Bağlam'da da var). Faz 0–5 bitti (10 Aralık), Faz 6 ve Faz 7 bitti (11 Aralık). **Plan tamamlandı.** Sıradaki iş: hocanın gerçek dokümanlarıyla deneme, rapor ve sunum (demo senaryosu `Notlar\Demo_Senaryosu.md`).
 
 | Faz | Konu | Durum |
 |---|---|---|
@@ -14,7 +14,7 @@ Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içer
 | 4 | Sohbet hafızası: devam soruları, kalıcı sohbetler | Bitti (10 Aralık) |
 | 5 | Cevap kalitesi: 50+ soruluk test seti, Recall@k, deneyler | Bitti (10 Aralık) |
 | 6 | Sağlamlık: hata mesajları, ilerleme çubuğu | Bitti (11 Aralık) |
-| 7 | Teslime hazırlık: README, demo, kurulum testi | Sıradaki |
+| 7 | Teslime hazırlık: README, demo, kurulum testi | Bitti (11 Aralık) |
 
 **Numaralandırma:** Plandaki "Faz 0–7", aşağıdaki tamamlanmış "Arayüz Faz 1–6"dan farklıdır. "Faz N" dendiğinde plandaki faz kastedilir.
 
@@ -96,6 +96,18 @@ Bu dosya, projedeki her konunun işe başlamadan önce bilmesi gerekenleri içer
 - **Regresyon:** retrieval 15/15, sayfalar 36/36 aynı, cevaplar 33/36 harfi harfine aynı (3B'de 5, 14, 15. sorular ifade farkı, istem değişmediği için GPU gürültüsü). 3B 0,55 sn / 77,6 t/s, 8B 2,73 sn / 13,9 t/s. Faz 5 sonrası sonuçlar `Veri\sonuclar_faz5_once.csv`.
 - **Not:** Kütüphane test başlarken yine boş bulundu (Faz 4'te de olmuştu, sebebi bilinmiyor); deneme.pdf ve isg_kanunu_6331.pdf yeniden eklendi. `Veri\yedek_faz6\` test yedeği (silinebilir).
 - **Commit:** "Faz 6: hata mesajları". Kod açıklama notu: proje dosyalarında `faz6/Faz6_Kod_Aciklamasi.md`. Faz 6'yı proje thread'indeki Claude yazdı, testleri Remote Control oturumu yaptı; Hasan tam yetki verdi.
+
+## Faz 7 sonucu (11 Aralık)
+- **`README.md` (yeni, kökte):** amaç, nasıl çalışır (6 adım), gereksinimler ve model tablosu, kurulum (Ollama + `ollama pull` ×3, `py -3.13 -m venv .venv`, `pip install -r requirements.txt`), çalıştırma, kullanım, test komutları, klasör yapısı, sık sorunlar tablosu. Kurulum testinde takılınan yerler eklendi (devam_testi önce PDF yüklenmesini ister, ilk açılışta Streamlit e-posta sorabilir, requirements UTF-8 olmalı).
+- **`requirements.txt`:** UTF-16'dan UTF-8'e çevrildi (planın uyardığı PowerShell `>` sorunu), içerik aynı, 128 paket. `pip install --dry-run` hatasız.
+- **`Baslat.bat`:** `cd /d C:\Bitirmeprojesi` yerine `cd /d "%~dp0"`; proje hangi klasördeyse orada çalışır (C:\ içinden çağırarak doğrulandı).
+- **`Notlar\Demo_Senaryosu.md` (yeni):** 5 dakikalık, 8 adımlı demo (açılış, iki PDF, basit soru, devam sorusu, "dokümanda yok", Arama Denemesi, deney sayıları, kapanış) + hazır cevaplar.
+- **Temiz kurulum testi (RC):** proje `.venv`, `.git`, kütüphane ve kayıtlar hariç `C:\kurulum_testi`'ye kopyalandı, README'ye göre kuruldu: venv 11 sn, pip 370 sn, hata yok (paketler pip önbelleğinden geldi; yeni bilgisayarda indirme süresi eklenir), `.venv` 848 MB. `Baslat.bat` HTTP 200. `C:\kurulum_testi` Claude Code tarafından silinemedi (korumalı yol uyarısı); elle silinebilir: `Remove-Item -Recurse -Force C:\kurulum_testi`.
+- **Demo provası ×2 (AppTest, boş kütüphane):** iki PDF 9,4 / 4,2 sn (18 + 168 parça); "Embedding nedir?" doğru (deneme.pdf – s. 2, 3); "Bunun RAG'deki görevi ne?" → arama "Embedding nedir? Bunun RAG'deki görevi ne?", doğru (s. 1, 2); "Türkiye'nin başkenti neresi?" → "Bu bilgi dokümanda yok."; "İşveren risk değerlendirmesi yapmak zorunda mı?" → "Evet, zorundadır." (isg – s. 3, 8, 20). İki provada cevaplar birebir aynı, hata 0. Yeniden açılışta kütüphane dolu.
+- **Ollama kapalı gerçek testi (Faz 6'dan kalan, Hasan'ın PC'si):** açılışta "Ollama çalışmıyor…" kırmızı kutusu; soru sorulunca aynı mesaj, cevapsız soru geçmişte kalmıyor; 112 sayfalık PDF yükleme → "uzun_112_sayfa.pdf eklenemedi. Ollama çalışmıyor…", kütüphanede yarım doküman kalmadı. Hata (exception) 0. Not: `ollama list` Ollama kapalıysa onu kendisi başlatıyor.
+- **Son regresyon:** retrieval 15/15, sayfalar 36/36 aynı, doğruluk/sadakat sütunları aynı, cevaplar 34/36 harfi harfine aynı (3B #10 ve #15 ifade farkı). 3B 0,54 sn / 76,8 t/s, 8B 2,78 sn / 13,8 t/s.
+- **Yapılmayanlar:** pywebview (isteğe bağlıydı, yeni kütüphane gerektirir). Planın "kodu anlatma provası" adımı Hasan'a ait (rag.py ve arayuz.py'yi kendi cümleleriyle anlatma ya da 10 soruluk quiz). Plan PDF'indeki Durum sütunu güncellenmedi (PDF).
+- **Commit:** 8bead56 "Faz 7: README, demo senaryosu, kurulum testi" + durum notu commit'i. Faz 7'yi proje thread'indeki Claude yazdı, testleri Remote Control oturumu yaptı; Hasan tam yetki verdi.
 
 ## Şu anki durum
 Arayüz görevinin 5 fazı 2 Aralık'ta bitti. 7 Aralık'ta arayüzün **görünümü** Claude Code ile yenilendi (Çukurova Üniversitesi teması, sekmeler, PDF yüklemenin mesaj kutusuna taşınması). RAG mantığı değişmedi.
