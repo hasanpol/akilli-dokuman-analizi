@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 0**: Zemin, araçlar, teknik keşif |
-| Sürmekte olan adım | 🔄 F0.8 Faz 0 kapanışı |
-| Sıradaki adım | Faz 1 (kullanıcı komutu bekleniyor) |
-| Son commit | `F0.7: liquid-glass spike'ı` |
+| Aktif faz | – (Faz 0 ✅ bitti; **"Faz 1'e başla"** komutu bekleniyor) |
+| Sürmekte olan adım | yok |
+| Sıradaki adım | **F1.1** `core/config.py` + `.env.example` (mutlak yollar, `ADA_DATA_DIR`) |
+| Son commit | `F0.8: Faz 0 kapanışı` (etiket `v2-faz0`) |
 | Engeller | yok (F0.1'deki iki silme kullanıcı eylemi bekliyor, engelleyici değil) |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -18,7 +18,7 @@
 
 | Faz | Ad | Durum | Başladı | Bitti | Etiket |
 |---|---|---|---|---|---|
-| 0 | Zemin, araçlar, teknik keşif | 🔄 | 2026-12-12 | | |
+| 0 | Zemin, araçlar, teknik keşif | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz0` |
 | 1 | Backend çekirdeği ve doküman işleme | ⬜ | | | |
 | 2 | Arama ve değerlendirme altyapısı | ⬜ | | | |
 | 3 | LLM katmanı, 3 model, istem sistemi | ⬜ | | | |
@@ -41,7 +41,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F0.5 Python v2 ortamı (`pyproject.toml`, `backend\.venv`, `scripts/check.ps1`)
 - [x] F0.6 Spike: BİLGE (VRAM, hız, bayraklar, embedding birlikte çalışıyor mu, stop) → `docs/spikes/bilge.md`
 - [x] F0.7 Spike: liquid-glass (bileşen prop'ları, WebGL maliyeti, sürümler) → `docs/spikes/liquid-glass.md`
-- [ ] F0.8 Kapanış (`check.ps1` yeşil, legacy açılıyor, `v2-faz0`)
+- [x] F0.8 Kapanış (`check.ps1` yeşil, legacy açılıyor, `v2-faz0`)
 
 ### Faz 1: Backend çekirdeği ve doküman işleme
 - [ ] F1.1 `core/config.py` + `.env.example` (mutlak yollar, `ADA_DATA_DIR`)
@@ -148,6 +148,16 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F0.8 Faz 0 kapanışı
+- **Yapılan:** Son kontroller, `docs/walkthrough/faz0.md` (Hasan için anlatım), `v2-faz0` etiketi.
+- **Doğrulama:**
+  - `scripts\check.ps1` → ruff check, ruff format, mypy, pytest **OK**, çıkış 0.
+  - Legacy uygulama: Streamlit sunucusu açmadan `AppTest.from_file("Kod/arayuz.py").run()` (kök `.venv`). Exception 0, hata kutusu 0; başlık "Akıllı Doküman Analizi", 4 sekme, model seçici `[ministral-3:3b, ministral-3:8b]`. **Bozulmadı.**
+- **Faz kabulü:** v1 etiketi ✓ · Node + backend ortamı ✓ · iki spike belgesi ölçülmüş sayılarla ✓ · legacy sağlam ✓.
+- **Gözlem:** v1 kütüphanesinde şu an yalnızca `isg_kanunu_6331.pdf` var (`deneme.pdf` yok, `Veri/dokumanlar`'da 1 PDF). Faz 0 öncesi durum; v1'in A4 sorununun bir örneği daha. v2'ye göçte (F4.4) eksik doküman `Veri/deneme.pdf`'ten yeniden eklenir.
+- **Açık kalan:** F0.1'deki iki silme işlemi kullanıcı eylemi bekliyor (engelleyici değil).
+- **Commit:** `F0.8: Faz 0 kapanışı` + etiket `v2-faz0`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F0.7 Spike: liquid-glass
 - **Yapılan:** Kayıt defteri JSON'ları, GitHub repo ve 16 bileşen sayfası okundu. Sonuçlar `docs/spikes/liquid-glass.md`'de (kurulum, sürüm sabitleri, bileşen → arayüz eşlemesi, tuzaklar).
