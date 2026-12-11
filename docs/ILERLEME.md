@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 0**: Zemin, araçlar, teknik keşif |
-| Sürmekte olan adım | 🔄 F0.6 Spike: BİLGE |
-| Sıradaki adım | F0.7 Spike: liquid-glass |
-| Son commit | `F0.5: backend Python ortamı ve check.ps1` |
+| Sürmekte olan adım | 🔄 F0.7 Spike: liquid-glass |
+| Sıradaki adım | F0.8 Faz 0 kapanışı |
+| Son commit | `F0.6: BİLGE spike'ı` |
 | Engeller | yok (F0.1'deki iki silme kullanıcı eylemi bekliyor, engelleyici değil) |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -39,7 +39,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F0.3 Node.js LTS kurulumu
 - [x] F0.4 Hedef klasör iskeleti + klasör README'leri
 - [x] F0.5 Python v2 ortamı (`pyproject.toml`, `backend\.venv`, `scripts/check.ps1`)
-- [ ] F0.6 Spike: BİLGE (VRAM, hız, bayraklar, embedding birlikte çalışıyor mu, stop) → `docs/spikes/bilge.md`
+- [x] F0.6 Spike: BİLGE (VRAM, hız, bayraklar, embedding birlikte çalışıyor mu, stop) → `docs/spikes/bilge.md`
 - [ ] F0.7 Spike: liquid-glass (bileşen prop'ları, WebGL maliyeti, sürümler) → `docs/spikes/liquid-glass.md`
 - [ ] F0.8 Kapanış (`check.ps1` yeşil, legacy açılıyor, `v2-faz0`)
 
@@ -148,6 +148,18 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F0.6 Spike: BİLGE
+- **Yapılan:** llama-server (build 13191) BİLGE ile başlatıldı (PID 15136, iş bitince kapatıldı, VRAM 237 MiB'e döndü). 63'lük setten 8 soru, iki istem şablonuyla ölçüldü. BİLGE yüklüyken embeddinggemma GPU ve CPU modunda ölçüldü. Lisans okundu. Ayrıntılar `docs/spikes/bilge.md`'de.
+- **Sayılar:** Hazır olma 5,9 sn. VRAM 5.576/6.141 MiB (BİLGE ~5,25 GB, f16 KV, `-c 4096 -np 1 -ngl 99 -fa on`). **~32,5 t/s** (önceki llama-cli ölçümü 20,1). ~800 token istem işleme ~400 ms. Embedding BİLGE yanında GPU'da: sorgu 28 ms, 32'lik paket 0,40 sn; CPU'da 41 ms / 3,85 sn. Embedding sonrası BİLGE hızı değişmedi.
+- **Kritik bulgular:**
+  - CUDA DLL'leri eski PATH'li süreçlerde bulunamıyor (`0xC0000135`) → F3.2'ye "CUDA bin'i PATH'e açıkça ekle" maddesi eklendi.
+  - **İstem biçimi:** PLAN'daki ilk `rag_base` taslağı (A) 8 sorunun 6'sında durmadı (256 token boyunca sahte `[5] …` kaynakları yazdı) ve 4 yanlış "yok" verdi. Düzeltilmiş şablon (B: 3 dengeli örnek, örnek başına 3 kaynak, stop `\n\n`, `\n[`) → 8/8 durdu, 0,7–2,4 sn, 3 doğru + 1 kısmen + 2 yanlış, "yok" 2/2. PLAN §5.2 güncellendi.
+  - "Yok" cümlesi her zaman birebir gelmiyor ("…cevaplanmamıştır") → F3.5'te kalıp tabanlı tespit.
+  - Lisans `bilge-community-1.0`: akademik ve yerel kullanım serbest; TÜBİTAK onayı ima edilmez; BibTeX atfı; arayüzde "Bilge ile geliştirilmiştir" notu (PLAN F6.4'e eklendi, R5 kapandı).
+- **Kararlar:** V4 → embedding varsayılan GPU, `EMBED_NUM_GPU=0` ile CPU seçeneği. KV q8 gerekmedi. Ölçümlerde sıcaklık 0 + sabit seed (0,1'de cevaplar değişti).
+- **Doğrulama:** Ölçüm tabloları `docs/spikes/bilge.md`'de; sunucu kapandı (`Get-Process 15136` → yok).
+- **Commit:** `F0.6: BİLGE spike'ı`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F0.5 Python v2 ortamı
 - **Yapılan:** `backend/pyproject.toml`: 11 doğrudan bağımlılık (fastapi, uvicorn, pydantic, pydantic-settings, python-multipart, sqlalchemy, chromadb, ollama, httpx, pymupdf, langchain-text-splitters) + `[dev]` (pytest, pytest-cov, ruff, mypy). Ruff, mypy (strict) ve pytest ayarları içinde. `backend\.venv` (Python 3.13) kuruldu, `pip install -e "backend[dev]"`. `backend/requirements.lock` (119 paket, UTF-8). `backend/app/__init__.py` + duman testi. `scripts/check.ps1`: backend kontrolleri, `frontend/package.json` varsa frontend kontrolleri, özet tablo, çıkış kodu.

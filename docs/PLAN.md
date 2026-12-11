@@ -386,7 +386,9 @@ Bu bilgi dokümanda yok.
 {soru}
 ### Cevap
 ```
-Durdurma dizgileri `["###", "\n\n\n"]`, `n_predict` 256, düşük sıcaklık (0–0,2), repeat 1,1. Few-shot örnekleri test setinden **alınmaz** (sızıntı olmasın). v1'deki "Ankara'nın nüfusu" karışması gibi örnekten içeriğe kayma ayrıca ölçülür.
+> **F0.6 güncellemesi:** Yukarıdaki ilk taslak (Şablon A) ölçümde başarısız oldu: 8 sorunun 6'sında durmadı ve kaynak uydurdu, 4 yanlış "yok" verdi. Geçerli taslak [`docs/spikes/bilge.md`](spikes/bilge.md) içindeki **Şablon B**: 3 örnek ("yok" önce), örnek başına 3 kaynak, cevap 1. kaynakta değil. Durdurma `["\n\n", "\n[", "###"]`, `n_predict` 160, ölçümde sıcaklık 0 + sabit seed. 8/8 durdu, 0,7–2,4 sn.
+
+Few-shot örnekleri test setinden **alınmaz** (sızıntı olmasın). v1'deki "Ankara'nın nüfusu" karışması gibi örnekten içeriğe kayma ayrıca ölçülür. Base model "yok" cümlesini her zaman birebir yazmıyor ("…cevaplanmamıştır"); "yok" tespiti kalıp tabanlıdır (F3.5).
 
 `general_chat@v1`: Doküman seçili değilken kullanılan kısa sistem talimatı (v1 `SISTEM_TALIMATI`). BİLGE için `Soru: … / Cevap:` biçimli completion sürümü vardır.
 
@@ -587,7 +589,7 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 | Adım | İş | Kabul |
 |---|---|---|
 | F3.1 | `llm/base.py` (LLMProvider: stream, iptal, kullanım ölçümü) + `OllamaProvider` (num_ctx 4096, keep_alive) | Sahte ve `@ollama` testleri |
-| F3.2 | `LlamaCppProvider` (`/completion` akışı, stop, n_predict, `/health`) + `llm/process.py` (llama-server'ı F0.6 bayraklarıyla başlat, bekle, durdur; çökmeyi algıla; günlük `data/logs/`) | `@bilge` testi: başlat → cevap → durdur |
+| F3.2 | `LlamaCppProvider` (`/completion` akışı, stop, n_predict, `/health`) + `llm/process.py` (llama-server'ı F0.6 bayraklarıyla başlat, bekle, durdur; **ortam PATH'ine CUDA `bin` klasörlerini açıkça ekle** (F0.6: aksi hâlde `0xC0000135`); çökmeyi algıla; günlük `data/logs/`) | `@bilge` testi: başlat → cevap → durdur |
 | F3.3 | `llm/manager.py`: kayıt defteri, uygunluk (Ollama listesi, GGUF ve exe var mı), VRAM politikası V1–V4, durumlar, boşta kapatma | 3B → BİLGE → 8B → 3B geçişi bellek hatası olmadan |
 | F3.4 | İstem sistemi: şablonlar (§5.2): `rag_chat@v1` (v1 birebir), `rag_chat@v2a/b/c`, `rag_base@v1`, `general_chat@v1`; bağlam kurucu (numaralı kaynaklar, token bütçesi) | Şablon anlık görüntü (snapshot) testleri |
 | F3.5 | `rag/generation/postprocess.py`: normalize "yok" tespiti, atıf ayrıştırma, cevap durumu | Birim testleri |
@@ -630,7 +632,7 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 | F6.1 | Sohbet listesi: tarih grupları, arama, yeniden adlandırma, .md indirme, onaylı silme | Bileşen testleri |
 | F6.2 | Mesaj görünümü: balonlar, markdown, atıf rozetleri (üzerine gelince alıntı, tıklayınca sayfa) | – |
 | F6.3 | Akış: SSE, yazıyor göstergesi, Durdur (AbortController), Yeniden üret, Kopyala, akıllı otomatik kaydırma + "↓ En sona git" | Durdur ≤ 300 ms |
-| F6.4 | Composer: cam giriş, Enter / Shift+Enter, PDF sürükle-bırak + ilerleme rozetleri, kapsam rozeti, model seçici (3 model + durum) | – |
+| F6.4 | Composer: cam giriş, Enter / Shift+Enter, PDF sürükle-bırak + ilerleme rozetleri, kapsam rozeti, model seçici (3 model + durum; BİLGE'nin yanında "Bilge ile geliştirilmiştir" + lisans bağlantısı) | – |
 | F6.5 | Durumlar: boş durum, "yok" cevabı stili, hata bantları (Ollama kapalı, BİLGE yükleniyor, backend kapalı) | Her durum elle tetiklenip görüldü |
 | F6.6 | "Kullanılan parçalar" paneli | – |
 | F6.7 | Testler; demo senaryosunun 1–5. adımları v2'de elle doğrulanır; ILERLEME, `v2-faz6` | – |
@@ -678,7 +680,7 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 | R2 | WebGL2 bağlam sınırı (Slider/Switch/Checkbox ayrı bağlam açar) | Yüksek | Orta | G2 kuralı, F5.2'de bağlam sayımı |
 | R3 | 6 GB VRAM: BİLGE (5,0 GB) + KV önbelleği + embedding sığmayabilir | Yüksek | Yüksek | F0.6 spike, KV q8, kısmi GPU katmanı, embedding CPU'da, tek model politikası |
 | R4 | BİLGE Base model: sohbet şablonu yok, durmayabilir ya da konudan sapabilir | Yüksek | Orta | Completion + few-shot + stop + n_predict; "deneysel" etiketi; dürüst raporlama |
-| R5 | BİLGE lisansı (`bilge-community-1.0`) | Düşük | Orta | F0.6'da okunur, raporda belirtilir |
+| R5 | BİLGE lisansı (`bilge-community-1.0`) | ~~Düşük~~ Kapandı | Orta | F0.6'da okundu: akademik ve yerel kullanım serbest; TÜBİTAK onayı ima edilmez; raporda BibTeX atfı; arayüzde "Bilge ile geliştirilmiştir" notu (bkz. `docs/spikes/bilge.md`) |
 | R6 | Repo dışı bağımlılık (`C:\AI\llama-bilge` özel derlemesi) | Orta | Orta | Yollar `.env`'de, sağlık kontrolü; BİLGE yoksa arayüz "kurulu değil" der, diğer 2 model çalışır |
 | R7 | Yeniden yazım teslim tarihinden uzun sürebilir | Orta | Yüksek | `v1-streamlit` her an gösterilebilir; değer önce backend ve ölçümde birikir; teslim tarihi öğrenilince fazlara tarih yazılır |
 | R8 | Hasan kodu savunamaz | Orta | Yüksek | Her faz sonunda Türkçe walkthrough, Türkçe docstring, sade kalıplar; F9'da anlatım provası |
