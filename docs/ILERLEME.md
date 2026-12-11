@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 0**: Zemin, araçlar, teknik keşif |
-| Sürmekte olan adım | 🔄 F0.7 Spike: liquid-glass |
-| Sıradaki adım | F0.8 Faz 0 kapanışı |
-| Son commit | `F0.6: BİLGE spike'ı` |
+| Sürmekte olan adım | 🔄 F0.8 Faz 0 kapanışı |
+| Sıradaki adım | Faz 1 (kullanıcı komutu bekleniyor) |
+| Son commit | `F0.7: liquid-glass spike'ı` |
 | Engeller | yok (F0.1'deki iki silme kullanıcı eylemi bekliyor, engelleyici değil) |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -40,7 +40,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F0.4 Hedef klasör iskeleti + klasör README'leri
 - [x] F0.5 Python v2 ortamı (`pyproject.toml`, `backend\.venv`, `scripts/check.ps1`)
 - [x] F0.6 Spike: BİLGE (VRAM, hız, bayraklar, embedding birlikte çalışıyor mu, stop) → `docs/spikes/bilge.md`
-- [ ] F0.7 Spike: liquid-glass (bileşen prop'ları, WebGL maliyeti, sürümler) → `docs/spikes/liquid-glass.md`
+- [x] F0.7 Spike: liquid-glass (bileşen prop'ları, WebGL maliyeti, sürümler) → `docs/spikes/liquid-glass.md`
 - [ ] F0.8 Kapanış (`check.ps1` yeşil, legacy açılıyor, `v2-faz0`)
 
 ### Faz 1: Backend çekirdeği ve doküman işleme
@@ -148,6 +148,14 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F0.7 Spike: liquid-glass
+- **Yapılan:** Kayıt defteri JSON'ları, GitHub repo ve 16 bileşen sayfası okundu. Sonuçlar `docs/spikes/liquid-glass.md`'de (kurulum, sürüm sabitleri, bileşen → arayüz eşlemesi, tuzaklar).
+- **Sabitler:** `shadcn@4.24.1`, `@ui-sdk/core@0.1.0-beta.13`, `@ui-sdk/react@0.1.0-beta.13` (tam), React ^19.2, Tailwind ^4.3. 39 dosya kopyalanıyor, MIT.
+- **Düzeltilen varsayım:** Cam yüzeyler tek **paylaşılan** WebGL bağlamı kullanıyor. Ayrı çizici yalnızca Slider/Switch/Checkbox'ta (muhtemelen kontrol başına bağlam). PLAN G2 düzeltildi, kesin sayı F5.2'de ölçülecek.
+- **Tasarım kararları:** Composer için kendi textarea'mız (GlassInput tek satır); atıf için kendi tooltip'imiz (GlassPopover tetikleyiciyi gizliyor); durum rozetleri düz CSS (GlassBadge kayan yazılı); sohbet aramada GlassInput (GlassSearch fazla karmaşık). Varsayılan İngilizce etiketler ve mavi renk sarmalayıcılarda Türkçe ve marka yeşiliyle değiştirilecek.
+- **Doğrulama:** Belgedeki her prop ve sürüm, okunan sayfa/JSON'a dayanıyor; doğrulanamayanlar belgede ayrı listelendi (F5.2'ye devredildi).
+- **Commit:** `F0.7: liquid-glass spike'ı`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F0.6 Spike: BİLGE
 - **Yapılan:** llama-server (build 13191) BİLGE ile başlatıldı (PID 15136, iş bitince kapatıldı, VRAM 237 MiB'e döndü). 63'lük setten 8 soru, iki istem şablonuyla ölçüldü. BİLGE yüklüyken embeddinggemma GPU ve CPU modunda ölçüldü. Lisans okundu. Ayrıntılar `docs/spikes/bilge.md`'de.

@@ -174,7 +174,7 @@ Sınırlılık (raporda yazılmalı): Test setleri ekip tarafından, dokümanlar
 | LLM istemcileri | `ollama` (resmî istemci), `httpx` (llama-server) | Soyutlamayı biz yazarız, sade ve anlatılabilir |
 | Frontend | Vite + React 19 + TypeScript (strict) | liquid-glass React 19 istiyor |
 | Stil | Tailwind CSS v4 | liquid-glass Tailwind v4 istiyor |
-| Cam bileşenler | liquid-glass (shadcn kayıt defteriyle kopyalanır, MIT) + `@ui-sdk/core`, `@ui-sdk/react` | Kullanıcının seçimi. npm paketi yok, kod repoya kopyalanır |
+| Cam bileşenler | liquid-glass (`npx shadcn@4.24.1 add …/r/liquid-glass.json`, MIT) + `@ui-sdk/core@0.1.0-beta.13`, `@ui-sdk/react@0.1.0-beta.13` (tam sürüm) | Kullanıcının seçimi. npm paketi yok, kod repoya kopyalanır. Ayrıntı: `docs/spikes/liquid-glass.md` |
 | Sunucu durumu | TanStack Query | Önbellek, yeniden deneme, yükleniyor/hata durumları |
 | Arayüz durumu | Zustand | Kenar menüsü, seçili model gibi küçük ve kalıcı durumlar |
 | Yönlendirme | React Router | Derin bağlantı (`/chat/:id`, `/documents/:id`) |
@@ -468,7 +468,7 @@ Uygulama: `useScrollDirection(scrollRef, { hideAfter: 24, showAfter: 4 })` hook'
 
 ### 6.6 liquid-glass kullanım kuralları
 - **G1** Cam yalnızca "krom" yüzeylerde kullanılır: Sidebar, Topbar, Composer, Dialog, Popover, Toast, Dropdown. Mesaj balonları, liste satırları ve doküman metni cam değildir, yarı saydam CSS zemin kullanır (performans ve okunabilirlik).
-- **G2** WebGL bağlam bütçesi: Slider, Switch ve Checkbox her biri ayrı bir WebGL2 bağlamı açar, tarayıcılar ise aynı anda açık bağlam sayısını sınırlar. Bu bileşenler **listelerde kullanılmaz**, yalnızca tekil ayarlarda kullanılır. Sayfa başına en fazla 4 ayrı bağlam (F5.2'de sayılarak doğrulanır).
+- **G2** WebGL bağlam bütçesi: Cam yüzeylerin hepsi tek paylaşılan bağlamla çizilir. Slider, Switch ve Checkbox ise ayrı bir çizici kullanır ve büyük ihtimalle kontrol başına bir bağlam açar (F0.7; kesin sayı F5.2'de ölçülecek). Tarayıcılar aynı anda açık bağlam sayısını sınırlar. Bu bileşenler **listelerde kullanılmaz**, yalnızca tekil ayarlarda kullanılır. Sayfa başına en fazla 4 ayrı bağlam (F5.2'de sayılarak doğrulanır).
 - **G3** `src/components/liquid-glass/` satıcı kodudur ve düzenlenmez (kütüphanenin kuralı: "props ve class ile özelleştir, motoru düzenleme"). Uygulama bu bileşenleri `components/ui/` sarmalayıcıları üzerinden kullanır; kütüphane değişirse tek yerden değiştirilir.
 - **G4** WebGL2 yoksa bileşenler düz CSS görünümüne düşer. Tasarım bu durumda da okunur olmalıdır (WebGL kapatılarak test edilir).
 - **G5** Cam üzerindeki metin kontrastı WCAG AA'yı (4,5:1) sağlar; gerekirse `material="tinted"` kullanılır.
