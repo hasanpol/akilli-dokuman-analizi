@@ -23,12 +23,12 @@ from app.core.config import Settings
 from app.core.errors import DocumentExistsError, DocumentNotFoundError, PdfNoTextError
 from app.rag.embedding import Embedder, build_embedder
 from app.rag.ingestion import Chunker, RecursiveChunker, clean_pages, fingerprint, load_pdf
-from app.rag.types import Chunk, Page
+from app.rag.types import Chunk, Page, StoredChunk
 from app.storage.db import create_db_engine, init_db, make_session_factory
 from app.storage.file_store import FileStore
 from app.storage.repositories.documents import DocumentInfo, DocumentRepository
 from app.storage.repositories.meta import MetaRepository
-from app.storage.vector_store import StoredChunk, VectorStore
+from app.storage.vector_store import VectorStore
 
 logger = logging.getLogger(__name__)
 

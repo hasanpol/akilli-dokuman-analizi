@@ -12,6 +12,7 @@ from app.core.errors import (
     PdfNoTextError,
 )
 from app.rag.ingestion import fingerprint
+from app.rag.retrieval import DenseRetriever
 from app.services.ingestion import IngestionService
 
 # conftest.py'deki make_service fikstürünün tipi.
@@ -129,3 +130,22 @@ def test_index_version_ayar_degisince_degisir(
     second = make_service(name="model-b")  # aynı data/, farklı embedding ayarı
     assert second.index_version != first.index_version
     assert not second.index_is_current()
+
+
+def test_yogun_arama_kapsamla(
+    make_service: ServiceFactory, deneme_pdf: bytes, isg_pdf: bytes
+) -> None:
+    service = make_service()
+    deneme = service.ingest(deneme_pdf, "deneme.pdf")
+    isg = service.ingest(isg_pdf, "isg.pdf")
+    retriever = DenseRetriever(service.vectors, service.embedder, "l2")
+    # Sahte embedder parça metninin özetini vektör yapar: metnin kendisiyle arayınca o parça
+    # en üstte ve benzerliği 1 çıkmalı.
+    target = service.get_chunks(isg.id)[10]
+    hits = retriever.retrieve(target.text, 4)
+    assert hits[0].chunk.chunk_id == target.chunk_id
+    assert hits[0].score == pytest.approx(1.0, abs=1e-6)
+    assert all(a.score >= b.score for a, b in zip(hits, hits[1:], strict=False))
+    scoped = retriever.retrieve(target.text, 4, [deneme.id])
+    assert {h.chunk.document_id for h in scoped} == {deneme.id}
+    assert sorted(service.vectors.document_ids()) == sorted([deneme.id, isg.id])

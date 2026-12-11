@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 2**: Arama ve değerlendirme altyapısı (önce ölç) |
-| Sürmekte olan adım | 🔄 F2.2 `rag/retrieval` |
-| Sıradaki adım | F2.3 `eval/runners/retrieval.py` |
-| Son commit | `F2.1: veri setleri ve v1 sonuçları eval/'e kopyalandı` |
+| Sürmekte olan adım | 🔄 F2.3 `eval/runners/retrieval.py` |
+| Sıradaki adım | F2.4 v1 eşdeğerliği kapısı |
+| Son commit | `F2.2: arama katmanı (Retriever arayüzü, yoğun arama)` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -55,7 +55,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 
 ### Faz 2: Arama ve değerlendirme altyapısı
 - [x] F2.1 Veri setlerini ve v1 sonuçlarını `eval/`'e kopyala
-- [ ] F2.2 `rag/retrieval` (dense + filtre)
+- [x] F2.2 `rag/retrieval` (dense + filtre)
 - [ ] F2.3 `eval/runners/retrieval.py` (Recall@k, MRR)
 - [ ] F2.4 v1 eşdeğerliği kapısı (Recall@4 = 0,95 ± 0,02)
 - [ ] F2.5 Deneyler: önekler, parçalama, BM25+RRF, MMR, k/eşik, (pymupdf4llm)
@@ -147,6 +147,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F2.2 Arama katmanı
+- **Yapılan:** `app/rag/retrieval/`: `Retriever` protokolü (`name`, `retrieve(query, k, document_ids)`; `None` = bütün kütüphane, boş liste = sonuç yok), `VectorIndex` protokolü (aramanın vektör deposundan beklediği tek metot), `DenseRetriever` (v1 `similarity_search` eşdeğeri). `StoredChunk` `storage/`'dan `rag/types.py`'ye taşındı, `ScoredChunk` eklendi: artık depolama `rag`'ın tiplerine bağlı, `rag` depolamaya bağlı değil. `VectorStore.document_ids()` eklendi (F2.5 sözcük araması için).
+- **Ölçüm → karar:** embeddinggemma vektörleri birim uzunlukta (|v| = 1,0000). Chroma'nın l2 (kare) mesafesi kesin olarak kosinüs benzerliğine çevriliyor: `cos = 1 − d/2`. Skor "büyük = iyi" ve arayüzde gösterilebilir.
+- **Doğrulama:** 8 birim testi (sıra, skor çevirisi l2/cosine/ip, kapsam iletimi, boş kapsam, geçersiz mesafe) + 1 bütünleşme testi (gerçek Chroma: parçanın kendi metniyle arayınca en üstte, skor 1,0; kapsam süzgeci). `check.ps1` çıkış 0, 80 passed.
+- **Commit:** `F2.2: arama katmanı (Retriever arayüzü, yoğun arama)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F2.1 Veri setleri ve v1 sonuçları
 - **Yapılan:** Kullanıcı "ne gerekiyorsa sen yap ve Faz 2'ye başla" dedi. `Veri/` → `eval/datasets/` **kopyalandı** (asıllar F9'a kadar yerinde): `test_seti_63.csv` (← `test_seti_v2.csv`), `test_seti_18.csv`, `devam_seti.csv`, `documents/` (deneme, isg), `edge_cases/` (4 PDF). v1 ölçüm çıktıları `eval/results/v1/`'e (`deneyler.csv`, `olcumler/*.csv`, `sonuclar*.csv`, `devam_sonuclari*.csv`). İki README (sütunlar, kategori sayıları, sınırlılık). `tests/conftest.py` artık `eval/datasets/`'i kullanıyor.

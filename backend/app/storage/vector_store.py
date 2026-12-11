@@ -16,23 +16,15 @@ from typing import Any
 import chromadb
 from chromadb.config import Settings as ChromaSettings
 
-from app.rag.types import Chunk
+from app.rag.types import Chunk, StoredChunk
 
 COLLECTION_NAME = "library"
 
 
 @dataclass(frozen=True)
-class StoredChunk:
-    chunk_id: str
-    document_id: str
-    filename: str
-    page: int
-    chunk_index: int
-    text: str
-
-
-@dataclass(frozen=True)
 class VectorHit:
+    """Chroma'nın ham sonucu: mesafe küçükse daha yakın (benzerliğe çeviri rag/retrieval'da)."""
+
     chunk: StoredChunk
     distance: float
 
@@ -115,6 +107,11 @@ class VectorStore:
             for cid, text, meta in zip(result["ids"], documents, metadatas, strict=True)
         ]
         return sorted(chunks, key=lambda c: c.chunk_index)
+
+    def document_ids(self) -> list[str]:
+        """Koleksiyonda parçası olan dokümanlar (sözcük araması dizini için)."""
+        metadatas = self._collection.get(include=["metadatas"])["metadatas"] or []
+        return sorted({str(m["document_id"]) for m in metadatas})
 
     def query(
         self, embedding: Sequence[float], k: int, document_ids: Sequence[str] | None = None
