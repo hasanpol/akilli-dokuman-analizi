@@ -1,0 +1,169 @@
+# İLERLEME: Akıllı Doküman Analizi v2
+
+> Bu dosya projenin hafızasıdır. **Her adımdan sonra** güncellenir (kurallar: [`AGENTS.md`](../AGENTS.md)). Ne yapılacağı: [`docs/PLAN.md`](PLAN.md).
+> Durum işaretleri: ⬜ bekliyor · 🔄 sürüyor · ✅ bitti · ⛔ engelli · ⏭ atlandı
+
+## ŞU AN
+
+| | |
+|---|---|
+| Aktif faz | **Faz 0**: Zemin, araçlar, teknik keşif |
+| Sürmekte olan adım | yok |
+| Sıradaki adım | **F0.2** Repo hijyeni (`.gitattributes`, `.editorconfig`, `.gitignore`, renormalize) |
+| Son commit | `F0.1: plan belgeleri ve v1 etiketi` (etiket `v1-streamlit` → `6c35e89`) |
+| Engeller | Node.js kurulu değil → F0.3'te kurulacak |
+| Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
+
+## FAZ ÖZETİ
+
+| Faz | Ad | Durum | Başladı | Bitti | Etiket |
+|---|---|---|---|---|---|
+| 0 | Zemin, araçlar, teknik keşif | 🔄 | 2026-12-12 | | |
+| 1 | Backend çekirdeği ve doküman işleme | ⬜ | | | |
+| 2 | Arama ve değerlendirme altyapısı | ⬜ | | | |
+| 3 | LLM katmanı, 3 model, istem sistemi | ⬜ | | | |
+| 4 | API katmanı | ⬜ | | | |
+| 5 | Frontend temeli, tasarım sistemi, kabuk | ⬜ | | | |
+| 6 | Sohbet deneyimi | ⬜ | | | |
+| 7 | Dokümanlar ve Laboratuvar | ⬜ | | | |
+| 8 | Kalite, performans, erişilebilirlik | ⬜ | | | |
+| 9 | Geçiş, temizlik, teslim | ⬜ | | | |
+
+## ADIMLAR
+
+Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
+
+### Faz 0: Zemin, araçlar ve teknik keşif
+- [x] F0.1 v1'i dondur (commit, `v1-streamlit` etiketi, kopya dosyaları ve `Veri/yedek_faz6` temizliği). Silme kısmı kullanıcı onayı bekliyor (bkz. AÇIK SORULAR)
+- [ ] F0.2 Repo hijyeni (`.gitattributes`, `.editorconfig`, `.gitignore`, renormalize)
+- [ ] F0.3 Node.js LTS kurulumu
+- [ ] F0.4 Hedef klasör iskeleti + klasör README'leri
+- [ ] F0.5 Python v2 ortamı (`pyproject.toml`, `backend\.venv`, `scripts/check.ps1`)
+- [ ] F0.6 Spike: BİLGE (VRAM, hız, bayraklar, embedding birlikte çalışıyor mu, stop) → `docs/spikes/bilge.md`
+- [ ] F0.7 Spike: liquid-glass (bileşen prop'ları, WebGL maliyeti, sürümler) → `docs/spikes/liquid-glass.md`
+- [ ] F0.8 Kapanış (`check.ps1` yeşil, legacy açılıyor, `v2-faz0`)
+
+### Faz 1: Backend çekirdeği ve doküman işleme
+- [ ] F1.1 `core/config.py` + `.env.example` (mutlak yollar, `ADA_DATA_DIR`)
+- [ ] F1.2 `core/errors.py` + `core/logging.py`
+- [ ] F1.3 `rag/ingestion` (loader, cleaner, chunker v1, fingerprint)
+- [ ] F1.4 `storage` (SQLite şeması, dosya deposu, Chroma adaptörü, telemetri kapalı)
+- [ ] F1.5 `rag/embedding`
+- [ ] F1.6 `services/ingestion.py` (tekilleştirme, ilerleme, geri alma, index_version)
+- [ ] F1.7 Uç durum testleri (bozuk, şifreli, taranmış, 112 sayfa)
+- [ ] F1.8 Walkthrough + `v2-faz1`
+
+### Faz 2: Arama ve değerlendirme altyapısı
+- [ ] F2.1 Veri setlerini ve v1 sonuçlarını `eval/`'e kopyala
+- [ ] F2.2 `rag/retrieval` (dense + filtre)
+- [ ] F2.3 `eval/runners/retrieval.py` (Recall@k, MRR)
+- [ ] F2.4 v1 eşdeğerliği kapısı (Recall@4 = 0,95 ± 0,02)
+- [ ] F2.5 Deneyler: önekler, parçalama, BM25+RRF, MMR, k/eşik, (pymupdf4llm)
+- [ ] F2.6 v2 arama yapılandırması + `index_version` + `reindex`
+- [ ] F2.7 `rag/query/followup.py` + devam seti ölçümü
+- [ ] F2.8 Testler, walkthrough, `v2-faz2`
+
+### Faz 3: LLM katmanı, 3 model ve istem sistemi
+- [ ] F3.1 `llm/base.py` + `OllamaProvider`
+- [ ] F3.2 `LlamaCppProvider` + `llm/process.py` (llama-server yaşam döngüsü)
+- [ ] F3.3 `llm/manager.py` (kayıt defteri, VRAM politikası, durumlar)
+- [ ] F3.4 İstem şablonları (`rag_chat@v1`, `@v2a/b/c`, `rag_base@v1`, `general_chat@v1`) + bağlam kurucu
+- [ ] F3.5 `postprocess` ("yok" tespiti, atıflar, durum)
+- [ ] F3.6 `services/chat.py` (uçtan uca akış + ölçüm kaydı)
+- [ ] F3.7 `eval/runners/generation.py` + 3 modelin ölçümü
+- [ ] F3.8 Testler, walkthrough, `v2-faz3`
+
+### Faz 4: API katmanı
+- [ ] F4.1 Uygulama fabrikası, hata işleyici, OpenAPI
+- [ ] F4.2 Rotalar + sohbet SSE
+- [ ] F4.3 Arka plan işleme kuyruğu
+- [ ] F4.4 `migrate-v1` (sohbetler + dokümanlar)
+- [ ] F4.5 Sorgu kaydı + CSV dışa aktarımı
+- [ ] F4.6 API testleri + `dev-backend.ps1`
+- [ ] F4.7 Walkthrough, `v2-faz4`
+
+### Faz 5: Frontend temeli, tasarım sistemi, kabuk
+- [ ] F5.1 Vite + React 19 + TS + Tailwind v4 iskeleti
+- [ ] F5.2 shadcn + liquid-glass kurulumu, vitrin, WebGL bağlam sayımı
+- [ ] F5.3 Tasarım belirteçleri, font, arka plan, `components/ui`
+- [ ] F5.4 AppShell + yönlendirme
+- [ ] F5.5 Topbar + `useScrollDirection` (T1–T8)
+- [ ] F5.6 Sidebar (S1–S8)
+- [ ] F5.7 API istemcisi (OpenAPI tipleri, SSE)
+- [ ] F5.8 Walkthrough, `v2-faz5`
+
+### Faz 6: Sohbet deneyimi
+- [ ] F6.1 Sohbet listesi (gruplar, arama, ad değiştirme, indirme, onaylı silme)
+- [ ] F6.2 Mesaj görünümü + atıf rozetleri
+- [ ] F6.3 Akış, Durdur, Yeniden üret, Kopyala, akıllı kaydırma
+- [ ] F6.4 Composer (sürükle-bırak, kapsam, model seçici)
+- [ ] F6.5 Boş, "yok" ve hata durumları
+- [ ] F6.6 "Kullanılan parçalar" paneli
+- [ ] F6.7 Testler + demo adım 1–5, `v2-faz6`
+
+### Faz 7: Dokümanlar ve Laboratuvar
+- [ ] F7.1 Dokümanlar sayfası (yükleme, ilerleme, onaylı silme)
+- [ ] F7.2 Doküman ayrıntısı (Önizleme, Metin, Parçalar)
+- [ ] F7.3 Laboratuvar (skorlar, istem önizlemesi, deney tablosu)
+- [ ] F7.4 Testler, walkthrough, `v2-faz7`
+
+### Faz 8: Kalite, performans, erişilebilirlik
+- [ ] F8.1 Test kapsamı (çekirdek ≥ %80)
+- [ ] F8.2 Hata tatbikatları
+- [ ] F8.3 Performans bütçesi
+- [ ] F8.4 Erişilebilirlik denetimi
+- [ ] F8.5 Tam regresyon + `docs/RESULTS.md`
+- [ ] F8.6 (İsteğe bağlı) Playwright
+- [ ] F8.7 `v2-faz8`
+
+### Faz 9: Geçiş, temizlik, teslim
+- [ ] F9.1 Üretim modu (FastAPI frontend'i sunar)
+- [ ] F9.2 `Baslat.bat` → `scripts/start.ps1`, yedekleme betiği
+- [ ] F9.3 Legacy emekliliği ve son klasör düzeni
+- [ ] F9.4 Belgeler (README, ARCHITECTURE, walkthrough, demo)
+- [ ] F9.5 Temiz kurulum testi + demo provası ×2
+- [ ] F9.6 `v2.0.0`
+
+## ÖLÇÜM TABLOSU (v1 → v2)
+
+Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
+
+| Ölçüt | v1 | F2 sonrası | F3 sonrası | F8 (son) |
+|---|---|---|---|---|
+| Recall@1 / @4 | 0,72 / 0,95 | | | |
+| Üretim 3B (114) | 91 | | | |
+| Üretim 8B (114) | 97 | | | |
+| Üretim BİLGE (114) | – | | | |
+| Yanlış "yok" 3B | 4–5 | | | |
+| "Yok" soruları | 6/6 | | | |
+| Devam soruları | 8/10 | | | |
+| İlk token 3B (sn) | – | | | |
+| 112 sayfa işleme (sn) | 19,9 | | | |
+
+## AÇIK SORULAR
+
+- **Kullanıcı eylemi bekliyor (F0.1):** Ajanın silme komutu izin sisteminde reddedildi. Takip dışı (untracked) iki öğe elle silinmeli ya da silme izni verilmeli: kökteki `Proje_Durumu_2026-12-10.md` (`Notlar/` altındakiyle birebir aynı) ve `Veri/yedek_faz6/` (v1-Faz 6 test yedeği; içindeki tek sohbet "Embedding nedir?" test sohbeti, kayıtlar canlı `kayit.csv`'den küçük). PowerShell: `Remove-Item Proje_Durumu_2026-12-10.md; Remove-Item -Recurse Veri\yedek_faz6`
+
+- Teslim ya da jüri tarihi ne zaman? Öğrenilince fazlara tarih yazılacak (PLAN R7).
+- Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
+
+## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F0.1 v1'i dondur
+- **Yapılan:** `v1-streamlit` etiketi (annotated) `6c35e89`'a atıldı. Plan belgeleri (PLAN, ILERLEME, AGENTS, CLAUDE) ve `Veri/sonuclar_faz5_once.csv` (v1-Faz 5 öncesi sonuçlar) commit'lendi.
+- **Silinmeden önce kontrol edildi:** `Veri/yedek_faz6/` içinde canlıda olmayan tek sohbet `20261211_111207.json` ("Embedding nedir?" test sohbeti); `kayit.csv` yedekleri 127 ve 165 satır, canlı `kayit.csv` 335 satır. Canlı kütüphane yerinde (`vektor_db` 5,7 MB, `dokumanlar` 1 PDF, `sohbetler` 2 JSON).
+- **Sapma:** Silme komutu izin sisteminde reddedildi, kullanıcıya bırakıldı (AÇIK SORULAR).
+- **Doğrulama:** `git tag -n1` → `v1-streamlit` görünüyor.
+- **Commit:** `F0.1: plan belgeleri ve v1 etiketi`
+
+### 2026-12-12 · Claude Code (Opus 5.5) · Planlama (P)
+- **Yapılan:** v1 kodu tamamen incelendi (`rag.py`, `arayuz.py`, `kayit.py`, `sohbetler.py`, `olcum.py`, durum notu). BİLGE GGUF başlığı okundu. liquid-glass belgeleri incelendi. `docs/PLAN.md`, `docs/ILERLEME.md`, `AGENTS.md` ve `CLAUDE.md` oluşturuldu.
+- **Bulgular:**
+  - BİLGE GGUF: mimari `qwen3`, 9,0B, bağlam 40.960, tokenizer ön işleyicisi `bilge` (standart llama.cpp/Ollama tanımaz, özel derleme şart), **`chat_template` yok → Base model**. Önerilen örnekleme temp 0,6 / top_p 0,9 / repeat 1,1. Lisans `bilge-community-1.0`. imatrix Türkçe veriyle.
+  - Sunucu: `C:\AI\llama-bilge\build\bin\Release\llama-server.exe` (ve `llama-cli.exe`) mevcut.
+  - GPU: RTX 4050 Laptop, 6141 MiB. Ollama modelleri: `ministral-3:3b` (3,0 GB), `ministral-3:8b` (6,0 GB), `embeddinggemma` (621 MB).
+  - Node.js / npm kurulu **değil**.
+  - liquid-glass: npm paketi yok, shadcn kayıt defteriyle kopyalanıyor (`.../r/liquid-glass.json`). Gereksinimler: React 19, Tailwind v4, `@/` takma adı, `@ui-sdk/core` + `@ui-sdk/react` (beta). WebGL2 kullanıyor, yoksa düz CSS'e düşüyor. Slider, Switch ve Checkbox ayrı WebGL bağlamı açıyor. MIT, v3.4 Beta.
+  - Kökteki `Proje_Durumu_2026-12-10.md`, `Notlar/` altındakiyle birebir aynı (takip dışı kopya).
+- **Doğrulama:** – (sadece belge)
+- **Commit:** yok, F0.1'de yapılacak
