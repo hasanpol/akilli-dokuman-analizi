@@ -128,13 +128,15 @@ class IngestionService:
             report(0.95 * done / total, f"sayfa {batch[-1].page} / {page_count}")
 
     def _record_index_version(self) -> None:
-        stored = self.meta.get(INDEX_VERSION_KEY)
-        if stored is None:
+        """Bütün dokümanlar güncel ayarlarla indekslendiyse kütüphane sürümünü yazar."""
+        stale = self.stale_documents()
+        if not stale:
             self.meta.set(INDEX_VERSION_KEY, self.index_version)
-        elif stored != self.index_version:
+        else:
             logger.warning(
-                "Kütüphane index_version=%s, şu anki ayarlar %s. Yeniden indeksleme gerekli.",
-                stored,
+                "%d doküman eski ayarlarla indekslenmiş (şu anki %s). "
+                "Yeniden indeksleme: python -m app.cli reindex",
+                len(stale),
                 self.index_version,
             )
 
@@ -176,10 +178,51 @@ class IngestionService:
         self.get(document_id)
         return load_pdf(self.files.read(document_id))
 
+    def stale_documents(self) -> list[DocumentInfo]:
+        """Şu anki parçalama/embedding ayarlarından farklı ayarlarla indekslenmiş dokümanlar."""
+        return [d for d in self.list_documents() if d.index_version != self.index_version]
+
     def index_is_current(self) -> bool:
         """Kütüphane şu anki ayarlarla mı indekslendi? Boş kütüphane her zaman günceldir."""
-        stored = self.meta.get(INDEX_VERSION_KEY)
-        return stored is None or stored == self.index_version
+        return not self.stale_documents()
+
+    def reindex(self, progress: ProgressCallback | None = None) -> list[DocumentInfo]:
+        """Eski ayarlarla indekslenmiş dokümanları saklanan PDF'lerinden yeniden işler (F2.6).
+
+        Yalnız eskimiş dokümanlara dokunur; bu yüzden yarıda kalırsa (ör. Ollama kapandı)
+        komutu yeniden çalıştırmak kaldığı yerden devam eder. Hata olan dokümanın vektörleri
+        silinir ve `index_version`'ı boşaltılır (eskimiş sayılır), hata yukarıya iletilir.
+        Dönen değer: yeniden işlenen dokümanlar.
+        """
+        report = progress or _no_progress
+        done: list[DocumentInfo] = []
+        stale = sorted(self.stale_documents(), key=lambda d: d.created_at)  # yükleme sırası
+        for number, doc in enumerate(stale, start=1):
+            report((number - 1) / len(stale), f"{doc.filename} ({number} / {len(stale)})")
+            pages = clean_pages(load_pdf(self.files.read(doc.id)), self.clean_mode)
+            chunks = self.chunker.split(pages)
+            if not chunks:
+                raise PdfNoTextError(detail=f"{doc.filename}: yeni ayarlarla 0 parça")
+            self.vectors.delete_document(doc.id)
+            try:
+                self._embed_and_store(doc.id, doc.filename, chunks, len(pages), _no_progress)
+                self.documents.update(
+                    doc.id,
+                    page_count=len(pages),
+                    chunk_count=len(chunks),
+                    char_count=sum(c.char_count for c in chunks),
+                    index_version=self.index_version,
+                )
+            except BaseException:
+                logger.exception("Yeniden indeksleme başarısız: %s (%s)", doc.filename, doc.id)
+                self.vectors.delete_document(doc.id)
+                self.documents.update(doc.id, index_version="")
+                raise
+            logger.info("Yeniden indekslendi: %s, %d parça", doc.filename, len(chunks))
+            done.append(self.get(doc.id))
+        self._record_index_version()
+        report(1.0, "Hazır")
+        return done
 
     def recover_incomplete(self) -> int:
         """Başlangıçta çağrılır: önceki çalışmadan "processing" kalmış dokümanları temizler."""

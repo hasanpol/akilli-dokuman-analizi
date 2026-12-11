@@ -47,7 +47,11 @@ ServiceFactory = Callable[..., IngestionService]
 def make_service(settings: Settings) -> ServiceFactory:
     """Geçici data/ klasöründe, sahte embedder'lı bir yükleme servisi kurar."""
 
-    def factory(fail_on_call: int | None = None, name: str = "fake") -> IngestionService:
-        return build_ingestion_service(settings, FakeEmbedder(fail_on_call, name))
+    def factory(
+        fail_on_call: int | None = None, name: str = "fake", **overrides: object
+    ) -> IngestionService:
+        """overrides: ayar değişikliği, ör. chunk_size=300 (aynı geçici data/ klasörü)."""
+        configured = settings.model_copy(update=overrides) if overrides else settings
+        return build_ingestion_service(configured, FakeEmbedder(fail_on_call, name))
 
     return factory

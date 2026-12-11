@@ -1,4 +1,6 @@
-"""F2.4 kapısı: v1 ayarlarıyla arama, v1 ölçümünü birebir yeniden üretir.
+"""F2.4 kapısı ve F2.6 yapılandırması: arama sonuçlarının regresyon testleri.
+
+v1 ayarlarıyla (dense) arama, v1 ölçümünü birebir yeniden üretir.
 
 v1 (eval/results/v1/olcumler/baseline.csv): Recall@1/2/4/6/8 = 0,72 / 0,91 / 0,95 / 0,96 / 0,98.
 Bu test bozulursa arama hattında v1 davranışını değiştiren bir şey olmuş demektir.
@@ -11,9 +13,20 @@ from eval.runners.retrieval import parse_args, run
 
 @pytest.mark.ollama
 def test_v1_arama_sonuclari_aynen_uretilir() -> None:
-    summary = run(parse_args(["--label", "parity-test", "--no-save"]))
+    summary = run(parse_args(["--label", "parity-test", "--no-save", "--retriever", "dense"]))
     assert summary["parca_sayisi"] == 186
     assert [summary[f"recall@{k}"] for k in (1, 2, 4, 6, 8)] == [
         "0,72", "0,91", "0,95", "0,96", "0,98",
     ]  # fmt: skip
     assert summary["bulunamayan@k"] == "2 43 57"
+
+
+@pytest.mark.ollama
+def test_v2_arama_yapilandirmasi() -> None:
+    """Varsayılan ayarlar = PLAN K-18 (hibrit, kök 5, aday 10): F2.5'te ölçülen sonuç."""
+    summary = run(parse_args(["--label", "v2-test", "--no-save"]))
+    assert summary["arama"] == "hybrid(dense+bm25-stem5,n=10,rrf=60)"
+    assert [summary[f"recall@{k}"] for k in (1, 2, 4, 6, 8)] == [
+        "0,72", "0,91", "0,96", "0,96", "1,0",
+    ]  # fmt: skip
+    assert summary["bulunamayan@k"] == "2 57"

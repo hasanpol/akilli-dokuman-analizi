@@ -89,7 +89,7 @@ def comma(value: float | None, digits: int = 2) -> str:
 def write_csv(path: Path, header: Sequence[str], rows: Sequence[Sequence[Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.writer(f, delimiter=";")
+        writer = csv.writer(f, delimiter=";", lineterminator="\n")
         writer.writerow(header)
         writer.writerows(rows)
 
@@ -101,7 +101,9 @@ def append_experiment(row: Mapping[str, Any], path: Path = EXPERIMENTS_FILE) -> 
     header += [key for key in row if key not in header]
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=header, delimiter=";", restval="")
+        writer = csv.DictWriter(
+            f, fieldnames=header, delimiter=";", restval="", lineterminator="\n"
+        )
         writer.writeheader()
         writer.writerows(old_rows)
         writer.writerow({key: row.get(key, "") for key in header})

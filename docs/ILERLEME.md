@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 2**: Arama ve değerlendirme altyapısı (önce ölç) |
-| Sürmekte olan adım | 🔄 F2.6 v2 arama yapılandırması + `reindex` |
-| Sıradaki adım | F2.7 devam soruları |
-| Son commit | `F2.5: arama deneyleri (hibrit BM25+RRF kazandı, R@4 0,96)` |
+| Sürmekte olan adım | 🔄 F2.7 devam soruları |
+| Sıradaki adım | F2.8 testler, walkthrough, `v2-faz2` |
+| Son commit | `F2.6: v2 arama yapılandırması (hibrit) + reindex komutu` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -59,7 +59,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F2.3 `eval/runners/retrieval.py` (Recall@k, MRR)
 - [x] F2.4 v1 eşdeğerliği kapısı (Recall@4 = 0,95 ± 0,02)
 - [x] F2.5 Deneyler: önekler, parçalama, BM25+RRF, MMR, k/eşik, (pymupdf4llm)
-- [ ] F2.6 v2 arama yapılandırması + `index_version` + `reindex`
+- [x] F2.6 v2 arama yapılandırması + `index_version` + `reindex`
 - [ ] F2.7 `rag/query/followup.py` + devam seti ölçümü
 - [ ] F2.8 Testler, walkthrough, `v2-faz2`
 
@@ -130,7 +130,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 
 | Ölçüt | v1 | F2 sonrası | F3 sonrası | F8 (son) |
 |---|---|---|---|---|
-| Recall@1 / @4 | 0,72 / 0,95 | | | |
+| Recall@1 / @4 | 0,72 / 0,95 | 0,72 / 0,96 (MRR 0,835) | | |
 | Üretim 3B (114) | 91 | | | |
 | Üretim 8B (114) | 97 | | | |
 | Üretim BİLGE (114) | – | | | |
@@ -147,6 +147,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F2.6 v2 arama yapılandırması + reindex
+- **Yapılan:** Varsayılanlar K-18'e göre: `retriever=hybrid`, `bm25_stem=5`, `hybrid_candidates=10`, `rrf_k=60` (v1 için `ADA_RETRIEVER=dense`). Arama yöntemi `index_version`'a girmiyor (indeks değişmez). `IngestionService.stale_documents()`, `index_is_current()` artık dokümanların kendi sürümünden hesaplanıyor (boş kütüphane güncel). `reindex()`: yalnız eskimiş dokümanları yükleme sırasıyla, saklanan PDF'ten yeniden işler; hata olursa o dokümanın vektörleri silinir ve sürümü boşaltılır, yeniden çalıştırınca kaldığı yerden devam eder; bitince `meta.index_version` yazılır. `app/cli.py`: `python -m app.cli status` (çıkış 0 güncel / 2 eski) ve `reindex` (çıkış 1 + Türkçe mesaj hata durumunda). Eval CSV'leri LF satır sonuyla yazılıyor (git uyarıları bitti).
+- **Kabul:** Geçici klasörde gerçek Ollama ile: deneme yüklendi → `status` güncel; `ADA_CHUNK_SIZE=300` → `status` "ESKİ", çıkış 2 → `reindex` 18 → 30 parça → `status` güncel.
+- **Doğrulama:** 4 yeni bütünleşme testi (parçalama değişince yeniden indeksleme; Ollama ortada kapanınca yarım vektör kalmaması ve devam; arama yönteminin indeksi etkilememesi; CLI çıkış kodları). v1 eşdeğerlik testi `--retriever dense` ile sabitlendi; yeni `@ollama` testi v2 varsayılanlarının sonucunu (R@4 0,96, R@8 1,00, bulunamayan 2 ve 57) sabitliyor. `check.ps1` çıkış 0, 111 passed; `-m ollama` 5 passed.
+- **Commit:** `F2.6: v2 arama yapılandırması (hibrit) + reindex komutu`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F2.5 Arama deneyleri
 - **Yapılan (kod):** Parçalayıcı ön ayarları `recursive` (v1), `sentence`, `structure` (fıkra/bent); v1 adı ve `index_version` değişmedi. `rag/retrieval/`: `lexical.py` (BM25, ek paket yok; Türkçe küçük harf İ/I; isteğe bağlı kök kırpma), `hybrid.py` (RRF), `mmr.py`, `factory.py` (`build_retriever(settings, store, embedder)`: uygulama ve ölçüm aynı fabrikayı kullanır). `VectorStore.all_chunks()` ve `get_embeddings()`. Ayarlar: `chunker`, `retriever`, `hybrid_candidates`, `rrf_k`, `bm25_stem`, `mmr_lambda` (varsayılanlar v1 davranışı). Betiğe karşılık gelen seçenekler eklendi.

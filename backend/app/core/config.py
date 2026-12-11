@@ -64,13 +64,14 @@ class Settings(BaseSettings):
 
     # ---- Arama ve üretim ----
     top_k: int = 4
+    # v2 arama yapılandırması (PLAN K-18, F2.5 ölçümü). v1 davranışı: retriever="dense".
     retriever: str = Field(
-        default="dense",
+        default="hybrid",
         description="Arama yöntemi: dense (v1), bm25, hybrid (dense + BM25, RRF), mmr.",
     )
-    hybrid_candidates: int = 20  # hibrit/MMR: her yöntemden alınan aday sayısı
+    hybrid_candidates: int = 10  # hibrit/MMR: her yöntemden alınan aday sayısı
     rrf_k: int = 60  # RRF sabiti: 1 / (rrf_k + sıra)
-    bm25_stem: int = 0  # BM25: kelimeyi ilk N harfine kırp (Türkçe ekler için); 0 = kırpma
+    bm25_stem: int = 5  # BM25: kelimeyi ilk N harfine kırp (Türkçe ekler için); 0 = kırpma
     mmr_lambda: float = 0.7  # MMR: 1 = yalnız alaka, 0 = yalnız çeşitlilik
     num_ctx: int = 4096
     history_turns: int = 3
