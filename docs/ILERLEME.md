@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 0**: Zemin, araçlar, teknik keşif |
-| Sürmekte olan adım | 🔄 F0.5 Python v2 ortamı |
-| Sıradaki adım | F0.6 Spike: BİLGE |
-| Son commit | `F0.4: v2 klasör iskeleti` |
+| Sürmekte olan adım | 🔄 F0.6 Spike: BİLGE |
+| Sıradaki adım | F0.7 Spike: liquid-glass |
+| Son commit | `F0.5: backend Python ortamı ve check.ps1` |
 | Engeller | yok (F0.1'deki iki silme kullanıcı eylemi bekliyor, engelleyici değil) |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -38,7 +38,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F0.2 Repo hijyeni (`.gitattributes`, `.editorconfig`, `.gitignore`, renormalize)
 - [x] F0.3 Node.js LTS kurulumu
 - [x] F0.4 Hedef klasör iskeleti + klasör README'leri
-- [ ] F0.5 Python v2 ortamı (`pyproject.toml`, `backend\.venv`, `scripts/check.ps1`)
+- [x] F0.5 Python v2 ortamı (`pyproject.toml`, `backend\.venv`, `scripts/check.ps1`)
 - [ ] F0.6 Spike: BİLGE (VRAM, hız, bayraklar, embedding birlikte çalışıyor mu, stop) → `docs/spikes/bilge.md`
 - [ ] F0.7 Spike: liquid-glass (bileşen prop'ları, WebGL maliyeti, sürümler) → `docs/spikes/liquid-glass.md`
 - [ ] F0.8 Kapanış (`check.ps1` yeşil, legacy açılıyor, `v2-faz0`)
@@ -148,6 +148,16 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F0.5 Python v2 ortamı
+- **Yapılan:** `backend/pyproject.toml`: 11 doğrudan bağımlılık (fastapi, uvicorn, pydantic, pydantic-settings, python-multipart, sqlalchemy, chromadb, ollama, httpx, pymupdf, langchain-text-splitters) + `[dev]` (pytest, pytest-cov, ruff, mypy). Ruff, mypy (strict) ve pytest ayarları içinde. `backend\.venv` (Python 3.13) kuruldu, `pip install -e "backend[dev]"`. `backend/requirements.lock` (119 paket, UTF-8). `backend/app/__init__.py` + duman testi. `scripts/check.ps1`: backend kontrolleri, `frontend/package.json` varsa frontend kontrolleri, özet tablo, çıkış kodu.
+- **Sürümler:** fastapi 0.168.0, uvicorn 0.56.0, pydantic 2.14.4, SQLAlchemy 2.1.10, chromadb 1.5.9 (v1 ile aynı), ollama 0.6.5, httpx 0.29.0, pymupdf 2.2 (v1 ile aynı), langchain-text-splitters 1.2.0 (v1 ile aynı), ruff 0.17.7, mypy 2.4.1, pytest 9.2.0.
+- **Bulgular / kararlar:**
+  - Windows PowerShell 5.1, BOM'suz `.ps1` dosyalarını ANSI okuyup Türkçe karakterleri bozuyor. `.ps1` dosyaları **UTF-8 BOM** ile kaydedilir; kural `.editorconfig`'e eklendi.
+  - PLAN K-03'teki "128 → ~25 paket" tahmini yanlıştı: toplam 119 (chromadb'nin alt bağımlılıkları). Karar kaydı düzeltildi; kazanç netlikte.
+  - `rank-bm25` bilerek eklenmedi; F2 deneyi kazanırsa eklenecek (bağımlılık politikası).
+- **Doğrulama:** `scripts\check.ps1` → ruff check OK, ruff format OK, mypy OK (1 dosya), pytest 1 passed, **çıkış 0**.
+- **Commit:** `F0.5: backend Python ortamı ve check.ps1`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F0.4 Klasör iskeleti
 - **Yapılan:** `backend/`, `frontend/`, `eval/`, `scripts/`, `docs/spikes/`, `docs/walkthrough/`, `docs/adr/` oluşturuldu. Her birinde amaç, alt klasörler ve hangi fazda dolacakları anlatan README var. Alt klasörler (ör. `backend/app/rag/`) içerikleriyle birlikte ilgili fazlarda açılacak (boş klasör Git'te tutulmaz).

@@ -712,7 +712,7 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 |---|---|---|---|---|
 | K-01 | 2026-12-12 | Arayüz React 19 + Vite + TS + Tailwind v4 + liquid-glass | Kullanıcı isteği; kütüphane React 19 ve Tailwind v4 istiyor | Kullanıcı |
 | K-02 | 2026-12-12 | Backend FastAPI (Python kalır) | RAG ekosistemi ve v1'in ölçülmüş kodu Python'da; SSE ve OpenAPI → TS tipleri | Teknik lider |
-| K-03 | 2026-12-12 | LangChain kaldırılır (sadece `langchain-text-splitters` kalır) | Daha az soyutlama, 128 → ~25 paket, daha kolay anlatım | Teknik lider |
+| K-03 | 2026-12-12 | LangChain kaldırılır (sadece `langchain-text-splitters` kalır) | Daha az soyutlama, daha kolay anlatım. Doğrudan bağımlılık 11 (dev hariç). Toplam paket sayısı chromadb'nin alt bağımlılıkları yüzünden 119 (F0.5'te ölçüldü); kazanç sayıda değil netlikte: ne neden kurulu, `pyproject.toml`'da yazılı | Teknik lider |
 | K-04 | 2026-12-12 | SQLite (SQLAlchemy 2) + Chroma yalnızca vektörler için | JSON/CSV kırılganlığı (A7) | Teknik lider |
 | K-05 | 2026-12-12 | Üretimde tek süreç: FastAPI derlenmiş frontend'i sunar | Demo bilgisayarında Node gerekmez | Teknik lider |
 | K-06 | 2026-12-12 | BİLGE özel `llama-server` ile, completion API ve few-shot istemle | Tokenizer `bilge` özel derleme istiyor; `chat_template` yok (Base) | Teknik lider (GGUF analizi) |

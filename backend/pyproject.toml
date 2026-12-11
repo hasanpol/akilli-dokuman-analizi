@@ -1,0 +1,77 @@
+# Akıllı Doküman Analizi v2: backend paket tanımı (F0.5).
+# Burada yalnızca DOĞRUDAN kullanılan paketler var (alt bağımlılıklar değil).
+# Tam sürümler requirements.lock'ta sabitlenir. Yeni paket eklenince
+# gerekçesi docs/PLAN.md §11 Karar kaydına yazılır.
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ada-backend"
+version = "0.1.0"
+description = "Akıllı Doküman Analizi: Türkçe PDF'lere yerel LLM ile kaynak gösteren soru-cevap (backend)"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi>=0.115",                 # HTTP API, SSE akışı, OpenAPI
+    "uvicorn[standard]>=0.30",        # ASGI sunucusu
+    "pydantic>=2.9",                  # veri doğrulama (API şemaları)
+    "pydantic-settings>=2.5",         # .env'den ayar okuma
+    "python-multipart>=0.0.20",       # PDF yükleme (multipart form)
+    "sqlalchemy>=2.0",                # SQLite: dokümanlar, sohbetler, kayıtlar
+    "chromadb>=1.0",                  # vektör veritabanı
+    "ollama>=0.6",                    # ministral-3 ve embeddinggemma istemcisi
+    "httpx>=0.28",                    # llama-server (BİLGE) istemcisi
+    "pymupdf>=1.25",                  # PDF okuma
+    "langchain-text-splitters>=1.0",  # v1 ile birebir aynı parçalayıcı (LangChain'in yalnızca bu paketi)
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+# ---------------- Ruff: lint + biçimlendirme ----------------
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+# E/W: PEP 8, F: hatalar, I: import sırası, B: olası hatalar, UP: modern Python,
+# SIM: sadeleştirme, N: adlandırma
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "N"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+# ---------------- mypy: tip kontrolü ----------------
+[tool.mypy]
+python_version = "3.13"
+strict = true
+packages = ["app"]
+
+[[tool.mypy.overrides]]
+# Tip bilgisi yayınlamayan üçüncü parti paketler
+module = ["pymupdf.*", "fitz.*", "chromadb.*"]
+ignore_missing_imports = true
+
+# ---------------- pytest ----------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "ollama: Ollama'nın açık olmasını gerektiren testler (kapalıysa atlanır)",
+    "bilge: BİLGE llama-server'ı gerektiren testler (yoksa atlanır)",
+]
+
+# ---------------- coverage ----------------
+[tool.coverage.run]
+source = ["app"]
+branch = true
