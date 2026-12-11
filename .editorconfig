@@ -1,0 +1,25 @@
+# Editörlerin (VS Code vb.) ortak biçim ayarları (F0.2). https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.py]
+indent_size = 4
+
+[*.{bat,cmd,ps1}]
+end_of_line = crlf
+indent_size = 4
+
+[*.md]
+# Markdown'da satır sonundaki iki boşluk satır kırılması demek; silinmesin.
+trim_trailing_whitespace = false
+
+[*.csv]
+insert_final_newline = false
+trim_trailing_whitespace = false

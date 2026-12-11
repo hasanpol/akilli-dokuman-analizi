@@ -1,0 +1,38 @@
+# Satır sonu kuralı (F0.2). Depoda metin dosyaları LF ile saklanır; böylece
+# Windows'taki core.autocrlf ayarı yüzünden küçük değişiklikler yüzlerce satır
+# değişmiş gibi görünmez (v1-Faz 2'de 42 satırlık değişiklik 666 satır görünmüştü).
+* text=auto eol=lf
+
+# Kaynak ve belge dosyaları: her zaman metin, LF.
+*.py    text eol=lf
+*.ts    text eol=lf
+*.tsx   text eol=lf
+*.js    text eol=lf
+*.json  text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.md    text eol=lf
+*.toml  text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.csv   text eol=lf
+*.txt   text eol=lf
+
+# Windows betikleri: CRLF olmazsa cmd/PowerShell bazı satırları yanlış okuyabilir.
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+
+# İkili dosyalar: dokunulmaz, satır karşılaştırması yapılmaz.
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.avif  binary
+*.ico   binary
+*.docx  binary
+*.xlsx  binary
+*.gguf  binary
+*.woff  binary
+*.woff2 binary
