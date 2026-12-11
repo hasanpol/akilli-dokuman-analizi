@@ -7,9 +7,9 @@
 
 | | |
 |---|---|
-| Aktif faz | – (Faz 0 ✅ bitti; **"Faz 1'e başla"** komutu bekleniyor) |
-| Sürmekte olan adım | yok |
-| Sıradaki adım | **F1.1** `core/config.py` + `.env.example` (mutlak yollar, `ADA_DATA_DIR`) |
+| Aktif faz | **Faz 1**: Backend çekirdeği ve doküman işleme |
+| Sürmekte olan adım | 🔄 F1.1 `core/config.py` + `.env.example` |
+| Sıradaki adım | F1.2 `core/errors.py` + `core/logging.py` |
 | Son commit | `F0.8: Faz 0 kapanışı` (etiket `v2-faz0`) |
 | Engeller | yok (F0.1'deki iki silme kullanıcı eylemi bekliyor, engelleyici değil) |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
@@ -19,7 +19,7 @@
 | Faz | Ad | Durum | Başladı | Bitti | Etiket |
 |---|---|---|---|---|---|
 | 0 | Zemin, araçlar, teknik keşif | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz0` |
-| 1 | Backend çekirdeği ve doküman işleme | ⬜ | | | |
+| 1 | Backend çekirdeği ve doküman işleme | 🔄 | 2026-12-12 | | |
 | 2 | Arama ve değerlendirme altyapısı | ⬜ | | | |
 | 3 | LLM katmanı, 3 model, istem sistemi | ⬜ | | | |
 | 4 | API katmanı | ⬜ | | | |
@@ -34,7 +34,7 @@
 Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 
 ### Faz 0: Zemin, araçlar ve teknik keşif
-- [x] F0.1 v1'i dondur (commit, `v1-streamlit` etiketi, kopya dosyaları ve `Veri/yedek_faz6` temizliği). Silme kısmı kullanıcı onayı bekliyor (bkz. AÇIK SORULAR)
+- [x] F0.1 v1'i dondur (commit, `v1-streamlit` etiketi, kopya dosyaları ve `Veri/yedek_faz6` temizliği; silme 12 Aralık'ta kullanıcı onayıyla yapıldı)
 - [x] F0.2 Repo hijyeni (`.gitattributes`, `.editorconfig`, `.gitignore`, renormalize)
 - [x] F0.3 Node.js LTS kurulumu
 - [x] F0.4 Hedef klasör iskeleti + klasör README'leri
@@ -142,12 +142,15 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 
 ## AÇIK SORULAR
 
-- **Kullanıcı eylemi bekliyor (F0.1):** Ajanın silme komutu izin sisteminde reddedildi. Takip dışı (untracked) iki öğe elle silinmeli ya da silme izni verilmeli: kökteki `Proje_Durumu_2026-12-10.md` (`Notlar/` altındakiyle birebir aynı) ve `Veri/yedek_faz6/` (v1-Faz 6 test yedeği; içindeki tek sohbet "Embedding nedir?" test sohbeti, kayıtlar canlı `kayit.csv`'den küçük). PowerShell: `Remove-Item Proje_Durumu_2026-12-10.md; Remove-Item -Recurse Veri\yedek_faz6`
 
 - Teslim ya da jüri tarihi ne zaman? Öğrenilince fazlara tarih yazılacak (PLAN R7).
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F0.1 tamamlama + Faz 1 başlangıcı
+- **Yapılan:** Kullanıcı onayıyla kökteki kopya `Proje_Durumu_2026-12-10.md` ve `Veri/yedek_faz6/` silindi; `git status` temiz. Kullanıcı "Faz 1'e başla" dedi.
+- **Kullanıcı yönergesi:** "Gereksiz kalacak dosyaları silmekten çekinme." Uygulama: tamamen gereksiz dosyalar görüldükçe silinir. Legacy kod (`Kod/`, `.streamlit/`, `Gorseller/`, `Veri/`) K-10 gereği yedek olarak F9'a kadar kalır; F9.3'te silinir.
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F0.8 Faz 0 kapanışı
 - **Yapılan:** Son kontroller, `docs/walkthrough/faz0.md` (Hasan için anlatım), `v2-faz0` etiketi.
