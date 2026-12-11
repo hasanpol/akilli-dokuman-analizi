@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 1**: Backend çekirdeği ve doküman işleme |
-| Sürmekte olan adım | 🔄 F1.5 `rag/embedding` |
-| Sıradaki adım | F1.6 `services/ingestion.py` |
-| Son commit | `F1.4: depolama katmanı (SQLite, dosya deposu, Chroma)` |
+| Sürmekte olan adım | 🔄 F1.6 `services/ingestion.py` |
+| Sıradaki adım | F1.7 uç durum testleri |
+| Son commit | `F1.5: Ollama embedding istemcisi (v1 ile aynı vektörler)` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -48,7 +48,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F1.2 `core/errors.py` + `core/logging.py`
 - [x] F1.3 `rag/ingestion` (loader, cleaner, chunker v1, fingerprint)
 - [x] F1.4 `storage` (SQLite şeması, dosya deposu, Chroma adaptörü, telemetri kapalı)
-- [ ] F1.5 `rag/embedding`
+- [x] F1.5 `rag/embedding`
 - [ ] F1.6 `services/ingestion.py` (tekilleştirme, ilerleme, geri alma, index_version)
 - [ ] F1.7 Uç durum testleri (bozuk, şifreli, taranmış, 112 sayfa)
 - [ ] F1.8 Walkthrough + `v2-faz1`
@@ -147,6 +147,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F1.5 Embedding
+- **Yapılan:** `app/rag/embedding/`: `Embedder` protokolü (`name`, `embed_documents`, `embed_query`); `OllamaEmbedder` (`ollama.Client.embed` doğrudan; `batch_size`'lık paketler; sorgu/doküman önekleri varsayılan boş; `num_gpu=0` ile CPU modu (V4); hatalar `map_ollama_error` ile Türkçe hatalara; eksik vektör gelirse sağlayıcı hatası). `build_embedder(settings)` tek kurulum noktası.
+- **v1 eşdeğerliği:** Aynı metinler v1'in `langchain_ollama.OllamaEmbeddings`'i ve v2 ile gömüldü: 768 boyut, en büyük fark **0,0** (doküman ve sorgu). Yani v1'in Chroma'daki vektörleriyle uyumlu.
+- **Doğrulama:** 9 birim testi (sahte istemci: paketleme ve sıra, boş liste, önekler, CPU seçeneği, bağlantı/model eksik/eksik vektör hataları, ayarlardan kurulum) + 1 `@ollama` testi gerçek Ollama ile geçti. `check.ps1` çıkış 0, 57 passed (1 `ollama` testi varsayılan olarak seçilmiyor).
+- **Commit:** `F1.5: Ollama embedding istemcisi (v1 ile aynı vektörler)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F1.4 Depolama katmanı
 - **Yapılan:** `app/storage/db.py` (SQLAlchemy 2 motoru; SQLite'ta `foreign_keys=ON` ve WAL; `init_db` şemayı kurar ve `meta.schema_version=1` yazar). `models.py`: `documents`, `ingestion_jobs`, `conversations` (kapsam JSON), `messages` (sohbet silinince mesajlar da silinir), `query_logs`, `meta`. `repositories/documents.py` (`DocumentInfo` değer nesnesi; her işlem kendi oturumunda), `repositories/meta.py`. `file_store.py`: PDF'ler `data/documents/<id>.pdf`; kimlik `[0-9a-f]{16}` dışındaysa reddedilir (yol geçişi engeli). `vector_store.py`: chromadb doğrudan, koleksiyon `library`, mesafe ayarla açıkça (`l2`), telemetri kapalı, embedding'i biz veriyoruz (`embedding_function=None`); parça kimliği v1 biçiminde `<id>_<no>`; kapsam süzgeci `$in`, boş kapsam → boş sonuç.
