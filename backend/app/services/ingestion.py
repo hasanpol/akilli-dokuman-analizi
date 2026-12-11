@@ -1,0 +1,210 @@
+"""Doküman yükleme servisi (F1.6).
+
+Bir PDF'in yolculuğu:
+  1. Parmak izi → zaten varsa `DocumentExistsError` (aynı dosya iki kez eklenmez).
+  2. Oku → temizle → parçala. Buraya kadar hiçbir şey kaydedilmez; bozuk, şifreli ya da
+     metinsiz PDF iz bırakmadan reddedilir.
+  3. Veritabanına "processing" satırı açılır. Parçalar paket paket vektöre çevrilip
+     Chroma'ya yazılır; her paketten sonra ilerleme bildirilir ("sayfa X / Y").
+  4. PDF dosyası saklanır, satır "ready" olur, `index_version` yazılır.
+  5. 3. ve 4. adımda herhangi bir hata olursa (Ollama kapandı, disk doldu, iptal...) o ana
+     kadar yazılan her şey geri alınır: yarım doküman kalmaz (PLAN A5, Q9).
+
+v1 farkı: v1'de 672 parça tek istekte gönderiliyordu ve 112 sayfalık PDF Ollama'yı
+çökertiyordu; burada paketleme var. Kütüphane listesi SQLite'tan gelir.
+"""
+
+import hashlib
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from app.core.config import Settings
+from app.core.errors import DocumentExistsError, DocumentNotFoundError, PdfNoTextError
+from app.rag.embedding import Embedder, build_embedder
+from app.rag.ingestion import Chunker, RecursiveChunker, clean_pages, fingerprint, load_pdf
+from app.rag.types import Chunk, Page
+from app.storage.db import create_db_engine, init_db, make_session_factory
+from app.storage.file_store import FileStore
+from app.storage.repositories.documents import DocumentInfo, DocumentRepository
+from app.storage.repositories.meta import MetaRepository
+from app.storage.vector_store import StoredChunk, VectorStore
+
+logger = logging.getLogger(__name__)
+
+ProgressCallback = Callable[[float, str], None]
+
+INDEX_VERSION_KEY = "index_version"
+
+
+def compute_index_version(chunker_name: str, embedder_name: str, clean_mode: str) -> str:
+    """Parçalama + embedding + temizlik ayarlarının kısa özeti.
+
+    Bu ayarlardan biri değişirse eski vektörler yeni sorgularla uyumsuz olur; uygulama bunu
+    özet farkından anlar ve yeniden indekslemeyi önerir (F2.6).
+    """
+    raw = f"{chunker_name}|{embedder_name}|clean={clean_mode}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12]
+
+
+def _no_progress(_ratio: float, _message: str) -> None:
+    return None
+
+
+@dataclass(frozen=True)
+class IngestionService:
+    documents: DocumentRepository
+    meta: MetaRepository
+    files: FileStore
+    vectors: VectorStore
+    embedder: Embedder
+    chunker: Chunker
+    clean_mode: str = "none"
+    batch_size: int = 32
+
+    @property
+    def index_version(self) -> str:
+        return compute_index_version(self.chunker.name, self.embedder.name, self.clean_mode)
+
+    # ---------------------------------------------------------------- yükleme
+    def ingest(
+        self, data: bytes, filename: str, progress: ProgressCallback | None = None
+    ) -> DocumentInfo:
+        report = progress or _no_progress
+        document_id = fingerprint(data)
+        existing = self.documents.get(document_id)
+        if existing is not None:
+            if existing.status == "ready":
+                raise DocumentExistsError(detail=f"{existing.filename} ({document_id})")
+            # Önceki bir deneme yarıda kalmış (ör. uygulama kapandı): artıkları temizle.
+            self._remove_everything(document_id)
+
+        report(0.0, "PDF okunuyor")
+        pages = clean_pages(load_pdf(data), self.clean_mode)
+        chunks = self.chunker.split(pages)
+        if not chunks:
+            raise PdfNoTextError(detail=f"{filename}: {len(pages)} sayfa, 0 parça")
+
+        self.documents.create(document_id, filename, len(data))
+        try:
+            self._embed_and_store(document_id, filename, chunks, len(pages), report)
+            self.files.save(document_id, data)
+            self.documents.update(
+                document_id,
+                status="ready",
+                page_count=len(pages),
+                chunk_count=len(chunks),
+                char_count=sum(c.char_count for c in chunks),
+                index_version=self.index_version,
+            )
+            self._record_index_version()
+        except BaseException:
+            # BaseException: iptal (KeyboardInterrupt) da dahil, her durumda geri al.
+            logger.exception("Yükleme başarısız, geri alınıyor: %s (%s)", filename, document_id)
+            self._remove_everything(document_id)
+            raise
+
+        report(1.0, "Hazır")
+        logger.info("Yüklendi: %s (%s), %d parça", filename, document_id, len(chunks))
+        info = self.documents.get(document_id)
+        assert info is not None
+        return info
+
+    def _embed_and_store(
+        self,
+        document_id: str,
+        filename: str,
+        chunks: list[Chunk],
+        page_count: int,
+        report: ProgressCallback,
+    ) -> None:
+        total = len(chunks)
+        for start in range(0, total, self.batch_size):
+            batch = chunks[start : start + self.batch_size]
+            vectors = self.embedder.embed_documents([c.text for c in batch])
+            self.vectors.add(document_id, filename, batch, vectors)
+            done = start + len(batch)
+            # Son %5 dosya kaydı ve tamamlanma için ayrılır.
+            report(0.95 * done / total, f"sayfa {batch[-1].page} / {page_count}")
+
+    def _record_index_version(self) -> None:
+        stored = self.meta.get(INDEX_VERSION_KEY)
+        if stored is None:
+            self.meta.set(INDEX_VERSION_KEY, self.index_version)
+        elif stored != self.index_version:
+            logger.warning(
+                "Kütüphane index_version=%s, şu anki ayarlar %s. Yeniden indeksleme gerekli.",
+                stored,
+                self.index_version,
+            )
+
+    def _remove_everything(self, document_id: str) -> None:
+        """Dokümanın vektörlerini, dosyasını ve satırını siler; biri başarısız olsa da sürer."""
+        steps: list[tuple[str, Callable[[], object]]] = [
+            ("vektörler", lambda: self.vectors.delete_document(document_id)),
+            ("dosya", lambda: self.files.delete(document_id)),
+            ("kayıt", lambda: self.documents.delete(document_id)),
+        ]
+        for label, step in steps:
+            try:
+                step()
+            except Exception:
+                logger.exception("Temizlik adımı başarısız (%s): %s", label, document_id)
+
+    # ---------------------------------------------------------------- sorgular
+    def list_documents(self) -> list[DocumentInfo]:
+        return self.documents.list(status="ready")
+
+    def get(self, document_id: str) -> DocumentInfo:
+        info = self.documents.get(document_id)
+        if info is None or info.status != "ready":
+            raise DocumentNotFoundError(detail=document_id)
+        return info
+
+    def delete(self, document_id: str) -> None:
+        if self.documents.get(document_id) is None:
+            raise DocumentNotFoundError(detail=document_id)
+        self._remove_everything(document_id)
+        logger.info("Silindi: %s", document_id)
+
+    def get_chunks(self, document_id: str) -> list[StoredChunk]:
+        self.get(document_id)
+        return self.vectors.get_document_chunks(document_id)
+
+    def get_pages(self, document_id: str) -> list[Page]:
+        """PDF'in sayfa metinleri (temizlenmemiş, PDF'te göründüğü gibi; v1 ile aynı)."""
+        self.get(document_id)
+        return load_pdf(self.files.read(document_id))
+
+    def index_is_current(self) -> bool:
+        """Kütüphane şu anki ayarlarla mı indekslendi? Boş kütüphane her zaman günceldir."""
+        stored = self.meta.get(INDEX_VERSION_KEY)
+        return stored is None or stored == self.index_version
+
+    def recover_incomplete(self) -> int:
+        """Başlangıçta çağrılır: önceki çalışmadan "processing" kalmış dokümanları temizler."""
+        stale = [d for d in self.documents.list() if d.status != "ready"]
+        for doc in stale:
+            logger.warning("Yarım kalmış doküman temizleniyor: %s (%s)", doc.filename, doc.id)
+            self._remove_everything(doc.id)
+        return len(stale)
+
+
+def build_ingestion_service(
+    settings: Settings, embedder: Embedder | None = None
+) -> IngestionService:
+    """Ayarlardan servisi kurar. `embedder` testlerde sahte bir embedder vermek içindir."""
+    settings.ensure_dirs()
+    engine = create_db_engine(settings.db_path)
+    init_db(engine)
+    sessions = make_session_factory(engine)
+    return IngestionService(
+        documents=DocumentRepository(sessions),
+        meta=MetaRepository(sessions),
+        files=FileStore(settings.documents_dir),
+        vectors=VectorStore(settings.chroma_dir, settings.vector_distance),
+        embedder=embedder if embedder is not None else build_embedder(settings),
+        chunker=RecursiveChunker(settings.chunk_size, settings.chunk_overlap),
+        clean_mode=settings.clean_mode,
+        batch_size=settings.ingest_batch_size,
+    )

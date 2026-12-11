@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 1**: Backend çekirdeği ve doküman işleme |
-| Sürmekte olan adım | 🔄 F1.6 `services/ingestion.py` |
-| Sıradaki adım | F1.7 uç durum testleri |
-| Son commit | `F1.5: Ollama embedding istemcisi (v1 ile aynı vektörler)` |
+| Sürmekte olan adım | 🔄 F1.7 uç durum testleri |
+| Sıradaki adım | F1.8 walkthrough + `v2-faz1` |
+| Son commit | `F1.6: yükleme servisi (tekilleştirme, ilerleme, geri alma)` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -49,7 +49,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F1.3 `rag/ingestion` (loader, cleaner, chunker v1, fingerprint)
 - [x] F1.4 `storage` (SQLite şeması, dosya deposu, Chroma adaptörü, telemetri kapalı)
 - [x] F1.5 `rag/embedding`
-- [ ] F1.6 `services/ingestion.py` (tekilleştirme, ilerleme, geri alma, index_version)
+- [x] F1.6 `services/ingestion.py` (tekilleştirme, ilerleme, geri alma, index_version)
 - [ ] F1.7 Uç durum testleri (bozuk, şifreli, taranmış, 112 sayfa)
 - [ ] F1.8 Walkthrough + `v2-faz1`
 
@@ -147,6 +147,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F1.6 Yükleme servisi
+- **Yapılan:** `app/services/ingestion.py`: `IngestionService.ingest(data, filename, progress)`: parmak izi → hazırsa `DocumentExistsError`; oku → temizle → parçala (buraya kadar hiçbir şey yazılmaz; 0 parça → `PdfNoTextError`); "processing" satırı → 32'lik paketlerle embed + Chroma, her pakette `progress(oran, "sayfa X / Y")` → PDF dosyası → "ready" + sayılar + `index_version`. 3.–4. adımda **her** hata (iptal dahil, `BaseException`) vektör + dosya + satırı geri alır. Ayrıca `list_documents`, `get`, `delete`, `get_chunks`, `get_pages` (ham sayfa metni, v1 gibi), `index_is_current`, `recover_incomplete` (başlangıçta yarım kalanları temizler), `build_ingestion_service(settings, embedder=None)`. `compute_index_version` = SHA-256(parçalayıcı adı + embedder adı + clean_mode)[:12]; kütüphanenin sürümü `meta`'da.
+- **Karar:** Metinsiz (taranmış) PDF kütüphaneye `no_text` satırı olarak eklenmiyor; hata verip iz bırakmıyor (v1'de de eklenmiyordu). `no_text` durumu şemada kalıyor, kullanılmıyor.
+- **Karar:** Önceki denemeden "processing" kalmış aynı doküman yeniden yüklenince hata değil, artıklar temizlenip yeniden işleniyor.
+- **Doğrulama:** 9 yeni bütünleşme testi (sahte embedder): deneme → 4 sayfa / 18 parça, ilerleme artan, 0 → 1; tekrar yükleme reddi; **embedding 3. pakette çökünce** ve **dosya kaydı çökünce** satır, vektör, dosya ve `meta` boş; taranmış PDF iz bırakmıyor; yarım kalan yeniden yüklenebiliyor ve başlangıçta temizleniyor; silme/okuma; ayar değişince `index_version` değişiyor. `check.ps1` çıkış 0, 66 passed.
+- **Commit:** `F1.6: yükleme servisi (tekilleştirme, ilerleme, geri alma)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F1.5 Embedding
 - **Yapılan:** `app/rag/embedding/`: `Embedder` protokolü (`name`, `embed_documents`, `embed_query`); `OllamaEmbedder` (`ollama.Client.embed` doğrudan; `batch_size`'lık paketler; sorgu/doküman önekleri varsayılan boş; `num_gpu=0` ile CPU modu (V4); hatalar `map_ollama_error` ile Türkçe hatalara; eksik vektör gelirse sağlayıcı hatası). `build_embedder(settings)` tek kurulum noktası.
