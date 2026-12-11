@@ -12,8 +12,8 @@ import pytest
 
 from app.core.config import PROJECT_ROOT, Settings, get_settings
 
-# v1 test dokümanları. F2.1'de eval/datasets/ altına kopyalanınca bu yol güncellenir.
-V1_DATA = PROJECT_ROOT / "Veri"
+# Test dokümanları (F2.1: v1 Veri/ klasöründen kopyalandı).
+DATASETS = PROJECT_ROOT / "eval" / "datasets"
 
 
 @pytest.fixture(autouse=True)
@@ -34,14 +34,14 @@ def settings() -> Settings:
 
 @pytest.fixture
 def deneme_pdf() -> bytes:
-    return (V1_DATA / "deneme.pdf").read_bytes()
+    return (DATASETS / "documents" / "deneme.pdf").read_bytes()
 
 
 @pytest.fixture
 def isg_pdf() -> bytes:
-    return (V1_DATA / "isg_kanunu_6331.pdf").read_bytes()
+    return (DATASETS / "documents" / "isg_kanunu_6331.pdf").read_bytes()
 
 
 @pytest.fixture
 def edge_case_dir() -> Path:
-    return V1_DATA / "uc_durumlar"
+    return DATASETS / "edge_cases"

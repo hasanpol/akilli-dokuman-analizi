@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 1 bitti**: kullanıcının "Faz 2'ye başla" demesi bekleniyor |
-| Sürmekte olan adım | yok |
-| Sıradaki adım | F2.1 veri setlerini `eval/`'e kopyala (kullanıcı "Faz 2'ye başla" deyince) |
-| Son commit | `F1.8: Faz 1 kapanışı` (etiket `v2-faz1`) |
+| Aktif faz | **Faz 2**: Arama ve değerlendirme altyapısı (önce ölç) |
+| Sürmekte olan adım | 🔄 F2.2 `rag/retrieval` |
+| Sıradaki adım | F2.3 `eval/runners/retrieval.py` |
+| Son commit | `F2.1: veri setleri ve v1 sonuçları eval/'e kopyalandı` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -20,7 +20,7 @@
 |---|---|---|---|---|---|
 | 0 | Zemin, araçlar, teknik keşif | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz0` |
 | 1 | Backend çekirdeği ve doküman işleme | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz1` |
-| 2 | Arama ve değerlendirme altyapısı | ⬜ | | | |
+| 2 | Arama ve değerlendirme altyapısı | 🔄 | 2026-12-12 | | |
 | 3 | LLM katmanı, 3 model, istem sistemi | ⬜ | | | |
 | 4 | API katmanı | ⬜ | | | |
 | 5 | Frontend temeli, tasarım sistemi, kabuk | ⬜ | | | |
@@ -54,7 +54,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F1.8 Walkthrough + `v2-faz1`
 
 ### Faz 2: Arama ve değerlendirme altyapısı
-- [ ] F2.1 Veri setlerini ve v1 sonuçlarını `eval/`'e kopyala
+- [x] F2.1 Veri setlerini ve v1 sonuçlarını `eval/`'e kopyala
 - [ ] F2.2 `rag/retrieval` (dense + filtre)
 - [ ] F2.3 `eval/runners/retrieval.py` (Recall@k, MRR)
 - [ ] F2.4 v1 eşdeğerliği kapısı (Recall@4 = 0,95 ± 0,02)
@@ -147,6 +147,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F2.1 Veri setleri ve v1 sonuçları
+- **Yapılan:** Kullanıcı "ne gerekiyorsa sen yap ve Faz 2'ye başla" dedi. `Veri/` → `eval/datasets/` **kopyalandı** (asıllar F9'a kadar yerinde): `test_seti_63.csv` (← `test_seti_v2.csv`), `test_seti_18.csv`, `devam_seti.csv`, `documents/` (deneme, isg), `edge_cases/` (4 PDF). v1 ölçüm çıktıları `eval/results/v1/`'e (`deneyler.csv`, `olcumler/*.csv`, `sonuclar*.csv`, `devam_sonuclari*.csv`). İki README (sütunlar, kategori sayıları, sınırlılık). `tests/conftest.py` artık `eval/datasets/`'i kullanıyor.
+- **Not:** Kullanım kayıtları (`Veri/kayit*.csv`) ölçüm sonucu olmadığı için kopyalanmadı.
+- **Doğrulama:** Kopyalar bayt bayt aynı (`cmp`). `check.ps1` çıkış 0, 71 passed; `pytest -m ollama` 3 passed (yeni yoldan).
+- **Commit:** `F2.1: veri setleri ve v1 sonuçları eval/'e kopyalandı`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F1.8 Faz 1 kapanışı
 - **Yapılan:** `docs/walkthrough/faz1.md` (Hasan için: katmanlar, ayarlar, hatalar, ingestion, depolama, embedding, servis ve geri alma, testler, jüri soruları). ILERLEME faz özeti güncellendi, etiket `v2-faz1`.
