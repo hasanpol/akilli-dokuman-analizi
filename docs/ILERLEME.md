@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 0**: Zemin, araçlar, teknik keşif |
-| Sürmekte olan adım | 🔄 F0.4 Hedef klasör iskeleti |
-| Sıradaki adım | F0.5 Python v2 ortamı |
-| Son commit | `F0.3: Node.js LTS kuruldu` |
+| Sürmekte olan adım | 🔄 F0.5 Python v2 ortamı |
+| Sıradaki adım | F0.6 Spike: BİLGE |
+| Son commit | `F0.4: v2 klasör iskeleti` |
 | Engeller | yok (F0.1'deki iki silme kullanıcı eylemi bekliyor, engelleyici değil) |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -37,7 +37,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F0.1 v1'i dondur (commit, `v1-streamlit` etiketi, kopya dosyaları ve `Veri/yedek_faz6` temizliği). Silme kısmı kullanıcı onayı bekliyor (bkz. AÇIK SORULAR)
 - [x] F0.2 Repo hijyeni (`.gitattributes`, `.editorconfig`, `.gitignore`, renormalize)
 - [x] F0.3 Node.js LTS kurulumu
-- [ ] F0.4 Hedef klasör iskeleti + klasör README'leri
+- [x] F0.4 Hedef klasör iskeleti + klasör README'leri
 - [ ] F0.5 Python v2 ortamı (`pyproject.toml`, `backend\.venv`, `scripts/check.ps1`)
 - [ ] F0.6 Spike: BİLGE (VRAM, hız, bayraklar, embedding birlikte çalışıyor mu, stop) → `docs/spikes/bilge.md`
 - [ ] F0.7 Spike: liquid-glass (bileşen prop'ları, WebGL maliyeti, sürümler) → `docs/spikes/liquid-glass.md`
@@ -148,6 +148,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F0.4 Klasör iskeleti
+- **Yapılan:** `backend/`, `frontend/`, `eval/`, `scripts/`, `docs/spikes/`, `docs/walkthrough/`, `docs/adr/` oluşturuldu. Her birinde amaç, alt klasörler ve hangi fazda dolacakları anlatan README var. Alt klasörler (ör. `backend/app/rag/`) içerikleriyle birlikte ilgili fazlarda açılacak (boş klasör Git'te tutulmaz).
+- **Doğrulama:** Ağaç PLAN §4.3'ün üst seviyesiyle uyumlu. `data/` bilerek oluşturulmadı: git dışıdır, uygulama ilk açılışta kendisi oluşturur (F1.1).
+- **Commit:** `F0.4: v2 klasör iskeleti`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F0.3 Node.js LTS
 - **Yapılan:** `winget install --id OpenJS.NodeJS.LTS --exact` → Node.js **v26.15.0** (LTS), `C:\Program Files\nodejs\`. Kurulum yönetici onayı istedi, verildi.
