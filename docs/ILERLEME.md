@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 2**: Arama ve değerlendirme altyapısı (önce ölç) |
-| Sürmekte olan adım | 🔄 F2.4 v1 eşdeğerliği kapısı |
-| Sıradaki adım | F2.5 deneyler |
-| Son commit | `F2.3: arama ölçüm betiği (Recall@k, MRR, v1 karşılaştırma)` |
+| Sürmekte olan adım | 🔄 F2.5 deneyler |
+| Sıradaki adım | F2.6 v2 arama yapılandırması + `reindex` |
+| Son commit | `F2.4: v1 eşdeğerliği kanıtlandı (Recall@4 0,95; 63/63 soru aynı)` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -57,7 +57,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F2.1 Veri setlerini ve v1 sonuçlarını `eval/`'e kopyala
 - [x] F2.2 `rag/retrieval` (dense + filtre)
 - [x] F2.3 `eval/runners/retrieval.py` (Recall@k, MRR)
-- [ ] F2.4 v1 eşdeğerliği kapısı (Recall@4 = 0,95 ± 0,02)
+- [x] F2.4 v1 eşdeğerliği kapısı (Recall@4 = 0,95 ± 0,02)
 - [ ] F2.5 Deneyler: önekler, parçalama, BM25+RRF, MMR, k/eşik, (pymupdf4llm)
 - [ ] F2.6 v2 arama yapılandırması + `index_version` + `reindex`
 - [ ] F2.7 `rag/query/followup.py` + devam seti ölçümü
@@ -147,6 +147,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F2.4 v1 eşdeğerliği kapısı ✅
+- **Ölçüm:** `python -m eval.runners.retrieval --label v2_esdeger --compare eval/results/v1/olcumler/baseline.csv` → 186 parça; Recall@1/2/4/6/8 = **0,72 / 0,91 / 0,95 / 0,96 / 0,98** (v1 ile aynı), MRR **0,830** (yeni ölçüt; v2 başlangıç değeri). Kategori @4: basit 0,97, sayı 1,00, çoklu 0,86, devam 0,86.
+- **Soru soru:** arama metni **63/63**, kanıt sıraları **63/63** v1 ile aynı. Kapı (0,95 ± 0,02) geçti; fark sıfır.
+- **@4'te bulunamayan 3 soru (PLAN "2. ve 43. sorular"):** **2** (basit, "ev hizmetlerine uygulanır mı?"): kanıt "c) Ev hizmetleri." tek satırlık liste maddesi, ilk 8'de yok; anlamsal arama kısa maddeyi kaçırıyor → sözcük araması (BM25) adayı. **43** (devam, "Bunların hakları kısıtlanabilir mi?"): kanıt 6. sırada. **57** (çoklu, embedding + vektör DB): iki kanıttan biri 7. sırada.
+- **Kalıcı kanıt:** `tests/integration/test_v1_parity.py` (`@ollama`): sayıları ve bulunamayan soruları sabitler; arama hattındaki istenmeyen değişikliği yakalar. Koşu kaydı `eval/results/runs/v2_esdeger.csv` + `experiments.csv` ilk satırı.
+- **Commit:** `F2.4: v1 eşdeğerliği kanıtlandı (Recall@4 0,95; 63/63 soru aynı)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F2.3 Arama ölçüm betiği
 - **Yapılan:** `eval/` artık bir Python paketi. `eval/metrics.py`: kanıt sırası, Recall@k, MRR (saf fonksiyonlar, v1 `olcum.py` tanımlarıyla aynı). `eval/common.py`: 63'lük seti okuma, **geçici klasörde uygulamanın kendi yükleme servisiyle kütüphane kurma**, Excel uyumlu CSV (`;`, UTF-8 BOM, ondalık virgül), `experiments.csv`'ye satır ekleme (yeni sütunda başlık genişler), git commit'i. `eval/runners/retrieval.py`: komut satırı (parça boyutu/örtüşme, temizlik, önekler, arama yöntemi, `--compare` ile v1 koşusuyla soru soru karşılaştırma, `--no-save`).

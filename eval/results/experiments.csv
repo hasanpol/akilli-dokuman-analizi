@@ -1,0 +1,2 @@
+﻿tarih;etiket;aciklama;git;index_version;parcalayici;temizlik;embedding;arama;k;parca_sayisi;soru_sayisi;recall@1;recall@2;recall@4;recall@6;recall@8;mrr;recall@k_basit;recall@k_sayi;recall@k_coklu;recall@k_devam;bulunamayan@k;sure_sn
+2026-12-12 02:40;v2_esdeger;v1 ayarları (500/50, dense, l2, öneksiz);61c8609;76426b043e74;recursive-500-50;none;ollama:embeddinggemma|q=''|d='';dense;4;186;57;0,72;0,91;0,95;0,96;0,98;0,83;0,97;1,0;0,86;0,86;2 43 57;7,7
