@@ -9,3 +9,15 @@ Değerlendirme (ölçüm) altyapısı. Kural: **önce ölç**. Arama ya da istem
 | `results/` | `experiments.csv` (deney özeti), `runs/` (soru soru sonuçlar), `v1/` (v1 ölçümleri, karşılaştırma için) | F2+ |
 
 Betikler `backend/app` paketini doğrudan içe aktarır. Böylece ölçülen şey, kullanıcının kullandığı hattın kendisidir (v1'deki A5 sorunu).
+
+## Arama ölçümü (F2.3)
+Proje kökünde:
+```
+backend\.venv\Scripts\python -m eval.runners.retrieval --label <ad> [--description "..."]
+    [--chunk-size 500 --overlap 50 --clean none|basic --query-prefix "..." --doc-prefix "..."]
+    [--retriever dense] [--k 4] [--compare eval/results/v1/olcumler/baseline.csv] [--no-save]
+```
+- Kütüphane her koşuda **geçici klasörde**, uygulamanın kendi `IngestionService`'iyle kurulur (gerçek `data/`'ya dokunulmaz).
+- Devam sorularında arama metni uygulamadaki `build_search_query` ile kurulur.
+- Çıktı: `results/runs/<ad>.csv` (soru soru: arama metni, kanıt sıraları, ilk k parça ve skorları) ve `results/experiments.csv`'ye bir satır (ayarlar, `index_version`, git commit'i, Recall@1/2/4/6/8, MRR, kategori kırılımı, bulunamayan sorular).
+- Tanımlar `metrics.py`'de (v1 `olcum.py` ile aynı). **Recall@k:** bütün kanıtları doğru dokümandan ilk k parçada gelen soruların oranı ("yok" kategorisi hariç, 57 soru). **MRR** (v2 eki): bir sorunun sırası, kanıtlarından en geç gelenin sırasıdır; 1/sıra'ların ortalaması alınır (8 parçada yoksa 0).

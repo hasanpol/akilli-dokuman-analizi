@@ -49,13 +49,15 @@ target-version = "py313"
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "N"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["app"]
+known-first-party = ["app", "eval"]
 
 # ---------------- mypy: tip kontrolü ----------------
 [tool.mypy]
 python_version = "3.13"
 strict = true
-packages = ["app"]
+# eval/ proje kökünde; mypy onu ".." yolundan bulur.
+mypy_path = ".."
+packages = ["app", "eval"]
 
 [[tool.mypy.overrides]]
 # Tip bilgisi eksik ya da yarım olan üçüncü parti paketler: içlerine bakılmaz (Any sayılır).
@@ -67,6 +69,8 @@ follow_imports = "skip"
 # ---------------- pytest ----------------
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# eval/ paketinin ölçüt fonksiyonları da test ediliyor (proje kökü içe aktarma yoluna eklenir).
+pythonpath = [".."]
 addopts = "-ra --strict-markers"
 markers = [
     "ollama: Ollama'nın açık olmasını gerektiren testler (kapalıysa atlanır)",

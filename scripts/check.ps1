@@ -30,8 +30,8 @@ if (-not (Test-Path $Py)) {
     Write-Host "backend\.venv bulunamadı. Önce: py -3.13 -m venv backend\.venv; backend\.venv\Scripts\pip install -e `"backend[dev]`"" -ForegroundColor Red
     exit 1
 }
-Invoke-Check "ruff check (lint)"      $Backend { & $Py -m ruff check . }
-Invoke-Check "ruff format --check"    $Backend { & $Py -m ruff format --check . }
+Invoke-Check "ruff check (lint)"      $Backend { & $Py -m ruff check . ..\eval }
+Invoke-Check "ruff format --check"    $Backend { & $Py -m ruff format --check . ..\eval }
 Invoke-Check "mypy (tip kontrolü)"    $Backend { & $Py -m mypy }
 # Ollama/BİLGE gerektiren testler burada atlanır; ayrıca: pytest -m ollama
 Invoke-Check "pytest"                 $Backend { & $Py -m pytest -q -m "not ollama and not bilge" }

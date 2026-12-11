@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 2**: Arama ve değerlendirme altyapısı (önce ölç) |
-| Sürmekte olan adım | 🔄 F2.3 `eval/runners/retrieval.py` |
-| Sıradaki adım | F2.4 v1 eşdeğerliği kapısı |
-| Son commit | `F2.2: arama katmanı (Retriever arayüzü, yoğun arama)` |
+| Sürmekte olan adım | 🔄 F2.4 v1 eşdeğerliği kapısı |
+| Sıradaki adım | F2.5 deneyler |
+| Son commit | `F2.3: arama ölçüm betiği (Recall@k, MRR, v1 karşılaştırma)` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -56,7 +56,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 ### Faz 2: Arama ve değerlendirme altyapısı
 - [x] F2.1 Veri setlerini ve v1 sonuçlarını `eval/`'e kopyala
 - [x] F2.2 `rag/retrieval` (dense + filtre)
-- [ ] F2.3 `eval/runners/retrieval.py` (Recall@k, MRR)
+- [x] F2.3 `eval/runners/retrieval.py` (Recall@k, MRR)
 - [ ] F2.4 v1 eşdeğerliği kapısı (Recall@4 = 0,95 ± 0,02)
 - [ ] F2.5 Deneyler: önekler, parçalama, BM25+RRF, MMR, k/eşik, (pymupdf4llm)
 - [ ] F2.6 v2 arama yapılandırması + `index_version` + `reindex`
@@ -147,6 +147,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F2.3 Arama ölçüm betiği
+- **Yapılan:** `eval/` artık bir Python paketi. `eval/metrics.py`: kanıt sırası, Recall@k, MRR (saf fonksiyonlar, v1 `olcum.py` tanımlarıyla aynı). `eval/common.py`: 63'lük seti okuma, **geçici klasörde uygulamanın kendi yükleme servisiyle kütüphane kurma**, Excel uyumlu CSV (`;`, UTF-8 BOM, ondalık virgül), `experiments.csv`'ye satır ekleme (yeni sütunda başlık genişler), git commit'i. `eval/runners/retrieval.py`: komut satırı (parça boyutu/örtüşme, temizlik, önekler, arama yöntemi, `--compare` ile v1 koşusuyla soru soru karşılaştırma, `--no-save`).
+- **Sapma (gerekçeli):** v1 ölçümü devam sorularında arama metnini v1 birleştirmesiyle kuruyordu. Eşdeğerlik için bu fonksiyon F2.7'yi beklemeden `app/rag/query/followup.py`'ye **birebir** taşındı (`is_followup`, `build_search_query`). F2.7 bunu genişletecek.
+- **Araçlar:** `eval/` lint (ruff, backend ayarlarıyla), tip kontrolü (mypy strict, `mypy_path=".."`) ve testlere (pytest `pythonpath=[".."]`) dahil edildi; `check.ps1` güncellendi. `eval/README.md`'ye kullanım ve tanımlar eklendi.
+- **Doğrulama:** 13 yeni birim testi (ölçütler, boşluk normalleştirme, yanlış doküman eşleşmesi, çoklu kanıt, devam birleştirme, CSV başlık genişlemesi, 63/57 soru sayısı). Kaydetmeden deneme koşusu: 186 parça, 8,2 sn. `check.ps1` çıkış 0, 93 passed.
+- **Commit:** `F2.3: arama ölçüm betiği (Recall@k, MRR, v1 karşılaştırma)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F2.2 Arama katmanı
 - **Yapılan:** `app/rag/retrieval/`: `Retriever` protokolü (`name`, `retrieve(query, k, document_ids)`; `None` = bütün kütüphane, boş liste = sonuç yok), `VectorIndex` protokolü (aramanın vektör deposundan beklediği tek metot), `DenseRetriever` (v1 `similarity_search` eşdeğeri). `StoredChunk` `storage/`'dan `rag/types.py`'ye taşındı, `ScoredChunk` eklendi: artık depolama `rag`'ın tiplerine bağlı, `rag` depolamaya bağlı değil. `VectorStore.document_ids()` eklendi (F2.5 sözcük araması için).
