@@ -707,6 +707,7 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 | B9 | **Hocanın dokümanları gelince:** yeni test seti + değerlendirme | Tetiklemeli iş; herhangi bir fazdan sonra araya alınabilir |
 | B10 | Yapı farkındalıklı parçalama (`structure`, 700/70): F2.5'te R@1 0,79, MRR 0,849 ama R@2 0,84 (taban 0,91). Üretim puanına etkisi Faz 3 ölçüm altyapısıyla ölçülebilir | `eval/results/F2_deneyler.md` |
 | B11 | pymupdf4llm (başlık/tablo korumalı okuma) | Test dokümanlarında tablo yok; B9 ile birlikte değerlendirilir |
+| B12 | `rag_chat@v2d` (kurallar kullanıcı mesajında + numaralı kaynak + atıf): 3B 98–99/114, yanlış "yok" 1–2, atıf 55/55; ama gerçek "yok" 4–5/6 (Q6 6/6 değil). "Yok" kuralı güçlendirilip yeniden ölçülecek | F3.7, `eval/results/F3_uretim.md` |
 
 ---
 
@@ -732,4 +733,5 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 | K-16 | 2026-12-12 | 3 model: ministral-3:3b, ministral-3:8b, BİLGE 9B Base | Kullanıcı isteği | Kullanıcı |
 | K-17 | 2026-12-12 | Yürütme komutu "Faz N'e başla"; bu komut o fazın plandaki kurulum adımlarını da onaylar | Kullanıcı isteği: tek görev faz başlatmak | Kullanıcı |
 | K-18 | 2026-12-12 | v2 arama: hibrit (dense + BM25, 5 harf kök, RRF k=60, aday 10); parçalama v1 500/50, öneksiz, temizlik yok, k=4, skor eşiği yok | F2.5: R@4 0,95→0,96, R@8 0,98→1,00, MRR 0,830→0,835, R@1/R@2 eşit; aday 8–20 aralığında kararlı. Önekler, MMR, temizlik, yapı parçalama kapıyı geçmedi (`eval/results/F2_deneyler.md`) | Ölçüm |
+| K-20 | 2026-12-12 | Varsayılan arama dense'e döner (K-18 geri alındı); varsayılan istem `rag_chat@v1` kalır; 8B hakem `h2` | F3.7 üretim kapısı (3B, v1 istemi): dense 90/114, yok 6/6, yanlış yok 4 ✔; hibrit 86/114, 5/6, 6 ✘. v2a/b/c 103–106 ama gerçek "yok" 2/6 (uydurma) ✘. Hakem h2: 456 elle puanlı v1 cevabında κ 0,73, ağırlıklı κ 0,90, kapı tabanları birebir (91/91, 97/97) | Ölçüm |
 | K-19 | 2026-12-12 | Devam sorusu kuralı v1 kalır; "kısa soru" kuralı reddedildi, ek bağlantı kelimeleri (v2a) aday olarak kodda | F2.7: v1 + hibrit arama 10/10, kontrol ihlali 0/2; kısa soru kuralı konu değişimini birleştirdi (1/2 ihlal); v2a fark yaratmadı | Ölçüm |

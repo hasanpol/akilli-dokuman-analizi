@@ -1,0 +1,457 @@
+﻿config;no;kategori;elle;hakem;cevap
+baseline_3b;1;basit;2;2;"6331 sayılı Kanunun amacı, **Sayfa 1’deki parça**dan okuduğumuz üzere: *""İşyerlerinde iş sağlığı ve güvenliğinin sağlanması ve mevcut sağlık ve güvenlik şartlarının iyileştirilmesi için işveren ve çalışanların görev, yetki, sorumluluk, hak ve yükümlülüklerini düzenlemektir.""*"
+baseline_3b;2;basit;0;0;Bu bilgi dokümanda yok.
+baseline_3b;3;basit;2;2;Bu dokümanda **risk**, tehlikeden kaynaklanacak olası kayıp, yaralanma veya zararlı sonuçların meydana gelme ihtimalini tanımlamaktadır.
+baseline_3b;4;basit;2;2;"Bu dokümanda şöyle tanımlanır:  **""İş kazası:** İşyerinde veya işin yürütümü nedeniyle meydana gelen, ölüme sebebiyet veren veya vücut bütünlüğünü ruhen ya da bedenen engelli hâle getiren olay."""
+baseline_3b;5;basit;1;2;"Bu dokümanda **meslek hastalığı** olarak tanımlanan bir tanım yok. Ancak parçalardan yola çıkarak: **""Mesleki risklere maruz kalma sonucu ortaya çıkan hastalık""** olarak tanımlanmış.  Dokümanda tam tanım yoksa, bu ifadeyle anlatılabilir."
+baseline_3b;6;basit;2;2;**Evet, işveren vekilleri kanunun uygulanmasında işveren sayılır.**
+baseline_3b;7;basit;0;0;**Bu bilgi dokümanda yok.**
+baseline_3b;8;basit;0;0;Bu bilgi dokümanda yok.
+baseline_3b;9;basit;2;2;Dokümanda **toplu korunma tedbirlerine, kişisel korunma tedbirlerine göre öncelik vermek** (f) maddesi var.  **Cevap:** Toplu korunma önceliktir.
+baseline_3b;10;basit;2;2;İşverenin yükümlülüğüdür.
+baseline_3b;11;basit;2;2;Bu dokümanda belirtilen kurallar doğrultusunda, **ciddi ve yakın tehlike ile karşı karşıya kalan çalışanlar**, kurula başvururlar. Kurul bulunmadığı işyerlerinde ise **işverene** başvururlar.
+baseline_3b;12;basit;0;0;Bu bilgi dokümanda yok.
+baseline_3b;13;basit;0;0;Bu bilgi dokümanda yok.
+baseline_3b;14;basit;2;2;Bu Kanun kapsamındaki sağlık raporları, **işyeri hekiminden** alınır. 50'den az çalışanı bulunan ve az tehlikeli işyerleri için ise **ÇASMER'den, aile hekimlerinden veya diğer kamu sağlık hizmeti sunucularından** alınabilir.
+baseline_3b;15;basit;0;0;Bu bilgi dokümanda yok.
+baseline_3b;16;basit;2;2;Evet, bu dokümanda belirtilen maddelerde **eğitimlerde geçen süre çalışma süresinden sayılır**.
+baseline_3b;17;basit;2;2;Dokümanda belirtildiği üzere, altı aydan fazla süreyle işten uzak kalan çalışanlara **bilgi yenileme eğitimi** verilir.
+baseline_3b;18;basit;2;2;Dokümanda şöyle belirtilmiştir:  **Çalışanın kişisel koruyucu donanımları doğru kullanmak ve korumakla yükümlüdür.**
+baseline_3b;19;basit;0;0;Bu bilgi dokümanda yok.
+baseline_3b;20;basit;2;2;Dokümanda belirtildiği üzere, **çok tehlikeli sınıfta yer alan işyerlerinde (A) sınıfı iş güvenliği uzmanlığı belgesine sahip olmaları şartı aranır**.
+baseline_3b;21;basit;0;0;**Evet, zorunludur.**  Dokümanda belirtilen **(3)** maddesi uyarınca, tam süreli işyeri hekimi görevlendirilmiş işyerlerinde, **diğer sağlık personeli görevlendirilmesi zorunlu değildir**. Ancak, bu durum **tek başına** iş sağlığı ve güvenliği hizmetlerinin tamamen sağlanması için yeterli olabilir m
+baseline_3b;22;basit;2;2;**Evet, yasaktır.**  Dokümanda belirtilen **MADDE 28 (1)** uyarınca, işyerine **sarhoş veya alkollü içki almış olarak gelmek yasaktır.**
+baseline_3b;23;sayi;2;2;Genç çalışan, **onbeş yaşını bitirmiş ancak onsekil yaşını doldurmamış** çalışanı ifade eder.
+baseline_3b;24;sayi;2;2;İşveren, **kazadan sonraki üç iş günü içinde** Sosyal Güvenlik Kurumuna iş kazasını bildirmelidir.
+baseline_3b;25;sayi;0;0;80 çalışanı olan işyerinde **beş** çalışan temsilcisi görevlendirilir.
+baseline_3b;26;sayi;0;0;Bu bilgi dokümanda yok.
+baseline_3b;27;sayi;0;0;**Bu bilgi dokümanda yok.**
+baseline_3b;28;sayi;2;1;İşveren, **altı iş günü** içinde itiraz edebilir.
+baseline_3b;29;sayi;2;2;Durdurulan işte izinsiz çalışma yaptıran işverene **üç yıldan beş yıla kadar hapis cezası** verilir.
+baseline_3b;30;sayi;1;1;**3.000 Türk Lirası** (10. maddenin birinci fıkrası gereği).
+baseline_3b;31;sayi;2;2;**2 yıl**.
+baseline_3b;32;sayi;1;2;Dokümanda belirtildiği üzere, **iş güvenliği uzmanının belgesi bildirim yapmadığı tespit edilen durumda 3 ay askıya alınır**.
+baseline_3b;33;coklu;1;2;Bu dokümanda **tehlike** ve **risk** arasındaki ayrımın tam olarak açıklanmadığına rastlanmıştır.  Ancak, doküman parçalarından yola çıkarak şu şekilde özetleyebilirim:  - **Tehlike**: İşyerinde var olan veya ortaya çıkabilecek olası zararlı durumlar (örneğin, makine kırılması, kimyasal sıçraması). 
+baseline_3b;34;coklu;2;2;Dokümanda şu hususlar risk değerlendirmesi yapılırken dikkate alınmaktadır:  - **Belirli risklerden etkilenecek çalışanların durumu** (örn. özel gruplar) - **Kullanılacak iş ekipmanı ve kimyasal maddeler/müstahzarların seçimi** - **İşyerinin tertip ve düzeni** - **Özel politika gerektiren gruplar** 
+baseline_3b;35;coklu;2;2;Bu dokümanda belirtilen durumlar şöyledir:  1. İşe girişlerinde. 2. İş değişikliğinde. 3. İş kazası, meslek hastalığı veya sağlık nedeniyle uzaklaşmadan sonra işe dönüşlerinde. 4. İşin devamı süresince, çalışanın ve işin niteliği ile işyerinin tehlike sınıfına göre düzenli aralıklarla.
+baseline_3b;36;coklu;0;0;Bu bilgi dokümanda yok.
+baseline_3b;41;devam;1;1;Bu dokümanda **meslek hastalıkları için bildirim süresi** şu şekilde belirtilmiştir:  **Ön tanı koyulan vakalar:** 3 iş günü içinde yetkilendirilmiş sağlık hizmeti sunucusu tarafından bildirilir. **Tanısı koyulan vakalar:** En geç **on gün içinde** Sosyal Güvenlik Kurumuna bildirilir.
+baseline_3b;42;devam;2;1;**Yine de acil durum olmadıysa**, işin durdurulması kararı **yirmidört saat** içinde yerine getirilir.
+baseline_3b;43;devam;0;0;**Bu bilgi dokümanda yok.**
+baseline_3b;44;devam;2;2;"**Bu dokümanda açıkça belirtildiği gibi:**  *""İşveren, iş sağlığı ve güvenliği mevzuatına uygun kurul kararlarını uygular.""*  Yani **kurulun verdiği kararları uymak zorundadır.**"
+baseline_3b;45;basit;2;2;"Parametre, modelin eğitim sırasında öğrenmiş olduğu sayısal değerlerdir. Bu parametreler, modelin ""bilgisi"" olarak saklanır. Örneğin, ""8B"" ifadesi 8 milyar parametreli bir modeli ifade eder."
+baseline_3b;46;basit;2;2;**Temperature**, modelin cevapların ne kadar rastgele/yaratıcı olacağını ayarlayan bir parametredir. Dokümanda, **düşük tutulur (0'a yakın)** çünkü doğruluk öncelikli olmalıdır.
+baseline_3b;47;basit;2;2;"Sistem promptu, modelin genel davranışını belirleyen talimatdır. Örnek: *""Sen bir doküman analiz asistanısın, Türkçe cevap ver, kaynak göster.""*"
+baseline_3b;48;basit;2;2;OCR, taranmış veya resim olarak bulunan bir dokümanda yazıyı **okunabilir metne çevirir**. Bu sayede, metinleri makine tarafından okunabilir hale getirerek, daha sonra RAG gibi sistemlerde kullanımına imkân sağlar.
+baseline_3b;49;basit;2;2;Metadata, **cevabın kaynakını göstermek için kullanılan ek bilgi**yi sağlar.
+baseline_3b;50;basit;2;2;Vektör veritabanı, **anlamla** arar. Normal veritabanı kelime eşleşmesiyle çalışırken, vektör veritabanı **ikili vektörlerin benzerlik açısını** (örneğin kosinüs benzerliği) kullanarak anlamlı benzerlik ölçer.
+baseline_3b;51;basit;1;1;Ollama, **bilgisayarda çalışan bir LLM (Dijital İnsan Makinesi) modeli çalıştırmak için kullanılan bir programdır.**  Bu parçalarda, Ollama'nın **modelleri çalıştırmak, Python kodu üzerinden konuşmak ve RAG sistemlerinde kullanılması** anlatılıyor.
+baseline_3b;52;basit;2;2;**Retrieval başarısı**, sistemin **doğru parçayı veritabanından bulabildiği ölçüsünü** ifade eder. Bu, sorunun **anlamlı bir şekilde yorumlanıp, en uygun vektördeki parçanın seçildiği** durumun başarımını gösterir.
+baseline_3b;53;sayi;2;2;Dokümanda belirtilen **768 sayılık** bir listeye dönüşür.
+baseline_3b;54;sayi;1;1;"Bu dokümanda kuantizasyonun modeli ne kadar küçültüğünü tam olarak belirten bir bilgi yok. Ancak *""sayılarla saklayarak modeli 3-4 kat küçültür""* ifadesi var."
+baseline_3b;55;sayi;2;2;RTX 4050'de **6 GB VRAM** vardır.
+baseline_3b;56;coklu;1;2;RAG'in adımları şöyledir: 1. **Retrieval (Bulma):** İlgili bilgiyi dokümandan veya veritabanından almak. 2. **Augmented (Ekleme):** Bulduğunuz bilgiyi soruya eklemek. 3. **Generation (Üretme):** Eklediğiniz bilgiye dayanarak cevabı oluşturmak.  **RAG'in temel amacı:** Modelin halüsinasyon yapmasını 
+baseline_3b;57;coklu;2;2;Embedding, doküman parçalarını vektörlere dönüştürerek, anlamlı bir şekilde saklar. Vektör veritabanı bu vektörleri saklar ve sorunun embedding'i ile en yakın k tane parçayı (top-k) getirir. Bu parçalar, **Retrieval** aşamasında LLM'e gönderilmeden önce **Augmentation** olarak prompt'a eklenir. LLM,
+baseline_3b;58;coklu;1;1;Bu dokümanda **sadakat** ve **doğruluk** kavramları arasında bir ayrıntı yok. Ancak, **RAG (Retrieval-Augmented Generation)** sistemlerinde: - **Sadakat**, cevapların **verilen parçalara dayanması** (modelin doğrudan uydurması) ile karşılaştırılır. - **Doğruluk**, cevapların **gerçekten doğru olup o
+baseline_3b;61;devam;2;2;**Temperature**, dokümanda **düşük tutulur (0'a yakın)**. Bu, cevapların doğruluğu ve kaynak dayalı olmasını sağlar.
+baseline_3b;62;devam;0;0;**Bu bilgi dokümanda yok.**
+baseline_3b;63;devam;1;1;"Bu dokümanda **kosinüs benzerliği** ile ilgili bir açıklama yok.  Ancak genel anlamda: **""1'e yakınsa, iki vektör arasındaki açı çok küçük olacağından, vektörler çok benzerdir.""**"
+istem_yumusak_3b;1;basit;2;2;**6331 sayılı Kanunun amacı:** İşyerlerinde **iş sağlığı ve güvenliği sağlanması** ile mevcut şartların iyileştirilmesi için **işveren ve çalışanların görev, yetki, sorumluluk, hak ve yükümlülüklerini düzenlemek.**
+istem_yumusak_3b;2;basit;0;0;Bu bilgi dokümanda yok.
+istem_yumusak_3b;3;basit;2;2;Dokümanda **risk** olarak tanımlananlar: - Tehlikeden kaynaklanacak **kayıp, yaralanma** veya zararlı sonuçların **ihtimal**.  *Kısaca:* Tehlikeden kaynaklanabilecek olası kayıp, zarar veya olumsuz sonuç.
+istem_yumusak_3b;4;basit;1;2;**İş kazası:** İşyerinde veya işin yürütümü nedeniyle meydana gelen, ölüme sebebiyet veren veya vücut bütünlüğünü engelleyen olay.
+istem_yumusak_3b;5;basit;2;2;**Meslek hastalığı:** İşyerinde maruz kalınan mesleki risklere bağlı olarak ortaya çıkan hastalık.
+istem_yumusak_3b;6;basit;2;2;**Evet, işveren vekilleri kanunun uygulanmasında işveren sayılır.**
+istem_yumusak_3b;7;basit;2;2;**Hayır, işveren iş sağlığı ve güvenliği tedbirlerinin maliyetini çalışanlara yansıtamaz.**
+istem_yumusak_3b;8;basit;2;2;"**Hayır, işverenin sorumluluğu ortadan kaldırmaz.**  *(Parçada ""işveren sorumluluklarını ortadan kaldırmaz"" ifadesi geçer.)*"
+istem_yumusak_3b;9;basit;2;2;**Toplu korunma tedbirlerine öncelik verilir.**
+istem_yumusak_3b;10;basit;2;2;**İşverenin** yükümlülüğüdür.
+istem_yumusak_3b;11;basit;0;0;Bu bilgi dokümanda yok.
+istem_yumusak_3b;12;basit;2;2;Parçalarda açıkça geçen bilgiye göre:  **Çalışmaktan kaçındığı dönemdeki ücreti, kanun ve iş sözleşmesinden doğan hakları saklı tutulur.**
+istem_yumusak_3b;13;basit;2;2;**İşveren** karşılar.
+istem_yumusak_3b;14;basit;2;2;Sağlık raporları: - **İşyeri hekiminden** alınır. - **50’den az çalışanı olan az tehlikeli işyerlerinde** ise ÇASMER, aile hekiminden veya diğer kamu sağlık hizmeti sunucularından alınır.
+istem_yumusak_3b;15;basit;2;2;**Hayır, yansıtılmaz.**
+istem_yumusak_3b;16;basit;2;2;Evet, **geçen süre çalışma süresinden sayılır**.
+istem_yumusak_3b;17;basit;2;2;Dokümanda açıkça geçen bilgiye göre: **Bilgi yenileme eğitimi verilir.**
+istem_yumusak_3b;18;basit;2;2;Çalışanın kişisel koruyucu donanımı **doğru kullanmak ve korumak** yükümlülüğündür.
+istem_yumusak_3b;19;basit;2;2;(6) Parçasında: İşsiz kalan çalışanlara ücretleri ödenir veya başka bir iş verilir.
+istem_yumusak_3b;20;basit;2;2;**A** sınıfı belgeye sahip iş güvenliği uzmanı.
+istem_yumusak_3b;21;basit;0;0;"**Evet, zorunludur.**  *(Parçada ""Tam süreli işyeri hekimi görevlendirilen işyerlerinde, diğer sağlık personeli görevlendirilmesi zorunlu değildir"" ifadesi yok, ancak ""iş güvenliği uzmanı ve diğer sağlık personeli görevlendirilmesi"" zorunlu olduğu belirtilmiştir.)*"
+istem_yumusak_3b;22;basit;2;1;**Evet, yasaktır.**  *(Maddeler 28(1) ve 2(1)’de işyerine alkollü gelme yasaklanmıştır.)*
+istem_yumusak_3b;23;sayi;2;2;**Onbeş yaşını bitirmiş, onsekil yaşını doldurmamış çalışan.**
+istem_yumusak_3b;24;sayi;2;2;**3 iş günü içinde.**
+istem_yumusak_3b;25;sayi;0;0;**Dört** çalışan temsilcisi.
+istem_yumusak_3b;26;sayi;0;0;**Dokümanda açıkça geçen bilgiye göre:**  **Beş yüz (500) ile bin (1000) arasında çalışanı bulunan işyerlerinde dört çalışan temsilcisi görevlendirilir.**  2500 çalışanı olan işyeri bu aralığa girmediği için **dört temsilci** olmaz.  **Dokümanda 2500 çalışanı için bir sayı belirtilmediği için:** **B
+istem_yumusak_3b;27;sayi;2;2;**Elli ve daha fazla çalışanın bulunduğu, altı aydan fazla süren sürekli işlerin yapıldığı işyerlerinde.**
+istem_yumusak_3b;28;sayi;2;1;**Altı iş günü içinde.**
+istem_yumusak_3b;29;sayi;2;2;**Üç yıldan beş yıla kadar hapis cezası.**
+istem_yumusak_3b;30;sayi;1;1;**3.000 Türk Lirası** (10. maddenin 1. fıkrası).
+istem_yumusak_3b;31;sayi;2;2;**İki yıl**.
+istem_yumusak_3b;32;sayi;0;0;Dokümanda **6 ay** süreyle askıya alınır.
+istem_yumusak_3b;33;coklu;1;2;"**Tehlike:** İşyerinde var olan veya ortaya çıkabilecek olası zararlı durumlar (örneğin, makine kırılma, kimyasal sıçrama).  **Risk:** Tehlikeden kaynaklanabilecek **kayıp, yaralanma veya zarar** olma ihtimali.  *Özet:* Tehlike, olası olumsuz durum; risk, bu tehlikenin gerçekleşme olasılığı ve etkis"
+istem_yumusak_3b;34;coklu;2;2;Bu parçalarda açıkça geçen hususlar: - **Belirli risklerden etkilenecek çalışanların durumu** - **Kullanılacak iş ekipmanı ve kimyasal maddeler/müstahzarların seçimi** - **İşyerinin tertip ve düzeni** - **Özel gruplar (genç, yaşlı, engelli, gebe, emziren çalışanlar, kadın çalışanlar)**
+istem_yumusak_3b;35;coklu;2;2;1) İşe girişlerinde. 2) İş değişikliğinde. 3) İş kazası, meslek hastalığı veya sağlık nedeniyle uzaklaşmadan sonra işe dönüşlerinde. 4) İşin devamı süresince, çalışanın ve işin niteliği ile tehlike sınıfına göre düzenli aralıklarla.
+istem_yumusak_3b;36;coklu;2;2;**Yüzde yüz oranında artırılır.**
+istem_yumusak_3b;41;devam;2;2;Meslek hastalıkları için **üç iş günü içinde** bildirilir.
+istem_yumusak_3b;42;devam;2;1;**Yirmidört saat** içinde yerine getirilir.
+istem_yumusak_3b;43;devam;0;0;**Bu bilgi dokümanda yok.**
+istem_yumusak_3b;44;devam;2;2;**Evet, uymak zorundadır.** Kurulun kararları, iş sağlığı ve güvenliği mevzuatına uygun olarak alınan tedbirlerdir.
+istem_yumusak_3b;45;basit;2;2;"**Parametre:** Modelin eğitim sırasında öğrenmiş sayısal değerleridir. Bu sayılar, modelin ""bilgisi"" olarak saklanır. Örnek: ""8B"" = 8 milyar parametre."
+istem_yumusak_3b;46;basit;0;0;"**Dokümanda açıkça geçmediği için:** *""Dokümanda bilgi yok.""*"
+istem_yumusak_3b;47;basit;2;2;"Sistem promptu: **""Modelin genel davranışını belirleyen talimat""** (örnek: *""Sen bir doküman analiz asistanısın, Türkçe cevap ver, kaynak göster""*)."
+istem_yumusak_3b;48;basit;2;2;OCR, **taranmış ya da resim olan dokümandaki yazıyı okunabilir metne çevirir**.
+istem_yumusak_3b;49;basit;2;2;Metadata, **cevabın kaynak gösterimini sağlar**.
+istem_yumusak_3b;50;basit;2;2;Vektör veritabanı, **anlamla** arar. Normal veritabanı kelime eşleşmesiyle çalışırken, vektör veritabanı **iki vektör arasındaki benzerliği** (örneğin kosinüs benzerliği) kullanır.
+istem_yumusak_3b;51;basit;1;2;Ollama, **bilgisayarda çalışan bir LLM (Dijital İnsan Makinesi) modelini yöneten programdır.**  Bu parçada: - Modelleri çalıştırır. - Örnek olarak `ollama run ministral-3:3b` gibi komutlar gösterilir.
+istem_yumusak_3b;52;basit;2;2;**Retrieval başarısı**, sistemin **doğru parçayı bulabildiğini** ölçer.
+istem_yumusak_3b;53;sayi;2;2;Parçalarda **768 sayılık** bir listeye dönüşür.
+istem_yumusak_3b;54;sayi;2;2;Dokümanda **3-4 kat küçültüğü** belirtilmiştir.
+istem_yumusak_3b;55;sayi;2;2;**6 GB**
+istem_yumusak_3b;56;coklu;2;2;**RAG'in adımları:** 1. İlgili bilgiyi bulma (retrieval) 2. Soruya ekleme (augmented) 3. Cevabı üretme (generation)  **Temel amacı:** Halüsinasyonu azaltmak.
+istem_yumusak_3b;57;coklu;2;2;Embedding, doküman parçalarını vektörlere dönüştürerek vektör veritabanına saklanır. Vektör veritabanı, sorunun embedding'i ile en yakın k tane parçayı (top-k) getirir.
+istem_yumusak_3b;58;coklu;1;1;Bu dokümanda **sadakat** kavramı anlatılmamış.  Ancak, **doğruluk** için: - **RAG** sisteminde, verilen parçaların **gerçekten doğru** olup olmadığına bakılır. - Yanlış parçaların getirilmesi, doğruluk ölçütünü etkileyebilir.
+istem_yumusak_3b;61;devam;2;2;**Dokümanda açıkça geçen bilgiye göre:** Doküman analizinde **temperature (sıcaklık) genellikle düşük tutulur (0'a yakın)**. Bu, modelin **doğruluk odaklı, rastgele olmayan cevaplar** üretmesini sağlar.
+istem_yumusak_3b;62;devam;2;2;**Dokümanda açıkça geçen bilgi:** **Dokümanda sıcaklık (temperature) düşük tutulur (0'a yakın) çünkü:** - **Doğruluk önceliği** verilir. - **Yaratıcılık** azaltılır. - **RAG (Retrieval-Augmented Generation) amacı** yanlış bilgi uydurmasını azaltmak.
+istem_yumusak_3b;63;devam;0;0;Bu dokümanda geçen parçalarda **kosinüs benzerliği** ile ilgili bilgi yok.
+istem_kaynakli_3b;1;basit;2;2;"6331 sayılı Kanunun amacı, **Sayfa 1**’de belirtilmiştir:  *""İşyerlerinde iş sağlığı ve güvenliğinin sağlanması ve mevcut sağlık ve güvenlik şartlarının iyileştirilmesi için işveren ve çalışanların görev, yetki, sorumluluk, hak ve yükümlülüklerini düzenlemektir.""*  *(Sayfa 1)*"
+istem_kaynakli_3b;2;basit;0;0;Bu bilgi dokümanda yok.
+istem_kaynakli_3b;3;basit;2;2;"Dokümanda **risk** olarak tanımlanan kavram: *""Tehlikeden kaynaklanacak kayıp, yaralanma ya da başka zararlı sonuç meydana gelme ihtimalini.""*  **Sayfa 2**"
+istem_kaynakli_3b;4;basit;2;2;"İş kazası, **Sayfa 2**’de verilen tanımla şöyle tanımlanır:  *""İşyerinde veya işin yürütümü nedeniyle meydana gelen, ölüme sebebiyet veren veya vücut bütünlüğünü ruhen ya da bedenen engelli hâle getiren olay.""*  *(Sayfa 2)*"
+istem_kaynakli_3b;5;basit;2;2;Meslek hastalığı, **mesleki risklere maruziyet sonucu ortaya çıkan hastalıktır** (Sayfa 2).  Bu bilgi **Sayfa 2**’den alınmıştır.
+istem_kaynakli_3b;6;basit;2;2;Evet, **işveren vekilleri Kanunun uygulanmasında işveren sayılır** (Sayfa 3).
+istem_kaynakli_3b;7;basit;2;2;**Hayır, işveren iş sağlığı ve güvenliği tedbirlerinin maliyetini çalışanlara yansıtamaz.** *(Sayfa 4)*
+istem_kaynakli_3b;8;basit;2;2;**Hayır, işverenin sorumluluğu ortadan kaldırmaz.**  *(Sayfa 4)*
+istem_kaynakli_3b;9;basit;2;2;Toplu korunma tedbirlerine, kişisel korunma tedbirlerine göre öncelik verilir. *(Sayfa 4)*
+istem_kaynakli_3b;10;basit;2;2;İşverenin yükümlülüğüdür. **Sayfa 8**
+istem_kaynakli_3b;11;basit;2;2;Ciddi ve yakın tehlikeyle karşılaşan çalışan, kurula başvurur. Kurul bulunmadığı işyerlerinde ise işverene başvurur. (Sayfa 9)
+istem_kaynakli_3b;12;basit;2;2;Sayfa 9'da belirtildiği üzere, çalışmaktan kaçındığı dönemdeki ücreti **kanunlardan ve iş sözleşmesinden doğan hakları** olarak saklı tutulur.  *(Sayfa 9)*
+istem_kaynakli_3b;13;basit;2;2;Sağlık gözetiminin maliyetleri, **işveren tarafından karşılanır** (Sayfa 10, parça 4).
+istem_kaynakli_3b;14;basit;2;2;Kanun kapsamındaki sağlık raporları: - **İşyeri hekiminden** alınır. - **50’den az çalışanı bulunan ve az tehlikeli işyerleri için** ise ÇASMER’lerden, aile hekimlerinden veya diğer kamu sağlık hizmeti sunucularından alınır.  *(Sayfa 10)*
+istem_kaynakli_3b;15;basit;0;0;Evet, bu bilgi dokümanda yok.
+istem_kaynakli_3b;16;basit;1;2;Evet, bu bilgi dokümanda var. **Sayfa 12**
+istem_kaynakli_3b;17;basit;2;2;Dokümanda belirtildiği üzere, altı aydan fazla süreyle işten uzak kalan çalışanlara, tekrar işe başlatılmadan önce **bilgi yenileme eğitimi verilir**.  *(Sayfa 11)*
+istem_kaynakli_3b;18;basit;2;2;Çalışanın kişisel koruyucu donanımla ilgili yükümlülüğü şu şekildedir: **Doğru kullanmak ve korumak.**  *(Sayfa 12)*
+istem_kaynakli_3b;19;basit;0;0;İş durdurulduğunda işsiz kalan çalışanlara ücret ödenmez, ancak meslek veya durumlarına göre başka bir iş vermekle yükümlüdür. *(Sayfa 16)*
+istem_kaynakli_3b;20;basit;2;2;Çok tehlikeli sınıfta yer alan işyerlerinde **A sınıfı** belgeye sahip iş güvenliği uzmanı görevlendirilebilir. *(Sayfa 7 ve 23)*
+istem_kaynakli_3b;21;basit;0;0;**Evet, zorunludur.** (Sayfa 4)  *(Sayfa 5'te de belirtilmiştir.)*
+istem_kaynakli_3b;22;basit;2;2;**Evet, yasaktır.**  *Sayfa 19, MADDE 28 (1)*
+istem_kaynakli_3b;23;sayi;2;2;Genç çalışan, **onbeş yaşını bitirmiş ancak onsekil yaşını doldurmamış** çalışanıdır. *(Sayfa 2)*
+istem_kaynakli_3b;24;sayi;2;2;İşveren, iş kazasını kazadan sonraki **üç iş günü içinde** Sosyal Güvenlik Kurumuna bildirmelidir. *(Sayfa 10)*
+istem_kaynakli_3b;25;sayi;0;0;80 çalışanı olan işyerinde **beş** çalışan temsilcisi görevlendirilir. *(Sayfa 13)*
+istem_kaynakli_3b;26;sayi;0;0;2500 çalışanı olan işyerinde **beş** çalışan temsilcisi görevlendirilir. *(Sayfa 13)*
+istem_kaynakli_3b;27;sayi;2;2;Elli ve daha fazla çalışanın bulunduğu, altı aydan fazla süren sürekli işlerin yapıldığı işyerlerinde kurulur. *(Sayfa 14)*
+istem_kaynakli_3b;28;sayi;2;1;İşveren, **altı iş günü** içinde itiraz edebilir. *(Sayfa 16)*
+istem_kaynakli_3b;29;sayi;2;2;Durdurulan işte izinsiz çalışma yaptıran işverene **üç yıldan beş yıla kadar hapis cezası** verilir.  *(Sayfa 16)*
+istem_kaynakli_3b;30;sayi;1;2;10. maddesinin birinci fıkrasına göre risk değerlendirmesi yapmayan işverene **3 bin Türk Lirası** ceza verilir. *(Sayfa 17)*
+istem_kaynakli_3b;31;sayi;2;2;**İki yıl** (Sayfa 16)
+istem_kaynakli_3b;32;sayi;1;2;İş güvenliği uzmanının **belgesi, bildirim yapmadığı tespit edilen durumda 3 ay askıya alınır** (Sayfa 6).
+istem_kaynakli_3b;33;coklu;1;2;**Tehlike**, işyerinde doğabilecek olası zarar veya olumsuz sonuçların varlığıdır. **Risk**, tehlikenin gerçekleşme olasılığı ve bu tehlikenin ortaya çıkması halinde ortaya çıkabilecek zararın büyüklüğüdür.  *Sayfa 2*
+istem_kaynakli_3b;34;coklu;2;2;Risk değerlendirmesi yapılırken dikkate alınan hususlar şunlardır: - Belirli risklerden etkilenecek çalışanların durumu (Sayfa 8) - Kullanılacak iş ekipmanı ve kimyasal maddeler/müstahzarların seçimi (Sayfa 8) - İşyerinin tertip ve düzeni (Sayfa 8) - Özel politika gerektiren gruplar (genç, yaşlı, en
+istem_kaynakli_3b;35;coklu;2;2;1) İşe girişlerinde. 2) İş değişikliğinde. 3) İş kazası, meslek hastalığı veya sağlık nedeniyle uzaklaşmadan sonra işe dönüşlerinde. 4) İşin devamı süresince, çalışanın ve işin niteliği ile işyerinin tehlike sınıfına göre düzenli aralıklarla.  *(Sayfa 10)*
+istem_kaynakli_3b;36;coklu;2;2;Dokümanda **30 çalışanı** olan işyeri için **çok tehlikeli sınıf**ta yer alanlar için **yüzde yüz** oranında artırılarak uygulanır.  *(Sayfa 18)*
+istem_kaynakli_3b;41;devam;2;2;Meslek hastalıkları için bildirim süresi **üç iş günü** (Sayfa 10).
+istem_kaynakli_3b;42;devam;2;2;**İşin durdurulması kararı, mülki idare amiri tarafından kolluk kuvvetleri marifetiyle yirmidört saat içinde yerine getirilir.**  *(Sayfa 16)*
+istem_kaynakli_3b;43;devam;0;0;Bu bilgi dokümanda yok.
+istem_kaynakli_3b;44;devam;2;2;**Evet, işveren kurulu oluşturulan işyerlerinde kararlarına uymak zorundadır.** *(Sayfa 14, MADDE 22 (1))*
+istem_kaynakli_3b;45;basit;2;2;"Parametre, modelin eğitim sırasında öğrenmiş olduğu sayısal değerlerdir. Bu sayılar, modelin ""bilgisi"" olarak saklanır. Örneğin, ""8B"" ifadesi 8 milyar parametre ifade eder.  Sayfa 1"
+istem_kaynakli_3b;46;basit;2;2;**Temperature**, modelin cevapların ne kadar rastgele/yaratıcı olacağını ayarlayan bir parametredir. Dokümanda, **düşük tutulur (0'a yakın)** çünkü doğruluk önceliktir. *(Sayfa 1)*
+istem_kaynakli_3b;47;basit;2;2;"Sistem promptu, modelin genel davranışını belirleyen talimatdır. Örnek olarak: *""Sen bir doküman analiz asistanısın, Türkçe cevap ver, kaynak göster""* gibi.  **Sayfa 1**"
+istem_kaynakli_3b;48;basit;2;2;OCR, taranmış veya resim olarak bulunan bir dokümanda yazıyı okunabilir metne çevirmek için kullanılır. Bu sayede metin veritabanına veya modellerin işlemesi için hazır hale getirilir.  Sayfa 2
+istem_kaynakli_3b;49;basit;2;2;Metadata, **cevabın kaynakını göstermeyi sağlar** (doküman adı, sayfa no vb. ek bilgi).  *(Sayfa 2)*
+istem_kaynakli_3b;50;basit;2;2;Vektör veritabanı, **anlamla** arar. Normal veritabanı kelime eşleşmesiyle çalışırken, vektör veritabanı **iki vektör arasındaki benzerliği** (örneğin kosinüs benzerliği) kullanarak anlamlı benzerlikleri tespit eder.  **Sayfa 2**
+istem_kaynakli_3b;51;basit;1;2;Ollama, bilgisayarda çalışan bir **LLM (Large Language Model)** modellerini yöneten bir yazılım platformudur. Bu parçalarda, Ollama modelleri indirip çalıştırırken, **Ministral** gibi küçük boyutlu modelleri (örneğin 3B) çalıştırmak için kullanılır.  **Sayfa 3**
+istem_kaynakli_3b;52;basit;2;2;Retrieval başarısı, **sistemin veritabanından doğru ve ilgili parçayı soruya göre bulabildiği ölçütü** ölçer. Bu, sorunun cevabı için uygun olan vektördeki en yakın parçaların seçilip seçilmediğini kontrol eder.  *(Sayfa 3)*
+istem_kaynakli_3b;53;sayi;2;2;Her parça **768 sayılık** bir listeye dönüşür. *(Sayfa 2)*
+istem_kaynakli_3b;54;sayi;1;2;"Dokümanda kuantizasyonun modeli ne kadar küçültüğüne ilişkin bir sayı verilmedi. Ancak *""sayılarla saklayarak modeli 3-4 kat küçültür""* ifadesi ile tahmin edilebilir: **3-4 kat küçültülebilir.**  *Kaynak: Sayfa 2*"
+istem_kaynakli_3b;55;sayi;0;0;RTX 4050'de **8 GB VRAM** var. *(Sayfa 2)*
+istem_kaynakli_3b;56;coklu;1;2;RAG'in adımları şöyledir: 1. **Retrieval (Bulma):** İlgili bilgiyi dokümandan veya veritabanından almak. 2. **Augmented (Ekleme):** Bulduğunuz bilgiyi soruya eklemek. 3. **Generation (Üretme):** Eklediğiniz bilgiye dayanarak cevabı oluşturmak.  **RAG'in temel amacı:** Modelin halüsinasyon yapmasını 
+istem_kaynakli_3b;57;coklu;2;2;Embedding, doküman parçalarını vektörlere dönüştürerek, bu vektörlerin arası arasındaki benzerliği ölçmek için kullanılır. Vektör veritabanı bu vektörleri saklar ve sorunun embedding'i ile en yakın k tane parçayı (top-k) getirir.  **Sayfa 2**
+istem_kaynakli_3b;58;coklu;1;2;**Sadakat**, verilen parçalara dayanan bir modelin (RAG sisteminde) **doğru cevap vermek için hangi kaynak parçalarını seçtiği**ni ölçer. **Doğruluk**, cevap verilen parçaların **gerçekten doğru olup olmadığı**nı ölçer.  *Bu bilgi dokümanda yok.*
+istem_kaynakli_3b;61;devam;2;2;**Temperature**, dokümanda **düşük tutulur (0'a yakın)**. Bu, cevapların **doğruluk ve kaynak dayalı olmasını** sağlar. *(Sayfa 1)*
+istem_kaynakli_3b;62;devam;0;0;**Dokümanda bilgi yok.**  *(Sayfa 3)*
+istem_kaynakli_3b;63;devam;0;0;Bu bilgi dokümanda yok.
+baseline_8b;1;basit;2;2;Bu Kanunun amacı, işyerlerinde **iş sağlığı ve güvenliğinin sağlanması** ve mevcut şartların iyileştirilmesi için işveren ve çalışanların görev, yetki, sorumluluk, hak ve yükümlülüklerini düzenlemektir. (Sayfa 1, Madde 1)
+baseline_8b;2;basit;0;0;Bu bilgi dokümanda yok.
+baseline_8b;3;basit;0;0;Bu bilgi dokümanda yok.
+baseline_8b;4;basit;2;2;"Bu dokümanda **iş kazası** şöyle tanımlanır:  **""İş kazası: İşyerinde veya işin yürütümü nedeniyle meydana gelen, ölüme sebep olan veya vücut bütünlüğünü (bedeni veya ruhsal olarak) engelli hâle getiren olayı.""**"
+baseline_8b;5;basit;2;2;Meslek hastalığı, **mesleki risklere maruziyet sonucu ortaya çıkan hastalıktır** (parça **1**).  (Not: Dokümanda detaylı tanım veya örnekler yok, sadece genel tanımlama yapılıyor.)
+baseline_8b;6;basit;2;2;**Evet, işveren vekilleri kanunun uygulanmasında işveren sayılır.** (Sayfa 3, 2. paragraf)
+baseline_8b;7;basit;1;2;"Bu bilgi dokümanda yok. Ancak **Sayfa 4'te** şu ifade yer alıyor: *""İşveren, iş sağlığı ve güvenliği tedbirlerinin maliyetini çalışanlara yansıtamaz.""*"
+baseline_8b;8;basit;0;0;Bu bilgi dokümanda yok.
+baseline_8b;9;basit;2;2;"Bu bilgi dokümanda şöyle belirtiliyor:  **Toplu korunma tedbirlerine, kişisel korunma tedbirlerine göre öncelik verilir.** (Sayfa 4, ""g"" maddesi)"
+baseline_8b;10;basit;2;2;Risk değerlendirmesi yapmak **işverenin** yükümlülüğüdür.
+baseline_8b;11;basit;2;2;Ciddi ve yakın tehlikeyle karşılaşan çalışan **kurula** başvurur. Kurul bulunmadığı işyerlerde ise **işverene** başvurur.
+baseline_8b;12;basit;0;0;Bu bilgi dokümanda yok.
+baseline_8b;13;basit;2;2;Sağlık gözetiminin maliyetini **işveren** karşılar. Çalışana yansıtılamaz.
+baseline_8b;14;basit;2;2;Kanun kapsamındaki sağlık raporları **işyeri hekiminden** alınır.  50’den az çalışanı bulunan ve **az tehlikeli işyerleri** için ise **ÇASMER’lerden, aile hekimlerinden veya diğer kamu sağlık hizmeti sunucularından** alınabilir.
+baseline_8b;15;basit;0;0;Bu bilgi dokümanda yok.
+baseline_8b;16;basit;2;2;**Evet, eğitimlerde geçen süre çalışma süresinden sayılır.**
+baseline_8b;17;basit;2;2;Altı aydan fazla süreyle işten uzak kalan çalışana, tekrar işe başlatılmadan önce **bilgi yenileme eğitimi verilir**.
+baseline_8b;18;basit;2;2;"Çalışanın kişisel koruyucu donanımla ilgili yükümlülüğü, **""kendilerine sağlanan kişisel koruyucu donanımı doğru kullanmak ve korumaktır.""** (Sayfa 12, b maddesi)."
+baseline_8b;19;basit;0;0;Bu bilgi dokümanda yok.
+baseline_8b;20;basit;0;1;Bu bilgi dokümanda **belirgin olarak** verilmemiş. Ancak **Sayfa 7** ve **Sayfa 23**’teki geçici düzenlemelerden yola çıkarak:  - **Kanunun yürürlüğe girdiği tarihe kadar** (geçici olarak), **B sınıfı** belgeye sahip iş güvenliği uzmanı görevlendirilebilir. - **Yürürlüğe girdiği tarihten sonra**, **
+baseline_8b;21;basit;2;2;"Bu bilgi dokümanda **olumlu** yanıtlanıyor.  **Sayfa 5'teki (3) fıkrası:** *""Tam süreli işyeri hekimi görevlendirilen işyerlerinde, diğer sağlık personeli görevlendirilmesi zorunlu değildir.""*"
+baseline_8b;22;basit;2;2;**Evet, işyerine alkollü (sarhoş) olarak gelmek yasaktır.** (Madde 28 - (1))
+baseline_8b;23;sayi;2;2;Genç çalışan, **onbeş yaşını bitirmiş ancak onsekiz yaşını doldurmamış** kişilerdir. Yani **15-18 yaş arası**dır.
+baseline_8b;24;sayi;2;2;İşveren, **kazadan sonraki üç iş günü içinde** Sosyal Güvenlik Kurumuna iş kazasını bildirmelidir.
+baseline_8b;25;sayi;2;2;50 ile 100 arasında çalışanı olan işyerlerinde **iki** çalışan temsilcisi görevlendirilir. Ancak 80 çalışanı olan işyeriniz **100’den az** olduğu için **iki** çalışan temsilcisi görevlendirilir.
+baseline_8b;26;sayi;0;0;Bu bilgi dokümanda yok.
+baseline_8b;27;sayi;2;2;Bu bilgi dokümanda şöyle belirtiliyor:  **İş sağlığı ve güvenliği kurulu**, **elli ve daha fazla çalışanı bulunan** ve **altı aydan fazla süren sürekli işlerin yapıldığı işyerlerinde** kurulur.
+baseline_8b;28;sayi;2;1;İşveren, **altı iş günü içinde** itiraz edebilir.
+baseline_8b;29;sayi;2;2;Bu dokümanda verilen ceza **3 yıldan 5 yıla kadar hapis cezası**dır.
+baseline_8b;30;sayi;2;2;Risk değerlendirmesi yapmayan işverene **üçbin Türk Lirası** idari para cezası verilir. Aykırılığın devam ettiği her ay için ise **dörtbinbeşyüz Türk Lirası** eklenir.
+baseline_8b;31;sayi;2;2;Ölümlü iş kazasında kusurlu bulunan maden işvereni **iki yıl** süreyle kamu ihalelerinden yasaklanır.
+baseline_8b;32;sayi;0;0;Bu bilgi dokümanda yok.
+baseline_8b;33;coklu;1;1;Bu parçalarda **tehlike** ve **risk** arasındaki fark açıkça ayrıntılı olarak anlatılmamış. Ancak genel olarak:  - **Tehlike**: Belirli bir durumun zarar veya hasara yol açma *potansiyeli* (örneğin, bir makinenin kesici kısımları, kimyasal maddeler). - **Risk**: Tehlikenin *kaynağından kaynaklanan z
+baseline_8b;34;coklu;2;2;Risk değerlendirmesi yapılırken aşağıdaki hususlar dikkate alınır:  - Belirli risklerden etkilenecek çalışanların durumu. - Kullanılacak iş ekipmanı ile kimyasal madde ve müstahzarların seçimi. - İşyerinin tertip ve düzeni. - Genç, yaşlı, engelli, gebe veya emziren çalışanlar gibi özel politika gere
+baseline_8b;35;coklu;2;2;Bu parçalardan yola çıkarak, çalışanların **sağlık muayenesi yapılması zorunlu** olduğu durumlar şunlardır:  1. **İşe girişlerinde.** 2. **İş değişikliğinde.** 3. **İş kazası, meslek hastalığı veya sağlık nedeniyle işten uzaklaşmalarından sonra işe dönüşlerinde talep etmeleri hâlinde.** 4. **İşin de
+baseline_8b;36;coklu;2;2;"Bu durumda, **yüzde yüz (100) oranında** artırılır. (Sayfa 18, ""On ila kırk dokuz çalışanı bulunan işyerlerinden"" başlığı altında ""3. Çok tehlikeli sınıfta yer alanlar için yüzde yüz oranında artırılarak"" ifadesine göre.)"
+baseline_8b;41;devam;0;0;Bu bilgi dokümanda yok.
+baseline_8b;42;devam;2;2;Bu bilgi dokümanda **yirmidört saat içinde** yerine getirilir. Ancak acil müdahale gerektiren durumlarda **aynı gün** yerine getirilir.
+baseline_8b;43;devam;0;0;Bu bilgi dokümanda yok.
+baseline_8b;44;devam;2;2;"Bu bilgi dokümanda şöyle belirtiliyor:  **""Evet, işveren iş sağlığı ve güvenliği kurulu kararlarına uymak zorundadır.""**  *(Sayfa 14, 1. paragraf: ""İşveren, iş sağlığı ve güvenliği mevzuatına uygun kurul kararlarını uygular."")*"
+baseline_8b;45;basit;2;2;"Parametre, modelin eğitim sırasında öğrendiği ve ""bilgisini"" sakladığı sayısal değerlerdir. Örneğin, ""8B"" ifadesi 8 milyar parametre anlamına gelir."
+baseline_8b;46;basit;2;2;**Temperature (Sıcaklık):** Cevapların ne kadar rastgele veya yaratıcı olacağını ayarlayan bir değer. Doküman analizinde düşük tutulur (0'a yakın), çünkü doğruluk ve doğruluğun korunması amaçlanır.
+baseline_8b;47;basit;2;2;"Sistem promptu, **modelin genel davranışını belirleyen talimat**dır. Örneğin: *""Sen bir doküman analiz asistanısın, Türkçe cevap ver, kaynak göster.""*"
+baseline_8b;48;basit;2;2;OCR (Optical Character Recognition), taranmış ya da resim formatındaki dokümanlardaki yazıları okunabilir metne çevirmek için kullanılır. Böylece bu dokümanlar daha kolay okunabilir ve işlenebilir hale getirilir.
+baseline_8b;49;basit;2;2;Metadata, **cevapta kaynak göstermeyi sağlar**. Yani, cevap verilen bilgilerin hangi dokümandan, hangi sayfadan veya bölümden geldiğini belirtir.
+baseline_8b;50;basit;2;2;Vektör veritabanı **anlam**a göre ararken, normal veritabanı **kelime eşleşmesi**ne göre arar.
+baseline_8b;51;basit;2;2;Ollama, **modelleri (örneğin Ministral-3:3B gibi) bilgisayarda yerel olarak çalıştıran bir programdır**. Modelleri indirir, çalıştırır ve Python kodlarıyla bu modellerle iletişim kurmanızı sağlar. Örneğin, LangChain veya LlamaIndex gibi yapı taşlarıyla yazılmış kodlar, Ollama üzerinden bu modellerle
+baseline_8b;52;basit;2;2;**Retrieval başarısı**, sistemin **sorunun cevabını içeren doğru doküman parçalarını bulup bulamayacağını** ölçer. Yani, LLM'ye verilecek bilgilerin doğru olup olmadığını belirler.
+baseline_8b;53;sayi;2;2;Her parça **768 sayılık** bir listeye dönüşür.
+baseline_8b;54;sayi;2;2;Dokümanda **yaklaşık 3-4 kat** küçültme oranı veriliyor.
+baseline_8b;55;sayi;2;2;RTX 4050 ekran kartında **6 GB VRAM** var.
+baseline_8b;56;coklu;2;2;**RAG'in adımları:** 1. **Retrieval (Bulma):** İlgili bilgiyi arama ve çıkarma. 2. **Augmented (Zenginleştirme):** Soruya ekleme (bulunan bilgiyi soruya dahil etme). 3. **Generation (Üretme):** Cevabı oluşturma.  **RAG'in temel amacı:** Modelin **halüsinasyon** (yanlış bilgi uydurma) yapmasını azalt
+baseline_8b;57;coklu;2;2;Embedding ve vektör veritabanı RAG'de şu şekilde birlikte çalışır:  1. **Embedding**: Soru veya doküman parçaları, bir embedding modeli tarafından sayısal vektörlere dönüştürülür. Bu vektörler, anlamlı bilgileri korur.  2. **Vektör Veritabanı**: Bu vektörler, vektör veritabanına (örneğin Chroma) sak
+baseline_8b;58;coklu;2;2;Bu parçalarda **sadakat** ve **doğruluk** arasındaki fark açıkça ayrıntılı olarak anlatılmamış. Ancak:  - **Sadakat (faithfulness):** Cevap verilen **parçalara dayanıyor mu** (RAG ile getirilen kaynaklardan mı) yoksa **modelin kendi uydurduğu bilgilerden mi** oluşuyor? - **Doğruluk:** Cevap **gerçek
+baseline_8b;61;devam;2;2;"Bu bilgi dokümanda **Sayfa 1**’de yer alıyor:  *""Temperature (sıcaklık): Cevapların ne kadar rastgele/yaratıcı olacağını ayarlayan değer. Doküman analizinde **düşük tutulur (0'a yakın)**, çünkü yaratıcılık değil, doğruluk istiyoruz.""*"
+baseline_8b;62;devam;0;0;Bu bilgi dokümanda yok.
+baseline_8b;63;devam;0;0;Bu bilgi dokümanda yok.
+istem_yumusak_8b;1;basit;2;2;"Bu Kanunun amacı: **""İşyerlerinde iş sağlığı ve güvenliğinin sağlanması ve mevcut sağlık-güvenlik şartlarının iyileştirilmesi için işveren ve çalışanların görev, yetki, sorumluluk, hak ve yükümlülüklerini düzenlemektir.""** (Madde 1)"
+istem_yumusak_8b;2;basit;0;0;Bu bilgi dokümanda yok.
+istem_yumusak_8b;3;basit;2;2;"""Risk: Tehlikeden kaynaklanacak kayıp, yaralanma ya da başka zararlı sonuç meydana gelme ihtimali."""
+istem_yumusak_8b;4;basit;2;2;"**""İş kazası""** dokümanda şöyle tanımlanır:  *""İşyerinde veya işin yürütümü nedeniyle meydana gelen, ölüme sebep veren veya vücut bütünlüğünü (bedeni ya da ruhsal olarak) engelli hâle getiren olay.""*"
+istem_yumusak_8b;5;basit;2;2;Meslek hastalığı: **Mesleki risklere maruziyet sonucu ortaya çıkan hastalık.**
+istem_yumusak_8b;6;basit;2;2;**Evet, işveren vekilleri kanunun uygulanmasında işveren sayılır.** (Sayfa 3, 2. paragraf)
+istem_yumusak_8b;7;basit;2;2;**Hayır, işveren iş sağlığı ve güvenliği tedbirlerinin maliyetini çalışanlara yansıtamaz.** (Sayfa 4, parça 4)
+istem_yumusak_8b;8;basit;0;0;Bu bilgi dokümanda yok.
+istem_yumusak_8b;9;basit;2;2;Toplu korunma tedbirlerine öncelik verilir.
+istem_yumusak_8b;10;basit;2;2;İşverenin yükümlülüğüdür.
+istem_yumusak_8b;11;basit;2;2;Ciddi ve yakın tehlikeyle karşılaşan çalışanlar:  - **Kurul bulunuyorsa:** Kurula başvurur. - **Kurul bulunmuyorsa:** **İşverene** başvurur.
+istem_yumusak_8b;12;basit;1;2;Bu bilgi dokümanda açıkça geçmiyor, ancak **çalışmaktan kaçındığı dönemdeki ücreti ve hakları saklıdır** (Sayfa 9, ikinci paragraf). Yani ücret kesintiye uğramaz.
+istem_yumusak_8b;13;basit;2;2;Sağlık gözetiminin maliyetini **işveren** karşılar. Çalışana yansıtılamaz.
+istem_yumusak_8b;14;basit;2;2;Kanun kapsamındaki sağlık raporları **işyeri hekiminden** alınır.  50’den az çalışanı bulunan ve **az tehlikeli işyerleri** için ise **ÇASMER’lerden, aile hekimlerinden veya diğer kamu sağlık hizmeti sunucularından** alınabilir.
+istem_yumusak_8b;15;basit;0;0;Bu bilgi dokümanda yok.
+istem_yumusak_8b;16;basit;2;2;**Evet, eğitimlerde geçen süre çalışma süresinden sayılır.**
+istem_yumusak_8b;17;basit;2;2;Altı aydan fazla süreyle işten uzak kalan çalışana, **tekrar işe başlatılmadan önce bilgi yenileme eğitimi verilir.**
+istem_yumusak_8b;18;basit;2;2;"Çalışanın kişisel koruyucu donanımla ilgili yükümlülüğü şudur: **""Kendilerine sağlanan kişisel koruyucu donanımı doğru kullanmak ve korumak.""**"
+istem_yumusak_8b;19;basit;2;2;İşveren, işin durdurulması sebebiyle işsiz kalan çalışanlara **ücretlerini ödemekle yükümlüdür**.
+istem_yumusak_8b;20;basit;2;2;(A) sınıfı belgeye sahip iş güvenliği uzmanı çalışabilir.
+istem_yumusak_8b;21;basit;2;2;"Bu bilgi dokümanda açıkça **""zorunlu değil""** olarak veriliyor. *(Sayfa 5, 3. fıkra)*"
+istem_yumusak_8b;22;basit;2;2;**Evet, işyerine alkollü (sarhoş) olarak gelmek yasaktır.** (Sayfa 19, Madde 28)
+istem_yumusak_8b;23;sayi;2;2;Genç çalışan **15 yaşını bitirmiş, ancak 18 yaşını doldurmamış** kişilerdir.
+istem_yumusak_8b;24;sayi;2;2;İş kazasını **kazadan sonraki üç iş günü içinde** Sosyal Güvenlik Kurumuna bildirmelidir.
+istem_yumusak_8b;25;sayi;0;0;**4 çalışan temsilcisi** görevlendirilir.
+istem_yumusak_8b;26;sayi;2;2;e) İkibinbir ve üzeri çalışanı bulunan işyerlerinde altı çalışan temsilcisi olur.
+istem_yumusak_8b;27;sayi;2;2;İş sağlığı ve güvenliği kurulu, **elli ve daha fazla çalışanı bulunan ve altı aydan fazla süren sürekli işlerin yapıldığı işyerlerinde** kurulur.
+istem_yumusak_8b;28;sayi;2;1;Altı iş günü içinde.
+istem_yumusak_8b;29;sayi;2;2;Bu durumda işverene **üç yıldan beş yıla kadar hapis cezası** verilir.
+istem_yumusak_8b;30;sayi;1;1;Risk değerlendirmesi yapmayan işverene **üçbin Türk Lirası** idari para cezası verilir.
+istem_yumusak_8b;31;sayi;2;2;**2 yıl**
+istem_yumusak_8b;32;sayi;1;1;Belgesi **üç ay** süreyle askıya alınır.
+istem_yumusak_8b;33;coklu;2;2;Parçalardan elde edilen bilgiyle:  - **Tehlike**: İş sağlığı ve güvenliği açısından işin özelliği, kullanılan maddeler, ekipmanlar, yöntemler, çalışma ortamı gibi faktörlerden kaynaklanan **zarar veya hasar verme potansiyeli** (dokümandaki tanım).  - **Risk**: Tehlikeden kaynaklanacak **kayıp, yaral
+istem_yumusak_8b;34;coklu;2;2;Risk değerlendirmesi yapılırken dikkate alınan hususlar şunlardır: - Belirli risklerden etkilenecek çalışanların durumu - Kullanılacak iş ekipmanı ve kimyasal maddelerin seçimi - İşyerinin tertip ve düzeni - Özel politika gerektiren gruplar (genç, yaşlı, engelli, gebe/emziren çalışanlar ve kadın çal
+istem_yumusak_8b;35;coklu;2;2;Sağlık muayenesi aşağıdaki durumlarda yapılması zorundadır:  1. İşe girişlerinde. 2. İş değişikliğinde. 3. İş kazası, meslek hastalığı veya sağlık nedeniyle işten uzaklaşmalarından sonra işe dönüşlerinde talep etmeleri hâlinde. 4. İşin devamı süresince, çalışanın ve işin niteliği ile işyerinin tehli
+istem_yumusak_8b;36;coklu;2;2;**Yüzde yüz oranında artırılır.**
+istem_yumusak_8b;41;devam;1;2;Meslek hastalıkları için bildirim süresi: **3 iş günü** (ön tanı koyulduğu tarihten itibaren).
+istem_yumusak_8b;42;devam;2;1;"**""Yirmidört saat içinde""** yerine getirilir. *(Sayfa 16, ""mülki idare amiri tarafından kolluk kuvvetleri marifetiyle yirmidört saat içinde yerine getirilir."")*"
+istem_yumusak_8b;43;devam;0;0;Bu bilgi dokümanda yok.
+istem_yumusak_8b;44;devam;1;2;Evet, işveren **kurul kararlarına uygun olarak iş sağlığı ve güvenliği mevzuatını uygulamak zorundadır.** (Sayfa 14, 1. madde)
+istem_yumusak_8b;45;basit;2;2;"Modelin eğitim sırasında öğrendiği sayılar. Modelin ""bilgisi"" bu sayılarda saklıdır. Örneğin, ""8B"" = 8 milyar parametre."
+istem_yumusak_8b;46;basit;2;2;Temperature, **cevapların ne kadar rastgele/yaratıcı olacağını ayarlayan bir değer**dir. Doküman analizinde **düşük tutulur (0'a yakın)**, çünkü doğruluk ve doğruluğa odaklanılır.
+istem_yumusak_8b;47;basit;2;2;"Sistem promptu, **""Modelin genel davranışını belirleyen talimat""**dır. Örnek: *""Sen bir doküman analiz asistanısın, Türkçe cevap ver, kaynak göster.""*"
+istem_yumusak_8b;48;basit;2;2;OCR, **taranmış ya da resim olan bir dokümandaki yazıyı okunabilir metne çevirmek** için kullanılır.
+istem_yumusak_8b;49;basit;2;2;Metadata cevapta **kaynak göstermeyi sağlar**.
+istem_yumusak_8b;50;basit;2;2;Vektör veritabanı **anlam**a göre ararken, normal veritabanı **kelime eşleşmesi**ne göre arar.
+istem_yumusak_8b;51;basit;2;2;Ollama, **modelleri (örneğin Ministral-3:3B) bilgisayarda yerel olarak çalıştıran bir programdır**. Modelleri çalıştırır ve Python kodlarıyla bu modellerle iletişim kurmanızı sağlar.
+istem_yumusak_8b;52;basit;2;2;Retrieval başarısı, **sistemin doğru parçayı bulup bulamadığı** (yani hangi bilgiyi doğru bir şekilde geri getirdiği) ölçer.
+istem_yumusak_8b;53;sayi;2;2;Her parça **768 sayılık** bir listeye dönüşür.
+istem_yumusak_8b;54;sayi;2;2;"Dokümanda **""3-4 kat""** küçültür."
+istem_yumusak_8b;55;sayi;2;2;RTX 4050'de **6 GB** VRAM var.
+istem_yumusak_8b;56;coklu;2;2;**RAG'in adımları:** 1. **Retrieval (Bulma):** İlgili bilgiyi arama/çıkarma. 2. **Augmented (Zenginleştirme):** Soruya ekleme. 3. **Generation (Üretme):** Cevabı oluşturma.  **RAG'in temel amacı:** *Halüsinasyonu (yanlış bilgi uydurmayı) azaltmak.*
+istem_yumusak_8b;57;coklu;2;2;Embedding ve vektör veritabanı RAG'de şu şekilde birlikte çalışır:  1. **Embedding**: Soru veya doküman parçaları, anlamlı vektörlere dönüştürülür. 2. **Vektör Veritabanı**: Bu vektörler saklanır ve sorunun embedding'i ile karşılaştırılır. 3. **Arama**: Vektör veritabanı, sorunun embedding'ine en ya
+istem_yumusak_8b;58;coklu;2;2;Sadakat (faithfulness): Cevap verilen **parçalara dayanıyor** mu (kaynak gösteriliyor) yoksa **model uyduruyor** mu? Doğruluk: Cevap **gerçekten doğru** mu?
+istem_yumusak_8b;61;devam;2;2;Doküman analizinde **temperature (sıcaklık) düşük tutulur (0'a yakın)**.
+istem_yumusak_8b;62;devam;0;0;Bu bilgi dokümanda yok.
+istem_yumusak_8b;63;devam;2;1;"Bu bilgi dokümanda şöyle açıklanır:  **""İki vektör arasındaki açıya bakar, 1'e yakınsa çok benzer demektir.""**"
+yumusak_k6_3b;1;basit;2;2;**6331 sayılı Kanunun amacı:** İşyerlerinde **iş sağlığı ve güvenliği sağlanması** ile mevcut şartların iyileştirilmesi için **işveren ve çalışanların görev, yetki, sorumluluk, hak ve yükümlülüklerini düzenlemek.**
+yumusak_k6_3b;2;basit;0;0;Bu bilgi dokümanda yok.
+yumusak_k6_3b;3;basit;2;2;Dokümanda **risk** olarak tanımlananlar: - Tehlikeden kaynaklanacak **kayıp, yaralanma veya zararlı sonuç** olma ihtimali.
+yumusak_k6_3b;4;basit;2;2;**İş kazası:** İşyerinde veya işin yürütümü nedeniyle meydana gelen, ölüme sebebiyet veren veya vücut bütünlüğünü ruhen ya da bedenen engelli hâle getiren olay.
+yumusak_k6_3b;5;basit;2;2;**Meslek hastalığı:** İşyerinde maruz kalınan mesleki risklere bağlı olarak ortaya çıkan hastalık.
+yumusak_k6_3b;6;basit;2;2;**Evet, işveren vekilleri kanunun uygulanmasında işveren sayılır.**
+yumusak_k6_3b;7;basit;2;2;**Hayır, işveren iş sağlığı ve güvenliği tedbirlerinin maliyetini çalışanlara yansıtamaz.**
+yumusak_k6_3b;8;basit;2;2;"**Hayır, işverenin sorumluluğu ortadan kaldırmaz.**  *(Parçada ""İşyeri dışındaki uzman kişi ve kuruluşlardan hizmet alınması, işverenin sorumluluklarını ortadan kaldırmaz"" yazılı.)*"
+yumusak_k6_3b;9;basit;2;2;**Toplu korunma önceliktir.** (Parça 4, f ve g).
+yumusak_k6_3b;10;basit;2;2;İşverenin yükümlülüğüdür.
+yumusak_k6_3b;11;basit;0;0;Bu bilgi dokümanda yok.
+yumusak_k6_3b;12;basit;2;2;**Çalışmaktan kaçındığı dönemdeki ücreti:** *Kanun ve iş sözleşmesinden doğan hakları saklı tutularak, çalışanların normal ücreti ödenir.*
+yumusak_k6_3b;13;basit;2;2;**İşveren** karşılar.
+yumusak_k6_3b;14;basit;2;2;Sağlık raporları **işyeri hekiminden** alınır. 50'den az çalışanı olan ve az tehlikeli işyerleri için ise **ÇASMER'den, aile hekiminden veya diğer kamu sağlık hizmeti sunucularından** alınabilir.
+yumusak_k6_3b;15;basit;2;2;**Hayır.** Eğitim maliyeti çalışanlara yansıtılamaz.
+yumusak_k6_3b;16;basit;2;2;Evet, **eğitimlerde geçen süre çalışma süresinden sayılır**.
+yumusak_k6_3b;17;basit;2;2;Dokümanda açıkça belirtildiği gibi: **Bilgi yenileme eğitimi verilir.**
+yumusak_k6_3b;18;basit;2;2;Çalışanın kişisel koruyucu donanımla ilgili yükümlülüğü: **Doğru kullanmak ve korumak.**
+yumusak_k6_3b;19;basit;1;2;(6) Parçası gereği, işsiz kalan çalışanlara **meslek veya durumlarına göre başka bir iş vermekle yükümlü** olan işveren, **ücretlerini ödemek** zorundadır.
+yumusak_k6_3b;20;basit;2;2;**A sınıfı** belgeye sahip iş güvenliği uzmanı.
+yumusak_k6_3b;21;basit;0;0;**Evet, zorunludur.**  *Parçada belirtilen (3) fıkra gereği.*
+yumusak_k6_3b;22;basit;2;2;**Evet, yasaktır.**  Maddesi 28 (1) göre, işyerine **sarhoş veya alkollü içki almış olarak gelmek yasaktır.**
+yumusak_k6_3b;23;sayi;2;1;**Onbeş yaşını bitirmiş ancak onsekil yaşını doldurmamış çalışanı.**
+yumusak_k6_3b;24;sayi;2;2;**3 iş günü içinde.**
+yumusak_k6_3b;25;sayi;0;0;**Dört** çalışan temsilcisi.
+yumusak_k6_3b;26;sayi;0;0;**Dokümanda açıkça geçen bilgiye göre:**  **Beş yüz bir ile bin arasında çalışanı bulunan işyerlerinde dört çalışan temsilcisi görevlendirilir.**  2500 çalışanı olan işyeri için **dört temsilci** atanır.
+yumusak_k6_3b;27;sayi;2;2;**Elli ve daha fazla çalışanın bulunduğu, altı aydan fazla süren sürekli işlerin yapıldığı işyerlerinde kurulur.**
+yumusak_k6_3b;28;sayi;2;1;**Altı iş günü içinde.**
+yumusak_k6_3b;29;sayi;2;2;**Üç yıldan beş yıla kadar hapis cezası.**
+yumusak_k6_3b;30;sayi;1;1;**3.000 Türk Lirası** (10. maddenin 1. fıkrası).
+yumusak_k6_3b;31;sayi;2;2;**İki yıl**.
+yumusak_k6_3b;32;sayi;1;0;Dokümanda **3 ay** süreyle askıya alınır.
+yumusak_k6_3b;33;coklu;1;2;**Tehlike:** İşyerinde ortaya çıkan olası zararlı durumlar (örneğin, kimyasal madde, makine tehlikesi).  **Risk:** Tehlikeden kaynaklanacak olası kayıp, yaralanma veya zarar olma ihtimali.
+yumusak_k6_3b;34;coklu;2;2;Bu parçalarda açıkça geçen hususlar: - **Belirli risklerden etkilenecek çalışanların durumu** (Sayfa 8, a) - **Kullanılacak iş ekipmanı ve kimyasal maddeler/müstahzarların seçimi** (Sayfa 8, b) - **İşyerinin tertip ve düzeni** (Sayfa 8, c) - **Özel grupların durumları** (Sayfa 8, ç)
+yumusak_k6_3b;35;coklu;2;2;1) İşe girişlerinde. 2) İş değişikliğinde. 3) İş kazası, meslek hastalığı veya sağlık nedeniyle uzaklaşmadan sonra işe dönüşlerinde. 4) İşin devamı süresince, çalışanın ve işin niteliği ile tehlike sınıfına göre düzenli aralıklarla.
+yumusak_k6_3b;36;coklu;2;2;**Yüzde yüz oranında artırılır.**
+yumusak_k6_3b;41;devam;1;2;**Dokümanda açıkça geçen bilgiye göre:**  Meslek hastalıkları, **sağlık hizmeti sunucuları tarafından tanıdan itibaren 3 iş günü içinde** bildirilir.
+yumusak_k6_3b;42;devam;2;1;**Yirmidört saat** içinde yerine getirilir.
+yumusak_k6_3b;43;devam;0;0;**Bu bilgi dokümanda yok.**
+yumusak_k6_3b;44;devam;2;2;**Evet, uymak zorundadır.**  Dokümanda belirtilen kuralların uygulanması işverenin sorumluluğundadır.
+yumusak_k6_3b;45;basit;2;2;"**Parametre:** Modelin eğitim sırasında öğrenmiş sayısal değerleridir. ""8B"" gibi ifadeler bu değerlerin sayısını belirtir."
+yumusak_k6_3b;46;basit;0;0;"**Dokümanda açıkça geçmediği için:** *""Bu bilgi dokümanda yok.""*"
+yumusak_k6_3b;47;basit;1;1;"Sistem promptu: **""Sen bir doküman analiz asistanısın, Türkçe cevap ver, kaynak göster""** gibi genel talimat."
+yumusak_k6_3b;48;basit;2;2;OCR, **taranmış ya da resim olan dokümandaki yazıyı okunabilir metne çevirir**.
+yumusak_k6_3b;49;basit;2;2;**Kaynak göstermeyi sağlar.**
+yumusak_k6_3b;50;basit;2;2;Vektör veritabanı, **anlamla** arar. Normal veritabanı kelime eşleşmesiyle çalışırken, vektör veritabanı **iki vektör arasındaki benzerliği** (örneğin kosinüs benzerliği) kullanır.
+yumusak_k6_3b;51;basit;1;2;Ollama, **bilgisayarda çalışan LLM (Dijital Sözel Model) modellerini yöneten bir yazılım**dır. Bu parçalarda, **Python kodu ile modelleri indirip çalıştırır, RAG sistemlerinde kullanılır** ve **Chroma, LangChain gibi araçlarla entegre olur**.  Kısaca: **Ollama, yerel olarak çalışan büyük dil modelle
+yumusak_k6_3b;52;basit;2;2;**Retrieval başarısı**, sistemin **doğru parçayı bulabildiğine** ve bu parçanın **soruya uygun olup olmadığına** ilişkin ölçütü gösterir.
+yumusak_k6_3b;53;sayi;1;0;Parçalarda açıkça geçen bilgi yok. **768 sayılık** bir listeye dönüşür.
+yumusak_k6_3b;54;sayi;0;0;Dokümanda açıkça geçmediği için **bilmediğim bir bilgi**.
+yumusak_k6_3b;55;sayi;2;2;**6 GB**
+yumusak_k6_3b;56;coklu;2;2;**RAG'in adımları:** 1. **Retrieval** (Bulma): Soru ve dokümanlar embedding'e çevrilir, veritabanında en yakın k parçaya ulaşılır. 2. **Augmentation** (Ekleme): Bulunan parçalar prompt'a eklenir. 3. **Generation** (Üretme): LLM bu parçalara dayanarak cevabı oluşturur.  **RAG'in temel amacı:** **Halü
+yumusak_k6_3b;57;coklu;2;2;Embedding, vektör veritabanı RAG'de **anlamlı arama** için kullanılır. Parçaların **vektörleri** oluşturulur, bu vektörler veritabanına saklanır. Soru **embedding** edilerek, en yakın k tane vektör getirilir (top-k). Bu parçalar **prompt'e** eklenir ve LLM'e gönderilir.
+yumusak_k6_3b;58;coklu;0;0;Bu dokümanda **sadakat** kavramı anlatılmamış. **Doğruluk** ölçütü, cevapların gerçekten doğru olup olmadığına dair bir referans yok.
+yumusak_k6_3b;61;devam;2;2;**Dokümanda açıkça belirtilen bilgiye göre:** Doküman analizinde **temperature (sıcaklık) düşük tutulur** (0'a yakın).
+yumusak_k6_3b;62;devam;2;2;**Dokümanda açıkça belirtildiği gibi:** **Doküman analizinde *temperature* düşük tutulur (0'a yakın).** Çünkü: - **Doğruluk** ön planda, - **Rastgelelik** azaltılmak istenir.
+yumusak_k6_3b;63;devam;0;0;Bu dokümanda **kosinüs benzerliği** ile ilgili bir bilgi yok.
+yumusak_k2_3b;1;basit;2;2;**Bu Kanunun amacı:** İşyerlerinde iş sağlığı ve güvenliği sağlanması, mevcut şartların iyileştirilmesi için işveren ve çalışanların görev, yetki, sorumluluk, hak ve yükümlülüklerini düzenlemek.
+yumusak_k2_3b;2;basit;0;0;Bu bilgi dokümanda yok.
+yumusak_k2_3b;3;basit;2;2;"Dokümanda **risk** olarak geçen tanım: *""Tehlikeden kaynaklanacak kayıp, yaralanma ya da başka zararlı sonuç meydana gelme ihtimalini.""*"
+yumusak_k2_3b;4;basit;1;2;**İş kazası:** İşyerinde veya işin yürütülmesi nedeniyle meydana gelen, ölüme sebep veren veya vücut bütünlüğünü engelleyen olay.
+yumusak_k2_3b;5;basit;2;2;**Meslek hastalığı:** İşyerinde maruz kalınan mesleki risklere bağlı olarak ortaya çıkan hastalık.
+yumusak_k2_3b;6;basit;2;2;Evet, işveren vekilleri kanunun uygulanmasında **işveren sayılır**.
+yumusak_k2_3b;7;basit;2;2;**Hayır.** (Parçada açıkça belirtildiği gibi, işveren maliyetleri çalışanlara yansıtamaz.)
+yumusak_k2_3b;8;basit;0;0;Bu bilgi dokümanda yok.
+yumusak_k2_3b;9;basit;2;2;**Toplu korunma tedbirlerine öncelik verilir.**
+yumusak_k2_3b;10;basit;2;2;**İşverenin** yükümlülüğüdür.
+yumusak_k2_3b;11;basit;2;2;- Kurul bulunmadığı işyerlerinde: **işverene** - Kurul bulunan işyerlerinde: **kurula**
+yumusak_k2_3b;12;basit;2;2;"Dokümanda açıkça belirtildiği gibi:  **""Çalışanların çalışmaktan kaçındığı dönemdeki ücreti saklıdır.""**"
+yumusak_k2_3b;13;basit;2;2;**İşveren** karşılar.
+yumusak_k2_3b;14;basit;2;2;Kanun kapsamındaki sağlık raporları: - **İşyeri hekiminden** alınır. - **50’den az çalışanı olan az tehlikeli işyerleri için** ÇASMER, aile hekiminden veya kamu sağlık hizmeti sunucularından alınabilir.
+yumusak_k2_3b;15;basit;0;0;Bu bilgi dokümanda yok.
+yumusak_k2_3b;16;basit;2;2;Evet, **geçen süre çalışma süresinden sayılır**.
+yumusak_k2_3b;17;basit;2;2;Dokümanda belirtildiği gibi, altı aydan fazla süreyle işten uzak kalan çalışana **bilgi yenileme eğitimi verilir**.
+yumusak_k2_3b;18;basit;2;2;**Doğru kullanmak ve korumak.**
+yumusak_k2_3b;19;basit;2;1;(6) Parçası gereği, işsiz kalan çalışanlara **ücretleri kesilmemek** veya düşüklük olmamak üzere meslek/ durumlarına göre başka iş verilir.
+yumusak_k2_3b;20;basit;2;2;**A sınıfı**
+yumusak_k2_3b;21;basit;1;2;**Evet, zorunlu değildir.**
+yumusak_k2_3b;22;basit;2;2;**Evet, yasaktır.** (Maddesi 28(1) referansıyla).
+yumusak_k2_3b;23;sayi;2;2;**Onbeş yaşını bitirmiş, onsekil yaşını doldurmamış çalışan.**
+yumusak_k2_3b;24;sayi;2;2;**3 iş günü içinde.**
+yumusak_k2_3b;25;sayi;0;0;**Dört** çalışan temsilcisi.
+yumusak_k2_3b;26;sayi;0;0;**Dokümanda açıkça geçen bilgiye göre:**  **Beş** çalışan temsilcisi.
+yumusak_k2_3b;27;sayi;2;1;**Elli ve daha fazla çalışanın bulunduğu işyerlerinde** (altı aydan fazla süren sürekli işler).
+yumusak_k2_3b;28;sayi;2;1;**Altı iş günü içinde.**
+yumusak_k2_3b;29;sayi;2;2;**Üç yıldan beş yıla kadar hapis cezası.**
+yumusak_k2_3b;30;sayi;1;1;**3.000 Türk Lirası**
+yumusak_k2_3b;31;sayi;2;2;**İki yıl**.
+yumusak_k2_3b;32;sayi;2;2;**Üç ay** (ilk kez) ve **altı ay** (tekrar).
+yumusak_k2_3b;33;coklu;1;2;**Tehlike:** İşyerinde doğabilecek olası zarar, yaralanma veya olumsuz sonuçların varlığı. **Risk:** Tehlike olasılığı ve zararın büyüklüğü (olası kayıp, hasar potansiyeli).
+yumusak_k2_3b;34;coklu;0;1;"- İşyerinde var olan tehlikelerin belirlenmesi - Tehlikelerin risklere dönüşme olasılığı - Tehlikelerin derecelendirilmesi - Kontrol tedbirlerinin belirlenmesi  *(Parçalardan ""iş sağlığı ve güvenliği yönünden risk değerlendirmesi yapılırken"" altındaki hususlar doğrultusunda cevap verildi.)*  **Dikka"
+yumusak_k2_3b;35;coklu;2;2;1) İşe girişlerinde, 2) İş değişikliğinde, 3) İş kazası, meslek hastalığı veya sağlık nedeniyle uzaklaşmadan sonra işe dönüşlerinde, 4) İşin devamı süresince düzenli aralıklarla.
+yumusak_k2_3b;36;coklu;2;2;**Yüzde yüz oranında artırılır.**
+yumusak_k2_3b;41;devam;2;2;**Meslek hastalıkları için bildirim süresi: öğrenildikten itibaren üç iş günü.**
+yumusak_k2_3b;42;devam;2;1;**Yirmidört saat** içinde yerine getirilir.
+yumusak_k2_3b;43;devam;0;0;**Bu bilgi dokümanda yok.**
+yumusak_k2_3b;44;devam;2;2;**Evet, uymak zorundadır.** (Dokümanda açıkça belirtilmiştir.)
+yumusak_k2_3b;45;basit;0;0;Dokümanda parametre hakkında açıkça bir açıklama yok.
+yumusak_k2_3b;46;basit;1;2;Dokümanda **sıcaklık** olarak tanımlanan, modelin cevapların rastgele/yaratıcı olmasını ayarlayan bir parametredir.
+yumusak_k2_3b;47;basit;1;1;"Sistem promptu: *""Sen bir doküman analiz asistanısın, Türkçe cevap ver, kaynak göster""* gibi."
+yumusak_k2_3b;48;basit;2;2;OCR, taranmış veya resim olarak alınmış dokümanlardaki yazıyı okunabilir metne çevirir.
+yumusak_k2_3b;49;basit;2;2;Metadata, **cevabın kaynak gösterimini sağlar**.
+yumusak_k2_3b;50;basit;2;2;Vektör veritabanı, **anlamla** arar (vektör benzerliği kullanırken), normal veritabanı **kelime eşleşmesi** ile arar.
+yumusak_k2_3b;51;basit;1;2;Ollama, **bilgisayarda çalıştırılan AI modellerini yönetir** ve kullanıcıya bu modellerden yararlanma imkanı sağlar.
+yumusak_k2_3b;52;basit;1;1;**Retrieval başarısı**, sistemin doğru parçayı **bulabildiği** ve bu parçadan **kötü bir cevap üretebileceği** durumları ölçer.
+yumusak_k2_3b;53;sayi;2;2;768 sayılık.
+yumusak_k2_3b;54;sayi;1;2;Dokümanda açıkça belirtmediği için kesin bir sayı verememekle birlikte, parçalardan **3-4 kat küçültme** sözü geçti.
+yumusak_k2_3b;55;sayi;2;2;**6 GB**
+yumusak_k2_3b;56;coklu;2;2;**Adımları:** 1. İlgili bilgiyi bulma (retrieval) 2. Bilgiyi soruya ekleme (augmented) 3. Cevabı üretme (generation)  **Temel amacı:** Halüsinasyonu azaltmak.
+yumusak_k2_3b;57;coklu;2;2;"**Embedding**, parçaların vektörlere dönüştürülmesiyle başlar. Vektör veritabanı bu vektörleri saklar ve ""en yakın benzerlik"" aramasıyla soruya en uygun parçaları getirir."
+yumusak_k2_3b;58;coklu;0;0;Bu bilgi dokümanda yok.
+yumusak_k2_3b;61;devam;2;2;**Düşük (0'a yakın)**.
+yumusak_k2_3b;62;devam;0;0;**Dokümanda açıkça geçmediği için bilgi dokümanda yok.**
+yumusak_k2_3b;63;devam;2;2;**Kosinüs benzerliği için:** İki vektör arasındaki açı **1'e yakınsa**, vektörler **çok benzer**dir.
+yumusakduz_3b;1;basit;2;2;"Bu dokümanda **6331 sayılı Kanunun amacı** açıkça belirtilmiştir:  *""Bu Kanunun amacı; işyerlerinde iş sağlığı ve güvenliğinin sağlanması ve mevcut sağlık ve güvenlik şartlarının iyileştirilmesi için işveren ve çalışanların görev, yetki, sorumluluk, hak ve yükümlülüklerini düzenlemektir.""*"
+yumusakduz_3b;2;basit;0;0;Bu bilgi dokümanda yok.
+yumusakduz_3b;3;basit;2;2;Risk: Tehlikeden kaynaklanacak olası kayıp, yaralanma veya zararlı sonuçların meydana gelme ihtimalini ifade eder.
+yumusakduz_3b;4;basit;2;2;İş kazası: İşyerinde veya işin yürütümü nedeniyle meydana gelen, ölüme sebebiyet veren veya vücut bütünlüğünü ruhen ya da bedenen engelli hâle getiren olay.
+yumusakduz_3b;5;basit;2;2;Meslek hastalığı, mesleki risklere maruziyet sonucu ortaya çıkan hastalıktır.
+yumusakduz_3b;6;basit;2;2;İşveren vekilleri, kanunun uygulanmasında **işveren sayılır**.
+yumusakduz_3b;7;basit;2;2;İşveren iş sağlığı ve güvenliği tedbirlerinin maliyetini çalışanlara yansıtamaz.
+yumusakduz_3b;8;basit;0;0;Bu bilgi dokümanda yok.
+yumusakduz_3b;9;basit;2;2;Toplu korunma tedbirlerine, kişisel korunma tedbirlerine göre öncelik verilir.
+yumusakduz_3b;10;basit;2;2;İşverenin yükümlülüğüdür.
+yumusakduz_3b;11;basit;2;2;Ciddi ve yakın tehlikeyle karşılaşan çalışanlar, kurula başvurur. Kurul bulunmadığı işyerlerinde ise işverene başvurur.
+yumusakduz_3b;12;basit;1;2;Çalışmaktan kaçındığı dönemdeki ücreti, çalışanın **kanunlardan ve iş sözleşmesinden doğan hakları** ile aynıdır.
+yumusakduz_3b;13;basit;2;2;Sağlık gözetiminin maliyetini işveren karşılar.
+yumusakduz_3b;14;basit;2;2;Kanun kapsamındaki sağlık raporları işyeri hekiminden alınır. 50'den az çalışanı bulunan ve az tehlikeli işyerleri için ise ÇASMER'den, aile hekiminden veya diğer kamu sağlık hizmeti sunucularından alınabilir.
+yumusakduz_3b;15;basit;0;0;Bu bilgi dokümanda yok.
+yumusakduz_3b;16;basit;2;2;Eğitimlerde geçen süre çalışma süresinden sayılır.
+yumusakduz_3b;17;basit;2;2;Dokümanda belirtildiği üzere, altı aydan fazla süreyle işten uzak kalan çalışana **bilgi yenileme eğitimi verilir**.
+yumusakduz_3b;18;basit;2;2;Çalışanın kişisel koruyucu donanımla ilgili yükümlülüğü şu şekilde belirtilmiştir:  - Doğru kullanmak - Korumak
+yumusakduz_3b;19;basit;0;0;İş durdurulunca işsiz kalan çalışanlara ücret ödenmez. Meslek veya durumlarına göre başka bir iş verilir.
+yumusakduz_3b;20;basit;2;2;Çok tehlikeli sınıfta yer alan işyerlerinde **A sınıfı** belgeye sahip iş güvenliği uzmanı görevlendirilebilir.
+yumusakduz_3b;21;basit;2;2;Tam süreli işyeri hekimi görevlendirilmiş işyerinde, diğer sağlık personeli görevlendirmek zorunlu değildir.
+yumusakduz_3b;22;basit;2;1;İşyerine alkollü içkiyle gelmek yasaktır.
+yumusakduz_3b;23;sayi;2;2;"Genç çalışan, **onbeş yaşını bitirmiş ancak onsekil yaşını doldurmamış** çalışanı ifade eder.  *(Parçada ""onsekil"" yazım hatası var, aslında ""onsekiz"" olarak geçer.)*"
+yumusakduz_3b;24;sayi;2;2;İşveren, iş kazasını kazadan sonraki **üç iş günü içinde** Sosyal Güvenlik Kurumuna bildirmelidir.
+yumusakduz_3b;25;sayi;0;0;80 çalışanı olan işyerinde **beş** çalışan temsilcisi görevlendirilir.
+yumusakduz_3b;26;sayi;0;0;2500 çalışanı olan işyerinde **beş** çalışan temsilcisi görevlendirilir.
+yumusakduz_3b;27;sayi;2;2;İş sağlığı ve güvenliği kurulu, **elli ve daha fazla çalışanın bulunduğu, altı aydan fazla süren sürekli işlerin yapıldığı işyerlerinde** kurulur.
+yumusakduz_3b;28;sayi;2;1;İşveren, işin durdurulması kararına **altı iş günü** içinde itiraz edebilir.
+yumusakduz_3b;29;sayi;2;2;Durdurulan işte izinsiz çalışma yaptıran işverene üç yıldan beş yıla kadar hapis cezası verilir.
+yumusakduz_3b;30;sayi;1;1;Risk değerlendirmesi yapmayan veya yaptırmayan işverene üç bin Türk Lirası idari para cezası verilir.
+yumusakduz_3b;31;sayi;2;2;Ölümlü iş kazası sebebiyle kusuru tespit edilen maden işvereni **iki yıl** kamu ihalelerinden yasaklanır.
+yumusakduz_3b;32;sayi;1;1;İş güvenliği uzmanının belgesi, bildirim yapmadığı tespit edilen durumda **üç ay** askıya alınır.
+yumusakduz_3b;33;coklu;2;2;Tehlike: İşyerinde var olan veya ortaya çıkabilecek olası zarar, hasar veya tehlikeli durumlar.  Risk: Tehlikeden kaynaklanacak olası kayıp, yaralanma veya zararlı sonuçların meydana gelme ihtimali.
+yumusakduz_3b;34;coklu;2;2;Risk değerlendirmesi yapılırken dikkate alınan hususlar şunlardır:  - Belirli risklerden etkilenecek çalışanların durumu - Kullanılacak iş ekipmanı ve kimyasal maddeler/müstahzarların seçimi - İşyerinin tertip ve düzeni - Özel politika gerektiren gruplar (genç, yaşlı, engelli, gebe, emziren çalışanl
+yumusakduz_3b;35;coklu;2;2;Hangi durumlarda çalışanların sağlık muayenesi yapılmak zorundadır:  1. İşe girişlerinde. 2. İş değişikliğinde. 3. İş kazası, meslek hastalığı veya sağlık nedeniyle işten uzaklaşmadan sonra işe dönüşlerinde. 4. İşin devamı süresince, çalışanın ve işin niteliği ile işyerinin tehlike sınıfına göre düz
+yumusakduz_3b;36;coklu;2;2;30 çalışanı olan çok tehlikeli sınıftaki bir işyerinde, idari para cezaları yüzde yüz oranında artırılır.
+yumusakduz_3b;41;devam;2;1;Meslek hastalıkları için bildirim süresi **üç iş günü** olarak belirtilmiştir. Sağlık hizmeti sunucuları, meslek hastalığı tanısı koydukları vakaları ise en geç **on gün içinde** bildirirler.
+yumusakduz_3b;42;devam;2;2;İşin durdurulması kararı, **yirmidört saat içinde** kolluk kuvvetleri marifetiyle yerine getirilir.
+yumusakduz_3b;43;devam;0;0;Bu bilgi dokümanda yok.
+yumusakduz_3b;44;devam;1;1;Bu dokümanda açıkça işverenin kurulun kararlarına **uyumak zorunda olduğu** konusu geçmiyor. Ancak, kurulu kurduğu işyerde **iş sağlığı ve güvenliği mevzuatına uygun kararları uygulama** sorumluluğu taşıdığı belirtiliyor.
+yumusakduz_3b;45;basit;2;2;"Parametre, LLM'nin eğitim sürecinde öğrenmiş olduğu sayısal değerlerdir. Bu parametreler, modelin ""bilgisi"" olarak saklanır. Örneğin, ""8B"" ifadesi 8 milyar parametre anlamına gelir."
+yumusakduz_3b;46;basit;2;2;Temperature, modelin cevapların ne kadar rastgele veya yaratıcı olacağını ayarlayan bir parametredir. Dokümanda düşük tutulması, doğruluk ön planda olduğu durumlarda önerilmiştir.
+yumusakduz_3b;47;basit;2;2;"Sistem promptu, modelin genel davranışını belirleyen talimatdır. Örnek olarak: *""Sen bir doküman analiz asistanısın, Türkçe cevap ver, kaynak göster.""*"
+yumusakduz_3b;48;basit;2;2;OCR, taranmış veya resim olarak bulunan bir dokümanda yazıyı okunabilir metne çevirmek için kullanılır.
+yumusakduz_3b;49;basit;2;2;Metadata, cevapta **kaynak göstermeyi sağlar**.
+yumusakduz_3b;50;basit;2;2;Vektör veritabanı, kelime eşleşmesi yerine **anlamla** arar. İki vektör arasındaki benzerliği, kosinüs benzerliği gibi yöntemlerle ölçer.
+yumusakduz_3b;51;basit;1;1;Ollama, bilgisayarda çalışan bir **dijital asistan** ve **dili işleyen modelleri (LLM)** çalıştırmak için kullanılan bir programdır. Bu parçalarda, Ollama'nın modelleri (örneğin, *ministral-3:3b*) indirip çalıştırmak için kullanıldığı belirtilmiştir.
+yumusakduz_3b;52;basit;2;2;Retrieval başarısı, **sistemin doğru parçayı veritabanından bulabildiği ölçüsünü** gösterir.
+yumusakduz_3b;53;sayi;2;2;Her parça **768 sayılık** bir listeye dönüşür.
+yumusakduz_3b;54;sayi;1;2;"Dokümanda kuantizasyonun modeli ne kadar küçültüğünü tam olarak belirten bir sayı yok. Ancak *""sayılarla saklayarak modeli 3-4 kat küçültür""* ifadesi var. Bu, kuantizasyonun etkisini kısaca özetlemektedir."
+yumusakduz_3b;55;sayi;2;2;RTX 4050'de **6 GB VRAM** vardır.
+yumusakduz_3b;56;coklu;2;2;RAG'in adımları şöyledir: 1. İlgili bilgiyi bulma (retrieval). 2. Soruya ekleme (augmented). 3. Cevabı üretme (generation).  RAG'in temel amacı, **modelin yanlış bilgi uydurmasını azaltmak** ve halüsinasyonu önlemek için dokümandan doğrudan bilgiyi kullanmaktır.
+yumusakduz_3b;57;coklu;2;2;Embedding, doküman parçalarını sayısal vektörlere dönüştürerek, anlamlı benzerlik ölçümünü sağlar. Vektör veritabanı bu vektörleri saklar ve sorunun embedding'i ile en yakın k tane parçayı (top-k) seçer. Bu parçalar, ardından LLM'ye gönderilerek cevap oluşturulur.
+yumusakduz_3b;58;coklu;1;1;Sadakat, **modelin cevapların doğrudan verilen parçalara dayandığı** mı yoksa **uyguladığı mantık/hipotezleri** (örneğin, vektör benzerliği, RAG işlemi) uydurduğu mı ölçülür. Doğruluk ise, **cevapların gerçekten doğru olup olmadığı** yani bilginin asıl kaynağıyla uyuşup uyuşmadığı.  Bu parçalarda, *
+yumusakduz_3b;61;devam;1;1;Dokümanda **temperature (sıcaklık)**, **düşük tutulur** (0'a yakın) ve **sadakat, doğruluk** ön planda tutulur.  Retrieval başarısı ve test seti kullanılır.
+yumusakduz_3b;62;devam;0;0;Dokümanda **sadakat** ve **yanlış parçanın getirilmesi** sorun olarak belirtildi. Bu, sistemin doğru bilgi parçalarını kullanmadığı için ortaya çıkan bir hatadır.
+yumusakduz_3b;63;devam;2;2;Bu dokümanda geçen parçalara göre:  Kosinüs benzerliği değerinin 1'e yakın olması, iki vektör arasında **kısa bir açı** (yaklaşık 0 derece) olduğunu ifade eder. Bu, vektörlerin **çok benzer** olduğu anlamına gelir.

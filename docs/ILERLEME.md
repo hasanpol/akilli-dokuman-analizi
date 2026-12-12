@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 3**: LLM katmanı, 3 model ve istem sistemi |
-| Sürmekte olan adım | 🔄 F3.7 üretim değerlendirmesi |
-| Sıradaki adım | F3.8 Faz 3 kapanışı |
-| Son commit | `F3.6: sohbet servisi (uçtan uca akış, iptal, ölçüm kaydı)` |
+| Sürmekte olan adım | 🔄 F3.8 Faz 3 kapanışı |
+| Sıradaki adım | Faz 4'e başla komutu bekleniyor |
+| Son commit | `F3.7: üretim ölçümü, 8B hakem kalibrasyonu, kapı kararı (K-20)` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -70,7 +70,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F3.4 İstem şablonları (`rag_chat@v1`, `@v2a/b/c`, `rag_base@v1`, `general_chat@v1`) + bağlam kurucu
 - [x] F3.5 `postprocess` ("yok" tespiti, atıflar, durum)
 - [x] F3.6 `services/chat.py` (uçtan uca akış + ölçüm kaydı)
-- [ ] F3.7 `eval/runners/generation.py` + 3 modelin ölçümü
+- [x] F3.7 `eval/runners/generation.py` + 3 modelin ölçümü
 - [ ] F3.8 Testler, walkthrough, `v2-faz3`
 
 ### Faz 4: API katmanı
@@ -147,6 +147,34 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F3.7 Üretim değerlendirmesi
+- **Yapılan:**
+  - `eval/runners/generation.py` alt komutları: `run`, `judge`, `calibrate`, `report`. `run` gerçek `ChatService` ile çalışır; devam soruları aynı sohbette sorulur.
+  - Otomatik etiketler: "yok", kanıt kaynakta mı, token F1, sayı eşleşmesi, atıflar, ilk token, durma nedeni.
+  - `eval/metrics.py`: `token_f1`, `numbers_match`, `cohen_kappa` (ağırlıklı da), testleriyle.
+  - 8B hakem 2 istemle sınandı (h1, h2). Ara deneme olarak `rag_chat@v2d` eklendi: kurallar kullanıcı mesajında.
+- **Hakem kalibrasyonu** (v1'in elle puanlı 456 cevabı): h1 κ 0,71 (cömert); **h2 κ 0,73, ağırlıklı κ 0,90**, kapı tabanları birebir (3B 91/91, 8B 97/97). h2 seçildi.
+- **Sonuç tablosu** (/114 · yok doğru · yanlış yok · ilk token medyan):
+
+  | Yapılandırma | Puan | Yok | Yanlış yok | TTFT | Kapı |
+  |---|---|---|---|---|---|
+  | 3B v1 dense | 90 | 6/6 | 4 | 469 ms | ✔ |
+  | 3B v1 hibrit | 86 | 5/6 | 6 | 453 ms | ✘ |
+  | 3B v2a / v2b / v2c hibrit | 103 / 106 / 105 | 2/6 | 0 | ~0,5 sn | ✘ Q6 (uydurma) |
+  | 3B v2d hibrit / dense | 99 / 98 | 4/6 / 5/6 | 2 / 1 | ~0,5 sn | ✘ Q6 |
+  | 8B v1 hibrit | 99 | 6/6 | 4 | 946 ms | ✔ |
+  | BİLGE base@v1 | 70 | 5/6 | 7 | 2.440 ms | Q10 raporlandı; durmayan 0 |
+- **Karar (PLAN K-20):**
+  - Varsayılan istem `rag_chat@v1` kalır.
+  - **Varsayılan arama dense'e döndü (K-18 geri alındı):** hibrit, 3B üretim kapısını geçemedi.
+  - v2d → backlog B12. Q8 ✔ (3B ilk token medyanı 0,47 sn).
+  - Ayrıntı: `eval/results/F3_uretim.md`.
+- **Aksilikler:**
+  - BİLGE ısınması sohbet istemi gönderiyordu; düzeltildi.
+  - Ollama bir kez 8B yüklerken CUDA hatasıyla çöktü (`0xc0000409`); yeniden denemede geçti.
+- **Doğrulama:** `check.ps1` çıkış 0.
+- **Commit:** `F3.7: üretim ölçümü, 8B hakem kalibrasyonu, kapı kararı (K-20)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F3.6 Sohbet servisi (uçtan uca akış + ölçüm)
 - **Yapılan:**

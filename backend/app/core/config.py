@@ -64,9 +64,10 @@ class Settings(BaseSettings):
 
     # ---- Arama ve üretim ----
     top_k: int = 4
-    # v2 arama yapılandırması (PLAN K-18, F2.5 ölçümü). v1 davranışı: retriever="dense".
+    # Arama yöntemi (PLAN K-20, F3.7): hibrit aramada Recall@4 daha iyi (K-18) ama 3B'nin
+    # cevap puanı üretim kapısını geçemedi; varsayılan dense (v1). Hibrit seçenek olarak durur.
     retriever: str = Field(
-        default="hybrid",
+        default="dense",
         description="Arama yöntemi: dense (v1), bm25, hybrid (dense + BM25, RRF), mmr.",
     )
     hybrid_candidates: int = 10  # hibrit/MMR: her yöntemden alınan aday sayısı

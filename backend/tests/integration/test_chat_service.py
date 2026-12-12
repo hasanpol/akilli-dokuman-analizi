@@ -168,7 +168,7 @@ def test_rag_answer_flow(settings: Settings, library: Library) -> None:
     logs = repo.query_logs()
     assert len(logs) == 1
     assert logs[0]["message_id"] == done.message_id
-    assert logs[0]["settings"]["retriever"].startswith("hybrid(dense+bm25")
+    assert logs[0]["settings"]["retriever"] == "dense"
     assert "[1] isg_kanunu_6331.pdf · sayfa" in logs[0]["context"]
 
 

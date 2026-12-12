@@ -23,8 +23,8 @@ def test_v1_arama_sonuclari_aynen_uretilir() -> None:
 
 @pytest.mark.ollama
 def test_v2_arama_yapilandirmasi() -> None:
-    """Varsayılan ayarlar = PLAN K-18 (hibrit, kök 5, aday 10): F2.5'te ölçülen sonuç."""
-    summary = run(parse_args(["--label", "v2-test", "--no-save"]))
+    """Hibrit arama (PLAN K-18; F3.7'den beri varsayılan değil, K-20): F2.5'te ölçülen sonuç."""
+    summary = run(parse_args(["--label", "v2-test", "--no-save", "--retriever", "hybrid"]))
     assert summary["arama"] == "hybrid(dense+bm25-stem5,n=10,rrf=60)"
     assert [summary[f"recall@{k}"] for k in (1, 2, 4, 6, 8)] == [
         "0,72", "0,91", "0,96", "0,96", "1,0",
