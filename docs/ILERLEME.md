@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 4** 🔄 API katmanı |
-| Sürmekte olan adım | F4.7 Walkthrough, `v2-faz4` |
-| Sıradaki adım | Faz 4 kapanışı |
-| Son commit | `F4.6: dev-backend.ps1, test motorlarının kapanması, gerçek sunucu kabulü` |
+| Aktif faz | **Faz 4** ✅ bitti (etiket `v2-faz4`) |
+| Sürmekte olan adım | yok |
+| Sıradaki adım | Faz 5: Frontend temeli, tasarım sistemi, kabuk ("Faz 5'e başla" komutu bekleniyor) |
+| Son commit | `F4.7: Faz 4 kapanışı` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -22,7 +22,7 @@
 | 1 | Backend çekirdeği ve doküman işleme | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz1` |
 | 2 | Arama ve değerlendirme altyapısı | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz2` |
 | 3 | LLM katmanı, 3 model, istem sistemi | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz3` |
-| 4 | API katmanı | 🔄 | 2026-12-12 | | |
+| 4 | API katmanı | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz4` |
 | 5 | Frontend temeli, tasarım sistemi, kabuk | ⬜ | | | |
 | 6 | Sohbet deneyimi | ⬜ | | | |
 | 7 | Dokümanlar ve Laboratuvar | ⬜ | | | |
@@ -80,7 +80,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F4.4 `migrate-v1` (sohbetler + dokümanlar)
 - [x] F4.5 Sorgu kaydı + CSV dışa aktarımı
 - [x] F4.6 API testleri + `dev-backend.ps1`
-- [ ] F4.7 Walkthrough, `v2-faz4`
+- [x] F4.7 Walkthrough, `v2-faz4`
 
 ### Faz 5: Frontend temeli, tasarım sistemi, kabuk
 - [ ] F5.1 Vite + React 19 + TS + Tailwind v4 iskeleti
@@ -130,14 +130,14 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 
 | Ölçüt | v1 | F2 sonrası | F3 sonrası | F8 (son) |
 |---|---|---|---|---|
-| Recall@1 / @4 | 0,72 / 0,95 | 0,72 / 0,96 (MRR 0,835) | | |
-| Üretim 3B (114) | 91 | | | |
-| Üretim 8B (114) | 97 | | | |
-| Üretim BİLGE (114) | – | | | |
-| Yanlış "yok" 3B | 4–5 | | | |
-| "Yok" soruları | 6/6 | | | |
+| Recall@1 / @4 | 0,72 / 0,95 | 0,72 / 0,96 (MRR 0,835) | 0,72 / 0,95 (varsayılan dense'e döndü, K-20) | |
+| Üretim 3B (114) | 91 | | 90 (8B hakem h2; ±2 içinde) | |
+| Üretim 8B (114) | 97 | | 99 | |
+| Üretim BİLGE (114) | – | | 70 (durmayan 0) | |
+| Yanlış "yok" 3B | 4–5 | | 4 | |
+| "Yok" soruları | 6/6 | | 6/6 | |
 | Devam soruları | 8/10 | arama düzeyi 10/10 (cevap düzeyi F3) | | |
-| İlk token 3B (sn) | – | | | |
+| İlk token 3B (sn) | – | | 0,47 (medyan, sıcak) | |
 | 112 sayfa işleme (sn) | 19,9 | 14,4 (F1.7'de ölçüldü) | | |
 
 ## AÇIK SORULAR
@@ -147,6 +147,25 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F4.7 Faz 4 kapanışı
+- **Yapılan:**
+  - `docs/walkthrough/faz4.md`, Hasan için: katmandaki yer, fabrika ve yaşam döngüsü, tek hata biçimi, uç tablosu, SSE ve durdurma, yükleme kuyruğu, Laboratuvar araması, v1 göçü, CSV, testler, bulunan iki eski hata, jüri soruları.
+  - ILERLEME faz özeti, etiket `v2-faz4`. Ölçüm tablosunun boş kalmış "F3 sonrası" sütunu F3.7 sonuçlarıyla dolduruldu.
+- **`@ollama` regresyonu:** 7 testin 6'sı geçti; `test_devam_sorulari_arama_duzeyi` hibrit aramayı varsayıyordu, F3.7'de (K-20) varsayılan dense'e dönünce 9/10 verdi (F2.7'deki dense değeriyle aynı; Faz 4 değişikliği değil, F3.8'de `@ollama` koşulmadığı için gözden kaçmış). Test artık yöntemi açıkça veriyor: hibrit 10/10 ve dense 9/10, kontrol ihlali 0/2. Sonra **7/7** geçti (v1 eşdeğerliği dahil; okuyucudaki `is_pdf` denetimi parça sayılarını değiştirmedi).
+- **Faz kabul (PLAN §8 Faz 4):**
+  - Tüm uçlar testli ✅: 44 API testi, `app/api` %88–100, `app` %93 (236 test).
+  - `curl` ile SSE akışı görülüyor ✅ (yükleme ilerlemesi + cevap akışı, F4.6).
+  - İstemci bağlantıyı kesince üretim duruyor ✅: birim düzeyde iki ASGI yoluyla, gerçek sunucuda curl `--max-time 2.5` → `stopped`/`cancelled`, ~13 ms içinde.
+  - v1 verisi taşındı ✅: gerçek `data/`'da 1 doküman (168 parça) + 2 sohbet (8 mesaj).
+  - Legacy: `Kod/`, `.streamlit/`, `Baslat.bat`, `Veri/`, `Gorseller/` bu fazda değişmedi (`git diff v2-faz3` boş; göç öncesi/sonrası `Veri/` özetleri aynı). Streamlit, kullanıcı tercihi gereği ajan tarafından başlatılmadı.
+  - `check.ps1` çıkış 0.
+- **Faz 5'e not:**
+  - Tipler: `npm run gen:api` → `http://127.0.0.1:8000/openapi.json` (işlem adları fonksiyon adları; SSE olay şemaları `components.schemas`'ta, her olayda `type` alanı).
+  - Sohbet akışı POST ile başlıyor; tarayıcının `EventSource`'u yalnız GET yapar. Frontend `fetch` + akış okuyucusu (SSE ayrıştırıcı, F5.7) kullanmalı; Durdur = `AbortController` (sunucu kopmayı algılayıp `stopped` kaydediyor). Yükleme ilerlemesi GET olduğu için `EventSource` da olur.
+  - Zamanlar UTC ve `Z` ile geliyor; gruplama (Bugün/Dün) tarayıcıda yerel saate çevrilerek yapılmalı.
+  - CORS 5173'e açık; Vite vekili (`/api` → 8000) kullanılırsa gerekmez.
+- **Commit:** `F4.7: Faz 4 kapanışı`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F4.6 API testleri + `dev-backend.ps1`
 - **Yapılan:**

@@ -34,9 +34,20 @@ def test_v2_arama_yapilandirmasi() -> None:
 
 @pytest.mark.ollama
 def test_devam_sorulari_arama_duzeyi() -> None:
-    """F2.7: v1 birleştirme kuralı + v2 hibrit arama → 10/10, kontrol soruları birleşmiyor."""
+    """F2.7: v1 birleştirme kuralı + hibrit arama → 10/10, kontrol soruları birleşmiyor.
+
+    Arama yöntemi açıkça veriliyor: F3.7'de (K-20) varsayılan yeniden dense oldu; dense ile
+    sonuç 9/10 (F2.7 ölçümüyle aynı) ve aşağıda o da sabitleniyor.
+    """
     from eval.runners import followup
 
-    summary = followup.run(followup.parse_args(["--label", "devam-test", "--no-save"]))
-    assert summary["devam_bulundu@4"] == "10/10"
-    assert summary["kontrol_ihlali"] == "0/2"
+    hybrid = followup.run(
+        followup.parse_args(["--label", "devam-test", "--retriever", "hybrid", "--no-save"])
+    )
+    assert hybrid["devam_bulundu@4"] == "10/10"
+    assert hybrid["kontrol_ihlali"] == "0/2"
+    dense = followup.run(
+        followup.parse_args(["--label", "devam-test", "--retriever", "dense", "--no-save"])
+    )
+    assert dense["devam_bulundu@4"] == "9/10"
+    assert dense["kontrol_ihlali"] == "0/2"
