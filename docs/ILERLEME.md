@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 4** 🔄 API katmanı |
-| Sürmekte olan adım | F4.5 Sorgu kaydı + CSV |
-| Sıradaki adım | F4.6 API testleri + `dev-backend.ps1` |
-| Son commit | `F4.4: migrate-v1 (v1 sohbetleri ve dokümanları taşındı)` |
+| Sürmekte olan adım | F4.6 API testleri + `dev-backend.ps1` |
+| Sıradaki adım | F4.7 Walkthrough, `v2-faz4` |
+| Son commit | `F4.5: sorgu kaydı CSV dışa aktarımı (Excel uyumlu)` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -78,7 +78,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F4.2 Rotalar + sohbet SSE
 - [x] F4.3 Arka plan işleme kuyruğu
 - [x] F4.4 `migrate-v1` (sohbetler + dokümanlar)
-- [ ] F4.5 Sorgu kaydı + CSV dışa aktarımı
+- [x] F4.5 Sorgu kaydı + CSV dışa aktarımı
 - [ ] F4.6 API testleri + `dev-backend.ps1`
 - [ ] F4.7 Walkthrough, `v2-faz4`
 
@@ -147,6 +147,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F4.5 Sorgu kaydı + CSV
+- **Yapılan:** Sorgu kaydı F3.6'dan beri her soruda `query_logs`'a yazılıyor. `ConversationRepository.query_log_rows()` kaydı cevap mesajıyla (dış birleştirme) birleştiriyor; sohbet silinmişse kayıt yine geliyor, mesaj alanları boş. `services/query_log.py` `to_csv()`: 25 sütun (tarih_saat, sohbet/mesaj id, model, istem sürümü, sıcaklık, arama yöntemi, k, devam kuralı, soru, arama sorusu, kaynaklar "dosya – s. 3, 14", durum, cevap, arama/ilk token/model ilk token/üretim/toplam ms, token'lar, durma nedeni, indeks sürümü, hata kodu, bağlam). Ayraç `;`, UTF-8 BOM, ondalık virgül, yerel saat; `= + - @` ile başlayan hücreye baştan boşluk (Excel formül sanmasın; "- madde 1" diye başlayan cevaplar). `GET /api/logs/export.csv` (`sorgu_kaydi_YYYYMMDD_HHMM.csv`). v1'deki "Excel açıkken kayıt yazılamıyor" sorunu yok: CSV yalnız dışa aktarımda üretiliyor.
+- **Kabul (Excel'de açıldı):** Örnek CSV (Türkçe karakter, çok satırlı ve `;` içeren bağlam, ondalık, `- madde`/`=1+1` ile başlayan hücreler) Excel 16'da COM ile açıldı: liste ayracı `;`, ondalık `,`; **2 satır × 25 sütun**, tarih gerçek tarih (seri 46368,587), süreler sayı (42,5 · 469,3), Türkçe karakterler ve hücre içi satır sonları doğru, `=1+1` metin olarak kaldı. Excel kapatıldı.
+- **Doğrulama:** 5 yeni API testi (BOM ve başlık, her soru bir satır, cevap/durum/kaynak/bağlam, hata kodu, devam sorusu arama metni, ondalık virgül; silinen sohbetin kaydı; boş kayıt; hücre biçimleri ve formül koruması; kaynak özeti). SQLAlchemy 2.1'in `Result.tuples()` kullanım dışı uyarısı giderildi. `check.ps1` çıkış 0.
+- **Commit:** `F4.5: sorgu kaydı CSV dışa aktarımı (Excel uyumlu)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F4.4 `migrate-v1`
 - **Yapılan:** `app/services/migration.py` + `python -m app.cli migrate-v1 [--source Veri]`.

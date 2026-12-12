@@ -231,6 +231,33 @@ class ConversationRepository:
                 )
             )
 
+    def query_log_rows(self) -> list[dict[str, Any]]:
+        """Sorgu kayıtları + bağlı cevap mesajı (durum, metin, sohbet), eskiden yeniye (F4.5).
+
+        Sohbet silinmişse mesaj alanları boş gelir; kayıt (araştırma verisi) yine dışa aktarılır.
+        """
+        query = (
+            select(QueryLog, Message)
+            .outerjoin(Message, QueryLog.message_id == Message.id)
+            .order_by(QueryLog.id)
+        )
+        with self._sessions() as session:
+            return [
+                {
+                    "id": log.id,
+                    "created_at": log.created_at,
+                    "message_id": log.message_id,
+                    "conversation_id": message.conversation_id if message else "",
+                    "status": message.status if message else "",
+                    "answer": message.content if message else "",
+                    "sources": list(message.sources) if message else [],
+                    "context": log.context,
+                    "settings": dict(log.settings),
+                    "metrics": dict(log.metrics),
+                }
+                for log, message in session.execute(query).all()
+            ]
+
     def query_logs(self) -> list[dict[str, Any]]:
         with self._sessions() as session:
             rows = session.scalars(select(QueryLog).order_by(QueryLog.id))
