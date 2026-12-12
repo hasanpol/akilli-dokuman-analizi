@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | **Faz 9** 🔄 |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F9.2 `Baslat.bat` → `scripts/start.ps1`, yedekleme betiği |
-| Son commit | `F9.1: FastAPI derlenmiş frontend'i tek porttan sunar` |
+| Sıradaki adım | F9.3 Legacy emekliliği ve son klasör düzeni |
+| Son commit | `F9.2: Baslat.bat v2'yi açar, start.ps1 ve yedekleme betiği` |
 | Engeller | Yok. F9.5'te Hasan'ın elle erişilebilirlik ve Q12 turu var (K-26) |
 | Son güncelleme | 2026-12-12 · Claude |
 
@@ -118,7 +118,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 
 ### Faz 9: Geçiş, temizlik, teslim
 - [x] ✅ F9.1 Üretim modu (FastAPI frontend'i sunar)
-- [ ] F9.2 `Baslat.bat` → `scripts/start.ps1`, yedekleme betiği
+- [x] ✅ F9.2 `Baslat.bat` → `scripts/start.ps1`, yedekleme betiği
 - [ ] F9.3 Legacy emekliliği ve son klasör düzeni
 - [ ] F9.4 Belgeler (README, ARCHITECTURE, walkthrough, demo)
 - [ ] F9.5 Temiz kurulum testi + demo provası ×2
@@ -147,6 +147,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude · F9.2 Başlatıcı ve yedekleme
+- `Baslat.bat` (ad aynı, CRLF) artık `scripts\start.ps1`'i çağırır; v1 Streamlit'i açmaz. v1 F9.3'e kadar elle açılabilir: `.venv\Scripts\python -m streamlit run Kod\arayuz.py`.
+- `start.ps1` (UTF-8 BOM + CRLF, ayrıştırma hatası 0): venv kontrolü; `frontend\dist` yoksa ya da `frontend/src`, `index.html`, `package.json`, `experiments.csv` daha yeniyse npm ile derler (~2 sn; Node yoksa eski derlemeyle devam eder); `.env`'deki `ADA_OLLAMA_HOST`'u yoklar, kapalıysa `ollama serve`'ü gizli başlatır (20 sn); uygulama portta zaten açıksa yalnız tarayıcıyı açar; port başka süreçteyse PID'iyle uyarır; uvicorn aynı konsolda çalışır, hazır olunca tarayıcı açılır, pencere kapanınca sunucu da kapanır. BİLGE'yi backend kendisi açar.
+- Hata ve düzeltme: PS 5.1'de `Stop` ayarı npm'in stderr'deki Vite uyarısını hata sayıp betiği durdurdu (derleme bitmişti). `Invoke-Npm` çağrı süresince `Continue` kullanır, başarıyı çıkış kodu belirler; yeniden sınandı.
+- Kabul (geçici ADA_DATA_DIR, port 8010, `-NoBrowser`): `cmd /c Baslat.bat` → health 200 **5,6 sn** (≤ 10 sn); `/chat` 200. İkinci çalıştırma "zaten açık" 0,5 sn. src dokunulunca yeniden derleme 1,9 sn, çıkış 0. Masaüstü kısayolu `Akıllı Doküman Analizi.lnk` → `C:\Bitirmeprojesi\Baslat.bat` (değişmedi). Süreç ağacı (cmd → powershell → python ×2) kendi PID'iyle `taskkill /T` ile kapatıldı.
+- `backup-data.ps1`: veri klasörünü uygulamanın kendi ayarından okur; uygulama açıkken çıkış 2 ve uyarı (sınandı); kapalıyken `ada-data-<tarih>.zip` (app.db, -wal/-shm, chroma, logs; 5 kayıt) sınandı. `backups/` `.gitignore`'da. Gerçek `data/` yedeklenmedi.
 
 ### 2026-12-12 · Claude · F9.1 Üretim modu
 - `app/api/frontend.py`: `frontend/dist/index.html` varsa `/assets` statik (uzun önbellek, `immutable`), dist kökündeki dosyalar ve geri kalan bütün GET adresleri `index.html` (`no-cache`; React Router derin bağlantı/yenileme). `/api/…`, `/docs`, `/redoc`, `/openapi.json` asla index'e düşmez; uzantılı olmayan dosya 404; `..` ile dist dışına çıkılamaz. dist yoksa yalnız API. Ayar `ADA_FRONTEND_DIST` (varsayılan `<kök>/frontend/dist`), `.env.example` güncellendi. Yeni bağımlılık yok (StaticFiles Starlette'te).

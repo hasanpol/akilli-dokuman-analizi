@@ -43,3 +43,6 @@ Desktop.ini
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+
+# ---- Yedekler (scripts/backup-data.ps1) ----
+backups/
