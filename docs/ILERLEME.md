@@ -8,7 +8,7 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 6** ✅ tamamlandı (etiket `v2-faz6`, elle kabul maddeleri günlükte) |
-| Sürmekte olan adım | F7.2 · Belge ayrıntısı 🔄 |
+| Sürmekte olan adım | F7.3 · Laboratuvar 🔄 |
 | Sıradaki adım | Faz 7 · Kullanıcı komutu bekleniyor |
 | Son commit | `F6.7: Faz 6 kapanışı` |
 | Engeller | yok |
@@ -104,7 +104,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 ### Faz 7: Dokümanlar ve Laboratuvar
 - [x] ✅ F7.1 Dokümanlar sayfası (yükleme, ilerleme, onaylı silme)
 - [x] ✅ F7.2 Doküman ayrıntısı (Önizleme, Metin, Parçalar)
-- [ ] F7.3 Laboratuvar (skorlar, istem önizlemesi, deney tablosu)
+- [x] ✅ F7.3 Laboratuvar (skorlar, istem önizlemesi, deney tablosu)
 - [ ] F7.4 Testler, walkthrough, `v2-faz7`
 
 ### Faz 8: Kalite, performans, erişilebilirlik
@@ -147,6 +147,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F7.3 Laboratuvar
+- /api/search üzerinden yöntem sıraları, skorlar, süreler, seçilen parçalar ve sohbet/base istemi gösterilir. Model, kapsam, k ve aday sayısı seçilebilir. Deney CSV dosyası derlemeye yerel olarak alınır.
+- scripts/check.ps1 sekiz kontrol geçti. CSV ayrıştırma ve metin vurgusu testleriyle frontend 20 test geçti.
 
 ### 2026-12-12 · Codex · F7.2 Belge ayrıntısı
 - PDF önizleme, sayfa seçimi, metin ve parçalar sekmeleri, arama ve vurgu eklendi. Kaynak sayfası PDF #page adresiyle açılır.
