@@ -7,6 +7,7 @@ export const strings = {
   rename: "Yeniden adlandır",
   download: "İndir",
   remove: "Sil",
+  removeChat: "Sohbeti sil",
   cancel: "Vazgeç",
   save: "Kaydet",
   confirmDelete: "Sohbet silinsin mi?",

@@ -248,7 +248,8 @@ footer {
   width: 18px;
 }
 .lists {
-  overflow: auto;
+  /* Yatay taşma kapalı: ⋯ düğmesinin cam tuvali düğmeden taşar, kaydırma çubuğu açmasın. */
+  overflow: hidden auto;
   flex: 1;
   min-height: 0;
   scrollbar-width: thin;
@@ -317,12 +318,54 @@ footer {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.row-menu {
+/* ⋯ tetikleyicisi vendor'un cam düğmesidir; satıra sığacak küçük bir daireye indirilir.
+ * Bu kurallar katmansızdır, Tailwind'in boyut sınıflarını ezer. */
+.conversation-row .row-menu {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
   opacity: 0;
+  transition:
+    opacity var(--normal) var(--ease-soft),
+    background-color var(--normal) var(--ease-soft),
+    color var(--normal);
+}
+.conversation-row .row-menu svg {
+  width: 17px;
+  height: 17px;
 }
 .conversation-row:hover .row-menu,
-.conversation-row:focus-within .row-menu {
+.conversation-row:focus-within .row-menu,
+.conversation-row[data-current="true"] .row-menu,
+.conversation-row .row-menu[aria-expanded="true"] {
   opacity: 1;
+}
+.conversation-row .row-menu:hover,
+.conversation-row .row-menu[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink);
+}
+@media (hover: none) {
+  .conversation-row .row-menu {
+    opacity: 1;
+  }
+}
+.dialog-save {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent),
+    rgba(1, 105, 44, 0.9);
+  color: #fff;
+}
+.dialog-save:hover:not(:disabled) {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), transparent),
+    rgba(25, 128, 68, 0.95);
 }
 .doc-row span {
   min-width: 0;
@@ -493,35 +536,163 @@ footer {
   flex-direction: column;
   gap: 24px;
 }
+/* Sohbet başlığı: ortada, cam bir baloncuk. Uzun başlık kısaltılır, tamamı ipucunda. */
 .chat-title {
-  font-size: 1.15rem;
-  color: var(--muted);
-  margin-bottom: 12px;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(100%, 620px);
+  margin-bottom: 4px;
+  padding: 9px 20px 9px 16px;
+  border-radius: 999px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
 }
+.chat-title svg {
+  flex: none;
+  color: var(--success);
+}
+.chat-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Mesaj balonları: Dokümanlar kartlarıyla aynı cam (glass-panel) ---- */
 .message {
   max-width: 100%;
-  padding: 20px 24px;
-  border-radius: 18px;
-  border: 1px solid rgba(220, 243, 226, 0.08);
-  background: rgba(16, 28, 23, 0.78);
+  padding: 16px 22px 18px;
+  border-radius: 22px 22px 22px 8px;
   line-height: 1.75;
   overflow-wrap: anywhere;
+}
+/* Yalnız yeni gönderilen mesaj süzülerek gelir; kayıttan yüklenen ve akışı biten
+ * mesaj yeniden doğarken titremez. */
+.message[data-fresh] {
+  animation: message-in 460ms var(--ease-soft) both;
+}
+.message:hover {
+  border-color: var(--glass-edge-hover);
 }
 .message-user {
   align-self: flex-end;
   max-width: 85%;
-  border-color: rgba(133, 214, 162, 0.22);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent),
-    rgba(1, 105, 44, 0.6);
+  border-radius: 22px 22px 8px 22px;
+  border-color: rgba(133, 214, 162, 0.32);
+  background: var(--glass-sheen), rgba(1, 105, 44, 0.46);
+  box-shadow:
+    var(--glass-light),
+    0 10px 28px rgba(1, 105, 44, 0.24);
+}
+.message-user:hover {
+  border-color: rgba(133, 214, 162, 0.5);
+}
+.message[data-streaming] {
+  border-color: rgba(133, 214, 162, 0.3);
+  box-shadow:
+    var(--glass-light),
+    var(--glass-shadow),
+    0 0 40px -14px rgba(83, 189, 123, 0.38);
+}
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
 }
 .message header {
-  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--muted);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
+}
+.message-user header {
+  color: var(--brand-100);
+}
+.message-avatar {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-edge);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--success);
+}
+.message-user .message-avatar {
+  color: var(--brand-50);
+  background: rgba(255, 255, 255, 0.12);
+}
+/* Akan cevabın sonunda yumuşak yanıp sönen imleç. */
+.message[data-streaming] .markdown > :last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -0.18em;
+  border-radius: 3px;
+  background: var(--success);
+  box-shadow: 0 0 12px rgba(133, 223, 168, 0.6);
+  animation: caret 1.05s ease-in-out infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0.15;
+  }
+}
+/* İlk token gelene kadar üç nokta. */
+.typing {
+  display: inline-flex;
+  gap: 5px;
+  padding: 8px 2px;
+}
+.typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  animation: typing 1.2s var(--ease-soft) infinite;
+}
+.typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+.markdown {
+  font-size: 0.97rem;
 }
 .markdown p {
   margin: 8px 0;
+}
+.markdown > :first-child {
+  margin-top: 0;
+}
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+.markdown strong {
+  color: var(--brand-50);
 }
 .markdown ul {
   list-style: disc;

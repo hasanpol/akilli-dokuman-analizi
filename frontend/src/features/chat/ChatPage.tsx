@@ -3,7 +3,7 @@ import { request, json } from "@/lib/api";
 import type { ConversationDetail } from "./types";
 import { MessageView } from "./MessageView";
 import { useEffect, useState, type RefObject } from "react";
-import { Copy, RefreshCw, Sparkles } from "lucide-react";
+import { Copy, MessagesSquare, RefreshCw, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Composer } from "./Composer";
 import { usePreferences } from "@/app/preferences";
@@ -71,7 +71,10 @@ export function ChatPage({
   );
   return (
     <section className="chat-page">
-      <h1 className="chat-title">{detail.data?.title ?? "Sohbet"}</h1>
+      <h1 className="chat-title glass" title={detail.data?.title}>
+        <MessagesSquare size={16} aria-hidden />
+        <span>{detail.data?.title ?? "Sohbet"}</span>
+      </h1>
       {detail.isLoading && <p role="status">Sohbet yükleniyor…</p>}
       {detail.error && <p role="alert">{detail.error.message}</p>}
       {models.error && (
@@ -116,7 +119,16 @@ export function ChatPage({
         </div>
       )}
       {messages.map((message, index) => (
-        <MessageView key={message.id + ":" + index} message={message}>
+        <MessageView
+          key={message.id + ":" + index}
+          message={message}
+          streaming={
+            stream.busy &&
+            message.role === "assistant" &&
+            message.id < 0 &&
+            index === messages.length - 1
+          }
+        >
           {message.role === "assistant" && (
             <div className="message-actions">
               <button

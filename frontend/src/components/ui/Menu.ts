@@ -3,6 +3,7 @@ export {
   GlassDropdownMenuTrigger as MenuTrigger,
   GlassDropdownMenuContent as MenuContent,
   GlassDropdownMenuItem as MenuItem,
+  GlassDropdownMenuSeparator as MenuSeparator,
 } from "../liquid-glass/glass-dropdown-menu";
 export {
   GlassDialog as Dialog,

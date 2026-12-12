@@ -1,7 +1,7 @@
 import { strings } from "@/lib/strings";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Ellipsis } from "lucide-react";
+import { Download, Ellipsis, Pencil, Trash2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -11,6 +11,7 @@ import {
   Menu,
   MenuContent,
   MenuItem,
+  MenuSeparator,
   MenuTrigger,
 } from "@/components/ui/Menu";
 import type { Conversation } from "@/components/layout/sidebarData";
@@ -70,23 +71,23 @@ export function ConversationList({
                   >
                     {c.title}
                   </Link>
+                  {/* asChild kullanılmaz: vendor, cam açılma animasyonunu kendi
+                      tetikleyicisine bağlar; asChild'de liste görünmez kalıyordu. */}
                   <Menu>
-                    <MenuTrigger asChild>
-                      <button
-                        className="row-menu"
-                        aria-label={c.title + " işlemleri"}
-                      >
-                        <Ellipsis size={18} />
-                      </button>
+                    <MenuTrigger
+                      className="row-menu"
+                      aria-label={c.title + " işlemleri"}
+                    >
+                      <Ellipsis aria-hidden />
                     </MenuTrigger>
-                    <MenuContent>
+                    <MenuContent align="end">
                       <MenuItem
                         onSelect={() => {
                           setEdit({ row: c, action: "rename" });
                           setTitle(c.title);
                         }}
                       >
-                        {strings.rename}
+                        <Pencil aria-hidden /> {strings.rename}
                       </MenuItem>
                       <MenuItem
                         onSelect={() => {
@@ -99,13 +100,14 @@ export function ConversationList({
                           a.click();
                         }}
                       >
-                        {strings.download}
+                        <Download aria-hidden /> {strings.download}
                       </MenuItem>
+                      <MenuSeparator />
                       <MenuItem
                         destructive
                         onSelect={() => setEdit({ row: c, action: "delete" })}
                       >
-                        {strings.remove}
+                        <Trash2 aria-hidden /> {strings.removeChat}
                       </MenuItem>
                     </MenuContent>
                   </Menu>
@@ -144,7 +146,7 @@ export function ConversationList({
             {edit?.action === "rename" && (
               <input
                 aria-label={strings.chatName}
-                className="edit-title"
+                className="edit-title glass-field"
                 value={title}
                 maxLength={255}
                 onChange={(e) => setTitle(e.target.value)}
@@ -153,11 +155,14 @@ export function ConversationList({
             )}
             <div className="actions">
               <DialogClose type="button">{strings.cancel}</DialogClose>
-              <button
+              <DialogClose
+                type="submit"
+                variant={edit?.action === "delete" ? "destructive" : "quiet"}
+                className={edit?.action === "delete" ? "" : "dialog-save"}
                 disabled={busy || (edit?.action === "rename" && !title.trim())}
               >
                 {edit?.action === "delete" ? strings.remove : strings.save}
-              </button>
+              </DialogClose>
             </div>
           </form>
         </DialogContent>

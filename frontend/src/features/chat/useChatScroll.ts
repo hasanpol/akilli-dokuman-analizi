@@ -19,6 +19,16 @@ export function useChatScroll(
   useEffect(() => {
     if (follow.current && ref.current) scrollToEnd(ref.current);
   }, [ref, revision]);
+  // Cevap yumuşak açılırken boy, token gelmeden de büyür: en alttaysak takip et.
+  useEffect(() => {
+    const content = ref.current?.firstElementChild;
+    if (!content || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      if (follow.current && ref.current) scrollToEnd(ref.current);
+    });
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [ref]);
   function bottom() {
     follow.current = true;
     setAway(false);

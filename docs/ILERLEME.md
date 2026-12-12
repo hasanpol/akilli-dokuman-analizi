@@ -10,7 +10,7 @@
 | Aktif faz | **Faz 9** 🔄 |
 | Sürmekte olan adım | F9.5 · Hasan'ın elle demo provası ×2 🔄 |
 | Sıradaki adım | Hasan: `docs/Demo_Senaryosu.md` sonundaki prova listesiyle 2 prova → sonuç ILERLEME'ye → F9.6 `v2.0.0` |
-| Son commit | `F9.5: arka plana hafif marka rengi ışımaları` |
+| Son commit | `F9.5: sohbet silme menüsü, cam mesaj balonları, akıcı yazım` |
 | Engeller | F9.5 elle prova (klavye, ekran okuyucu, kontrast, T1–T8/S1–S8; K-26) yalnız Hasan'ın cihazında yapılabilir |
 | Son güncelleme | 2026-12-12 · Claude |
 
@@ -147,6 +147,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude · F9.5 prova bulgusu: sohbet menüsü ve cam balonlar (K-27)
+- **Hata:** kenar menüsündeki ⋯ menüsü açılınca hiçbir şey görünmüyordu (Hasan: "sohbet silme seçeneği yok"). Neden: tetikleyici vendor `GlassDropdownMenuTrigger`'a `asChild` ile verilmişti; bu modda cam açılma animasyonunun çapası (`GlassPopupAnchor`) çizilmiyor, animasyon döngüsü hiç başlamıyor ve listenin opaklığı (`--glass-out`) 0'da kalıyor. "Yeniden adlandır" ve "İndir" de görünmüyordu. **Düzeltme:** vendor'un kendi cam tetikleyicisi kullanıldı (satıcı koduna dokunulmadı), satıra sığan 30 px daireye CSS ile indirildi; menü sağa hizalı, simgeli, ayraçlı, "Sohbeti sil" kırmızı. Onay penceresinin düğmeleri vendor `DialogClose` varyantlarıyla (sil: destructive, kaydet: yeşil). Cam tuvali düğmeden taştığı için kenar listesinde yatay kaydırma çubuğu çıkıyordu; `.lists` yatay taşmayı gizler.
+- **Mesaj balonları** Dokümanlar kartlarıyla aynı cam (`glass-panel`): kullanıcı yeşil cam, asistan nötr cam, köşe biçimleri konuşma yönünü gösterir, küçük avatar + ad. Yalnız yeni gönderilen mesaj süzülerek gelir (kayıttan yüklenen ya da akışı biten mesaj yeniden doğarken titremez). Sohbet başlığı ortada, simgeli cam baloncuk; uzun başlık kısaltılır.
+- **Akıcı yazım:** `useSmoothText` akan cevabı her karede açar (kalanın 1/10'u, en az 1 harf; geride kalınca hızlanır, akış bitince metnin tamamı hemen). İlk token'a kadar üç nokta, akış boyunca sonda yanıp sönen yeşil imleç ve balonda hafif ışıma. Hareketi azalt tercihinde yumuşatma kapalı. Kaydırma takibi içerik boyunu da izler (`ResizeObserver`), yani yumuşak açılan metin en altta kalır.
+- Doğrulama: `check.ps1` **8/8**; Vitest 31 (`useSmoothText.test.tsx` +2); bütçe ilk JS 267.575 / 300.000, tüm JS 351.321 / 400.000 bayt. Görsel: ajanın kendi sunucusu (8010, geçici `ADA_DATA_DIR`, örnek sohbetler) ve **ayrı geçici profilli** başsız Chrome (CDP; kullanıcının tarayıcısına karışmadı). ⋯ tıklanınca liste opaklığı 1, üç seçenek görünür, "Sohbeti sil" onay penceresini açıyor; kenar listesi taşması gizli; balon ve başlık ekran görüntüleriyle kontrol edildi. Sunucu ve Chrome kendi PID ağaçlarıyla kapatıldı, geçici veri silindi. Akış animasyonu model gerektirdiği için tarayıcıda değil birim testiyle doğrulandı.
 
 ### 2026-12-12 · Claude · F9.5 prova bulgusu: arayüz cilası (K-27)
 - **Hasan'ın isteği (ekran görüntüleriyle):** sohbet kutusu ortada değil altta olsun; odakta çıkan yeşil dikdörtgen kalksın, yerine hafif yeşil bir ışıma gelsin; imleç ve tıklamada yumuşak cam tepkisi; composer'daki ikinci model seçici kalksın (kenar menüsünde zaten var); "Sohbetler" ve "Kütüphane" başlıkları yeşil cam baloncuk; Dokümanlar ve Laboratuvar sayfalarında cam eksikleri giderilsin, "PDF seç" ve "Sil" sağa yaslansın; Laboratuvar etiketleri yeşil cam baloncuk, "Aday sayısı" ve "Kapsam" alt alta ve biraz aşağıda.

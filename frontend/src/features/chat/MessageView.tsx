@@ -11,6 +11,8 @@ import type { ChatMessage, Source } from "./types";
 import { SourcesPanel } from "./SourcesPanel";
 import { pdfLinkHandler } from "@/lib/pdf";
 import { notifyError } from "@/lib/notifyError";
+import { Sparkles, UserRound } from "lucide-react";
+import { useSmoothText } from "./useSmoothText";
 
 function citations(children: ReactNode, sources: Source[]): ReactNode {
   return Children.map(children, (child) => {
@@ -64,21 +66,43 @@ function citations(children: ReactNode, sources: Source[]): ReactNode {
 }
 export function MessageView({
   message,
+  streaming = false,
   children,
 }: {
   message: ChatMessage;
+  /** Bu cevap şu an akıyor mu: metin yumuşak açılır, sonunda imleç yanıp söner. */
+  streaming?: boolean;
   children?: ReactNode;
 }) {
+  const content = useSmoothText(message.content, streaming);
   return (
     <article
-      className={"message message-" + message.role}
+      className={"message glass-panel message-" + message.role}
       data-status={message.status}
+      data-streaming={streaming || undefined}
+      data-fresh={message.id < 0 || undefined}
       aria-live={
         message.role === "assistant" && message.id < 0 ? "polite" : undefined
       }
       aria-atomic="false"
     >
-      <header>{message.role === "user" ? "Sen" : "Asistan"}</header>
+      <header>
+        <span className="message-avatar" aria-hidden>
+          {message.role === "user" ? (
+            <UserRound size={13} />
+          ) : (
+            <Sparkles size={13} />
+          )}
+        </span>
+        {message.role === "user" ? "Sen" : "Asistan"}
+      </header>
+      {streaming && !message.content && (
+        <span className="typing" role="status" aria-label="Asistan yazıyor">
+          <i />
+          <i />
+          <i />
+        </span>
+      )}
       {message.status === "not_found" && (
         <p className="answer-notice">
           Bu bilgi seçili dokümanlarda bulunamadı. Kapsamı genişlet ya da soruyu
@@ -113,7 +137,7 @@ export function MessageView({
             img: ({ alt }) => <span>{alt}</span>,
           }}
         >
-          {message.content}
+          {content}
         </Markdown>
       </div>
       <SourcesPanel message={message} />
