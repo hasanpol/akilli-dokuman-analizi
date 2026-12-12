@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | **Faz 8** 🔄 |
 | Sürmekte olan adım | yok |
-| Sıradaki adım | F8.3 · Performans |
-| Son commit | `F8.2: hata durumunda soru ve yarım cevabı koru` |
+| Sıradaki adım | F8.4 · Erişilebilirlik |
+| Son commit | `F8.3: rota bazlı kod bölme ve paket bütçesi` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Codex |
 
@@ -110,7 +110,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 ### Faz 8: Kalite, performans, erişilebilirlik
 - [x] ✅ F8.1 Test kapsamı (çekirdek ≥ %80)
 - [x] ✅ F8.2 Hata tatbikatları (kontrollü hata enjeksiyonu)
-- [ ] F8.3 Performans bütçesi
+- [x] ✅ F8.3 Performans bütçesi
 - [ ] F8.4 Erişilebilirlik denetimi
 - [ ] F8.5 Tam regresyon + `docs/RESULTS.md`
 - [ ] F8.6 (İsteğe bağlı) Playwright
@@ -147,6 +147,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F8.3 Performans bütçesi
+- ChatPage, DocumentsPage, DocumentDetail ve LabPage React.lazy/Suspense ile rota bazında ayrıldı. Yüklemede Türkçe durum ve başlık gösterilir.
+- `npm --prefix frontend run build`: başlangıç JS 266.911 / 300.000 bayt gzip; bütün JS 346.743 / 400.000 bayt gzip; en büyük WebP 219.966 / 250.000 bayt. Önceki tek giriş paketi Vite ölçümüyle 326,78 kB gzip, yeni 269,42 kB (yaklaşık %18 azalma). Script Node gzip ölçer; Vite ile sıkıştırma farkı olabilir.
+- Bütçe `frontend/scripts/check-budget.mjs` ile her build'de zorunlu; statik import bağımlılıkları başlangıç toplamına dahil, dinamik rotalar toplam bütçede. Görseller zaten yerel optimize WebP, tekrar kayıplı dönüştürülmedi. Fontlar yerel. Yeni paket yok.
+- `scripts/check.ps1` 8/8, 238 Python + 25 Vitest. Vite'nin ham 500 kB uyarısı ortak cam/React paketi için sürüyor; aktarım bütçesi geçti.
 
 ### 2026-12-12 · Codex · F8.2 Hata tatbikatları
 - Kontrollü hata enjeksiyonu: Ollama erişilemiyor, model eksik, BİLGE sağlayıcısı token sonrası çöküyor; Türkçe mesaj/kod, sorunun ve yarım cevabın SQLite'da korunması doğrulandı. Gerçek kullanıcının sunucusu kapatılmadı; süreç öldürme yerine sağlayıcı hatası enjekte edildi.

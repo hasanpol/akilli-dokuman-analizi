@@ -1,15 +1,15 @@
-import { useLayoutEffect, useRef } from "react";
+import { lazy, Suspense, useLayoutEffect, useRef } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { usePreferences } from "@/app/preferences";
 import { Topbar } from "./Topbar";
-import { LabPage } from "@/features/lab/LabPage";
 import type { Page } from "@/app/pages";
 import { strings } from "@/lib/strings";
 import { Notifications } from "@/components/ui/Controls";
-import { ChatPage } from "@/features/chat/ChatPage";
-import { DocumentsPage } from "@/features/documents/DocumentsPage";
-import { DocumentDetail } from "@/features/documents/DocumentDetail";
+const ChatPage = lazy(() => import("@/features/chat/ChatPage").then((m) => ({ default: m.ChatPage })));
+const DocumentsPage = lazy(() => import("@/features/documents/DocumentsPage").then((m) => ({ default: m.DocumentsPage })));
+const DocumentDetail = lazy(() => import("@/features/documents/DocumentDetail").then((m) => ({ default: m.DocumentDetail })));
+const LabPage = lazy(() => import("@/features/lab/LabPage").then((m) => ({ default: m.LabPage })));
 
 export function AppShell({ page }: { page: Page }) {
   const { pathname } = useLocation();
@@ -37,6 +37,7 @@ export function AppShell({ page }: { page: Page }) {
           aria-label={page.label}
           tabIndex={-1}
         >
+          <Suspense fallback={<div role="status"><h1>{page.label}</h1>Sayfa yükleniyor…</div>}>
           {page.value === "/chat" ? (
             <ChatPage key={id ?? "new"} id={id} scrollRef={scrollRef} />
           ) : page.value === "/documents" ? (
@@ -48,6 +49,7 @@ export function AppShell({ page }: { page: Page }) {
           ) : (
             <LabPage />
           )}
+          </Suspense>
         </main>
         <footer>{strings.credit}</footer>
       </div>
