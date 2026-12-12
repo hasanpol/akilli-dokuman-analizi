@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | **Faz 9** 🔄 |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F9.3 Legacy emekliliği ve son klasör düzeni |
-| Son commit | `F9.2: Baslat.bat v2'yi açar, start.ps1 ve yedekleme betiği` |
+| Sıradaki adım | F9.4 Belgeler (README, ARCHITECTURE, walkthrough, demo) |
+| Son commit | `F9.3: v1 emekliliği ve son klasör düzeni` |
 | Engeller | Yok. F9.5'te Hasan'ın elle erişilebilirlik ve Q12 turu var (K-26) |
 | Son güncelleme | 2026-12-12 · Claude |
 
@@ -119,7 +119,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 ### Faz 9: Geçiş, temizlik, teslim
 - [x] ✅ F9.1 Üretim modu (FastAPI frontend'i sunar)
 - [x] ✅ F9.2 `Baslat.bat` → `scripts/start.ps1`, yedekleme betiği
-- [ ] F9.3 Legacy emekliliği ve son klasör düzeni
+- [x] ✅ F9.3 Legacy emekliliği ve son klasör düzeni
 - [ ] F9.4 Belgeler (README, ARCHITECTURE, walkthrough, demo)
 - [ ] F9.5 Temiz kurulum testi + demo provası ×2
 - [ ] F9.6 `v2.0.0`
@@ -147,6 +147,14 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude · F9.3 Legacy emekliliği
+- `git rm -r Kod .streamlit requirements.txt` ve git'teki 36 `Veri/` dosyası. Önce hash karşılaştırması: 35'inin birebir kopyası `eval/`'de; `Veri/devam_test_seti.csv`'nin `eval/datasets/devam_seti.csv` sürümü aynı satırlara `dokuman`/`kanit` sütunu eklenmiş hâli. Hepsi `v1-streamlit` etiketinde.
+- **Git dışı v1 verisi silinmedi:** `Veri/{vektor_db,dokumanlar,sohbetler,kayit.csv,kayit_faz2.csv}` → `data/v1-arsiv/` (git dışı). 11 dosyanın SHA-256'sı taşıma öncesi/sonrası aynı. Sohbetler ve PDF F4.4'te zaten `data/`'ya göç ettirilmişti. `migrate-v1 --source` varsayılanı `data/v1-arsiv`.
+- `Notlar/` → `docs/archive/v1/` (git mv). `Gorseller/cu_logo.webp` brand'deki kopyasıyla aynı (md5) → silindi; `kampus.png` (özgün, 3 MB, pakete girmez) → `frontend/src/assets/brand/`; `cu_logo.ico` → `frontend/public/favicon.ico` + `index.html`'de `<link rel=icon>` (F9.1 turundaki `/favicon.ico` 404'ü giderildi; dist'te var). Masaüstü kısayolunun simgesi eski `Gorseller` yolundaydı → yeni favicon yoluna güncellendi (hedef `Baslat.bat` değişmedi).
+- Kök `.venv` (v1, K-11) silindi; kullanan süreç yoktu. `.gitignore` v1 bölümü kaldırıldı. AGENTS.md legacy kuralı, v1 arşiv yolu ve ortam satırı güncellendi.
+- Kontrol: ilk `check.ps1` 7/8 → `ruff format` iki dosya: `cli.py` (yeni varsayılan) ve F8.7'de eklenen `f8_v1_ayni_ortam.md` içindeki Python bloğu (ruff Markdown kod bloklarını da biçimler; F8.7 commit'i bu yüzden format kontrolünü geçmiyordu). Düzeltildi. `test_gercek_v1_kutuphanesi_salt_okunur_okunur` eski yolda atlanıyordu → `data/v1-arsiv` (salt okunur). Son `check.ps1` 8/8: 249 Python, 25 Vitest.
+- Ağaç §4.3 ile karşılaştırıldı: uyumlu; ek olarak `frontend/public/` (favicon). Eksik `docs/ARCHITECTURE.md` ve `docs/Demo_Senaryosu.md` F9.4'te. README hâlâ v1'i anlatıyor → F9.4.
 
 ### 2026-12-12 · Claude · F9.2 Başlatıcı ve yedekleme
 - `Baslat.bat` (ad aynı, CRLF) artık `scripts\start.ps1`'i çağırır; v1 Streamlit'i açmaz. v1 F9.3'e kadar elle açılabilir: `.venv\Scripts\python -m streamlit run Kod\arayuz.py`.

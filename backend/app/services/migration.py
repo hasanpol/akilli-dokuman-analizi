@@ -1,6 +1,6 @@
 """v1 verisini v2'ye taşıma (F4.4): python -m app.cli migrate-v1
 
-v1 (Streamlit) verisi `Veri/` klasöründe:
+v1 (Streamlit) verisi `Veri/` klasöründeydi; F9.3'te `data/v1-arsiv/`'e taşındı (git dışı):
   Veri/dokumanlar/<parmak_izi>.pdf   yüklenen PDF'lerin kopyaları (adları yok)
   Veri/vektor_db/chroma.sqlite3      v1 kütüphanesi; parçaların etiketinde "dosya" adı var
   Veri/sohbetler/<kimlik>.json       sohbetler (başlık, mesajlar, kullanılan parçalar)
@@ -12,7 +12,7 @@ Yapılanlar:
   3. Sohbetler SQLite'a yazılır. Cevap durumu v2'nin "yok" tespitiyle belirlenir, kaynaklar
      dosya adından v2 doküman kimliğine bağlanır, sohbet kapsamı bu dokümanlar olur.
 Komut tekrar çalıştırılabilir: kütüphanede olan doküman ve taşınmış sohbet atlanır.
-Legacy `Veri/` klasörüne hiçbir şey yazılmaz (F9'a kadar v1 çalışır kalır).
+Kaynak klasöre hiçbir şey yazılmaz.
 """
 
 import json

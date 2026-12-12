@@ -133,9 +133,10 @@ def test_v1_kutuphanesi_yoksa_parmak_izi_adi_kullanilir(
 
 
 def test_gercek_v1_kutuphanesi_salt_okunur_okunur() -> None:
-    chroma = PROJECT_ROOT / "Veri" / "vektor_db" / "chroma.sqlite3"
+    # F9.3: v1 verisi Veri/ → data/v1-arsiv/ taşındı (git dışı). Yalnız okunur, yazılmaz.
+    chroma = PROJECT_ROOT / "data" / "v1-arsiv" / "vektor_db" / "chroma.sqlite3"
     if not chroma.is_file():
-        pytest.skip("v1 kütüphanesi yok (F9 sonrası)")
+        pytest.skip("v1 arşivi bu makinede yok (temiz kurulum)")
     before = (chroma.stat().st_mtime_ns, chroma.stat().st_size)
     names = read_v1_filenames(chroma)
     assert names  # en az bir doküman

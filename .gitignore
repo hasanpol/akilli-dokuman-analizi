@@ -1,15 +1,9 @@
-# ---- v1 (legacy, Faz 9'a kadar) ----
-.venv/
-Veri/kayit*.csv
-Veri/vektor_db/
-Veri/dokumanlar/
-Veri/sohbetler/
-
 # ---- Python ----
 __pycache__/
 *.py[cod]
 *.egg-info/
 backend/.venv/
+.venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
@@ -26,6 +20,7 @@ frontend/coverage/
 
 # ---- Çalışma verisi (v2) ----
 # Uygulamanın veritabanı, vektörleri, yüklenen PDF'ler ve günlükleri. PDF'lerden yeniden üretilebilir.
+# data/v1-arsiv/: v1'in git dışı verisi (eski Veri/ kütüphanesi, sohbetler, sorgu kayıtları; F9.3).
 data/
 
 # ---- Makineye özel ayarlar ve gizli bilgiler ----

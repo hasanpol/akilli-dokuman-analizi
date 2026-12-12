@@ -107,7 +107,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub.add_parser("reindex", help="eskimiş dokümanları yeniden indeksle")
     migrate = sub.add_parser("migrate-v1", help="v1 sohbetlerini ve PDF'lerini taşı")
     migrate.add_argument(
-        "--source", type=Path, default=PROJECT_ROOT / "Veri", help="v1 veri klasörü (Veri/)"
+        "--source",
+        type=Path,
+        default=PROJECT_ROOT / "data" / "v1-arsiv",
+        help="v1 veri klasörü (F9.3'ten beri data/v1-arsiv; eskiden Veri/)",
     )
     args = parser.parse_args(argv)
     if args.command == "migrate-v1":

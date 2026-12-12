@@ -33,7 +33,7 @@ Bu dosya Claude Code, Codex ve diğer kod ajanları içindir. Her oturumun baş�
 ## Kurallar
 - Plan dışı iş yapma. Gerekirse önce PLAN'ı güncelle, §11 Karar kaydına satır ekle ve kullanıcıya bildir.
 - RAG, istem ya da arama değişikliği → değerlendirme kapısı (PLAN §5.4). Kapıyı geçmeyen değişiklik varsayılan olmaz.
-- Legacy uygulama (`Kod/`, `.streamlit/`, `Baslat.bat`, `Veri/`, `Gorseller/`) Faz 9'a kadar çalışır kalır. F0.1 temizliği ve F9 dışında bu dosyalara dokunma; gerekeni kopyala.
+- v1 (Streamlit) F9.3'te emekli oldu: kodu `v1-streamlit` etiketinde, notları `docs/archive/v1/` (salt okunur), git dışı verisi `data/v1-arsiv/`. `Baslat.bat` v2'yi açar (`scripts/start.ps1`).
 - Testler ve ölçümler gerçek `data/` klasörüne asla yazmaz (geçici `ADA_DATA_DIR`).
 - Yeni bağımlılık eklenirse gerekçesi PLAN §11'e yazılır, sürümü sabitlenir.
 - Makineye özel yollar `.env`'de durur (`.env.example` güncellenir). Gizli bilgi ve kişisel bilgi koda yazılmaz.
@@ -45,11 +45,11 @@ Bu dosya Claude Code, Codex ve diğer kod ajanları içindir. Her oturumun baş�
 
 ## Ortam
 - Windows 11, PowerShell 5.1 (Git Bash de var). Proje klasörü `C:\Bitirmeprojesi`.
-- Python 3.13. v2 ortamı `backend\.venv` (F0.5'ten sonra). v1 ortamı kök `.venv` (Streamlit 1.68; F9'da silinir).
+- Python 3.13. Ortam `backend\.venv`. (v1'in kök `.venv`'i F9.3'te silindi.)
 - Node.js LTS + npm (F0.3'ten sonra).
 - Ollama modelleri: `ministral-3:3b`, `ministral-3:8b`, `embeddinggemma`.
 - BİLGE 9B: model `C:\AI\Bilge-9B\yimila-Bilge-9B-Base-IQ4_XS.gguf`, sunucu `C:\AI\llama-bilge\build\bin\Release\llama-server.exe` (özel derleme; standart llama.cpp/Ollama bu tokenizer'ı tanımaz). Base model, sohbet şablonu yok.
 - GPU: RTX 4050 Laptop, 6 GB VRAM → aynı anda tek büyük model (PLAN §4.4).
 
 ## Numaralandırma
-"Faz N" = `docs/PLAN.md`'deki v2 fazları (0–9). v1 dönemindeki fazlar "v1-Faz N" diye anılır; ayrıntıları `Notlar/Proje_Durumu_2026-12-10.md` dosyasındadır (arşiv, salt okunur).
+"Faz N" = `docs/PLAN.md`'deki v2 fazları (0–9). v1 dönemindeki fazlar "v1-Faz N" diye anılır; ayrıntıları `docs/archive/v1/Proje_Durumu_2026-12-10.md` dosyasındadır (arşiv, salt okunur).

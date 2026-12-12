@@ -19,11 +19,14 @@ Ollama Windows'ta kendini otomatik güncelledi. Embedding modeli (`embeddinggemm
 
 ## Bulgu 2: v1'in kendi kodu da bugün 0,70 veriyor
 
-v1'in `Kod/olcum.py` fonksiyonları (`test_setini_oku`, `kutuphane_kur`, `arama_olc`, `recall_hesapla`) kök `.venv` ile, **bellekteki** Chroma'da, `Veri/` klasörüne hiçbir şey yazmadan çalıştırıldı:
+v1'in `Kod/olcum.py` fonksiyonları (`test_setini_oku`, `kutuphane_kur`, `arama_olc`, `recall_hesapla`) kök `.venv` ile, **bellekteki** Chroma'da, `Veri/` klasörüne hiçbir şey yazmadan çalıştırıldı. (F9.3'ten sonra v1 kodu depoda yok; yeniden denemek için `git worktree add ..\v1 v1-streamlit` ve v1 kurulumu gerekir.)
 
 ```python
-import sys; sys.path.insert(0, "Kod")
+import sys
+
+sys.path.insert(0, "Kod")
 import olcum
+
 sorular = olcum.test_setini_oku()
 db, n = olcum.kutuphane_kur(olcum.PARCA_BOYUTU, olcum.ORTUSME, olcum.EMBEDDING_MODELI)
 olcum.arama_olc(db, sorular)
