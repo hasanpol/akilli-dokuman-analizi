@@ -14,4 +14,4 @@ v2'nin Python tarafı: FastAPI ile yazılmış API ve RAG çekirdeği. Ayrıntı
 
 **Katman kuralı:** `api → services → rag / llm / storage`. Bağımlılık yalnızca içe doğrudur; `rag/` FastAPI'yi içe aktarmaz.
 
-Ortam (F0.5'ten sonra): `py -3.13 -m venv backend\.venv` ve `backend\.venv\Scripts\pip install -e "backend[dev]"`.
+Ortam: `py -3.13 -m venv backend\.venv`, `backend\.venv\Scripts\pip install -r backend\requirements.lock`, `backend\.venv\Scripts\pip install -e "backend[dev]" --no-deps`. Üretim modunda (F9.1) `frontend/dist` varsa arayüz de aynı porttan sunulur.

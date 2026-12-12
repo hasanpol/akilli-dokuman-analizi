@@ -1,0 +1,83 @@
+# Demo senaryosu v2 (yaklaşık 7 dakika)
+
+Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıyor. Süreler yaklaşık. v1 senaryosu: `docs/archive/v1/Demo_Senaryosu.md`.
+
+## Hazırlık (sunumdan önce, 5 dakika)
+
+- Ollama açık olsun (saat yanında lama simgesi). `ollama --version` çıktısını not et. Ollama'nın ayarlarında otomatik güncelleme seçeneği varsa demo gününe kadar kapat. Ollama kendini güncelleyince ölçüm sayıları az da olsa değişebilir (RESULTS, R14).
+- Masaüstündeki **Akıllı Doküman Analizi** kısayoluyla uygulamayı bir kez aç. 3B'ye bir soru sor ki model belleğe yüklensin. İlk soru birkaç saniye sürer, sonrakiler yarım saniye.
+- Kütüphaneyi canlı yükleme gösterecek şekilde hazırla: iki dokümanı **Dokümanlar** sayfasından sil, ya da zaman kısaysa yüklü bırak ve 2. adımı anlatarak geç.
+- Test PDF'leri: `eval\datasets\documents\deneme.pdf` ve `isg_kanunu_6331.pdf`. Masaüstüne kopyala.
+- Arkada açık dursun: `docs\RESULTS.md` (VS Code önizleme) ve rapor.
+- BİLGE gösterilecekse `.env`'deki yolların doğru olduğunu kontrol et. Kenar menüsünde BİLGE "kurulu değil" yazmamalı.
+
+## 1. Açılış (0:00–0:30)
+
+**Yap:** Masaüstü kısayoluna çift tıkla. Siyah pencerede "Hazır" yazısını ve açılan tarayıcıyı göster.
+**Söyle:** "Sistem tamamen bu bilgisayarda çalışıyor; internet ya da ücretli bir servis yok. Arka uç FastAPI, arayüz React. Tek tıkla 6 saniyede açılıyor."
+
+## 2. İki PDF yükleme (0:30–1:15)
+
+**Yap:** Kenar menüsünde **PDF ekle** ile iki PDF'i birlikte seç. Dosya başına ilerleme çubuklarını göster. Bitince kütüphanede "4 sayfa · 18 parça" ve "28 sayfa · 168 parça" bilgisini göster.
+**Söyle:** "PDF sayfa sayfa okunuyor, 500 karakterlik parçalara bölünüyor. Her parça embedding modeliyle bir sayı dizisine çevrilip vektör veritabanına yazılıyor. Bu iş arka planda yürüyor, ilerleme canlı geliyor. 112 sayfalık bir kanunu 15 saniyede işliyor."
+
+## 3. Kaynaklı cevap (1:15–2:15)
+
+**Yap:** İki dokümanın kapsam kutucuğu işaretliyken "İşveren risk değerlendirmesi yapmak zorunda mı?" diye sor. Cevabın kelime kelime aktığını göster. Cevaptaki **[1]** atfına tıkla; PDF doğru sayfada açılır. Ardından **Kullanılan parçalar** panelini aç.
+**Söyle:** "Soru da vektöre çevriliyor, en yakın 4 parça bulunuyor ve modele yalnız bu parçalar veriliyor. Model her bilgiyi numaralı kaynağa bağlıyor; tıklayınca PDF'in o sayfası açılıyor. Yani cevap kontrol edilebilir."
+
+## 4. Devam sorusu (2:15–2:45)
+
+**Yap:** Hemen ardından "Peki bunu yapmayan işverenin cezası ne?" diye sor.
+**Söyle:** "'Bunu' kelimesi tek başına anlamsız. Sistem bağlantı kelimesini görünce aramayı önceki soruyla birleştiriyor, modele de son 3 soru-cevabı veriyor. 10 devam sorusunun 9'unda doğru parça geldi; konu değiştiren kontrol sorularında yanlış birleştirme yapmadı."
+
+## 5. Dokümanda olmayan soru (2:45–3:15)
+
+**Yap:** "Kıdem tazminatı nasıl hesaplanır?" ya da "Türkiye'nin başkenti neresi?" diye sor.
+**Söyle:** "Model bunu genel bilgiden bilebilir, ama dokümanda olmadığı için 'Bu bilgi dokümanda yok.' diyor. Amaç dokümana sadık kalmak, uydurmamak. 3B ve 8B modeller 6 'yok' sorusunun 6'sında doğru davrandı."
+
+## 6. Model değiştirme (3:15–4:00)
+
+**Yap:** Kenar menüsünden **Ministral 8B**'yi seç ve 3. adımdaki soruyu tekrar sor. Zaman ve kurulum varsa **BİLGE 9B**'yi seç; "BİLGE yükleniyor" durumunu göster.
+**Söyle:** "Üç model var: 3B hızlı, 8B daha doğru, BİLGE Türkçe odaklı bir Base model. Ekran kartında 6 GB bellek var; aynı anda tek büyük model sığıyor. Bu yüzden model değişince öbürü bellekten boşaltılıyor. BİLGE'nin sohbet şablonu yok; ona örnekli bir tamamlama metni veriyorum."
+
+## 7. İçini gösterme: Dokümanlar ve Laboratuvar (4:00–5:15)
+
+**Yap:** **Dokümanlar** → `isg_kanunu_6331.pdf`: PDF, Metin ve Parçalar sekmelerini göster; parçalarda bir kelime ara. Sonra **Laboratuvar**: "Embedding nedir?" yaz; yöntemlerin getirdiği parçaları, skorları ve modele giden istemi göster. Aşağıdaki deney tablosunu kaydır.
+**Söyle:** "Cevabın kalitesi önce doğru parçanın bulunmasına bağlı. Laboratuvar aramanın ne getirdiğini ve modele tam olarak ne gittiğini gösteriyor. Her ayar değişikliğini önce ölçtüm: 30'dan fazla deney bu tabloda. Örneğin hibrit arama parça bulmada biraz daha iyiydi ama 3B'nin cevap puanını düşürdü, o yüzden varsayılan yapmadım."
+
+## 8. Sonuçlar (5:15–6:30)
+
+**Yap:** `docs\RESULTS.md` tablosunu göster.
+**Söyle (sayılar):**
+- 63 soruluk test setinde doğru parça ilk 4 içinde: **0,95** (v1 ile aynı).
+- Cevap puanı (114 üzerinden): 3B **90**, 8B **98**, BİLGE **65**. v1: 91 ve 97. Puanları 8B model hakem olarak verdi; elle puanlamayla uyumu ölçüldü (κ 0,73).
+- İlk kelime: 3B **0,5 sn**, 8B **0,9 sn**, BİLGE **2 sn**.
+- 112 sayfalık PDF: v1 **19,9 sn** → v2 **15,4 sn**.
+- 249 backend ve 25 arayüz testi; çekirdek kodun %97'si testli.
+
+## 9. Kapanış (6:30–7:00)
+
+**Söyle:** "Hata durumları da ele alındı: Ollama kapalıysa, model eksikse, PDF şifreli, bozuk ya da taranmışsa uygulama çökmeden Türkçe mesaj veriyor. Bağlantı koparsa soru ve yarım cevap kaybolmuyor. Sınırlar: taranmış PDF için OCR yok, test sorularını dokümanları bilerek biz yazdık, BİLGE bir 'yok' sorusunda genel bilgiyle cevap verdi."
+
+## Soru gelirse hazır cevaplar
+
+- **Neden yerel model?** Gizlilik (doküman dışarı çıkmıyor), ücretsiz, internetsiz.
+- **Neden varsayılan 3B?** 6 GB ekran kartına rahat sığıyor, ilk kelime yarım saniyede geliyor. Puanı 8B'ye yakın.
+- **Halüsinasyonu nasıl önlüyorsun?** Model yalnız getirilen parçaları görüyor, istem "parçalarda yoksa 'yok' de" diyor, her bilgi numaralı kaynağa bağlanıyor. "Yok" soruları her değişiklikte ölçülüyor; istem denemelerinden bazıları puanı artırdı ama "yok" sorularında uydurdu, o yüzden kabul edilmedi.
+- **Recall@1 neden v1'de 0,72, şimdi 0,70?** Ollama ölçümler arasında kendini güncelledi (0.40.21 → 0.40.22). Eski v1 kodunu yeni sürümde çalıştırdım: o da 0,70 verdi ve 57 sorunun hepsinde v2 ile aynı sıralamayı üretti. Yani fark koddan değil, embedding'i hesaplayan programdan geliyor (`eval/results/f8_v1_ayni_ortam.md`).
+- **Neden v1'i yeniden yazdın?** Streamlit her etkileşimde sayfayı baştan çalıştırıyordu; veriler JSON/CSV dosyalarındaydı; ölçüm betikleri uygulamanın kodunu değil kopyasını kullanıyordu; test yoktu. v2'de katmanlı bir backend, SQLite, akışlı cevap, 3 model ve testler var.
+- **BİLGE nedir?** TÜBİTAK BİLGEM'in `bilge-community-1.0` lisansıyla yayımladığı, Türkçe için eğitilmiş 9 milyar parametreli açık bir Base model. Ben topluluğun hazırladığı resmî olmayan bir GGUF sürümünü kullandım; bu, projenin TÜBİTAK tarafından onaylandığı anlamına gelmez. Özel bir tokenizer kullandığı için Ollama tanımıyor; özel derlenmiş llama.cpp sunucusuyla çalışıyor. "Bilge ile geliştirilmiştir" atfı arayüzde var.
+
+## Prova kontrol listesi (F9.5, iki prova)
+
+Her provada işaretle. Erişilebilirlik maddeleri `docs/accessibility-faz8.md` sonundaki listedir (PLAN K-26).
+
+- [ ] 1–9. adımlar hatasız, süreler yukarıdakine yakın
+- [ ] Atıf tıklanınca doğru sayfa açılıyor
+- [ ] Durdur, Yeniden üret, Kopyala çalışıyor
+- [ ] Ollama kapalıyken uygulama Türkçe uyarı veriyor; açılınca düzeliyor
+- [ ] Klavye turu: Tab / Shift+Tab / Escape; menüler ve iletişim kutuları kapanınca odak geri dönüyor
+- [ ] Ekran okuyucu (Ctrl+Win+Enter) akan cevabı okuyor
+- [ ] Cam yüzeylerde metin her durumda okunaklı; %200 yakınlaştırmada yatay kaydırma yok; dar pencerede çekmece çalışıyor
+- [ ] Üst çubuk (T1–T8) ve kenar menüsü (S1–S8) maddeleri PLAN §6.3–§6.4'e göre denendi

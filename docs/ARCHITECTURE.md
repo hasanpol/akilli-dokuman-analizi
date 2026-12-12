@@ -1,0 +1,115 @@
+# Mimari
+
+Akıllı Doküman Analizi v2'nin yapısı. Bu belge, kodun bugünkü hâlini anlatır. Tasarım gerekçeleri ve karar geçmişi [PLAN.md](PLAN.md) §4–§5 ve §11'de, ölçümler [RESULTS.md](RESULTS.md)'de.
+
+## Genel görünüm
+
+```
+ Tarayıcı ── React 19 + TypeScript + Tailwind v4 + liquid-glass (WebGL2)
+    │   REST (JSON)  +  SSE (cevap akışı, yükleme ilerlemesi)
+    ▼
+ FastAPI (backend/app) · tek süreç, port 8000, derlenmiş arayüzü de sunar
+    api/routes ──► services/ ──► rag/ (ingestion · retrieval · query · prompting · generation)
+                       │             │
+                       │             └─► llm/ ModelManager ─┬─► Ollama: ministral-3:3b, ministral-3:8b, embeddinggemma
+                       │                                    └─► llama-server (alt süreç): BİLGE 9B Base
+                       └─► storage/ ── SQLite (data/app.db) · Chroma (data/chroma) · PDF (data/documents)
+```
+
+Her şey tek bilgisayarda çalışır, internete çıkılmaz: fontlar yerel, Chroma telemetrisi kapalı. Node.js yalnız arayüzü derlemek için gerekir. Çalışırken FastAPI `frontend/dist`'i kendisi sunar (`app/api/frontend.py`).
+
+## Katmanlar ve bağımlılık kuralı
+
+Bağımlılık yalnızca içe doğrudur: `api → services → rag / llm / storage`. `rag/` FastAPI'yi tanımaz; ölçüm betikleri (`eval/runners`) de aynı `rag/` ve `services/` kodunu kullanır. Böylece ölçülen hat, kullanıcının kullandığı hatla aynıdır.
+
+| Paket | Sorumluluk | Önemli dosyalar |
+|---|---|---|
+| `app/core` | Ayarlar (`.env`, `ADA_` önekli ortam değişkenleri, mutlak yollar), hata türleri, günlük | `config.py`, `errors.py`, `logging.py` |
+| `app/api` | HTTP uç noktaları, istek/yanıt şemaları, SSE, Türkçe hata biçimi, statik arayüz | `routes/*`, `schemas/*`, `sse.py`, `errors.py`, `frontend.py` |
+| `app/services` | İş akışları: doküman ekleme kuyruğu, sohbet, Laboratuvar araması, sorgu kaydı, v1 göçü | `ingestion.py`, `jobs.py`, `chat.py`, `search.py`, `query_log.py`, `container.py` |
+| `app/rag` | Çatıdan bağımsız RAG çekirdeği | aşağıda |
+| `app/llm` | Ortak model arayüzü, iki sağlayıcı, model kayıt defteri, VRAM politikası | `base.py`, `ollama_provider.py`, `llamacpp_provider.py`, `process.py`, `manager.py`, `registry.py` |
+| `app/storage` | SQLAlchemy modelleri ve depolar, Chroma adaptörü, PDF dosya deposu | `models.py`, `repositories/*`, `vector_store.py`, `file_store.py` |
+
+`rag/` alt paketleri:
+
+| Alt paket | Ne yapar |
+|---|---|
+| `ingestion` | PDF yükleme (PyMuPDF), isteğe bağlı temizlik, parçalama (500/50, v1 ile aynı bölücü), parmak izi (SHA-256'nın ilk 16 hanesi) |
+| `embedding` | Ollama embedding istemcisi; 32'lik gruplar hâlinde |
+| `retrieval` | Varsayılan `dense` (Chroma, L2). Deney için `bm25`, `hybrid` (RRF), `mmr` da var; `factory.py` ayardan seçer |
+| `query` | Devam sorusu kuralı: bağlantı kelimesi varsa arama metni önceki soruyla birleştirilir |
+| `prompting` | Sürümlü istem şablonları (`templates/*.md`, ör. `rag_chat@v1`), numaralı kaynaklarla bağlam kurucu, token bütçesi |
+| `generation` | Son işlem: "dokümanda yok" tespiti, atıf (`[1]`) ayrıştırma, cevap durumu |
+
+## Bir sorunun yolculuğu
+
+1. Arayüz `POST /api/conversations/{id}/messages` gönderir: soru, model, sıcaklık, kapsam (seçili dokümanlar).
+2. `ChatService` kullanıcı mesajını kaydeder, son 3 soru-cevabı geçmiş olarak alır.
+3. Kapsam boşsa genel sohbet istemiyle 6. adıma geçilir.
+4. Devam kuralı arama metnini kurar. `Retriever` kapsamdaki dokümanlarda 4 parça getirir. Bağlam kurucu bunları numaralı kaynaklar olarak bütçeye sığdırır. Arayüze `meta` olayı gider (kaynaklar, arama metni).
+5. Model ailesine göre şablon seçilir: sohbet modelleri için mesaj listesi (`rag_chat@v1`), BİLGE için few-shot tamamlama metni (`rag_base@v1`).
+6. `ModelManager.ensure_ready()` modeli hazırlar (gerekirse `status` olayı: "BİLGE yükleniyor"). Ardından sağlayıcı `token` olaylarını akıtır.
+7. Son işlem durumu belirler (`answered`, `not_found`, `stopped`, `error`). Mesaj ve sorgu kaydı SQLite'a yazılır, `done` olayı gider. Bağlantı koparsa üretim durur, eldeki yarım cevap `stopped` olarak saklanır.
+
+## Doküman ekleme
+
+`POST /api/documents` her dosya için bir iş (job) açar ve hemen döner. `IngestionQueue` dosyaları sırayla işler: okuma, parçalama, 32'lik gruplarla embedding, Chroma'ya yazma. İlerleme `GET /api/jobs/{id}/events` (SSE) ile akar. Aynı parmak izine sahip PDF ikinci kez işlenmez. Yarıda kalan iş açılışta temizlenir. Her doküman, işlendiği ayarların özetini (`index_version`) taşır. Ayar değişirse arayüz "Güncelleme gerekli" der ve `python -m app.cli reindex` yalnız eskimiş dokümanları yeniden işler.
+
+## Veri
+
+| Yer | İçerik |
+|---|---|
+| `data/app.db` (SQLite) | `documents`, `ingestion_jobs`, `conversations`, `messages` (kaynaklar ve ölçümler JSON), `query_logs`, `meta` (`schema_version`, `index_version`) |
+| `data/chroma/` | Parça vektörleri ve metinleri (doküman kimliği, dosya adı, sayfa, sıra etiketleriyle) |
+| `data/documents/<parmak_izi>.pdf` | Yüklenen PDF'in kopyası (önizleme ve yeniden indeksleme için) |
+| `data/logs/` | Uygulama günlüğü |
+| `data/v1-arsiv/` | v1'in eski kütüphanesi ve sohbetleri (salt okunur arşiv) |
+
+Veri klasörü `ADA_DATA_DIR` ile değiştirilebilir. Testler ve ölçümler her zaman geçici bir klasör kullanır.
+
+## Modeller ve ekran kartı belleği
+
+`registry.py` üç modeli tanımlar: `ministral-3b` (varsayılan), `ministral-8b` (Ollama, sohbet ailesi) ve `bilge-9b` (llama.cpp, Base ailesi). 6 GB VRAM'de aynı anda tek üretim modeli tutulur. BİLGE seçilince Ollama sohbet modelleri boşaltılır ve `llama-server` başlatılır. Ollama modeline dönülünce `llama-server` durdurulur. 15 dakika kullanılmazsa da kapatılır. Embedding modeli küçük olduğu için yerinde kalır. Uygulama yalnız kendi başlattığı `llama-server` sürecini kapatır.
+
+## API
+
+Belge, uygulama çalışırken `http://127.0.0.1:8000/docs` adresindedir (OpenAPI). Arayüzün TypeScript tipleri bu şemadan üretilir (`npm run gen:api` → `frontend/src/types/api.gen.ts`).
+
+| Uç nokta | İş |
+|---|---|
+| `GET /api/health` | Veritabanı, Ollama, llama-server durumu |
+| `GET /api/models` · `POST /api/models/{id}/activate` | Model durumları (`ready`/`loading`/`offline`/`missing`), etkinleştirme |
+| `GET/POST /api/documents` · `GET/DELETE /api/documents/{id}` · `…/pages` · `…/chunks` · `…/file` | Kütüphane |
+| `GET /api/jobs` · `GET /api/jobs/{id}/events` | Yükleme işleri ve ilerleme (SSE) |
+| `POST /api/search` | Laboratuvar: yöntem sıraları, skorlar, istem önizlemesi |
+| `GET/POST /api/conversations` · `GET/PATCH/DELETE /api/conversations/{id}` · `…/export` | Sohbetler |
+| `POST /api/conversations/{id}/messages` | Soru gönder, cevabı SSE ile al (`status` → `meta` → `token`… → `done`/`error`) |
+| `GET /api/logs/export.csv` | Sorgu kaydı (Excel uyumlu) |
+
+Hata yanıtı her zaman aynı biçimdedir: `{"code": "PDF_ENCRYPTED", "message": "<Türkçe>", "detail": "<teknik>"}`.
+
+## Arayüz
+
+`frontend/src` özellik öncelikli düzenlenmiştir. Bir özelliğin bileşeni, hook'u ve testi aynı klasörde durur.
+
+| Klasör | İçerik |
+|---|---|
+| `app/` | Yönlendirme (`/chat/:id`, `/documents/:id`, `/lab`), tercihler, genel CSS |
+| `components/layout` | Uygulama kabuğu, kaydırma yönüne duyarlı üst çubuk, kenar menüsü (Ctrl+B), mobil çekmece |
+| `components/ui` | Cam bileşen sarmalayıcıları. `components/liquid-glass` satıcı kodudur, düzenlenmez |
+| `features/chat` | Sohbet sayfası, SSE akışı ve Durdur (`useChatStream`), mesajlar ve atıflar, kaynak paneli, composer |
+| `features/conversations` | Sohbet listesi, tarih gruplaması |
+| `features/documents` | Kütüphane, yükleme kuyruğu, PDF/metin/parça ayrıntısı |
+| `features/lab` | Arama yöntemleri karşılaştırması, deney tablosu (`eval/results/experiments.csv` derlemeye gömülür) |
+| `lib/` | API istemcisi, SSE ayrıştırıcı, Türkçe metinler |
+
+Sunucu durumu TanStack Query'de, küçük arayüz durumları (kenar menüsü, model, sıcaklık) Zustand'da tutulur. Sayfalar ayrı paketlere bölünür. İlk yükleme bütçesi 300 kB gzip, `npm run build` sırasında denetlenir. WebGL yoksa cam bileşenler düz CSS'e düşer. Hareket azaltma tercihine uyulur.
+
+## Değerlendirme
+
+`eval/runners` üç ölçüm içerir: `retrieval` (Recall@k, MRR), `generation` (üç model, 8B hakem puanı, "yok" tespiti, ilk token süresi) ve `followup` (devam soruları). Her koşu `eval/results/experiments.csv`'ye bir satır, `eval/results/runs/<etiket>.csv`'ye soru soru sonuç yazar. Kural: arama, istem ya da model ayarı değişikliği kalite kapısını geçmeden varsayılan olmaz (PLAN §1, §5.4).
+
+## Kalite
+
+`scripts/check.ps1` sekiz kontrolü çalıştırır: ruff (lint ve biçim), mypy, pytest, ESLint, tsc, Vitest, derleme ve paket bütçesi. `app/rag` ve `app/services` test kapsamı %97. Ollama ve BİLGE gerektiren testler işaretlidir (`-m ollama`, `-m bilge`) ve varsayılan koşuda seçilmez.

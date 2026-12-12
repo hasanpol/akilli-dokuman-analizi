@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | **Faz 9** 🔄 |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F9.4 Belgeler (README, ARCHITECTURE, walkthrough, demo) |
-| Son commit | `F9.3: v1 emekliliği ve son klasör düzeni` |
+| Sıradaki adım | F9.5 Temiz kurulum testi + demo provası ×2 (prova Hasan'da, K-26) |
+| Son commit | `F9.4: v2 belgeleri, mimari ve demo senaryosu` |
 | Engeller | Yok. F9.5'te Hasan'ın elle erişilebilirlik ve Q12 turu var (K-26) |
 | Son güncelleme | 2026-12-12 · Claude |
 
@@ -120,7 +120,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F9.1 Üretim modu (FastAPI frontend'i sunar)
 - [x] ✅ F9.2 `Baslat.bat` → `scripts/start.ps1`, yedekleme betiği
 - [x] ✅ F9.3 Legacy emekliliği ve son klasör düzeni
-- [ ] F9.4 Belgeler (README, ARCHITECTURE, walkthrough, demo)
+- [x] ✅ F9.4 Belgeler (README, ARCHITECTURE, walkthrough, demo)
 - [ ] F9.5 Temiz kurulum testi + demo provası ×2
 - [ ] F9.6 `v2.0.0`
 
@@ -147,6 +147,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude · F9.4 Belgeler
+- `README.md` v2'ye göre baştan yazıldı: ne yapar, 3 model, ölçüm özeti, gereksinimler, kurulum (`requirements.lock` + `-e --no-deps`, `npm ci`, model pull, `.env`), `Baslat.bat`, yedekleme, geliştirme komutları, sorun giderme, sınırlılıklar, BİLGE atfı.
+- `docs/ARCHITECTURE.md`: katmanlar ve paketler, bir sorunun yolculuğu, doküman ekleme, veri, VRAM, API (route listesi koddan doğrulandı), arayüz, değerlendirme, kalite.
+- `docs/Demo_Senaryosu.md` v2 (~7 dk, 9 adım, hazır cevaplar, F9.5 prova kontrol listesi + K-26 elle erişilebilirlik maddeleri). BİLGE tanımı lisans notuna göre: TÜBİTAK BİLGEM yayımı, resmî olmayan GGUF, onay ima edilmez.
+- `docs/walkthrough/faz9.md` (tek port, başlatıcı, yedekleme, v1 emekliliği, jüri soruları); walkthrough dizini tablo hâline getirildi. `RESULTS.md`'ye rapor için v1 → v2 yapısal karşılaştırma tablosu; v1 satırları `v1-streamlit` koduna karşı doğrulandı (v1 cevabı da `st.write_stream` ile akıtıyordu, tablo buna göre düzeltildi). `backend/README.md` kurulum satırı güncellendi.
 
 ### 2026-12-12 · Claude · F9.3 Legacy emekliliği
 - `git rm -r Kod .streamlit requirements.txt` ve git'teki 36 `Veri/` dosyası. Önce hash karşılaştırması: 35'inin birebir kopyası `eval/`'de; `Veri/devam_test_seti.csv`'nin `eval/datasets/devam_seti.csv` sürümü aynı satırlara `dokuman`/`kanit` sütunu eklenmiş hâli. Hepsi `v1-streamlit` etiketinde.

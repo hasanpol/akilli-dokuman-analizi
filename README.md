@@ -1,133 +1,134 @@
-# Akıllı Doküman Analizi (RAG)
+# Akıllı Doküman Analizi
 
-Çukurova Üniversitesi Endüstri Mühendisliği bitirme projesi – Hasan PÖL (2023238064)
+Çukurova Üniversitesi bitirme projesi · Hasan PÖL (2023238064)
 
-PDF dokümanlarını yükleyip onlara Türkçe soru sorabildiğin, tamamen **kendi bilgisayarında** (internetsiz, ücretsiz) çalışan bir soru-cevap uygulaması. Cevaplar dokümandaki parçalara dayanır ve her cevabın altında hangi dosyanın hangi sayfasından geldiği yazar.
+Türkçe PDF dokümanlarını yükleyip onlara soru sorabildiğin, tamamen **kendi bilgisayarında** (internetsiz, ücretsiz) çalışan bir soru-cevap uygulaması. Cevaplar dokümandan bulunan parçalara dayanır. Her cevapta hangi dosyanın hangi sayfasından geldiği numaralı kaynak olarak görünür ve tek tıkla PDF'in o sayfası açılır.
 
-**RAG (Retrieval-Augmented Generation, getirme destekli üretim):** Soruya en yakın doküman parçaları önce bulunur (getirme), sonra bu parçalar soruyla birlikte dil modeline verilir ve model cevabı bu parçalara bakarak yazar (üretim).
+**RAG (Retrieval-Augmented Generation, getirme destekli üretim):** Önce soruya en yakın doküman parçaları bulunur (getirme). Sonra bu parçalar soruyla birlikte dil modeline verilir ve model cevabı bu parçalara bakarak yazar (üretim).
 
-## Nasıl çalışır (kısaca)
+Bu, projenin 2. sürümüdür (v2: FastAPI + React). İlk sürüm (v1, Streamlit) `v1-streamlit` git etiketinde durur. Notları `docs/archive/v1/` klasöründedir.
 
-1. **PDF okuma:** PyMuPDF her sayfanın metnini çıkarır.
+## Nasıl çalışır
+
+1. **PDF okuma:** PyMuPDF her sayfanın metnini çıkarır. Şifreli, bozuk ya da taranmış (metinsiz) PDF'te Türkçe hata mesajı verilir.
 2. **Parçalama:** Metin 500 karakterlik parçalara bölünür (art arda iki parça 50 karakter ortak).
-3. **Embedding:** Her parça `embeddinggemma` modeliyle bir sayı dizisine (vektöre) çevrilir. Anlamca yakın metinlerin vektörleri de yakındır.
-4. **Kütüphane:** Vektörler Chroma veritabanına (`Veri\vektor_db`) kaydedilir; uygulama kapanıp açılınca PDF'ler yeniden işlenmez.
-5. **Arama:** Soru da vektöre çevrilir, en yakın 4 parça (k=4) getirilir.
-6. **Cevap:** Parçalar, son 3 soru-cevap ve soru `ministral-3:3b` (ya da 8b) modeline gider. Bilgi parçalarda yoksa model "Bu bilgi dokümanda yok." der.
+3. **Embedding:** Her parça `embeddinggemma` modeliyle bir sayı dizisine (vektöre) çevrilip Chroma'ya kaydedilir.
+4. **Arama:** Soru da vektöre çevrilir, seçili dokümanlarda en yakın 4 parça getirilir. "Peki bunun cezası ne?" gibi devam sorularında arama metni önceki soruyla birleştirilir.
+5. **Cevap:** Parçalar, son 3 soru-cevap ve soru seçilen modele gider. Cevap ekrana kelime kelime akar. Bilgi parçalarda yoksa model "Bu bilgi dokümanda yok." der.
 
-Ayarların neden böyle seçildiği Faz 5 deneylerinde (`Veri\deneyler.csv`) ölçülmüştür.
+Üç model seçilebilir:
+
+| Model | Ne zaman | Nasıl çalışır |
+|---|---|---|
+| Ministral 3B (varsayılan) | Hızlı cevap, ilk kelime ~0,5 sn | Ollama |
+| Ministral 8B | Daha doğru, ilk kelime ~0,9 sn | Ollama |
+| BİLGE 9B (deneysel) | Türkçe odaklı Base model, ilk kelime ~2 sn | llama.cpp `llama-server` (isteğe bağlı kurulum) |
+
+Ayrıntılı mimari: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Ölçülen sonuçlar: [docs/RESULTS.md](docs/RESULTS.md).
+
+## Ölçülen sonuçlar (özet)
+
+63 soruluk test seti, iki doküman. Ayrıntı ve yöntem: [docs/RESULTS.md](docs/RESULTS.md).
+
+| Ölçüt | v1 | v2 |
+|---|---|---|
+| Doğru parça ilk 4 içinde (Recall@4) | 0,95 | 0,95 |
+| Doğru parça ilk sırada (Recall@1), aynı Ollama sürümünde | 0,70 | 0,70 |
+| Cevap puanı, 3B (114 üzerinden) | 91 | 90 (±2 gürültü içinde) |
+| Cevap puanı, 8B | 97 | 98 |
+| Gerçekten dokümanda olmayan 6 soruda "yok" (3B / 8B) | 6/6 | 6/6 / 6/6 |
+| 112 sayfalık PDF'i işleme | 19,9 sn | 15,4 sn |
+| Otomatik test | yok | 249 Python + 25 arayüz testi, çekirdek kapsamı %97 |
 
 ## Gereksinimler
 
-| Gereken | Sürüm / not |
+| Gereken | Not |
 |---|---|
-| İşletim sistemi | Windows 10/11 (64 bit) |
-| Python | 3.13 (python.org'dan; kurulumda "Add python.exe to PATH" işaretlenmeli) |
-| Ollama | 0.40 veya üstü (ollama.com) – dil modellerini yerelde çalıştıran program |
-| Git | İsteğe bağlı (projeyi kopyalamak için; klasörü zip olarak da kopyalayabilirsin) |
-| Bellek | En az 16 GB RAM önerilir. NVIDIA ekran kartı (6 GB+) cevapları hızlandırır, şart değil |
-| Disk | Modeller için ~10 GB, Python kütüphaneleri için ~2 GB |
+| Windows 10/11 (64 bit) | Betikler PowerShell 5.1 ile çalışır |
+| Python 3.13 | python.org; kurulumda "Add python.exe to PATH" işaretli |
+| Ollama | ollama.com (0.40 ve üstü). Modelleri yerelde çalıştırır |
+| Node.js LTS | nodejs.org. Yalnız arayüzü **derlemek** için. Derlendikten sonra çalışırken gerekmez |
+| Bellek ve disk | 16 GB RAM önerilir. NVIDIA ekran kartı (6 GB) hızlandırır, şart değil. Modeller ~10 GB |
+| BİLGE 9B (isteğe bağlı) | Model dosyası (GGUF) ve özel derlenmiş `llama-server`. Yoksa diğer iki model çalışır |
 
-Kullanılan Ollama modelleri:
+## Kurulum (bir kez)
 
-| Model | Görevi | Boyut |
-|---|---|---|
-| `ministral-3:3b` | Cevap yazan dil modeli (varsayılan, hızlı) | 3,0 GB |
-| `ministral-3:8b` | Daha doğru ama ~5 kat yavaş dil modeli (isteğe bağlı) | 6,0 GB |
-| `embeddinggemma` | Metni vektöre çeviren model | 0,6 GB |
+PowerShell'de proje klasöründe (`C:\Bitirmeprojesi`):
 
-## Kurulum (ilk kez, bir kere yapılır)
-
-Bütün komutlar **proje klasöründe** açılmış bir terminalde (PowerShell ya da VS Code terminali) çalıştırılır. Aşağıda klasör `C:\Bitirmeprojesi` varsayıldı; başka bir klasör de olur, ama yolda Türkçe karakter, boşluk ve OneDrive olmaması önerilir.
-
-**1. Projeyi kopyala.** Git ile: `git clone <kaynak> C:\Bitirmeprojesi`. Ya da klasörü olduğu gibi kopyala (`.venv` klasörü kopyalanmaz, aşağıda yeniden kurulur).
-
-**2. Ollama'yı kur ve modelleri indir.** ollama.com'dan Ollama'yı kurup aç (saat yanındaki simgede lama görünür). Sonra:
-
-```
+```powershell
+# 1) Modeller (Ollama kurulu olmalı)
 ollama pull ministral-3:3b
 ollama pull ministral-3:8b
 ollama pull embeddinggemma
+
+# 2) Python ortamı: denenmiş tam sürümler + uygulamanın kendisi
+py -3.13 -m venv backend\.venv
+backend\.venv\Scripts\pip install -r backend\requirements.lock
+backend\.venv\Scripts\pip install -e "backend[dev]" --no-deps
+
+# 3) Arayüz paketleri (Node.js gerekir). Derlemeyi başlatıcı kendisi yapar.
+npm --prefix frontend ci
+
+# 4) Makineye özel ayarlar (BİLGE kullanılmayacaksa bu adım atlanabilir)
+Copy-Item .env.example .env   # sonra .env içindeki BİLGE yollarını düzenle
 ```
 
-`ollama list` ile üçünün de listede olduğunu kontrol et. (8B'yi kullanmayacaksan indirmeyebilirsin; uygulama açılışta eksik olduğunu söyler.)
-
-**3. Sanal ortamı (virtual environment) kur.** Sanal ortam, bu projenin kütüphanelerini bilgisayardaki diğer Python işlerinden ayrı tutan klasördür (`.venv`).
-
-```
-cd C:\Bitirmeprojesi
-py -3.13 -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-İkinci komut birkaç dakika sürer. `requirements.txt` kütüphaneleri, projede denenmiş **tam sürümleriyle** kurar (tekrarlanabilirlik). Kurulum testinde 128 paket hatasız kuruldu, `.venv` ~850 MB tuttu; internet hızına göre 5–15 dakika sürer. `requirements.txt` UTF-8 kodlamalı olmalıdır: PowerShell'de `pip freeze > requirements.txt` dosyayı UTF-16 yazar, güncellemek gerekirse VS Code'da Claude Code'a yaptır. Streamlit 1.68.0'da kalmalıdır: görünüm (CSS) Streamlit'in iç adlarına bağlıdır, sürüm değişirse görünüm bozulabilir.
-
-**4. (İsteğe bağlı) Masaüstü kısayolu.** `Baslat.bat`'a sağ tık → Gönder → Masaüstü (kısayol oluştur). Kısayolun Özellikler'inden simgeyi `Gorseller\cu_logo.ico`, Çalıştır'ı "Simge durumuna küçültülmüş" yap.
+**Masaüstü kısayolu:** `Baslat.bat`'a sağ tık → Gönder → Masaüstü (kısayol oluştur). Kısayolun Özellikler'inden simgeyi `frontend\public\favicon.ico` yap.
 
 ## Çalıştırma
 
-- **Kolay yol:** `Baslat.bat`'a (ya da masaüstü kısayoluna) çift tıkla. Tarayıcıda `http://localhost:8501` kendiliğinden açılır. Siyah pencere açık kaldığı sürece uygulama çalışır; kapatınca durur. Yeni bir bilgisayarda ilk açılışta siyah pencere e-posta sorabilir: boş bırakıp Enter'a bas.
-- **Geliştirirken:** VS Code terminalinde (proje klasöründe):
+`Baslat.bat`'a (ya da masaüstü kısayoluna) çift tıkla. Başlatıcı ([scripts/start.ps1](scripts/start.ps1)) sırasıyla şunları yapar:
 
-```
-.venv\Scripts\python.exe -m streamlit run Kod\arayuz.py
-```
+1. Ollama kapalıysa başlatır.
+2. Arayüz derlenmemişse ya da kaynaklar değişmişse derler (~2 sn).
+3. Uygulamayı `http://127.0.0.1:8000/` adresinde başlatır ve tarayıcıyı açar (ölçülen: ~6 sn).
 
-Önce Ollama açık olmalı. Kapalıysa uygulama üstte kırmızı bir kutuda "Ollama çalışmıyor" der; Ollama'yı açıp sayfayı yenilemek (F5) yeterli.
+Kapatmak için açılan siyah pencereyi kapat. BİLGE seçilirse `llama-server` uygulama tarafından açılır. 15 dakika kullanılmazsa ekran kartı belleği boşalsın diye kapatılır.
 
-## Kullanım
+**Kullanım:** Kenar menüsünden ya da mesaj kutusundaki **+** ile PDF ekle. Kapsam kutucuklarıyla hangi dokümanlarda aranacağını seç ve soru yaz. Doküman seçili değilse model genel sohbet yapar. **Dokümanlar** sayfası PDF önizlemesini, sayfa metnini ve parçaları gösterir. **Laboratuvar** sayfası aramanın iç işleyişini (sıralar, skorlar, modele giden istem) ve deney tablosunu gösterir.
 
-1. Alttaki mesaj kutusunun **+** düğmesiyle bir ya da birden çok PDF yükle. İlerleme çubuğu sayfa sayfa ilerler. Aynı PDF ikinci kez işlenmez.
-2. Kenar menüsündeki **Kütüphane**'de hangi dokümanlarda arama yapılacağını işaretle (🗑 ile silebilirsin). Hiçbiri işaretli değilse uygulama normal sohbet eder.
-3. Soru sor. Cevabın altında kaynak (dosya – sayfa) ve "Kullanılan parçalar" kutusu çıkar.
-4. "Bunun faydası ne?" gibi **devam soruları** sorabilirsin; önceki sorular hesaba katılır.
-5. Sohbetler `Veri\sohbetler` klasörüne kaydedilir, kenar menüsünden eskilerine dönülebilir.
-6. **PDF Metni**, **Parçalar** ve **Arama Denemesi** sekmeleri sistemin içini gösterir (okunan metin, parçalar, bir sorunun hangi parçaları getirdiği).
+**Verin nerede:** `data\` klasöründe (veritabanı, vektörler, PDF kopyaları, günlükler; git dışı). Yedek almak için önce uygulamayı kapat, sonra şunu çalıştır: `powershell -ExecutionPolicy Bypass -File scripts\backup-data.ps1` (çıktı: `backups\ada-data-<tarih>.zip`).
 
-Taranmış (resim) PDF'lerde metin olmadığı için 0 parça çıkar; OCR bu projenin kapsamında değildir. Şifreli ve bozuk PDF'ler uyarıyla atlanır.
+## Geliştirme
 
-## Testler
-
-| Komut | Ne ölçer |
+| İş | Komut (proje kökünde) |
 |---|---|
-| `.venv\Scripts\python.exe Kod\test_calistir.py` | 18 soruluk regresyon testi: iki modele sorar, cevap, kaynak sayfa, süre ve hızı `Veri\sonuclar.csv`'ye yazar |
-| `.venv\Scripts\python.exe Kod\olcum.py --etiket deneme` | 63 soruluk test setiyle (`Veri\test_seti_v2.csv`) Recall@k ölçümü ve deney kaydı (`Veri\deneyler.csv`) |
-| `.venv\Scripts\python.exe Kod\devam_testi.py` | 19 devam sorusunu kütüphanede (`Veri\vektor_db`) arar, sonucu `Veri\devam_sonuclari.csv`'ye yazar; doğru/yanlış puanlaması elle yapılır. Önce arayüzden `deneme.pdf` ve `isg_kanunu_6331.pdf` yüklenmiş olmalı |
+| Bütün kontroller (lint, tip, test, derleme) | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1` |
+| Backend, otomatik yeniden yükleme (8000) | `scripts\dev-backend.ps1` · API belgesi: http://127.0.0.1:8000/docs |
+| Arayüz, anlık yenileme (5173) | `scripts\dev-frontend.ps1` |
+| Arama ölçümü | `backend\.venv\Scripts\python -m eval.runners.retrieval --label <ad>` |
+| Cevap ölçümü | `backend\.venv\Scripts\python -m eval.runners.generation run --label <ad> --model ministral-3b` |
+| Ayar değişince yeniden indeksleme | `backend\.venv\Scripts\python -m app.cli reindex` (`backend` klasöründe) |
 
-`test_calistir.py` kütüphaneyi kullanmaz (dokümanı her seferinde bellekte yeniden işler), bu yüzden temiz kurulumda doğrudan çalışır.
+Çalışma kuralları (insanlar ve yapay zekâ ajanları için): [AGENTS.md](AGENTS.md). Plan: [docs/PLAN.md](docs/PLAN.md). İlerleme günlüğü: [docs/ILERLEME.md](docs/ILERLEME.md). Kodun faz faz sade anlatımı: [docs/walkthrough/](docs/walkthrough/).
 
-## Klasör yapısı
+## Klasörler
 
 ```
-Bitirmeprojesi\
-├── Baslat.bat              Uygulamayı açar (çift tık)
-├── requirements.txt        Python kütüphaneleri ve sürümleri
-├── README.md               Bu dosya
-├── .streamlit\config.toml  Tema renkleri
-├── Kod\
-│   ├── arayuz.py           Streamlit arayüzü (ekran, yükleme, sohbet)
-│   ├── rag.py              RAG motoru (okuma, parçalama, kütüphane, arama, istem, hata mesajları)
-│   ├── kayit.py            Her soruyu Veri\kayit.csv'ye yazar
-│   ├── sohbetler.py        Sohbetleri JSON olarak kaydeder/açar
-│   ├── test_calistir.py    Regresyon testi
-│   ├── olcum.py            Faz 5 ölçüm betiği (Recall@k, deneyler)
-│   └── devam_testi.py      Devam sorusu testi
-├── Veri\
-│   ├── deneme.pdf, isg_kanunu_6331.pdf   Test dokümanları
-│   ├── test_seti*.csv, sonuclar*.csv, deneyler.csv, olcumler\   Test setleri ve sonuçlar
-│   ├── uc_durumlar\        Bozuk, şifreli, taranmış, 112 sayfalık deneme PDF'leri
-│   └── (Git'te yok, kendiliğinden oluşur) vektor_db\, dokumanlar\, sohbetler\, kayit.csv
-├── Gorseller\              Logo, simge ve arka plan
-└── Notlar\                 Raporlar, plan, durum dosyası, demo senaryosu
+Baslat.bat              masaüstü kısayolunun hedefi → scripts\start.ps1
+backend\                FastAPI uygulaması (app\) ve testleri (tests\)
+frontend\               React arayüzü (src\); derlenmiş hâli frontend\dist (git dışı)
+eval\                   test setleri, ölçüm betikleri, sonuçlar
+scripts\                başlatma, yedekleme, kontrol ve geliştirme betikleri
+docs\                   plan, ilerleme, mimari, sonuçlar, demo senaryosu, kod anlatımı
+data\                   çalışma verisi (git dışı)
 ```
 
-## Sık karşılaşılan sorunlar
+## Sorun giderme
 
-| Belirti | Sebep | Çözüm |
+| Belirti | Neden | Çözüm |
 |---|---|---|
-| Üstte "Ollama çalışmıyor" | Ollama programı kapalı | Başlat menüsünden Ollama'yı aç, F5 |
-| "Şu model(ler) indirilmemiş: …" | Model indirilmemiş | Mesajdaki `ollama pull …` komutunu terminalde çalıştır, bitince F5 |
-| Adres 8501 yerine 8502 | Arkada başka bir Streamlit açık | Tüm siyah pencereleri/terminalleri kapat (Ctrl+C), yeniden başlat |
-| `'.venv\Scripts\python.exe' is not recognized` | Sanal ortam kurulmamış ya da yanlış klasör | Kurulum 3. adımı proje klasöründe yap |
-| Logo/arka plan yok, kütüphane boş | Uygulama proje klasörü dışından başlatılmış | `Baslat.bat` ile ya da proje klasöründen başlat |
-| Embedding modelini değiştirdikten sonra saçma sonuçlar | Eski vektörler yeni modelle uyumsuz | `Veri\vektor_db` ve `Veri\dokumanlar` klasörlerini silip PDF'leri yeniden yükle |
+| Uygulamada "Ollama kapalı" | Ollama çalışmıyor | Başlat menüsünden Ollama'yı aç; sayfa kendiliğinden düzelir |
+| "Model kurulu değil" | Model indirilmemiş | Mesajdaki `ollama pull …` komutunu çalıştır |
+| BİLGE "kurulu değil" | `.env`'de yol yok ya da yanlış | `ADA_BILGE_MODEL_PATH` ve `ADA_LLAMA_SERVER_PATH` yollarını düzelt |
+| Kenar menüsünde "Güncelleme gerekli" | Parçalama/embedding ayarı değişmiş | `backend` klasöründe `.venv\Scripts\python -m app.cli reindex` |
+| Başlatıcı "Port 8000 kullanılıyor" diyor | Başka program aynı portta | Programı kapat ya da `scripts\start.ps1 -Port 8010` |
+| Ölçüm sayıları önceki raporla az farklı | Ollama kendini güncellemiş olabilir | Karşılaştırmayı aynı sürümde yap (`ollama --version`), bkz. RESULTS |
+
+## Sınırlılıklar
+
+Taranmış PDF için OCR (görüntüden metin okuma) yok. Test soruları dokümanlar bilinerek ekip tarafından yazıldı. Cevap puanlarını 8B model hakem olarak verdi, elle puanlamayla uyumu ölçüldü (κ 0,73). BİLGE Base modeli olduğu için "yok" sorularından birinde genel bilgiyle cevap verdi (5/6).
+
+## Atıf
+
+BİLGE 9B: "Bilge ile geliştirilmiştir", `bilge-community-1.0` lisansı (ayrıntı: [docs/spikes/bilge.md](docs/spikes/bilge.md)). Cam arayüz bileşenleri: liquid-glass (MIT).

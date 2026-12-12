@@ -50,3 +50,18 @@ Rota bölme sonrası başlangıç JS yaklaşık 267 kB gzip, bütün JS yaklaş�
 ## Sınırlılıklar
 
 Test soruları dokümanlar bilinerek ekip tarafından hazırlanmıştır. Hakem puanı insan puanı değildir; önceki kalibrasyonu `eval/results/F3_uretim.md` açıklar. Ekran okuyucu, bütün cam durumlarında kontrast, tam klavye turu ve gerçek cihazdaki akıcılık kullanıcı elle doğrulamalı; bu tur F9.5 demo provasında yapılır (K-26). Mutlak arama sayıları Ollama sürümüne ve CPU/GPU yürütmesine duyarlıdır (R14); karşılaştırmalar aynı ortamda yapılmalıdır. BİLGE Base modeli bir "yok" sorusunda (kıdem tazminatı) genel bilgiyle cevap veriyor.
+
+## Rapor için: v1 → v2 yapısal karşılaştırma
+
+| Konu | v1 (Streamlit) | v2 |
+|---|---|---|
+| Arayüz | Streamlit; her etkileşimde betik baştan çalışır | React 19 + TypeScript, cam bileşenler; sayfalar ayrı paketler |
+| Sunucu | Streamlit süreci | FastAPI; REST + SSE; tek port, derlenmiş arayüzü de sunar |
+| Cevap | Akar (Streamlit `write_stream`) | Akar (SSE); Durdur; Yeniden üret; bağlantı koparsa soru ve yarım cevap saklanır |
+| Modeller | 3B / 8B (Ollama) | 3B / 8B + BİLGE 9B (llama.cpp); VRAM politikası |
+| Kaynak gösterme | Cevap altında sayfa listesi | Numaralı atıf `[1]`; tıklayınca PDF'in o sayfası |
+| Veri | JSON (sohbetler), CSV (kayıt), göreli yollar | SQLite (şemalı), mutlak yollar, `index_version`, yeniden indeksleme komutu |
+| Doküman ekleme | İlerleme çubuğu; işlem bitene kadar sayfa bekler | Arka plan kuyruğu, dosya başına ilerleme, başarısız dosyayı tekrar deneme |
+| Ölçüm | Ayrı betik, uygulama kodunun kopyası | `eval/runners` uygulamanın kendi kodunu kullanır; 30+ deney kaydı; 8B hakem (κ 0,73) |
+| Test | Yok | 249 Python + 25 arayüz testi; çekirdek kapsamı %97; tek komutla 8 kontrol |
+| Başlatma | `Baslat.bat` → Streamlit | `Baslat.bat` → Ollama kontrolü, derleme, sunucu, tarayıcı (~6 sn) |
