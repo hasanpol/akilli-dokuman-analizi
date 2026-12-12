@@ -7,11 +7,11 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 8** 🔄 |
-| Sürmekte olan adım | yok |
-| Sıradaki adım | F8.5 · Tam regresyon (F8.4 elle kabul bekliyor) |
-| Son commit | `F8.4: erişilebilirlik düzeltmeleri ve denetim` |
-| Engeller | yok |
+| Aktif faz | **Faz 8** 🔄 kalite kapıları açık |
+| Sürmekte olan adım | F8.5 · Ölçümler tamam; kabul açık 🔄 |
+| Sıradaki adım | Q2 için CPU/GPU farkını çöz ve aday ayarı bütün kapılarda ölç; F8.4 elle kabul |
+| Son commit | `F8.5 [yarım]: üç model regresyonu ve açık kalite kapıları` |
+| Engeller | Varsayılan Q2 Recall@1 0,70 < 0,72; BİLGE yok 5/6; F8.4 ve Q12 elle kabul açık |
 | Son güncelleme | 2026-12-12 · Codex |
 
 ## FAZ ÖZETİ
@@ -112,8 +112,8 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F8.2 Hata tatbikatları (kontrollü hata enjeksiyonu)
 - [x] ✅ F8.3 Performans bütçesi
 - [ ] F8.4 Erişilebilirlik denetimi — otomatik denetim tamam, elle kabul bekliyor
-- [ ] F8.5 Tam regresyon + `docs/RESULTS.md`
-- [ ] F8.6 (İsteğe bağlı) Playwright
+- [ ] 🔄 F8.5 Tam regresyon + `docs/RESULTS.md` — ölçümler tamam, kapılar açık
+- [ ] ⏭ F8.6 (İsteğe bağlı) Playwright — yeni bağımlılık eklenmedi; Chrome duman turu kullanıldı
 - [ ] F8.7 `v2-faz8`
 
 ### Faz 9: Geçiş, temizlik, teslim
@@ -147,6 +147,20 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F8.5 regresyon sonuçları — kabul açık
+- Üç model ×63 soru tamam, `h2` hakemle puansız 0: 3B 90/114 (v1 91, §5.4 ±2 toleransı), 8B 98/114 (v1 97), BİLGE 65/114. Gerçek yok: 6/6, 6/6, 5/6; yanlış yok: 4/57, 5/57, 10/57. TTFT medyanları 499/924/2052 ms. Durmayan cevap her modelde 0. BİLGE Q6 istisnası açıkça raporlandı. F3'te 8B/BİLGE hibritle ölçülmüştü, şimdi varsayılan dense kullanıldı.
+- Komutlar: `python -m eval.runners.generation run --label f8_gen_<3b|8b|bilge> --model <ministral-3b|ministral-8b|bilge-9b> --prompt <rag_chat@v1|rag_base@v1> --retriever dense`; ardından `judge --labels f8_gen_3b f8_gen_8b f8_gen_bilge --judge-prompt h2`. Özet `eval/results/f8_generation_summary.csv`; eski özet değiştirilmedi.
+- `followup --label f8_followup_dense --retriever dense`: 9/10, kontrol ihlali 0/2, 9,6 sn (arama düzeyi). Gerçek 112 sayfa pytest: **15,4 sn / 672 parça**, 1 passed. Q9 geçti.
+- Q2 aynı ayarla tekrarlandı: R@1 0,70, R@2 0,89, R@4 0,95; 8,3 sn. Teşhis için yalnız süreç ortamında `ADA_EMBED_NUM_GPU=0`: R@1 0,72, R@2 0,89, R@4 0,95; 30,8 sn. Yürütme donanımının etkisi var, tam alt katman nedeni kanıtlanmadı. CPU varsayılan yapılmadı; üretim/Q9 bu ayarla ölçülmedi. `.env`, arama ve istemler değişmedi.
+- `docs/RESULTS.md` ve `docs/walkthrough/faz8.md` yazıldı. Son `scripts/check.ps1` 8/8: 238 Python, 25 Vitest. Yeni CSV satırları sonrası `npm --prefix frontend run build`: ilk JS 266.964, toplam JS 347.003 bayt gzip; en büyük görsel 219.966 bayt; üç bütçe geçti. `git diff --check` temiz.
+- Kendi başlatılan BİLGE sunucusu runner finally içinde kapandı. Kalan llama-server PID 29280'in ebeveyni Ollama PID 20784; kullanıcı Ollama sürecine dokunulmadı. Tarayıcı kabul süreçleri kendi PID'leriyle kapandı. Bütün ölçümler geçici kütüphanede.
+- **Kalan:** varsayılan Q2 gerilemesini çözen adayın tam üretim/performance kapısından geçmesi; BİLGE Q6 sınırlılığının çözümü veya plan kararının açıklaştırılması; `docs/accessibility-faz8.md` elle kontrolü ve önceki T1–T8/S1–S8/Q12 kabulü. F8.4/F8.5 kutuları açık; F8.7 ve `v2-faz8` etiketi oluşturulmadı. Faz 9'a geçilmedi.
+
+### 2026-12-12 · Codex · F8.5 ölçüm ara kaydı
+- `f8_dense`: 63 soru/57 ölçülen, 186 parça; R@1/2/4/6/8 = 0,70 / 0,89 / 0,95 / 0,96 / 0,98, MRR 0,818. Eski eşdeğerlik koşusundan yalnız soru 1 (1→2) ve 9 (2→3) sıraları farklı. Q2 geçmedi; neden henüz kanıtlanmadı.
+- `f8_gen_3b`: 63 cevap CSV'ye kaydedildi; gerçek yok 6/6, yanlış yok 4/57, TTFT medyan 499 ms, p90 591 ms; puanlama bekliyor. Komut kayıt sonundaki konsol ok karakteri nedeniyle cp1254 hatası verdi; CSV 63 satır doğrulandı. Sonraki koşular `PYTHONIOENCODING=utf-8`.
+- 8B ve BİLGE ölçümleri ile hakem, devam seti ve 112 sayfa performansı tamamlanacak. Rapor `docs/RESULTS.md`; eski sonuçlar yeni ölçüm olarak kullanılmaz. F8.6 isteğe bağlı Playwright atlandı; mevcut Chrome turu yeterli duman kontrolü sağlar, tam elle kabul yerine geçmez.
 
 ### 2026-12-12 · Codex · F8.4 Erişilebilirlik denetimi
 - Atlama bağlantısı, akan cevap canlı bölgesi, ilerleme adları, tablo başlığı/sütun kapsamı, genel azaltılmış hareket desteği eklendi. `docs/accessibility-faz8.md` kontrol listesi ve açık maddeleri içerir.

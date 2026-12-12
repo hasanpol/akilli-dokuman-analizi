@@ -1,0 +1,50 @@
+# v1 → v2 kalite ölçümleri
+
+12 Aralık 2026, Faz 8. Üç modelin regresyon ölçümü tamamlandı; tüm kalite kapıları henüz geçmedi.
+
+## Yöntem
+
+Arama: 63 soruluk setin cevaplanabilir 57 sorusu, 186 parça, dense, k=4, v1 devam kuralı. Üretim: aynı set, `rag_chat@v1` / `rag_base@v1`, sıcaklık 0 ve seed 42. Gerçek uygulama servisleri ve geçici `ADA_DATA_DIR` kullanılır. Gerçek kullanıcı verisine yazılmaz. Üç model aynı arama altyapısını kullanır; üretim koşuları ayrı yürütülür.
+
+| Ölçüt | v1 | Faz 8 v2 | Durum |
+|---|---|---|---|
+| Q1 Recall@4 | 0,95 | 54/57 ≈ 0,95 | Önceki düzey korundu |
+| Q2 Recall@1 | 0,72 | 40/57 ≈ 0,70 | Kapı geçmedi |
+| Recall@2 | 0,91 | 51/57 ≈ 0,89 | Gerileme |
+| MRR | — | 0,818 | Ölçüldü |
+| Q3 3B üretim | 91/114 | 90/114 | §5.4 ±2 toleransı içinde |
+| Q4 8B üretim | 97/114 | 98/114 | Geçti |
+| Q5 3B yanlış yok | 4–5 | 4/57 | ≤5 geçti |
+| Q6 gerçek yok | 6/6 | 3B ve 8B 6/6; BİLGE 5/6 | Sohbet modelleri geçti; BİLGE istisnası açık |
+| Q7 devam soruları | 8/10 | Arama 9/10, kontrol ihlali 0/2 | Arama düzeyi geçti; ayrı üretim puanı değildir |
+| Q8 sıcak 3B ilk token (medyan) | — | 499 ms | ≤ 1 sn geçti |
+| Q9 112 sayfa işleme | 19,9 sn | 15,4 sn, 672 parça | ≤25 sn geçti |
+| Q10 BİLGE | — | 63/63 cevap durdu; TTFT 2052 ms | Durma kontrolü geçti |
+| Q11 çekirdek kapsamı | Yok | %97, her modül ≥ %93 | Geçti |
+| Q12 arayüz kabulü | — | Otomatik kontroller geçti, elle tur açık | Bekliyor |
+
+## Arama farkı
+
+`eval/results/runs/f8_dense.csv` ile F2 eşdeğerlik koşusu karşılaştırıldı: soru 1'de kanıt sırası 1→2, soru 9'da 2→3. Diğer kanıt sıraları aynı. Soru 1'de sayfa 1 ve 27'nin yakın skorları yer değiştirdi. Bunun nedeni henüz kanıtlanmadı; modele, arama ayarına ya da eşiklere bu sonucu gizlemek için müdahale edilmedi. @4'te bulunamayan sorular yine 2, 43, 57.
+
+Komut: `backend/.venv/Scripts/python.exe -m eval.runners.retrieval --label f8_dense --retriever dense`. Koşu 59,3 sn; aynı ayarlı `f8_dense_repeat` 8,3 sn ve aynı sonuçlar. Fark yeniden üretildi; ayrıntılar `experiments.csv` içinde.
+
+Teşhis koşusu `f8_dense_cpu`: yalnız süreç ortamında `ADA_EMBED_NUM_GPU=0`, 30,8 sn; R@1/2/4/6/8 = 0,72 / 0,89 / 0,95 / 0,96 / 0,98, MRR 0,827. CPU/GPU yürütmesi sıralamayı etkiliyor; tam kök nedenin Ollama çekirdeği, sayısal hassasiyet ya da başka bir alt katman olduğu henüz ayrıştırılmadı. Bu deney varsayılan yapılmadı: CPU ayarında üretim puanları ve Q9 yeniden sınanmadı. `.env` değiştirilmedi.
+
+Devam seti: `python -m eval.runners.followup --label f8_followup_dense --retriever dense`, 9,6 sn, 9/10 ve kontrol ihlali 0/2. PDF: `backend` içinde `.venv/Scripts/python.exe -m pytest tests/integration/test_edge_cases.py::test_112_sayfa_25_saniyede -s -q`, 1 passed; 112 sayfa/672 parça/15,4 sn.
+
+## Arayüz ve hata dayanıklılığı
+
+Hakem `h2` ile tamamlanmış üretim puanları: **3B 90/114, 8B 98/114, BİLGE 65/114**, puansız soru 0. BİLGE'nin önceki hibrit koşusu 70/114 idi; bu koşu dense kullandığından fark yalnız sürüm gerilemesi olarak yorumlanamaz. Hiçbir modelde token sınırına takılarak biten cevap yok. Ayrı özet: `eval/results/f8_generation_summary.csv`.
+
+3B `f8_gen_3b.csv`: 63 cevap kaydedildi; gerçek yok soruları 6/6, yanlış yok 4/57 (2, 11, 43, 46). İlk komut CSV'yi yazdıktan sonra konsoldaki `→` karakterinde cp1254 kodlama hatasıyla çıktı; veri dosyası 63 satırla doğrulandı. Sonraki koşular `PYTHONIOENCODING=utf-8` ile çalıştırılır.
+
+8B `f8_gen_8b.csv`: 63 cevap, 5,2 dakika; gerçek yok 6/6, yanlış yok 5/57, ilk token medyan 924 ms. BİLGE `f8_gen_bilge.csv`: 63 cevap, 3,2 dakika; gerçek yok 5/6, yanlış yok 10/57, geçerli atıflı cevap 27/47, durmayan cevap 0. Bu koşuların tamamı varsayılan dense aramayı kullanır; F3'teki 8B/BİLGE hibrit sonuçlarıyla birebir aynı yapılandırma değildir. Ollama sürümü 0.40.22.
+
+238 Python ve 25 frontend testi; `scripts/check.ps1` sekiz kontrolü geçti. Kontrollü sağlayıcı hatasıyla model yok, Ollama yok ve token sonrası çökme durumlarında soru/yarım cevap kalıcılığı sınandı. Backend'e erişilemiyorsa yazılan soru korunur.
+
+Rota bölme sonrası başlangıç JS yaklaşık 267 kB gzip, bütün JS yaklaşık 347 kB gzip; en büyük WebP 219.966 bayt. Build bütçeleri 300.000 / 400.000 / 250.000 bayt. Deney CSV'sinin eklenmesiyle toplam birkaç yüz bayt değişir; bütçe build sırasında yeniden ölçülür. WebGL kapalı Chrome turunda üç rota açıldı, dış kaynak 0. Ayrıntılar `accessibility-faz8.md` içindedir.
+
+## Sınırlılıklar
+
+Test soruları dokümanlar bilinerek ekip tarafından hazırlanmıştır. Hakem puanı insan puanı değildir; önceki kalibrasyonu `eval/results/F3_uretim.md` açıklar. Ekran okuyucu, bütün cam durumlarında kontrast, tam klavye turu ve gerçek cihazdaki akıcılık kullanıcı elle doğrulamalı. Bu maddeler ve başarısız kalite kapıları kapanmadan `v2-faz8` etiketi oluşturulmaz.

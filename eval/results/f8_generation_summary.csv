@@ -1,0 +1,4 @@
+﻿etiket;puan;puansiz;puan_basit;puan_sayi;puan_coklu;puan_devam;yok_dogru;yanlis_yok;kanit_kaynakta;ort_f1;sayi_eslesme;atifli_cevap;gecersiz_atif;durmayan;ttft_medyan_ms;ttft_p90_ms;toplam_ort_sn
+f8_gen_3b;90/114;0;51/60;18/26;12/14;9/14;6/6;4/57;54/57;0,46;5/8;0/53;0;0;499;591;1,1
+f8_gen_8b;98/114;0;54/60;21/26;14/14;9/14;6/6;5/57;54/57;0,46;6/8;0/52;0;0;924;1119;3,9
+f8_gen_bilge;65/114;0;42/60;10/26;9/14;4/14;5/6;10/57;54/57;0,26;2/8;27/47;0;0;2052;2467;2,5
