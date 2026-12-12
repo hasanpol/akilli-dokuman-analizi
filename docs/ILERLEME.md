@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 5** 🔄 |
-| Sürmekte olan adım | F5.2 · Cam bileşenlerinin kurulumu |
-| Sıradaki adım | F5.2 · liquid-glass kurulumu |
-| Son commit | `F5.1: React ve Vite geliştirme temeli` |
+| Sürmekte olan adım | yok |
+| Sıradaki adım | F5.3 · Tasarım belirteçleri |
+| Son commit | `F5.2: Cam bileşenleri ve geliştirme vitrini` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Codex |
 
@@ -84,7 +84,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 
 ### Faz 5: Frontend temeli, tasarım sistemi, kabuk
 - [x] ✅ F5.1 Vite + React 19 + TS + Tailwind v4 iskeleti
-- [ ] 🔄 F5.2 shadcn + liquid-glass kurulumu, vitrin, WebGL bağlam sayımı
+- [x] ✅ F5.2 shadcn + liquid-glass kurulumu, vitrin, WebGL bağlam sayımı
 - [ ] F5.3 Tasarım belirteçleri, font, arka plan, `components/ui`
 - [ ] F5.4 AppShell + yönlendirme
 - [ ] F5.5 Topbar + `useScrollDirection` (T1–T8)
@@ -147,6 +147,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F5.2 Cam bileşenleri ve geliştirme vitrini
+- shadcn 4.24.1 kurulumu 38 dosya üretti. MIT başlıkları için 3.4.8 kaynak ağacı birebir kopyalandı (40 dosya, VERSION.md). UI SDK core/react 0.1.0-beta.13.
+- Başsız Chrome `/dev/glass`: iki kart ve bir slider, 3 canvas ve 2 ayrı WebGL bağlamı. WebGL kapalıyken aynı metinler ve 0 bağlam. İki koşuda dış kaynak isteği 0. `scripts/check.ps1` sekiz kontrol geçti.
 
 ### 2026-12-12 · Codex · F5.1 React ve Vite geliştirme temeli
 - React ve React DOM 19.3.1, Vite 8.4.2, TypeScript 5.9.3, Tailwind ve Vite eklentisi 4.3.5, React eklentisi 6.3.1. ESLint 9.39.5, typescript-eslint 8.75.0, Prettier 3.10.2, Vitest 5.1.2. Tip paketleri Node 26.6.12, React 19.3.3 ve React DOM 19.3.0.
