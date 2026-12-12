@@ -172,10 +172,11 @@ export function LabPage() {
         </p>
         <div className="table-scroll">
           <table>
+            <caption>Kaydedilmiş arama deneyleri</caption>
             <thead>
               <tr>
                 {columns.map((c) => (
-                  <th key={c}>{c}</th>
+                  <th scope="col" key={c}>{c}</th>
                 ))}
               </tr>
             </thead>

@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | **Faz 8** 🔄 |
 | Sürmekte olan adım | yok |
-| Sıradaki adım | F8.4 · Erişilebilirlik |
-| Son commit | `F8.3: rota bazlı kod bölme ve paket bütçesi` |
+| Sıradaki adım | F8.5 · Tam regresyon (F8.4 elle kabul bekliyor) |
+| Son commit | `F8.4: erişilebilirlik düzeltmeleri ve denetim` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Codex |
 
@@ -111,7 +111,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F8.1 Test kapsamı (çekirdek ≥ %80)
 - [x] ✅ F8.2 Hata tatbikatları (kontrollü hata enjeksiyonu)
 - [x] ✅ F8.3 Performans bütçesi
-- [ ] F8.4 Erişilebilirlik denetimi
+- [ ] F8.4 Erişilebilirlik denetimi — otomatik denetim tamam, elle kabul bekliyor
 - [ ] F8.5 Tam regresyon + `docs/RESULTS.md`
 - [ ] F8.6 (İsteğe bağlı) Playwright
 - [ ] F8.7 `v2-faz8`
@@ -147,6 +147,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F8.4 Erişilebilirlik denetimi
+- Atlama bağlantısı, akan cevap canlı bölgesi, ilerleme adları, tablo başlığı/sütun kapsamı, genel azaltılmış hareket desteği eklendi. `docs/accessibility-faz8.md` kontrol listesi ve açık maddeleri içerir.
+- Chrome, geçici ADA_DATA_DIR: 3 rotada adsız görünür düğme/alan 0; yatay taşma yok (1440 px); WebGL kapalı bağlam 0, dış kaynak 0; reduce geçiş 0,00001 sn; atlama hedefi main-content. Temel kontrast çiftleri 16,32 / 10,77 / 6,41:1.
+- `scripts/check.ps1` 8/8: 238 Python, 25 Vitest. **Kullanıcı elle doğrulamalı:** tam klavye/ekran okuyucu turu, cam üstü bütün durumların kontrastı, %200 büyütme ve mobil. Tam kabul sağlanmadığından F8.4 kutusu açık tutuldu; ölçüm yapılabilen F8.5'e devam edilir.
 
 ### 2026-12-12 · Codex · F8.3 Performans bütçesi
 - ChatPage, DocumentsPage, DocumentDetail ve LabPage React.lazy/Suspense ile rota bazında ayrıldı. Yüklemede Türkçe durum ve başlık gösterilir.

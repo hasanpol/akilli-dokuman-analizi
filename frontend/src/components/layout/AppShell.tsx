@@ -24,10 +24,12 @@ export function AppShell({ page }: { page: Page }) {
 
   return (
     <div className="shell" data-rail={rail}>
+      <a className="skip-link" href="#main-content" onClick={() => scrollRef.current?.focus()}>Ana içeriğe geç</a>
       <Sidebar active={page.value === "/chat" ? id : undefined} />
       <div className="workspace">
         <Topbar page={page} route={pathname} scrollRef={scrollRef} />
         <main
+          id="main-content"
           key={pathname}
           ref={scrollRef}
           onScroll={(e) =>

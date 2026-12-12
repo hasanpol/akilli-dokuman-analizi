@@ -66,6 +66,8 @@ export function MessageView({
     <article
       className={"message message-" + message.role}
       data-status={message.status}
+      aria-live={message.role === "assistant" && message.id < 0 ? "polite" : undefined}
+      aria-atomic="false"
     >
       <header>{message.role === "user" ? "Sen" : "Asistan"}</header>
       {message.status === "not_found" && (

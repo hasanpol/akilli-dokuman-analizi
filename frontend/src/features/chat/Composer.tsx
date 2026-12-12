@@ -177,7 +177,7 @@ export function Composer({
           .map((j) => (
             <div key={j.id} role="status">
               {j.filename} · {j.message}
-              <progress value={j.progress} max={1} />
+              <progress aria-label={j.filename} value={j.progress} max={1} />
             </div>
           ))}
       </form>
