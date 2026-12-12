@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 7** ✅ uygulama tamamlandı (etiket `v2-faz7`, elle kabul maddeleri günlükte) |
+| Aktif faz | **Faz 8** 🔄 |
 | Sürmekte olan adım | yok |
-| Sıradaki adım | Faz 8 · Kullanıcı komutu bekleniyor |
-| Son commit | `F7.4: Faz 7 kapanışı` |
+| Sıradaki adım | F8.2 · Hata tatbikatları |
+| Son commit | `F8.1: çekirdek kapsamı ve sohbet etkileşim testleri` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Codex |
 
@@ -26,7 +26,7 @@
 | 5 | Frontend temeli, tasarım sistemi, kabuk | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz5` |
 | 6 | Sohbet deneyimi | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz6` |
 | 7 | Dokümanlar ve Laboratuvar | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz7` |
-| 8 | Kalite, performans, erişilebilirlik | ⬜ | | | |
+| 8 | Kalite, performans, erişilebilirlik | 🔄 | 2026-12-12 | | |
 | 9 | Geçiş, temizlik, teslim | ⬜ | | | |
 
 ## ADIMLAR
@@ -108,7 +108,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F7.4 Testler, walkthrough, `v2-faz7`
 
 ### Faz 8: Kalite, performans, erişilebilirlik
-- [ ] F8.1 Test kapsamı (çekirdek ≥ %80)
+- [x] ✅ F8.1 Test kapsamı (çekirdek ≥ %80)
 - [ ] F8.2 Hata tatbikatları
 - [ ] F8.3 Performans bütçesi
 - [ ] F8.4 Erişilebilirlik denetimi
@@ -147,6 +147,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F8.1 Test kapsamı
+- `backend` içinde `.venv/Scripts/python.exe -m pytest -m 'not ollama and not bilge' --cov=app.rag --cov=app.services --cov-report=term-missing --cov-report=json:../eval/results/f8-coverage.json`: 236 test, toplam dal dahil %97; kapsamdaki her modül en az %93. Çekirdekte ≥ %80 kapısı geçti. Ham rapor depoda.
+- Composer boş soru, Shift+Enter/Enter, üretimde ikinci soru ve Durdur testleri; akışta Türkçe hata, kalıcı sohbeti yenileme, çift gönderim engeli ve anlık iptal testi. Frontend 24 test geçti.
+- `scripts/check.ps1` 8/8 başarılı (236 Python, o koşuda 23 Vitest); iptal testi korunduktan sonra `npm --prefix frontend run test` 24/24 geçti. Yeni bağımlılık yok.
 
 ### 2026-12-12 · Codex · F7.4 Faz 7 kapanışı
 - Doküman yönetimi, PDF/metin/parça ayrıntısı ve Laboratuvar tamamlandı. Başarısız işler için dosya bazında tekrar deneme eklendi; sayfa yenilenmişse dosyanın yeniden seçilmesi istenir. Yeni bağımlılık yok. Backend ve legacy değiştirilmedi.
