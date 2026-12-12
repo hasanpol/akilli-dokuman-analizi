@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 4** 🔄 API katmanı |
-| Sürmekte olan adım | F4.6 API testleri + `dev-backend.ps1` |
-| Sıradaki adım | F4.7 Walkthrough, `v2-faz4` |
-| Son commit | `F4.5: sorgu kaydı CSV dışa aktarımı (Excel uyumlu)` |
+| Sürmekte olan adım | F4.7 Walkthrough, `v2-faz4` |
+| Sıradaki adım | Faz 4 kapanışı |
+| Son commit | `F4.6: dev-backend.ps1, test motorlarının kapanması, gerçek sunucu kabulü` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -79,7 +79,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F4.3 Arka plan işleme kuyruğu
 - [x] F4.4 `migrate-v1` (sohbetler + dokümanlar)
 - [x] F4.5 Sorgu kaydı + CSV dışa aktarımı
-- [ ] F4.6 API testleri + `dev-backend.ps1`
+- [x] F4.6 API testleri + `dev-backend.ps1`
 - [ ] F4.7 Walkthrough, `v2-faz4`
 
 ### Faz 5: Frontend temeli, tasarım sistemi, kabuk
@@ -147,6 +147,21 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F4.6 API testleri + `dev-backend.ps1`
+- **Yapılan:**
+  - `scripts/dev-backend.ps1` (`-Port`, `-NoReload`): `uvicorn --factory app.main:create_app`, yalnız `backend/app` izlenerek yeniden yükleme, konsol UTF-8 (Türkçe günlük satırları bozulmasın), UTF-8 BOM'lu (PowerShell 5.1).
+  - Kök `tests/conftest.py` `dispose_engines` otomatik fikstürü: testte kurulan her SQLite motoru test sonunda kapatılıyor. F2.8'den beri bilinen "unclosed database" `ResourceWarning`'leri (kapsam ölçümünde 42 tane) bitti; yalnız bilinen chromadb uyarısı kaldı.
+  - CLI testi: `migrate-v1` olmayan klasörde çıkış 1.
+- **Kapsam:** `app` %93 (236 test, Ollama'sız). `app/api` %88–100 (rotalar 93–100), `app/services` %93–99. Bütün uçların testi var (17 + yükleme/işler/kayıt = 23 işlem).
+- **Gerçek sunucu kabulü** (`dev-backend.ps1 -NoReload`, geçici `ADA_DATA_DIR`, gerçek Ollama, curl):
+  - Çoklu yükleme (112 sayfa + isg + şifreli) → 202, 3 iş; 112 sayfanın akışında 19 `progress` olayı ("sayfa 10 / 112" … "sayfa 91 / 112") → `done`; isg `done`; şifreli `failed` `PDF_ENCRYPTED` + Türkçe mesaj. 112 sayfa sıradan çıkıştan bitişe 16,7 sn.
+  - Sohbet SSE: `meta` → 41 `token` → `done`, doğru cevap ("İş kazası: İşyerinde veya işin yürütümü nedeniyle…"); soğuk başlangıçta ilk token 5,0 sn (model yükleme).
+  - **İstemci kopması:** uzun genel sohbet cevabı `curl --max-time 2.5` ile kesildi (158 token gelmişti, `done` gelmedi) → kayıt `stopped`, `stop_reason: cancelled`, `total_ms` 2.512,9 (kesmeden ~13 ms sonra durdu), yarım cevap kaydedildi.
+  - Not: Git Bash'te curl'e komut satırından Türkçe JSON verilince gövde kod sayfasıyla bozuluyor (sunucu doğru biçimde `HTTP_400` döndü); denemelerde `\u` kaçışlı dosya kullanıldı. Tarayıcı/frontend için sorun değil.
+  - `--reload` modu da açıldı (WatchFiles). İki süreç ağacı da başlatıcı PID'iyle kapatıldı; 8000/8010 boş.
+- **Doğrulama:** `check.ps1` çıkış 0.
+- **Commit:** `F4.6: dev-backend.ps1, test motorlarının kapanması, gerçek sunucu kabulü`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F4.5 Sorgu kaydı + CSV
 - **Yapılan:** Sorgu kaydı F3.6'dan beri her soruda `query_logs`'a yazılıyor. `ConversationRepository.query_log_rows()` kaydı cevap mesajıyla (dış birleştirme) birleştiriyor; sohbet silinmişse kayıt yine geliyor, mesaj alanları boş. `services/query_log.py` `to_csv()`: 25 sütun (tarih_saat, sohbet/mesaj id, model, istem sürümü, sıcaklık, arama yöntemi, k, devam kuralı, soru, arama sorusu, kaynaklar "dosya – s. 3, 14", durum, cevap, arama/ilk token/model ilk token/üretim/toplam ms, token'lar, durma nedeni, indeks sürümü, hata kodu, bağlam). Ayraç `;`, UTF-8 BOM, ondalık virgül, yerel saat; `= + - @` ile başlayan hücreye baştan boşluk (Excel formül sanmasın; "- madde 1" diye başlayan cevaplar). `GET /api/logs/export.csv` (`sorgu_kaydi_YYYYMMDD_HHMM.csv`). v1'deki "Excel açıkken kayıt yazılamıyor" sorunu yok: CSV yalnız dışa aktarımda üretiliyor.

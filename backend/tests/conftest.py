@@ -7,10 +7,13 @@ silebiliyordu, PLAN A4).
 
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
+from sqlalchemy import Engine
 
 from app.core.config import PROJECT_ROOT, Settings, get_settings
+from app.storage import db as db_module
 
 # Test dokümanları (F2.1: v1 Veri/ klasöründen kopyalandı).
 DATASETS = PROJECT_ROOT / "eval" / "datasets"
@@ -23,6 +26,27 @@ def isolated_data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterat
     get_settings.cache_clear()
     yield data_dir
     get_settings.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def dispose_engines(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Testte kurulan her SQLite motorunu test sonunda kapatır (açık bağlantı uyarısı kalmasın).
+
+    Uygulamada motor tek ve kapanışta bırakılıyor (F4.1); testler ise servisleri tek tek
+    kurduğu için motorları burada toplanır.
+    """
+    created: list[Engine] = []
+    real_create_engine = db_module.create_engine
+
+    def tracking(*args: Any, **kwargs: Any) -> Engine:
+        engine = real_create_engine(*args, **kwargs)
+        created.append(engine)
+        return engine
+
+    monkeypatch.setattr(db_module, "create_engine", tracking)
+    yield
+    for engine in created:
+        engine.dispose()
 
 
 @pytest.fixture

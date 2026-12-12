@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from api_support import ApiEnv, parse_sse
 
+from app import cli
 from app.core.config import PROJECT_ROOT
 from app.rag.ingestion import fingerprint
 from app.services.migration import MigrationReport, migrate_v1, read_v1_filenames
@@ -140,3 +141,8 @@ def test_gercek_v1_kutuphanesi_salt_okunur_okunur() -> None:
     assert names  # en az bir doküman
     assert all(len(fp) == 16 and name.endswith(".pdf") for fp, name in names.items())
     assert (chroma.stat().st_mtime_ns, chroma.stat().st_size) == before  # dosyaya dokunulmadı
+
+
+def test_cli_olmayan_v1_klasoru(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli.main(["migrate-v1", "--source", str(tmp_path / "yok")]) == 1
+    assert "bulunamadı" in capsys.readouterr().err
