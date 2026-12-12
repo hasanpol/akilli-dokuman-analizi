@@ -9,6 +9,7 @@ import { strings } from "@/lib/strings";
 import { Notifications } from "@/components/ui/Controls";
 import { ChatPage } from "@/features/chat/ChatPage";
 import {DocumentsPage} from "@/features/documents/DocumentsPage";
+import {DocumentDetail} from "@/features/documents/DocumentDetail";
 
 const icons = {
   "/chat": MessagesSquare,
@@ -45,7 +46,7 @@ export function AppShell({ page }: { page: Page }) {
         >
           {page.value === "/chat" ? (
             <ChatPage key={id ?? "new"} id={id} scrollRef={scrollRef} />
-          ) : page.value === "/documents" ? <DocumentsPage/> : (
+          ) : page.value === "/documents" ? id?<DocumentDetail key={id} id={id}/>:<DocumentsPage/> : (
             <section className="page-heading">
               <Icon size={36} strokeWidth={1.4} aria-hidden />
               <p>{strings.name}</p>
