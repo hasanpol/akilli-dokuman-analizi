@@ -10,7 +10,7 @@
 | Aktif faz | **Faz 9** 🔄 |
 | Sürmekte olan adım | F9.5 · Hasan'ın elle demo provası ×2 🔄 |
 | Sıradaki adım | Hasan: `docs/Demo_Senaryosu.md` sonundaki prova listesiyle 2 prova → sonuç ILERLEME'ye → F9.6 `v2.0.0` |
-| Son commit | `F9.5: arayüz cilası, CSS cam katmanı (K-27)` |
+| Son commit | `F9.5: arka plana hafif marka rengi ışımaları` |
 | Engeller | F9.5 elle prova (klavye, ekran okuyucu, kontrast, T1–T8/S1–S8; K-26) yalnız Hasan'ın cihazında yapılabilir |
 | Son güncelleme | 2026-12-12 · Claude |
 
@@ -152,6 +152,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Hasan'ın isteği (ekran görüntüleriyle):** sohbet kutusu ortada değil altta olsun; odakta çıkan yeşil dikdörtgen kalksın, yerine hafif yeşil bir ışıma gelsin; imleç ve tıklamada yumuşak cam tepkisi; composer'daki ikinci model seçici kalksın (kenar menüsünde zaten var); "Sohbetler" ve "Kütüphane" başlıkları yeşil cam baloncuk; Dokümanlar ve Laboratuvar sayfalarında cam eksikleri giderilsin, "PDF seç" ve "Sil" sağa yaslansın; Laboratuvar etiketleri yeşil cam baloncuk, "Aday sayısı" ve "Kapsam" alt alta ve biraz aşağıda.
 - **Karar K-27 (PLAN §11):** büyük kabuk yüzeyleri WebGL cam olarak kalır; düğme, baloncuk, alan, kart gibi çok sayıdaki küçük öğe için `frontend/src/styles/glass.css` (backdrop-filter + ışık kenarı + yansıma) eklendi. Neden: her küçük öğeye WebGL bağlamı açmak G2 bütçesini aşar; CSS katmanı aynı görünümü sıfır WebGL maliyetle verir. Satıcı koduna dokunulmadı.
 - **Yapılanlar:** composer en altta (`margin-top: auto` + sticky), boş sohbette karşılama ortada ve örnek soru çipleri kutuyu doldurur; kutu yazdıkça büyür (240 px'e kadar); odakta dikdörtgen yerine yeşil kenar + alttan yayılan yumuşak ışıma; model seçici composer'dan çıktı (BİLGE lisans satırı kaldı). Kenar menüsü: başlıklar cam baloncuk, satırlar cam hover, seçili doküman yeşil cam. Dokümanlar: yükleme alanı cam panel, solda simge + metin, en sağda "PDF seç", sürükle-bırakta yeşil vurgu; satırlarda "Sil" en sağda kırmızı cam (erişilebilir ad: "<dosya> dokümanını sil"); silme penceresi düğmeleri hizalı. Doküman detayı: geri düğmesi, cam sekmeler, "Sayfa" baloncuğu, PDF çerçevesi, arama alanı simgeli. Laboratuvar: üst satır sorgu · model · parça, altında aralıklı yığın aday sayısı → kapsam (cam çipler), "Ara" sağda; sonuç kartları ve ayrıntı panelleri cam; "Sayfayı aç" artık sayfa yenilemeden (`Link`). Kullanılmayan eski `.document-page/.lab-page input/button` kuralları silindi. Yeni bağımlılık yok (simgeler zaten kurulu `lucide-react`).
+- **Ek (Hasan'ın isteği):** arka plan sade duruyordu. `body::after` ile fotoğrafın üstüne köşelerde dört çok hafif marka yeşili radyal ışıma eklendi (opaklık 0,07–0,16; orta okuma alanı boş). Fotoğraf, örtü ve blur aynen duruyor; hareket ve ek filtre yok. `check.ps1` 8/8.
 - Doğrulama: `check.ps1` **8/8** (ruff, mypy, pytest, eslint, tsc, Vitest, build); bütçe ilk JS 267.119 / 300.000, tüm JS 350.344 / 400.000 bayt. `Composer.test.tsx` model prop'u olmadan geçiyor. Görsel kontrol Hasan'da: açık uygulamada Ctrl+F5 (tarayıcı otomasyonu kullanıcının oturumuna karıştığı için kullanılmadı).
 
 ### 2026-12-12 · Claude · F9.5 prova bulgusu: PDF önizlemesi beyaz (IDM)
