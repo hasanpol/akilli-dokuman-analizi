@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 3**: LLM katmanı, 3 model ve istem sistemi |
-| Sürmekte olan adım | 🔄 F3.5 son işlem (yok tespiti, atıflar) |
-| Sıradaki adım | F3.6 sohbet servisi (uçtan uca akış + ölçüm) |
-| Son commit | F3.4: istem şablonları ve bağlam kurucu |
+| Sürmekte olan adım | 🔄 F3.6 sohbet servisi (uçtan uca akış + ölçüm) |
+| Sıradaki adım | F3.7 üretim değerlendirmesi |
+| Son commit | `F3.5: cevap son işlemi (yok tespiti, atıflar, durum)` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -68,7 +68,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F3.2 `LlamaCppProvider` + `llm/process.py` (llama-server yaşam döngüsü)
 - [x] F3.3 `llm/manager.py` (kayıt defteri, VRAM politikası, durumlar)
 - [x] F3.4 İstem şablonları (`rag_chat@v1`, `@v2a/b/c`, `rag_base@v1`, `general_chat@v1`) + bağlam kurucu
-- [ ] F3.5 `postprocess` ("yok" tespiti, atıflar, durum)
+- [x] F3.5 `postprocess` ("yok" tespiti, atıflar, durum)
 - [ ] F3.6 `services/chat.py` (uçtan uca akış + ölçüm kaydı)
 - [ ] F3.7 `eval/runners/generation.py` + 3 modelin ölçümü
 - [ ] F3.8 Testler, walkthrough, `v2-faz3`
@@ -147,6 +147,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F3.5 Son işlem: "yok" tespiti, atıflar, cevap durumu
+- **Yapılan:** `app/rag/generation/postprocess.py`. **"Yok" tespiti:** metin normalize edilir (Türkçe küçük harf, `* _ \` # >` atılır, boşluk teke), kalıplar v1'in üç kalıbını kapsar ve başka söyleyişleri de tanır: doküman/kaynak/parça/metin + 0–4 kelime + yok / bulunmuyor / yer almamaktadır / geçmiyor / belirtilmemiş …, ayrıca "cevaplanmamış" (BİLGE). Olumsuz ekler açıkça yazıldı ("belirtilmiş" olumlu ≠ "belirtilmemiş"). Yalnızca **ilk cümleye** bakılır. **Çekince kuralı:** "yok"tan sonra ilk iki cümlede ancak/fakat/ama/yine de gelirse cevap bilgi veriyor demektir ve "cevaplandı" sayılır. **Atıflar:** `[1]`, `[1][3]`, `[1, 3]`, `[1-3]`; kaynak sayısı dışındaki numara geçersiz listesine gider. **Durum** önceliği: error > stopped > not_found > answered; boş cevap not_found.
+- **v1 cevaplarıyla karşılaştırma:** v1'in 18 ölçüm dosyasındaki 1.134 cevapta v1 alt dizgi yöntemiyle 12 fark çıktı; hepsi elle incelendi ve yeni yöntemin lehine. 7'sinde model "Dokümanda bilgi yok." ya da "geçmediği için bilmediğim bir bilgi" yazmış, v1 kaçırmış (3B #46×3, #62×2, k6 #53, #54). 4'ünde cevap önce verilmiş, sona çelişkili bir "yok" eklenmiş (3B #26×3, #58); yeni yöntem bunlara "cevaplandı" diyor. 1'i çekinceli doğru cevap (8B #7: "yok. Ancak … yansıtamaz").
+- **Doğrulama:** 23 birim testi (13 olumlu, 8 olumsuz örnek, atıflar, durumlar). `check.ps1` çıkış 0 (171 test).
+- **Karar:** Değerlendirmede (F3.7) "yok" etiketi bu fonksiyonla verilir. v1 sayılarıyla kıyaslarken bu 12'lik fark not edilir.
+- **Commit:** `F3.5: cevap son işlemi (yok tespiti, atıflar, durum)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F3.4 İstem şablonları ve bağlam kurucu
 - **Yapılan:** `app/rag/prompting/`: 7 şablon dosyası `templates/<id>@<sürüm>.md` (ön bilgi + `## system`/`## user` ya da `## prompt` bölümleri): `rag_chat@v1` (v1 birebir), `rag_chat@v2a/v2b/v2c` (numaralı kaynaklar `<kaynaklar>` içinde; v2b atıf kuralı, v2c 6 kural), `rag_base@v1` (F0.6 Şablon B, stop `\n\n`, `\n[`, `###`; 160 token), `general_chat@v1`, `general_base@v1`. `templates.py` yükleyici (dosya adı = `id@sürüm` denetimi, bölüm denetimi, `###` alt başlıkları bölüm sayılmaz). `context.py`: iki kaynak biçimi (`v1`: `[Sayfa N]`, `numbered`: `[n] dosya · sayfa p`), token tahmini uzunluk/2,5 (Ministral Türkçede ölçülen ~2,95 karakter/token; güvenli taraf), bütçe aşılınca en alttaki kaynaklar düşer, ilk kaynak her zaman girer. `builder.py`: chat → sistem + geçmiş + kullanıcı (v1 düzeni); base → tek metin, geçmiş yok; bütçe = num_ctx − 512 cevap payı − şablon/soru/geçmiş; `BuiltPrompt.params()` şablonun stop/max_tokens değerlerini genel ayarların üstüne yazar.
