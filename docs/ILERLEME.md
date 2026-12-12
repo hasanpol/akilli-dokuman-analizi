@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 3** ✅ bitti (etiket `v2-faz3`) |
-| Sürmekte olan adım | yok |
-| Sıradaki adım | Faz 4: API katmanı ("Faz 4'e başla" komutu bekleniyor) |
-| Son commit | `F3.8: Faz 3 kapanışı` |
+| Aktif faz | **Faz 4** 🔄 API katmanı |
+| Sürmekte olan adım | F4.2 Rotalar + sohbet SSE |
+| Sıradaki adım | F4.3 Arka plan işleme kuyruğu |
+| Son commit | `F4.1: uygulama fabrikası, hata biçimi, sağlık kontrolü, OpenAPI` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -22,7 +22,7 @@
 | 1 | Backend çekirdeği ve doküman işleme | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz1` |
 | 2 | Arama ve değerlendirme altyapısı | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz2` |
 | 3 | LLM katmanı, 3 model, istem sistemi | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz3` |
-| 4 | API katmanı | ⬜ | | | |
+| 4 | API katmanı | 🔄 | 2026-12-12 | | |
 | 5 | Frontend temeli, tasarım sistemi, kabuk | ⬜ | | | |
 | 6 | Sohbet deneyimi | ⬜ | | | |
 | 7 | Dokümanlar ve Laboratuvar | ⬜ | | | |
@@ -74,7 +74,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F3.8 Testler, walkthrough, `v2-faz3`
 
 ### Faz 4: API katmanı
-- [ ] F4.1 Uygulama fabrikası, hata işleyici, OpenAPI
+- [x] F4.1 Uygulama fabrikası, hata işleyici, OpenAPI
 - [ ] F4.2 Rotalar + sohbet SSE
 - [ ] F4.3 Arka plan işleme kuyruğu
 - [ ] F4.4 `migrate-v1` (sohbetler + dokümanlar)
@@ -147,6 +147,22 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F4.1 Uygulama fabrikası, hata işleyici, OpenAPI
+- **Başlangıç:** Kullanıcı "Faz 4'e başla" dedi. Yeni bağımlılık yok (FastAPI, uvicorn, httpx, python-multipart F0.5'te kurulmuştu).
+- **Yapılan:**
+  - `app/services/container.py`: `Services` kabı ve `build_services(settings, embedder=, models=)`. Bütün servisler **tek SQLite motorunu** paylaşıyor; `start()` yarım kalan dokümanları temizliyor (`recover_incomplete`, F1.8 notu) ve eski indeksi günlüğe yazıyor; `close()` llama-server'ı (yalnız kendi başlattığını) durduruyor ve motoru bırakıyor (F2.8/F3.8 notu). `ModelControl` protokolü: API'nin model yöneticisinden beklediği (`statuses`, `touch`, `shutdown_if_idle`, `shutdown`).
+  - `build_ingestion_service` isteğe bağlı `sessions` alıyor (CLI ve ölçüm betikleri eskisi gibi kendi motorunu kurar).
+  - `app/main.py` `create_app(settings, services_factory=, configure_logs=)`: lifespan (günlük, servisler, BİLGE boşta kapatma zamanlayıcısı `idle_check_seconds` 60 sn, kapanış), CORS (Vite 5173), OpenAPI (işlem adı = fonksiyon adı; frontend tipleri için). Çalıştırma: `uvicorn --factory app.main:create_app`.
+  - `app/api/errors.py`: `AppError` → `{code, message, detail}`; doğrulama hatası → `VALIDATION_ERROR` (alan adları `detail`'de); bilinmeyen adres → `NOT_FOUND`; beklenmeyen hata → `INTERNAL_ERROR`, teknik ayrıntı yalnız günlükte.
+  - `app/api/middleware.py`: saf ASGI istek günlüğü (`GET /api/health -> 200 (87 ms)`); SSE'yi tamponlamıyor.
+  - `GET /api/health`: veritabanı, Ollama, llama-server (running/stopped/missing), doküman sayısı, indeks güncel mi.
+  - Yeni hatalar: `UNSUPPORTED_FILE` (415), `FILE_TOO_LARGE` (413), `JOB_NOT_FOUND`, `VALIDATION_ERROR`, `NOT_FOUND`. Ayarlar: `cors_origins`, `max_upload_mb` (100), `idle_check_seconds`.
+- **Doğrulama:**
+  - `tests/api/` (yeni): sahte embedder + sahte model (`api_support.py`), gerçek SQLite/Chroma. 8 test: `/docs` ve OpenAPI, sağlık (ok / degraded), 404 biçimi, uygulama hatası, beklenmeyen hata (ayrıntı sızmıyor), doğrulama hatası, kapanışta `shutdown`, açılışta yarım doküman temizliği, CORS.
+  - Gerçek uvicorn (geçici veri klasörü, gerçek ModelManager): `/docs` 200, `/api/health` → `ollama: true, llama_server: stopped`; süreç PID ile kapatıldı.
+  - `check.ps1` çıkış 0 (198 test).
+- **Commit:** `F4.1: uygulama fabrikası, hata biçimi, sağlık kontrolü, OpenAPI`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F3.8 Faz 3 kapanışı
 - **Yapılan:**

@@ -71,6 +71,41 @@ class ConversationNotFoundError(AppError):
     default_message = "Sohbet bulunamadı. Silinmiş olabilir."
 
 
+class UnsupportedFileError(AppError):
+    code = "UNSUPPORTED_FILE"
+    http_status = 415
+    default_message = "Yalnızca PDF dosyası yüklenebilir."
+
+
+class FileTooLargeError(AppError):
+    code = "FILE_TOO_LARGE"
+    http_status = 413
+    default_message = "Dosya çok büyük."
+
+
+class JobNotFoundError(AppError):
+    code = "JOB_NOT_FOUND"
+    http_status = 404
+    default_message = "Yükleme işi bulunamadı."
+
+
+# ---------------- İstek hataları (API) ----------------
+
+
+class ValidationFailedError(AppError):
+    """İstek gövdesi ya da parametresi geçersiz (FastAPI doğrulaması)."""
+
+    code = "VALIDATION_ERROR"
+    http_status = 422
+    default_message = "İstek geçersiz: bir alan eksik ya da yanlış biçimde."
+
+
+class RouteNotFoundError(AppError):
+    code = "NOT_FOUND"
+    http_status = 404
+    default_message = "İstenen adres bulunamadı."
+
+
 # ---------------- Model / sağlayıcı hataları ----------------
 
 OLLAMA_DOWN_MESSAGE = (

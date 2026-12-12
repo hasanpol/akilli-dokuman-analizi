@@ -19,6 +19,8 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from sqlalchemy.orm import Session, sessionmaker
+
 from app.core.config import Settings
 from app.core.errors import DocumentExistsError, DocumentNotFoundError, PdfNoTextError
 from app.rag.embedding import Embedder, build_embedder
@@ -234,13 +236,21 @@ class IngestionService:
 
 
 def build_ingestion_service(
-    settings: Settings, embedder: Embedder | None = None
+    settings: Settings,
+    embedder: Embedder | None = None,
+    sessions: sessionmaker[Session] | None = None,
 ) -> IngestionService:
-    """Ayarlardan servisi kurar. `embedder` testlerde sahte bir embedder vermek içindir."""
+    """Ayarlardan servisi kurar.
+
+    `embedder`: testlerde sahte bir embedder vermek için.
+    `sessions`: API, bütün servislerin tek bir veritabanı motorunu paylaşması için kendi oturum
+    fabrikasını verir (F4.1). Verilmezse (komut satırı, ölçüm betikleri) yeni motor kurulur.
+    """
     settings.ensure_dirs()
-    engine = create_db_engine(settings.db_path)
-    init_db(engine)
-    sessions = make_session_factory(engine)
+    if sessions is None:
+        engine = create_db_engine(settings.db_path)
+        init_db(engine)
+        sessions = make_session_factory(engine)
     return IngestionService(
         documents=DocumentRepository(sessions),
         meta=MetaRepository(sessions),

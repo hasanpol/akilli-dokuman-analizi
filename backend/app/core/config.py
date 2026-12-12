@@ -103,6 +103,12 @@ class Settings(BaseSettings):
     llama_server_start_timeout: float = 120.0  # sn; ölçülen hazır olma süresi ~6 sn
     bilge_idle_minutes: float = 15.0  # bu kadar kullanılmazsa llama-server kapatılır (VRAM)
 
+    # ---- API (F4) ----
+    # Geliştirmede Vite (5173) ayrı porttan çağırır; üretimde aynı port (CORS gerekmez).
+    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    max_upload_mb: int = 100  # tek PDF için üst sınır (112 sayfalık test PDF'i ~2 MB)
+    idle_check_seconds: float = 60.0  # BİLGE boşta mı, bu aralıkla bakılır
+
     # ---- Türetilen yollar ----
     @property
     def db_path(self) -> Path:

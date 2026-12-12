@@ -1,0 +1,97 @@
+"""Servis kabı (F4.1): uygulamanın bütün servisleri tek yerde, tek veritabanı motoruyla.
+
+API açılırken `build_services()` bir kez çağrılır, kapanırken `Services.close()`.
+Her istek aynı nesneleri kullanır (FastAPI bağımlılığı: `app/api/deps.py`).
+
+Neden tek motor? Faz 3'e kadar her servis kendi SQLite motorunu kuruyordu ve kimse
+kapatmıyordu (testlerde ResourceWarning). Uygulamada motor bir tane olmalı ve kapanışta
+bırakılmalı.
+"""
+
+import logging
+from dataclasses import dataclass
+from typing import Protocol
+
+from sqlalchemy import Engine
+from sqlalchemy.orm import Session, sessionmaker
+
+from app.core.config import Settings
+from app.llm.manager import ModelManager, ModelStatus
+from app.rag.embedding import Embedder
+from app.rag.retrieval import build_retriever
+from app.services.chat import ChatService, ModelProvider
+from app.services.ingestion import IngestionService, build_ingestion_service
+from app.storage.db import create_db_engine, init_db, make_session_factory
+from app.storage.repositories.conversations import ConversationRepository
+
+logger = logging.getLogger(__name__)
+
+
+class ModelControl(ModelProvider, Protocol):
+    """API'nin model yöneticisinden beklediği (ModelManager bunu sağlar; testlerde sahtesi)."""
+
+    def statuses(self) -> list[ModelStatus]: ...
+    def touch(self) -> None: ...
+    def shutdown_if_idle(self) -> bool: ...
+    def shutdown(self) -> None: ...
+
+
+@dataclass
+class Services:
+    settings: Settings
+    engine: Engine
+    sessions: sessionmaker[Session]
+    ingestion: IngestionService
+    conversations: ConversationRepository
+    models: ModelControl
+    chat: ChatService
+
+    def start(self) -> None:
+        """Açılış işleri: önceki çalışmadan yarım kalan dokümanları temizle."""
+        cleaned = self.ingestion.recover_incomplete()
+        if cleaned:
+            logger.warning("Açılışta %d yarım doküman temizlendi", cleaned)
+        if not self.ingestion.index_is_current():
+            logger.warning(
+                "Kütüphane eski ayarlarla indekslenmiş. Çalıştır: python -m app.cli reindex"
+            )
+
+    def close(self) -> None:
+        """Kapanış: kendi başlattığımız llama-server'ı durdur, veritabanı bağlantılarını bırak."""
+        try:
+            self.models.shutdown()
+        finally:
+            self.engine.dispose()
+
+
+def build_services(
+    settings: Settings,
+    *,
+    embedder: Embedder | None = None,
+    models: ModelControl | None = None,
+) -> Services:
+    """Ayarlardan bütün servisleri kurar. `embedder` ve `models` testlerde sahte verilir."""
+    settings.ensure_dirs()
+    engine = create_db_engine(settings.db_path)
+    init_db(engine)
+    sessions = make_session_factory(engine)
+    ingestion = build_ingestion_service(settings, embedder, sessions)
+    conversations = ConversationRepository(sessions)
+    model_control: ModelControl = models if models is not None else ModelManager(settings)
+    retriever = build_retriever(settings, ingestion.vectors, ingestion.embedder)
+    chat = ChatService(
+        settings,
+        conversations,
+        retriever,
+        model_control,
+        index_version=lambda: ingestion.index_version,
+    )
+    return Services(
+        settings=settings,
+        engine=engine,
+        sessions=sessions,
+        ingestion=ingestion,
+        conversations=conversations,
+        models=model_control,
+        chat=chat,
+    )
