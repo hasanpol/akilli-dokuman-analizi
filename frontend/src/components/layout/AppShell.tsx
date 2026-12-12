@@ -7,6 +7,7 @@ import { FileText, FlaskConical, MessagesSquare } from "lucide-react";
 import type { Page } from "@/app/pages";
 import { strings } from "@/lib/strings";
 import { Notifications } from "@/components/ui/Controls";
+import { ChatPage } from "@/features/chat/ChatPage";
 
 const icons = {
   "/chat": MessagesSquare,
@@ -41,11 +42,11 @@ export function AppShell({ page }: { page: Page }) {
           aria-label={page.label}
           tabIndex={-1}
         >
-          <section className="page-heading">
+          {page.value === "/chat" ? <ChatPage key={id??"new"} id={id}/> : <section className="page-heading">
             <Icon size={36} strokeWidth={1.4} aria-hidden />
             <p>{strings.name}</p>
             <h1>{page.label}</h1>
-          </section>
+          </section>}
         </main>
         <footer>{strings.credit}</footer>
       </div>

@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | **Faz 6** 🔄 |
 | Sürmekte olan adım | yok |
-| Sıradaki adım | F6.2 · Mesaj görünümü |
-| Son commit | `F6.1: Sohbet listesi bileşen doğrulaması` |
+| Sıradaki adım | F6.3 · Akış ve mesaj eylemleri |
+| Son commit | `F6.2: Markdown mesajlar ve kaynak atıfları` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Codex |
 
@@ -94,7 +94,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 
 ### Faz 6: Sohbet deneyimi
 - [x] ✅ F6.1 Sohbet listesi (gruplar, arama, ad değiştirme, indirme, onaylı silme)
-- [ ] F6.2 Mesaj görünümü + atıf rozetleri
+- [x] ✅ F6.2 Mesaj görünümü + atıf rozetleri
 - [ ] F6.3 Akış, Durdur, Yeniden üret, Kopyala, akıllı kaydırma
 - [ ] F6.4 Composer (sürükle-bırak, kapsam, model seçici)
 - [ ] F6.5 Boş, "yok" ve hata durumları
@@ -147,6 +147,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F6.2 Markdown mesajlar ve kaynak atıfları
+- react-markdown 10.1.0, remark-gfm 4.0.1. Kayıtlı sohbetler API üzerinden okunur. Atıf rozeti alıntıyı gösterir ve PDF dosyasını #page ile açar. Model kaynaklı HTML atlanır, uzak görsel yüklenmez.
+- `scripts/check.ps1` 8/8, 14 Vitest testi. Atıf adresi ve HTML çalıştırmama testi geçti.
 
 ### 2026-12-12 · Codex · F6.1 Sohbet listesi bileşen doğrulaması
 - Faz 5 listesi yeniden kullanıldı. Türkçe arama, Bugün grubu, etkin satır ve ayrıntı bağlantısı DOM ortamında test edildi. Yeniden adlandırma, indirme, onaylı silme gerçek API kanıtı F5.8 kaydında.

@@ -14,7 +14,7 @@ it("Türkçe uygulama başlığını gösterir", () => {
         <App />
       </MemoryRouter>,
     );
-    expect(html).toContain("<h1>" + title + "</h1>");
+    expect(html).toMatch(new RegExp("<h1[^>]*>" + title + "</h1>"));
     expect(html).toContain("Akıllı Doküman Analizi");
   }
 });

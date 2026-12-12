@@ -1,0 +1,34 @@
+import { Children, isValidElement, cloneElement, type ReactNode, type ReactElement } from "react";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import type {ChatMessage,Source} from "./types";
+
+function citations(children:ReactNode,sources:Source[]):ReactNode {
+ return Children.map(children,child=>{
+  if(typeof child==="string")return child.split(/(\[\d+\])/g).map((part,i)=>{
+   const match=/^\[(\d+)\]$/.exec(part);
+   const source=match&&sources.find(s=>s.n===Number(match[1]));
+   return source?<a key={i} className="citation" href={"/api/documents/"+encodeURIComponent(source.document_id)+"/file#page="+source.page} target="_blank" rel="noreferrer" aria-label={source.filename+", sayfa "+source.page}>
+    {part}<span role="tooltip">{source.filename} · s. {source.page}<br/>{source.text}</span></a>:part;
+  });
+  if(isValidElement(child)&&!["a","code","pre"].includes(String(child.type))){
+   const element=child as ReactElement<{children?:ReactNode}>;
+   return cloneElement(element,{},citations(element.props.children,sources));
+  }
+  return child;
+ });
+}
+export function MessageView({message,children}:{message:ChatMessage;children?:ReactNode}){
+ return <article className={"message message-"+message.role} data-status={message.status}>
+  <header>{message.role==="user"?"Sen":"Asistan"}</header>
+  <div className="markdown"><Markdown remarkPlugins={[remarkGfm]} skipHtml
+   components={{
+    p:({children})=><p>{citations(children,message.sources)}</p>,
+    li:({children})=><li>{citations(children,message.sources)}</li>,
+    td:({children})=><td>{citations(children,message.sources)}</td>,
+    a:({children,href})=><a href={href} target="_blank" rel="noreferrer">{children}</a>,
+    img:({alt})=><span>{alt}</span>,
+   }}>{message.content}</Markdown></div>
+  {children}
+ </article>;
+}
