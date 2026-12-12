@@ -1,0 +1,201 @@
+"""ModelManager: VRAM politikası (V1–V3), uygunluk, boşta kapatma; gerçek geçiş testi."""
+
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from app.core.config import Settings
+from app.core.errors import ModelStartError, ModelUnavailableError
+from app.llm.base import CompletionPrompt, GenerationParams, collect, messages
+from app.llm.llamacpp_provider import LlamaCppProvider
+from app.llm.manager import ModelManager
+from app.llm.ollama_provider import OllamaProvider
+
+
+class FakeOllama:
+    def __init__(self, installed: list[str], up: bool = True) -> None:
+        self.installed = installed
+        self.loaded: set[str] = set()
+        self.up = up
+        self.unloaded: list[str] = []
+
+    def list(self) -> dict[str, Any]:
+        if not self.up:
+            raise ConnectionError("kapalı")
+        return {"models": [{"model": m} for m in self.installed]}
+
+    def ps(self) -> dict[str, Any]:
+        return {"models": [{"model": m} for m in self.loaded]}
+
+    def generate(self, model: str, prompt: str, keep_alive: int) -> None:
+        assert keep_alive == 0
+        self.unloaded.append(model)
+        self.loaded.discard(model)
+
+
+class FakeProcess:
+    instances: list["FakeProcess"] = []
+
+    def __init__(self, config: Any, fail: bool = False) -> None:
+        self.config = config
+        self.running = False
+        self.fail = fail
+        FakeProcess.instances.append(self)
+
+    def start(self) -> None:
+        self.running = True
+
+    def wait_ready(self, timeout: float = 120.0, interval: float = 0.25) -> float:
+        if self.fail:
+            self.running = False
+            raise ModelStartError(detail="çöktü")
+        return 0.1
+
+    def stop(self, timeout: float = 10.0) -> None:
+        self.running = False
+
+    def is_running(self) -> bool:
+        return self.running
+
+
+class Clock:
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+@pytest.fixture
+def bilge_settings(settings: Settings, tmp_path: Path) -> Settings:
+    gguf, exe = tmp_path / "bilge.gguf", tmp_path / "llama-server.exe"
+    gguf.write_bytes(b"x")
+    exe.write_bytes(b"x")
+    return settings.model_copy(update={"bilge_model_path": gguf, "llama_server_path": exe})
+
+
+ALL = ["ministral-3:3b", "ministral-3:8b", "embeddinggemma:latest"]
+
+
+def make(settings: Settings, client: FakeOllama, clock: Clock | None = None, fail: bool = False):
+    FakeProcess.instances = []
+    return ModelManager(
+        settings,
+        ollama_client=client,
+        process_factory=lambda cfg: FakeProcess(cfg, fail),
+        clock=clock or Clock(),
+    )
+
+
+def test_durumlar(bilge_settings: Settings) -> None:
+    states = {s.id: s for s in make(bilge_settings, FakeOllama(ALL[:1])).statuses()}
+    assert states["ministral-3b"].state == "ready"
+    assert states["ministral-8b"].state == "missing"
+    assert "ollama pull ministral-3:8b" in states["ministral-8b"].detail
+    assert states["bilge-9b"].state == "ready" and not states["bilge-9b"].loaded
+    assert "Bilge ile geliştirilmiştir" in states["bilge-9b"].note
+
+
+def test_ollama_kapali_ve_bilge_yollari_yok(settings: Settings) -> None:
+    unset = settings.model_copy(update={"bilge_model_path": None, "llama_server_path": None})
+    states = {s.id: s.state for s in make(unset, FakeOllama(ALL, up=False)).statuses()}
+    assert states == {"ministral-3b": "offline", "ministral-8b": "offline", "bilge-9b": "missing"}
+
+
+def test_v2_bilge_secilince_ollama_bosaltilir(bilge_settings: Settings) -> None:
+    client = FakeOllama(ALL)
+    client.loaded = {"ministral-3:3b", "embeddinggemma:latest"}
+    manager = make(bilge_settings, client)
+    messages_seen: list[str] = []
+    provider = manager.ensure_ready("bilge-9b", messages_seen.append)
+    assert isinstance(provider, LlamaCppProvider)
+    assert client.unloaded == ["ministral-3:3b"]  # embedding modeline dokunulmaz (V4)
+    assert messages_seen == ["BİLGE yükleniyor…"]
+    assert FakeProcess.instances[0].running
+    assert manager.active_model_id == "bilge-9b"
+    # ikinci kez: sunucu zaten açık, yeniden başlatılmaz
+    manager.ensure_ready("bilge-9b")
+    assert len(FakeProcess.instances) == 1
+
+
+def test_v3_ve_v1_ollama_gecisleri(bilge_settings: Settings) -> None:
+    client = FakeOllama(ALL)
+    manager = make(bilge_settings, client)
+    manager.ensure_ready("bilge-9b")
+    provider = manager.ensure_ready("ministral-8b")
+    assert isinstance(provider, OllamaProvider) and provider.model == "ministral-3:8b"
+    assert not FakeProcess.instances[0].running  # V3
+    client.loaded = {"ministral-3:8b"}
+    manager.ensure_ready("ministral-3b")
+    assert client.unloaded == ["ministral-3:8b"]  # V1
+
+
+def test_kurulu_olmayan_ve_bilinmeyen_model(bilge_settings: Settings) -> None:
+    manager = make(bilge_settings, FakeOllama(ALL[:1]))
+    with pytest.raises(ModelUnavailableError) as info:
+        manager.ensure_ready("ministral-8b")
+    assert "ollama pull ministral-3:8b" in info.value.user_message
+    with pytest.raises(ModelUnavailableError):
+        manager.ensure_ready("gpt-5")
+
+
+def test_bilge_baslamazsa_durum_temiz(bilge_settings: Settings) -> None:
+    manager = make(bilge_settings, FakeOllama(ALL), fail=True)
+    with pytest.raises(ModelStartError):
+        manager.ensure_ready("bilge-9b")
+    status = {s.id: s for s in manager.statuses()}["bilge-9b"]
+    assert status.state == "ready" and not status.loaded
+
+
+def test_bostayken_kapatma(bilge_settings: Settings) -> None:
+    clock = Clock()
+    manager = make(bilge_settings, FakeOllama(ALL), clock)
+    manager.ensure_ready("bilge-9b")
+    clock.now += 14 * 60
+    assert not manager.shutdown_if_idle()
+    manager.touch()
+    clock.now += 15 * 60
+    assert manager.shutdown_if_idle()
+    assert not FakeProcess.instances[0].running
+    assert manager.active_model_id is None
+
+
+def vram_mib() -> int:
+    out = subprocess.run(
+        ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    return int(out.strip().splitlines()[0])
+
+
+@pytest.mark.ollama
+@pytest.mark.bilge
+def test_gercek_gecis_3b_bilge_8b_3b(
+    settings: Settings, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """PLAN F3.3 kabulü: 3B → BİLGE → 8B → 3B geçişi bellek hatası olmadan."""
+    if not (settings.bilge_model_path and settings.llama_server_path):
+        pytest.skip(".env'de BİLGE yolları yok")
+    manager = ModelManager(settings)
+    chat = messages(("user", "Türkiye'nin başkenti neresidir? Tek kelimeyle cevap ver."))
+    base = CompletionPrompt("Soru: Türkiye'nin başkenti neresidir?\nCevap:")
+    params = GenerationParams(max_tokens=16, seed=1, stop=("\n",))
+    log = []
+    try:
+        for model_id in ("ministral-3b", "bilge-9b", "ministral-8b", "ministral-3b"):
+            provider = manager.ensure_ready(model_id)
+            prompt = base if model_id == "bilge-9b" else chat
+            text, usage = collect(provider.stream(prompt, params))
+            assert "Ankara" in text, (model_id, text)
+            log.append(f"{model_id}: VRAM {vram_mib()} MiB, {usage.total_ms:.0f} ms")
+            assert vram_mib() < 6100
+    finally:
+        manager.shutdown()
+        for spec_source in ("ministral-3:3b", "ministral-3:8b"):
+            OllamaProvider(spec_source, settings.ollama_host).unload()
+    with capsys.disabled():
+        print("\n" + "\n".join(log))

@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 3**: LLM katmanı, 3 model ve istem sistemi |
-| Sürmekte olan adım | 🔄 F3.3 `llm/manager.py` |
-| Sıradaki adım | F3.4 istem şablonları + bağlam kurucu |
-| Son commit | `F3.2: BİLGE için llama.cpp sağlayıcısı ve sunucu süreci` |
+| Sürmekte olan adım | 🔄 F3.4 istem şablonları + bağlam kurucu |
+| Sıradaki adım | F3.5 son işlem (yok tespiti, atıflar) |
+| Son commit | `F3.3: model yöneticisi (3 model, VRAM politikası, boşta kapatma)` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -66,7 +66,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 ### Faz 3: LLM katmanı, 3 model ve istem sistemi
 - [x] F3.1 `llm/base.py` + `OllamaProvider`
 - [x] F3.2 `LlamaCppProvider` + `llm/process.py` (llama-server yaşam döngüsü)
-- [ ] F3.3 `llm/manager.py` (kayıt defteri, VRAM politikası, durumlar)
+- [x] F3.3 `llm/manager.py` (kayıt defteri, VRAM politikası, durumlar)
 - [ ] F3.4 İstem şablonları (`rag_chat@v1`, `@v2a/b/c`, `rag_base@v1`, `general_chat@v1`) + bağlam kurucu
 - [ ] F3.5 `postprocess` ("yok" tespiti, atıflar, durum)
 - [ ] F3.6 `services/chat.py` (uçtan uca akış + ölçüm kaydı)
@@ -147,6 +147,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F3.3 Model yöneticisi
+- **Yapılan:** `app/llm/registry.py`: 3 model (`ministral-3b` varsayılan, `ministral-8b`, `bilge-9b`; aile chat/base; BİLGE notu "Bilge ile geliştirilmiştir · lisans bağlantısı"). `app/llm/manager.py` `ModelManager`: `statuses()` (ready/loading/offline/missing + `loaded` + Türkçe ayrıntı, ör. "ollama pull …", ".env'de yol yok"); `ensure_ready(id, on_status)` VRAM politikasıyla: **V1** Ollama modelleri arası geçişte diğeri boşaltılır, **V2** BİLGE öncesi Ollama sohbet modelleri boşaltılır + "BİLGE yükleniyor…" bildirimi + llama-server başlat/bekle, **V3** Ollama'ya dönünce llama-server durur, **V4** embedding'e dokunulmaz. `shutdown_if_idle()` (15 dk), `touch()`, `shutdown()` (yalnız kendi süreci). Kilitle iş parçacığı güvenli.
+- **Kabul (gerçek donanım, `@ollama @bilge`):** 3B → BİLGE → 8B → 3B, her adımda gerçek cevap ("Ankara"), bellek hatası yok. VRAM: 3B 3.729 MiB · BİLGE 5.513 · 8B 4.445 · 3B 3.729 (sınır 6.141). İlk cevap (yükleme dahil): 3B 6,6 sn · BİLGE 0,14 sn (hazır olduktan sonra) · 8B 11,6 sn. Test sonrası VRAM boş, 8081'de süreç yok.
+- **Doğrulama:** 7 birim testi (durumlar, Ollama kapalı / BİLGE yolu yok, V1/V2/V3, kurulu olmayan model mesajı, BİLGE başlamazsa temiz durum, boşta kapatma saatle). `check.ps1` çıkış 0.
+- **Commit:** `F3.3: model yöneticisi (3 model, VRAM politikası, boşta kapatma)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F3.2 llama.cpp sağlayıcısı + llama-server süreci
 - **Yapılan:** `app/llm/llamacpp_provider.py`: `/completion` SSE akışı (`data: {...}` satırları), yalnız `CompletionPrompt` (Base model; sohbet istemi `ProviderError`), varsayılan `n_predict` 160, `cache_prompt`, stop/seed/top_p/repeat_penalty; `stop_type` → stop/length; iptal (bağlantı kapanır → sunucu üretimi keser); token sayıları `timings`'ten. `app/llm/process.py`: `LlamaServerConfig` (F0.6 bayrakları `-c 4096 -np 1 -ngl 99 -fa on --no-webui`, 127.0.0.1), `LlamaServerProcess.start/wait_ready/stop/is_running` (pencere açmadan, çıktı `data/logs/llama-server.log`'a; port doluysa başlatmaz; yalnız kendi sürecini kapatır). `find_cuda_bin_dirs`: ayar → `CUDA_PATH` → **makine ortamı (kayıt defteri)**: bu oturumun süreci `CUDA_PATH`'i görmüyordu, F0.6 bulgusu yeniden doğrulandı. Çökme teşhisi: çıkış kodu, `0xC0000135` için CUDA ipucu, günlüğün son 15 satırı. Yeni hatalar `ModelStartError` (`MODEL_START_FAILED`), `ModelUnavailableError`. Ayarlar: `llama_server_ctx/gpu_layers/start_timeout`, `bilge_idle_minutes` (15).
