@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | **Faz 5** 🔄 |
 | Sürmekte olan adım | yok |
-| Sıradaki adım | F5.6 · Sidebar |
-| Son commit | `F5.5: Kaydırma yönüne duyarlı topbar` |
+| Sıradaki adım | F5.7 · Tipli istemci ve SSE |
+| Son commit | `F5.6: API bağlantılı sidebar ve mobil çekmece` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Codex |
 
@@ -88,7 +88,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F5.3 Tasarım belirteçleri, font, arka plan, `components/ui`
 - [x] ✅ F5.4 AppShell + yönlendirme
 - [x] ✅ F5.5 Topbar + `useScrollDirection` (T1–T8)
-- [ ] F5.6 Sidebar (S1–S8)
+- [x] ✅ F5.6 Sidebar (S1–S8)
 - [ ] F5.7 API istemcisi (OpenAPI tipleri, SSE)
 - [ ] F5.8 Walkthrough, `v2-faz5`
 
@@ -147,6 +147,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F5.6 API bağlantılı sidebar ve mobil çekmece
+- TanStack React Query 5.108.7, Zustand 5.1.0. Sohbet ve belge listeleri, kapsam, PDF kuyruğu, model seçimi ve sıcaklık bağlandı. Tarih gruplaması yerel takvim sınırında test edildi.
+- Geçici ADA_DATA_DIR ve Chrome ile 4 liste GET 200, sohbet açma ve yeni sohbet POST 201. Ctrl+B ile 288 → 72 px. Masaüstünde 2 bağlam. 390 px emülasyonda modal odağı içinde, dış tıklamayla kapandı. WebGL kapalıyken içerik geldi. Azaltılmış harekette topbar geçişi 0 s. `scripts/check.ps1` 8/8 (5 Vitest).
+- Kullanıcı elle doğrulamalı: S1–S8 görsel ve klavye turu, gerçek fotoğraf üstünde kontrast, hareket akıcılığı.
 
 ### 2026-12-12 · Codex · F5.5 Kaydırma yönüne duyarlı topbar
 - `scripts/check.ps1` 8/8, 4 Vitest testi. Chrome testinde kaydırılabilir örnek içerik ile 0 px konumda görünür, 80 px konumda gizli, 76 px konumda tekrar görünür. Kapsayıcı kayması 0 px. Programatik 200 px hareket topbarı gizlemedi.

@@ -1,4 +1,6 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { usePreferences } from "@/app/preferences";
+import { states, useList, useModels, type Conversation } from "./sidebarData";
 import type { RefObject } from "react";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { Surface } from "@/components/ui/Glass";
@@ -11,8 +13,14 @@ export function Topbar({ page, route, scrollRef }: {
 }) {
   const hidden = useScrollDirection(scrollRef, route);
   const navigate = useNavigate();
+  const {id} = useParams();
+  const preferred = usePreferences(p=>p.model);
+  const modelId = useList<Conversation>("conversations").data?.find(c=>page.value==="/chat" && c.id===id)?.model_id ?? preferred;
+  const model = useModels().data?.find(m=>m.id===modelId);
   return <nav className="topbar" aria-label={strings.navigation} data-hidden={hidden}>
     <Surface className="top-surface rounded-full"><Tabs options={pages} value={page.value}
-      onValueChange={value=>void navigate(value)} aria-label={strings.navigation} /></Surface>
+      onValueChange={value=>void navigate(value)} aria-label={strings.navigation} />
+      {model && <span className="current-model" title={model.label+" · "+states[model.state]}><i className={"dot "+model.state}/>{model.label.split(" · ")[0]}</span>}
+    </Surface>
   </nav>;
 }
