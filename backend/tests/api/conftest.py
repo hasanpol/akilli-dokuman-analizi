@@ -8,7 +8,7 @@ Sahte parçalar (api_support.py): embedding ve dil modeli. Veri klasörü geçic
 from collections.abc import Iterator
 
 import pytest
-from api_support import ApiEnv, FakeEmbedder, FakeModels
+from api_support import ApiEnv, FakeEmbedder, FakeModels, Library, add_library
 from fastapi.testclient import TestClient
 
 from app.core.config import Settings
@@ -32,4 +32,9 @@ def api(settings: Settings, fake_models: FakeModels) -> Iterator[ApiEnv]:
 
     app = create_app(settings, services_factory=factory, configure_logs=False)
     with TestClient(app, raise_server_exceptions=False) as client:
-        yield ApiEnv(client, fake_models, holder["services"])
+        yield ApiEnv(client, app, fake_models, holder["services"])
+
+
+@pytest.fixture
+def library(api: ApiEnv, deneme_pdf: bytes, isg_pdf: bytes) -> Library:
+    return add_library(api.services, deneme_pdf, isg_pdf)

@@ -17,3 +17,9 @@ def get_services(request: Request) -> Services:
 
 
 ServicesDep = Annotated[Services, Depends(get_services)]
+
+
+def require_documents(services: Services, document_ids: list[str]) -> None:
+    """Kapsamdaki her doküman kütüphanede (hazır) olmalı; yoksa 404 DOCUMENT_NOT_FOUND."""
+    for document_id in document_ids:
+        services.ingestion.get(document_id)

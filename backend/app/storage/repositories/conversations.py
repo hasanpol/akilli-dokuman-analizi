@@ -123,6 +123,16 @@ class ConversationRepository:
             row.updated_at = utc_now()
             return _conversation(row)
 
+    def remove_document_from_scopes(self, document_id: str) -> int:
+        """Silinen dokümanı bütün sohbetlerin kapsamından çıkarır; etkilenen sohbet sayısı."""
+        changed = 0
+        with self._sessions() as session, session.begin():
+            for row in session.scalars(select(Conversation)):
+                if document_id in row.scope:
+                    row.scope = [d for d in row.scope if d != document_id]
+                    changed += 1
+        return changed
+
     def delete(self, conversation_id: str) -> None:
         with self._sessions() as session, session.begin():
             row = session.get(Conversation, conversation_id)

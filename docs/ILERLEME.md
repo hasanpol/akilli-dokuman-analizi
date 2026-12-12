@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 4** 🔄 API katmanı |
-| Sürmekte olan adım | F4.2 Rotalar + sohbet SSE |
-| Sıradaki adım | F4.3 Arka plan işleme kuyruğu |
-| Son commit | `F4.1: uygulama fabrikası, hata biçimi, sağlık kontrolü, OpenAPI` |
+| Sürmekte olan adım | F4.3 Arka plan işleme kuyruğu |
+| Sıradaki adım | F4.4 `migrate-v1` |
+| Son commit | `F4.2: rotalar ve sohbet SSE akışı (istemci kopunca durur)` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -75,7 +75,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 
 ### Faz 4: API katmanı
 - [x] F4.1 Uygulama fabrikası, hata işleyici, OpenAPI
-- [ ] F4.2 Rotalar + sohbet SSE
+- [x] F4.2 Rotalar + sohbet SSE
 - [ ] F4.3 Arka plan işleme kuyruğu
 - [ ] F4.4 `migrate-v1` (sohbetler + dokümanlar)
 - [ ] F4.5 Sorgu kaydı + CSV dışa aktarımı
@@ -147,6 +147,18 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F4.2 Rotalar + sohbet SSE
+- **Yapılan:** PLAN §4.6 uçları (yükleme ve işler F4.3'te, CSV F4.5'te):
+  - `GET /api/models`, `POST /api/models/{id}/activate` (önceden yükleme; BİLGE yüklenirken liste `loading` gösterir).
+  - `GET/DELETE /api/documents/{id}`, `…/pages`, `…/chunks`, `…/file` (PDF, `inline`, önizleme için). Silinen doküman sohbet kapsamlarından da çıkar (`remove_document_from_scopes`). `DocumentOut.stale`: eski ayarlarla indekslenmiş mi.
+  - `POST /api/search` (`services/search.py`): dense / BM25 / hibrit sıraları, skorlar ve süreler; uygulamanın yöntemiyle (ayar `retriever`) modele gidecek kaynaklar; seçili modelin şablonuyla istem önizlemesi (sohbet modelinde mesajlar, BİLGE'de düz metin) ve tahmini token. Model çağrılmaz.
+  - Sohbet CRUD + `…/export` (.md, Türkçe dosya adı `filename*`), `POST /api/conversations/{id}/messages` (SSE).
+- **SSE tasarımı (`app/api/sse.py`):** `ChatService.ask` senkron üreteç; ayrı iş parçacığında çalışıyor, olaylar asyncio kuyruğuyla akışa geçiyor (olay döngüsü bloklanmıyor). 15 sn olay yoksa `: keep-alive` yorumu. Akış hangi sebeple kapanırsa kapansın `cancel` kuruluyor. Starlette 1.10 kopmayı iki yoldan bildiriyor (ASGI 2.3: görev iptali; 2.4: `send`'de OSError); `EventStreamResponse` ikinci yolda da üreteci açıkça kapatıyor. Akıştan önce denetlenenler (sohbet, model, kapsam) JSON hata olarak dönüyor; akış başladıktan sonrakiler `error` olayı. Her akış sonunda `models.touch()` (BİLGE boşta sayacı).
+- **OpenAPI:** SSE olay modelleri (`StatusEventData`, `MetaEventData`, `TokenEventData`, `DoneEventData`, `ErrorEventData`; her birinde `type`) belgeye eklendi (`app/api/openapi.py`); işlem adları fonksiyon adı (17 uç).
+- **Aksilik:** FastAPI, özel yanıt sınıfının varsayılan durum kodunu `__init__` imzasından okuyor; `EventStreamResponse`'a `status_code` parametresi eklenince OpenAPI üretimi düzeldi.
+- **Doğrulama:** 20 yeni API testi (toplam 28): model listesi/etkinleştirme/hata; doküman listesi, sayfa, 18 parça, PDF baytları, silme + kapsam, 404'ler; arama (3 yöntem, BM25 kök eşleşmesi, kaynak ≤ k, chat/base önizleme, kapsam); sohbet CRUD + doğrulama; SSE olay sırası meta → token×4 → done ve kayıt; BİLGE `status` olayı; model hatası `error` olayı + `error` kaydı; .md dışa aktarım; **istemci kopması iki ASGI yoluyla da** (ham ASGI çağrısı, 5. token'da kopma → cevap `stopped`, sağlayıcı iptali gördü, yarım metin kaydedildi); keep-alive. `check.ps1` çıkış 0.
+- **Commit:** `F4.2: rotalar ve sohbet SSE akışı (istemci kopunca durur)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F4.1 Uygulama fabrikası, hata işleyici, OpenAPI
 - **Başlangıç:** Kullanıcı "Faz 4'e başla" dedi. Yeni bağımlılık yok (FastAPI, uvicorn, httpx, python-multipart F0.5'te kurulmuştu).

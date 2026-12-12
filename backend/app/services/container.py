@@ -21,6 +21,7 @@ from app.rag.embedding import Embedder
 from app.rag.retrieval import build_retriever
 from app.services.chat import ChatService, ModelProvider
 from app.services.ingestion import IngestionService, build_ingestion_service
+from app.services.search import SearchService
 from app.storage.db import create_db_engine, init_db, make_session_factory
 from app.storage.repositories.conversations import ConversationRepository
 
@@ -45,6 +46,7 @@ class Services:
     conversations: ConversationRepository
     models: ModelControl
     chat: ChatService
+    search: SearchService
 
     def start(self) -> None:
         """Açılış işleri: önceki çalışmadan yarım kalan dokümanları temizle."""
@@ -94,4 +96,5 @@ def build_services(
         conversations=conversations,
         models=model_control,
         chat=chat,
+        search=SearchService.build(settings, ingestion.vectors, ingestion.embedder),
     )

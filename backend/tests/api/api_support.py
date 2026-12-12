@@ -5,11 +5,14 @@ bu modülden ulaşır.
 """
 
 import hashlib
+import json
 import threading
 import time
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.core.errors import AppError, ModelUnavailableError
@@ -130,5 +133,34 @@ class FakeModels:
 @dataclass
 class ApiEnv:
     client: TestClient
+    app: FastAPI
     models: FakeModels
     services: Services
+
+
+def parse_sse(text: str) -> list[tuple[str, dict[str, Any]]]:
+    """SSE metnini (olay adı, veri) listesine çevirir; yorum satırları (keep-alive) atlanır."""
+    events = []
+    for block in text.replace("\r\n", "\n").split("\n\n"):
+        name, data = "message", ""
+        for line in block.split("\n"):
+            if line.startswith("event: "):
+                name = line[len("event: ") :]
+            elif line.startswith("data: "):
+                data += line[len("data: ") :]
+        if data:
+            events.append((name, json.loads(data)))
+    return events
+
+
+@dataclass
+class Library:
+    deneme: str
+    isg: str
+
+
+def add_library(services: Services, deneme_pdf: bytes, isg_pdf: bytes) -> Library:
+    """Kütüphaneye iki test dokümanını doğrudan servisle ekler (yükleme ucu F4.3'te)."""
+    deneme = services.ingestion.ingest(deneme_pdf, "deneme.pdf")
+    isg = services.ingestion.ingest(isg_pdf, "isg_kanunu_6331.pdf")
+    return Library(deneme.id, isg.id)

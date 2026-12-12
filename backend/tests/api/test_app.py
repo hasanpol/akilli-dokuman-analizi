@@ -19,6 +19,12 @@ def test_openapi_ve_docs_aciliyor(api: ApiEnv) -> None:
     operation = spec["paths"]["/api/health"]["get"]
     assert operation["operationId"] == "health"  # frontend tiplerinde okunur ad
     assert "ErrorOut" in spec["components"]["schemas"]
+    # SSE olay şemaları da belgede (frontend tipleri için)
+    for name in ("MetaEventData", "TokenEventData", "DoneEventData", "ErrorEventData"):
+        assert name in spec["components"]["schemas"]
+    stream = spec["paths"]["/api/conversations/{conversation_id}/messages"]["post"]
+    assert "text/event-stream" in stream["responses"]["200"]["content"]
+    assert stream["operationId"] == "send_message"
 
 
 def test_saglik_kontrolu(api: ApiEnv) -> None:

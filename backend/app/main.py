@@ -24,7 +24,9 @@ from fastapi.routing import APIRoute
 from app import __version__
 from app.api.errors import register_error_handlers
 from app.api.middleware import RequestLogMiddleware
+from app.api.openapi import install_openapi
 from app.api.routes import api_router
+from app.api.schemas.events import CHAT_EVENT_MODELS
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging
 from app.services.container import Services, build_services
@@ -35,6 +37,12 @@ ServicesFactory = Callable[[Settings], Services]
 
 TAGS = [
     {"name": "sistem", "description": "Sağlık kontrolü"},
+    {"name": "modeller", "description": "3 dil modelinin durumu ve etkinleştirme"},
+    {"name": "dokümanlar", "description": "Kütüphane: yükleme, liste, sayfalar, parçalar, PDF"},
+    {"name": "yükleme işleri", "description": "Arka planda PDF işleme ve ilerleme akışı"},
+    {"name": "laboratuvar", "description": "Arama sıraları, skorlar, istem önizlemesi"},
+    {"name": "sohbetler", "description": "Sohbetler ve soru-cevap akışı (SSE)"},
+    {"name": "kayıtlar", "description": "Sorgu kaydının CSV dışa aktarımı"},
 ]
 
 
@@ -98,4 +106,5 @@ def create_app(
     )
     app.add_middleware(RequestLogMiddleware)
     app.include_router(api_router)
+    install_openapi(app, CHAT_EVENT_MODELS)
     return app
