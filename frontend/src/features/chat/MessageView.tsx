@@ -9,6 +9,8 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { ChatMessage, Source } from "./types";
 import { SourcesPanel } from "./SourcesPanel";
+import { pdfLinkHandler } from "@/lib/pdf";
+import { notifyError } from "@/lib/notifyError";
 
 function citations(children: ReactNode, sources: Source[]): ReactNode {
   return Children.map(children, (child) => {
@@ -28,6 +30,11 @@ function citations(children: ReactNode, sources: Source[]): ReactNode {
             }
             target="_blank"
             rel="noreferrer"
+            onClick={pdfLinkHandler(
+              source.document_id,
+              source.page,
+              notifyError,
+            )}
             aria-label={source.filename + ", sayfa " + source.page}
           >
             {part}
@@ -66,7 +73,9 @@ export function MessageView({
     <article
       className={"message message-" + message.role}
       data-status={message.status}
-      aria-live={message.role === "assistant" && message.id < 0 ? "polite" : undefined}
+      aria-live={
+        message.role === "assistant" && message.id < 0 ? "polite" : undefined
+      }
       aria-atomic="false"
     >
       <header>{message.role === "user" ? "Sen" : "Asistan"}</header>

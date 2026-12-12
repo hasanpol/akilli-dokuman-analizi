@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { request } from "@/lib/api";
+import { pdfLinkHandler, pdfObjectUrl } from "@/lib/pdf";
+import { notifyError } from "@/lib/notifyError";
 import type { components } from "@/types/api.gen";
 type Schema = components["schemas"];
 
@@ -30,6 +32,13 @@ export function DocumentDetail({ id }: { id: string }) {
     enabled: tab === "text",
     queryFn: ({ signal }) =>
       request<Schema["PageOut"][]>(root + "/pages", { signal }),
+  });
+  // PDF blob: adresinden gösterilir; indirme yöneticisi eklentileri araya giremez (lib/pdf.ts).
+  const pdf = useQuery({
+    queryKey: ["pdf", id],
+    enabled: tab === "preview",
+    staleTime: Infinity,
+    queryFn: () => pdfObjectUrl(id),
   });
   const chunks = useQuery({
     queryKey: ["chunks", id],
@@ -93,14 +102,21 @@ export function DocumentDetail({ id }: { id: string }) {
             href={"/api" + root + "/file#page=" + page}
             target="_blank"
             rel="noreferrer"
+            onClick={pdfLinkHandler(id, page, notifyError)}
           >
             PDF’i ayrı sekmede aç
           </a>
-          <iframe
-            key={page}
-            title={doc.data.filename}
-            src={"/api" + root + "/file#page=" + page}
-          />
+          {pdf.isPending && <p role="status">PDF yükleniyor…</p>}
+          {pdf.isError && (
+            <p role="alert">PDF açılamadı: {pdf.error.message}</p>
+          )}
+          {pdf.data && (
+            <iframe
+              key={page}
+              title={doc.data.filename}
+              src={pdf.data + "#page=" + page}
+            />
+          )}
         </>
       )}
       {tab !== "preview" && (

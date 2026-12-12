@@ -148,6 +148,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 
 ## GÜNLÜK (en yeni en üstte)
 
+### 2026-12-12 · Claude · F9.5 prova bulgusu: PDF önizlemesi beyaz (IDM)
+- **Hasan'ın provası:** Dokümanlar → önizleme beyaz kaldı, Internet Download Manager "Cannot transfer the download to IDM, Error 0x80040154" verdi. Sunucu doğru yanıt veriyor (`curl`: 200, `application/pdf`, `content-disposition: inline`). Neden: IDM'in tarayıcı eklentisi PDF türündeki yüklemeleri yakalayıp indirme olarak almaya çalışıyor; iframe boş kalıyor, IDM'in COM bileşeni kayıtlı olmadığından aktarım da başarısız. Başsız Chrome testlerinde eklenti olmadığı için görünmemişti.
+- **Düzeltme:** `frontend/src/lib/pdf.ts`: PDF `fetch` ile alınıp `blob:` adresinden gösterilir (oturum boyunca doküman başına bir kez indirilir). Önizleme iframe'i, "PDF'i ayrı sekmede aç", atıf rozetleri ve "Kaynak sayfayı aç" bunu kullanır. Yeni sekme tıklama anında açılır, adres veri gelince verilir (açılır pencere engelleyicisi). Ctrl/orta tık tarayıcıya bırakılır. Yükleniyor ve Türkçe hata durumu eklendi. Backend değişmedi, yeni bağımlılık yok.
+- Doğrulama: `pdf.test.ts` 4 test (tek indirme, sekme anında açılır ve `#page=8`, hata → sekme kapanır + Türkçe mesaj, değiştirici tuşlar). `check.ps1` 8/8: 249 Python, 29 Vitest; bütçe ilk JS 267.098 bayt. Gerçek görüntü doğrulaması Hasan'da: başsız Chrome denemesi kullanıcının açık Chrome oturumuna yönlendi ("Mevcut tarayıcı oturumunda açılıyor"), bu yüzden tarayıcı otomasyonu bırakıldı. Geçici sunucu (8010) PID ağacıyla kapatıldı.
+
 ### 2026-12-12 · Claude · F9.5 [yarım] Temiz kurulum ve teknik prova
 - **Temiz kurulum:** `git clone` → "Hasan PÖL" (Ö + boşluk) içeren geçici klasör; README adımları birebir: venv 12 sn, `pip install -r requirements.lock` + `-e backend[dev] --no-deps` çıkış 0, `npm ci` çıkış 0 (332 paket); toplam ~4,5 dk. Stderr'de yalnız pip sürüm bildirimi ve eslint deprecation uyarısı. Klonda `check.ps1` **8/8** (248 passed + 1 skipped: v1 arşivi temiz kurulumda yok, beklenen; 25 Vitest).
 - Klondan `cmd /c Baslat.bat -Port 8020 -NoBrowser` (`.env` yok, klonun boş `data/`'sı): ilk derleme dahil **12,8 sn**; health ok, ollama true, llama_server missing (beklenen); `/`, `/chat`, `/favicon.ico` 200.

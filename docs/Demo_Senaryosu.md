@@ -7,6 +7,7 @@ Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıy
 - Ollama açık olsun (saat yanında lama simgesi). `ollama --version` çıktısını not et. Ollama'nın ayarlarında otomatik güncelleme seçeneği varsa demo gününe kadar kapat. Ollama kendini güncelleyince ölçüm sayıları az da olsa değişebilir (RESULTS, R14).
 - Masaüstündeki **Akıllı Doküman Analizi** kısayoluyla uygulamayı bir kez aç. 3B'ye bir soru sor ki model belleğe yüklensin. İlk soru birkaç saniye sürer, sonrakiler yarım saniye.
 - Kütüphaneyi canlı yükleme gösterecek şekilde hazırla: iki dokümanı **Dokümanlar** sayfasından sil, ya da zaman kısaysa yüklü bırak ve 2. adımı anlatarak geç.
+- Internet Download Manager kuruluysa PDF önizlemesi yine çalışır (PDF tarayıcı içinden yüklenir). Yine de IDM'de Seçenekler → Dosya türleri → "Şu sitelerden otomatik indirme başlatma" listesine `127.0.0.1` eklemek güvenlidir.
 - Test PDF'leri: `eval\datasets\documents\deneme.pdf` ve `isg_kanunu_6331.pdf`. Masaüstüne kopyala.
 - Arkada açık dursun: `docs\RESULTS.md` (VS Code önizleme) ve rapor.
 - BİLGE gösterilecekse `.env`'deki yolların doğru olduğunu kontrol et. Kenar menüsünde BİLGE "kurulu değil" yazmamalı.

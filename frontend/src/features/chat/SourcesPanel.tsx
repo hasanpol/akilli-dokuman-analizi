@@ -1,4 +1,6 @@
 import type { ChatMessage } from "./types";
+import { pdfLinkHandler } from "@/lib/pdf";
+import { notifyError } from "@/lib/notifyError";
 export function SourcesPanel({ message }: { message: ChatMessage }) {
   if (!message.sources.length) return null;
   return (
@@ -28,6 +30,11 @@ export function SourcesPanel({ message }: { message: ChatMessage }) {
             }
             target="_blank"
             rel="noreferrer"
+            onClick={pdfLinkHandler(
+              source.document_id,
+              source.page,
+              notifyError,
+            )}
           >
             Kaynak sayfayı aç
           </a>
