@@ -7,7 +7,7 @@ import {useNavigate} from "react-router-dom";
 import {Composer} from "./Composer";
 import {usePreferences} from "@/app/preferences";
 import {useChatDraft} from "./draft";
-import {useList,type Conversation} from "@/components/layout/sidebarData";
+import {useList,useModels,type Conversation} from "@/components/layout/sidebarData";
 import {useChatStream} from "./useChatStream";
 import {useChatScroll} from "./useChatScroll";
 import {notifyError} from "@/lib/notifyError";
@@ -18,6 +18,8 @@ export function ChatPage({id,scrollRef}:{id?:string;scrollRef:RefObject<HTMLElem
  const prefs=usePreferences(),draft=useChatDraft();
  const current=useList<Conversation>("conversations").data?.find(c=>c.id===id);
  const scope=current?.scope??draft.scope, model=current?.model_id??prefs.model;
+ const models=useModels();
+ const selected=models.data?.find(m=>m.id===model);
  async function update(body:object){
   try{await request("/conversations/"+id,json("PATCH",body));await client.invalidateQueries({queryKey:["conversations"]})}catch(e){notifyError(e as Error)}
  }
@@ -29,6 +31,11 @@ export function ChatPage({id,scrollRef}:{id?:string;scrollRef:RefObject<HTMLElem
   <h1 className="chat-title">{detail.data?.title??"Sohbet"}</h1>
   {detail.isLoading&&<p role="status">Sohbet yükleniyor…</p>}
   {detail.error&&<p role="alert">{detail.error.message}</p>}
+  {models.error&&<p role="alert">Backend bağlantısı kurulamadı. {models.error.message}</p>}
+  {selected?.state==="offline"&&<p role="status">{model==="bilge-9b"?"BİLGE kapalı. İlk soruda başlatılacak.":"Ollama kapalı. Ollama uygulamasını başlat."}</p>}
+  {selected?.state==="loading"&&<p role="status">{model==="bilge-9b"?"BİLGE":"Model"} yükleniyor…</p>}
+  {selected?.state==="missing"&&<p role="status">Seçili model kurulu değil. Başka bir model seç.</p>}
+  {!messages.length&&!detail.isLoading&&<div className="chat-empty"><h2>Dokümanların hakkında ne öğrenmek istersin?</h2><p>PDF ekle, kapsamını seç ve bir soru yaz.</p><p>Örnek sorular · “Embedding nedir?” · “İşverenin yükümlülükleri neler?”</p></div>}
   {messages.map((message,index)=><MessageView key={message.id+":"+index} message={message}>
    {message.role==="assistant"&&<div className="message-actions">
     <button onClick={()=>void navigator.clipboard.writeText(message.content).catch(notifyError)}>Kopyala</button>

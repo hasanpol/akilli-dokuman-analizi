@@ -21,6 +21,9 @@ function citations(children:ReactNode,sources:Source[]):ReactNode {
 export function MessageView({message,children}:{message:ChatMessage;children?:ReactNode}){
  return <article className={"message message-"+message.role} data-status={message.status}>
   <header>{message.role==="user"?"Sen":"Asistan"}</header>
+  {message.status==="not_found"&&<p className="answer-notice">Bu bilgi seçili dokümanlarda bulunamadı. Kapsamı genişlet ya da soruyu farklı sor.</p>}
+  {message.status==="stopped"&&<p className="answer-notice">Üretim durduruldu.</p>}
+  {message.status==="error"&&<p className="answer-notice">Cevap tamamlanamadı. Yeniden deneyebilirsin.</p>}
   <div className="markdown"><Markdown remarkPlugins={[remarkGfm]} skipHtml
    components={{
     p:({children})=><p>{citations(children,message.sources)}</p>,
