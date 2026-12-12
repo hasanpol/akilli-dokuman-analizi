@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "gen:api": "openapi-typescript http://127.0.0.1:8000/openapi.json -o src/types/api.gen.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -28,6 +29,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "eslint": "9.39.5",
+    "openapi-typescript": "7.13.0",
     "prettier": "3.10.2",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",

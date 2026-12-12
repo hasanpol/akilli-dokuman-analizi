@@ -8,19 +8,47 @@ import { Tabs } from "@/components/ui/Controls";
 import { pages, type Page } from "@/app/pages";
 import { strings } from "@/lib/strings";
 
-export function Topbar({ page, route, scrollRef }: {
-  page: Page; route: string; scrollRef: RefObject<HTMLElement | null>;
+export function Topbar({
+  page,
+  route,
+  scrollRef,
+}: {
+  page: Page;
+  route: string;
+  scrollRef: RefObject<HTMLElement | null>;
 }) {
   const hidden = useScrollDirection(scrollRef, route);
   const navigate = useNavigate();
-  const {id} = useParams();
-  const preferred = usePreferences(p=>p.model);
-  const modelId = useList<Conversation>("conversations").data?.find(c=>page.value==="/chat" && c.id===id)?.model_id ?? preferred;
-  const model = useModels().data?.find(m=>m.id===modelId);
-  return <nav className="topbar" aria-label={strings.navigation} data-hidden={hidden}>
-    <Surface className="top-surface rounded-full"><Tabs options={pages} value={page.value}
-      onValueChange={value=>void navigate(value)} aria-label={strings.navigation} />
-      {model && <span className="current-model" title={model.label+" · "+states[model.state]}><i className={"dot "+model.state}/>{model.label.split(" · ")[0]}</span>}
-    </Surface>
-  </nav>;
+  const { id } = useParams();
+  const preferred = usePreferences((p) => p.model);
+  const modelId =
+    useList<Conversation>("conversations").data?.find(
+      (c) => page.value === "/chat" && c.id === id,
+    )?.model_id ?? preferred;
+  const model = useModels().data?.find((m) => m.id === modelId);
+  return (
+    <nav
+      className="topbar"
+      aria-label={strings.navigation}
+      data-hidden={hidden}
+    >
+      <Surface className="top-surface rounded-full">
+        <Tabs
+          options={pages}
+          value={page.value}
+          onValueChange={(value) => void navigate(value)}
+          aria-label={strings.navigation}
+        />
+        {model && (
+          <span
+            className="current-model"
+            title={model.label + " · " + states[model.state]}
+          >
+            <i className={"dot " + model.state} />
+            {model.label.split(" · ")[0]}
+          </span>
+        )}
+      </Surface>
+    </nav>
+  );
 }

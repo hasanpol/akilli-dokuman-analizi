@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | **Faz 5** 🔄 |
 | Sürmekte olan adım | yok |
-| Sıradaki adım | F5.7 · Tipli istemci ve SSE |
-| Son commit | `F5.6: API bağlantılı sidebar ve mobil çekmece` |
+| Sıradaki adım | F5.8 · Kapanış ve walkthrough |
+| Son commit | `F5.7: OpenAPI tipleri ve durdurulabilir SSE istemcisi` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Codex |
 
@@ -89,7 +89,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F5.4 AppShell + yönlendirme
 - [x] ✅ F5.5 Topbar + `useScrollDirection` (T1–T8)
 - [x] ✅ F5.6 Sidebar (S1–S8)
-- [ ] F5.7 API istemcisi (OpenAPI tipleri, SSE)
+- [x] ✅ F5.7 API istemcisi (OpenAPI tipleri, SSE)
 - [ ] F5.8 Walkthrough, `v2-faz5`
 
 ### Faz 6: Sohbet deneyimi
@@ -147,6 +147,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F5.7 OpenAPI tipleri ve durdurulabilir SSE istemcisi
+- Geçici backend ile `npm run gen:api`, openapi-typescript 7.13.0 ve HTTP 200. Sidebar tipleri üretilen şemaya bağlı. Hata mesajı ve kodu korunuyor. POST akışı AbortSignal alıyor. Yarım cevap, terminal hata, bozuk olay, UTF-8 bayt bölünmesi, CR/LF ve keep-alive test edildi. `scripts/check.ps1` 8/8, 11 Vitest.
+- Chrome rota turunda Dokümanlar ilk açılış 0 px, Sohbete dönüş 250 px. Gizli topbar odak alınca y=20 px. Ana JS paketi 790 kB (gzip 269 kB), Vite boyut uyarısı veriyor.
 
 ### 2026-12-12 · Codex · F5.6 API bağlantılı sidebar ve mobil çekmece
 - TanStack React Query 5.108.7, Zustand 5.1.0. Sohbet ve belge listeleri, kapsam, PDF kuyruğu, model seçimi ve sıcaklık bağlandı. Tarih gruplaması yerel takvim sınırında test edildi.
