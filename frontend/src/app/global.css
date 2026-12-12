@@ -435,3 +435,8 @@ footer {
 .scope-options {position:absolute;bottom:100%;padding:16px;background:#172d21;border:1px solid var(--line);max-height:240px;overflow:auto;}
 .scope-options label {display:flex;gap:8px;}
 .to-bottom {position:sticky;bottom:180px;align-self:center;background:#01692c;z-index:31;}
+.sources-panel {margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:.85rem;}
+.sources-panel section {padding:12px 0;border-top:1px solid var(--line);}
+.sources-panel blockquote {white-space:pre-wrap;max-height:300px;overflow:auto;}
+.answer-notice {padding:12px;border-left:3px solid var(--warning);background:rgba(245,204,131,.08);}
+.chat-empty {padding:32px 0;line-height:1.8;}

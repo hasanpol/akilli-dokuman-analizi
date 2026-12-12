@@ -2,6 +2,7 @@ import { Children, isValidElement, cloneElement, type ReactNode, type ReactEleme
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type {ChatMessage,Source} from "./types";
+import {SourcesPanel} from "./SourcesPanel";
 
 function citations(children:ReactNode,sources:Source[]):ReactNode {
  return Children.map(children,child=>{
@@ -32,6 +33,7 @@ export function MessageView({message,children}:{message:ChatMessage;children?:Re
     a:({children,href})=><a href={href} target="_blank" rel="noreferrer">{children}</a>,
     img:({alt})=><span>{alt}</span>,
    }}>{message.content}</Markdown></div>
+  <SourcesPanel message={message}/>
   {children}
  </article>;
 }

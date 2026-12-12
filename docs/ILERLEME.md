@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | **Faz 6** 🔄 |
 | Sürmekte olan adım | yok |
-| Sıradaki adım | F6.6 · Kaynak parçaları |
-| Son commit | `F6.5: Boş sohbet ve hata durumları` |
+| Sıradaki adım | F6.7 · Kabul ve kapanış |
+| Son commit | `F6.6: Kullanılan parçalar paneli` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Codex |
 
@@ -98,7 +98,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F6.3 Akış, Durdur, Yeniden üret, Kopyala, akıllı kaydırma
 - [x] ✅ F6.4 Composer (sürükle-bırak, kapsam, model seçici)
 - [x] ✅ F6.5 Boş, "yok" ve hata durumları
-- [ ] F6.6 "Kullanılan parçalar" paneli
+- [x] ✅ F6.6 "Kullanılan parçalar" paneli
 - [ ] F6.7 Testler + demo adım 1–5, `v2-faz6`
 
 ### Faz 7: Dokümanlar ve Laboratuvar
@@ -147,6 +147,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F6.6 Kullanılan parçalar paneli
+- Kaynak dosya/sayfa, arama metni, puan ve alıntı düz CSS details panelinde gösterilir. Eski kayıtlardaki null skor açıklanır.
+- `scripts/check.ps1` 8/8, 18 Vitest testi.
 
 ### 2026-12-12 · Codex · F6.5 Boş sohbet ve hata durumları
 - Boş durum, örnek sorular, belge içinde bulunamadı, durduruldu, hata, backend kapalı, model eksik ve yükleniyor bantları eklendi.
