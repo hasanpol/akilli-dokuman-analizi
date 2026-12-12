@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | **Faz 5** 🔄 |
 | Sürmekte olan adım | yok |
-| Sıradaki adım | F5.5 · Topbar |
-| Son commit | `F5.4: Uygulama kabuğu ve derin bağlantılar` |
+| Sıradaki adım | F5.6 · Sidebar |
+| Son commit | `F5.5: Kaydırma yönüne duyarlı topbar` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Codex |
 
@@ -87,7 +87,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F5.2 shadcn + liquid-glass kurulumu, vitrin, WebGL bağlam sayımı
 - [x] ✅ F5.3 Tasarım belirteçleri, font, arka plan, `components/ui`
 - [x] ✅ F5.4 AppShell + yönlendirme
-- [ ] F5.5 Topbar + `useScrollDirection` (T1–T8)
+- [x] ✅ F5.5 Topbar + `useScrollDirection` (T1–T8)
 - [ ] F5.6 Sidebar (S1–S8)
 - [ ] F5.7 API istemcisi (OpenAPI tipleri, SSE)
 - [ ] F5.8 Walkthrough, `v2-faz5`
@@ -147,6 +147,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F5.5 Kaydırma yönüne duyarlı topbar
+- `scripts/check.ps1` 8/8, 4 Vitest testi. Chrome testinde kaydırılabilir örnek içerik ile 0 px konumda görünür, 80 px konumda gizli, 76 px konumda tekrar görünür. Kapsayıcı kayması 0 px. Programatik 200 px hareket topbarı gizlemedi.
+- Kullanıcı elle doğrulamalı: gerçek klavyeyle odak, sekme konumu ve işletim sistemi hareket azaltma tercihi dahil T1–T8 deneyimi.
 
 ### 2026-12-12 · Codex · F5.4 Uygulama kabuğu ve derin bağlantılar
 - React Router DOM 7.18.7. Üç rota için sayfa başlığı ve kaydırma alanı. Vitest, iki ayrıntı adresini ve /lab adresini açtı. Chrome /documents/abc üzerinde Dokümanlar başlığını gösterdi. `scripts/check.ps1` 8/8.
