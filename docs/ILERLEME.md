@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 4** 🔄 API katmanı |
-| Sürmekte olan adım | F4.4 `migrate-v1` |
-| Sıradaki adım | F4.5 Sorgu kaydı + CSV |
-| Son commit | `F4.3: arka plan yükleme kuyruğu ve ilerleme akışı` |
+| Sürmekte olan adım | F4.5 Sorgu kaydı + CSV |
+| Sıradaki adım | F4.6 API testleri + `dev-backend.ps1` |
+| Son commit | `F4.4: migrate-v1 (v1 sohbetleri ve dokümanları taşındı)` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -77,7 +77,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F4.1 Uygulama fabrikası, hata işleyici, OpenAPI
 - [x] F4.2 Rotalar + sohbet SSE
 - [x] F4.3 Arka plan işleme kuyruğu
-- [ ] F4.4 `migrate-v1` (sohbetler + dokümanlar)
+- [x] F4.4 `migrate-v1` (sohbetler + dokümanlar)
 - [ ] F4.5 Sorgu kaydı + CSV dışa aktarımı
 - [ ] F4.6 API testleri + `dev-backend.ps1`
 - [ ] F4.7 Walkthrough, `v2-faz4`
@@ -147,6 +147,16 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F4.4 `migrate-v1`
+- **Yapılan:** `app/services/migration.py` + `python -m app.cli migrate-v1 [--source Veri]`.
+  - Dosya adları v1 Chroma veritabanından **salt okunur** (`file:…?mode=ro`, düz SQLite; v1'in chromadb sürümüyle açıp göç tetiklememek için) okunuyor: `parmak_izi` → `dosya`.
+  - `Veri/dokumanlar/*.pdf` v2 hattıyla baştan işleniyor (vektörler taşınmıyor). Ad bulunamazsa `<parmak_izi>.pdf` adıyla eklenip uyarı veriliyor.
+  - Sohbetler: kimlik `v1_<v1 kimliği>` (tekrar çalıştırmada atlanır), başlık `make_title`, oluşturulma zamanı v1 kimliğinden (yerel saat → UTC), güncellenme dosya değişim zamanından; cevap durumu v2 "yok" tespitiyle, kaynaklar dosya adından v2 doküman kimliğine bağlanıyor (`score` yok, `prompt_version` "v1"), kapsam = kaynaklardaki mevcut dokümanlar. `ConversationRepository.import_conversation` tek işlemde yazıyor.
+- **Bulunan hata (F1.4 şeması):** SQLite saat dilimi saklamıyor; `DateTime(timezone=True)` zamanları saat dilimsiz geri veriyordu ve API `Z`'siz yazıyordu. Tarayıcı bunu yerel saat sanıp 3 saat kaydıracaktı (sohbet grupları Bugün/Dün yanlış olurdu). `storage/models.py` `UtcDateTime` tipi: yazarken UTC'ye çevirir, okurken UTC etiketini takar. Saklama biçimi değişmedi. Test: `test_zamanlar_saat_dilimiyle_geri_okunur`.
+- **Kabul (gerçek veri):** Ollama ile `migrate-v1` → gerçek `data/` ilk kez oluştu: **isg_kanunu_6331.pdf 28 sayfa / 168 parça** (v1 ile aynı), **2 sohbet, 8 mesaj**, 8,5 sn. İkinci çalıştırma: 0 eklendi, 1 + 2 atlandı. `Veri/sohbetler`, `dokumanlar`, `vektor_db` dosyalarının SHA-256'sı göç öncesi/sonrası **aynı**. Gerçek uvicorn'da `GET /api/conversations` iki sohbeti doğru başlık, `2026-12-11T19:28:41Z` (yerel 22:28) ve kapsamla; mesaj durumları `answered`, 4'er kaynak; süreç PID ile kapatıldı.
+- **Doğrulama:** 4 yeni API testi (sahte v1 klasörü → API'de doküman, sohbet, kapsam, zaman, durumlar, kaynak bağlama; taşınan sohbette yeni soru + dışa aktarım; tekrar çalıştırma; Chroma yoksa parmak izi adı; gerçek `Veri/vektor_db` salt okunur okunuyor, dosya değişmiyor) + 1 depolama testi. `check.ps1` çıkış 0 (230 test).
+- **Commit:** `F4.4: migrate-v1 (v1 sohbetleri ve dokümanları taşındı)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F4.3 Arka plan işleme kuyruğu
 - **Yapılan:**

@@ -1,5 +1,7 @@
 """F1.4: SQLite şeması ve depolar, dosya deposu, Chroma adaptörü (hepsi geçici klasörde)."""
 
+from datetime import UTC, datetime, timedelta, timezone
+
 import pytest
 from sqlalchemy import inspect
 from sqlalchemy.orm import Session, sessionmaker
@@ -9,6 +11,8 @@ from app.core.errors import DocumentNotFoundError
 from app.rag.types import Chunk
 from app.storage.db import SCHEMA_VERSION, create_db_engine, init_db, make_session_factory
 from app.storage.file_store import FileStore
+from app.storage.models import Conversation
+from app.storage.repositories.conversations import ConversationRepository
 from app.storage.repositories.documents import DocumentRepository
 from app.storage.repositories.meta import MetaRepository
 from app.storage.vector_store import VectorStore
@@ -140,3 +144,24 @@ def test_vektor_deposu_kalici(settings: Settings) -> None:
 def test_parca_ve_vektor_sayisi_esit_olmali(settings: Settings) -> None:
     with pytest.raises(ValueError):
         VectorStore(settings.chroma_dir).add(DOC_A, "a.pdf", _chunks(2), [[1.0, 0.0]])
+
+
+def test_zamanlar_saat_dilimiyle_geri_okunur(settings: Settings) -> None:
+    """SQLite saat dilimi saklamaz; okunan zaman yine UTC etiketli olmalı (F4.4)."""
+    engine = create_db_engine(settings.db_path)
+    init_db(engine)
+    repo = ConversationRepository(make_session_factory(engine))
+    created = repo.create()
+    again = repo.get(created.id)
+    assert again.created_at.tzinfo is not None
+    assert again.created_at.utcoffset() == timedelta(0)
+    assert abs((again.created_at - datetime.now(UTC)).total_seconds()) < 60
+    # Yerel saatle (+03:00) verilen zaman da aynı anı gösterir.
+    istanbul = datetime(2026, 12, 11, 22, 16, 10, tzinfo=timezone(timedelta(hours=3)))
+    repo.update(created.id, title="x")
+    with make_session_factory(engine)() as session, session.begin():
+        row = session.get(Conversation, created.id)
+        assert row is not None
+        row.created_at = istanbul
+    assert repo.get(created.id).created_at == istanbul
+    engine.dispose()

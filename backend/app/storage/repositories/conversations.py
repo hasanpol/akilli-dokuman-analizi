@@ -123,6 +123,34 @@ class ConversationRepository:
             row.updated_at = utc_now()
             return _conversation(row)
 
+    def exists(self, conversation_id: str) -> bool:
+        with self._sessions() as session:
+            return session.get(Conversation, conversation_id) is not None
+
+    def import_conversation(
+        self,
+        conversation: ConversationInfo,
+        messages: list[dict[str, Any]],
+    ) -> None:
+        """Dışarıdan gelen sohbeti (v1 göçü, F4.4) zamanlarıyla birlikte tek işlemde yazar.
+
+        `messages`: Message alanları (role, content, status, sources, created_at…).
+        """
+        with self._sessions() as session, session.begin():
+            session.add(
+                Conversation(
+                    id=conversation.id,
+                    title=conversation.title,
+                    scope=list(conversation.scope),
+                    model_id=conversation.model_id,
+                    created_at=conversation.created_at,
+                    updated_at=conversation.updated_at,
+                )
+            )
+            session.flush()
+            for fields in messages:
+                session.add(Message(conversation_id=conversation.id, **fields))
+
     def remove_document_from_scopes(self, document_id: str) -> int:
         """Silinen dokümanı bütün sohbetlerin kapsamından çıkarır; etkilenen sohbet sayısı."""
         changed = 0

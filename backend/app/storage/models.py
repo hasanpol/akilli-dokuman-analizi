@@ -7,14 +7,37 @@ tek seferde kurulması sonradan göç (migration) ihtiyacını azaltır.
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, DateTime, Dialect, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.types import TypeDecorator
 
 from app.storage.db import Base
 
 
 def utc_now() -> datetime:
     return datetime.now(UTC)
+
+
+class UtcDateTime(TypeDecorator[datetime]):
+    """Zamanı UTC olarak saklar ve saat dilimiyle (UTC) geri verir (F4.4'te bulundu).
+
+    SQLite saat dilimi tutmaz: SQLAlchemy'nin UtcDateTime() değeri saat dilimsiz
+    (naive) geri veriyordu. API bunu "Z"siz yazınca tarayıcı yerel saat sanıp 3 saat
+    kaydırırdı. Yazarken UTC'ye çevrilir, okurken UTC etiketi geri takılır.
+    """
+
+    impl = DateTime
+    cache_ok = True
+
+    def process_bind_param(self, value: datetime | None, dialect: Dialect) -> datetime | None:
+        if value is not None and value.tzinfo is not None:
+            value = value.astimezone(UTC).replace(tzinfo=None)
+        return value
+
+    def process_result_value(self, value: datetime | None, dialect: Dialect) -> datetime | None:
+        if value is not None and value.tzinfo is None:
+            value = value.replace(tzinfo=UTC)
+        return value
 
 
 class Document(Base):
@@ -31,7 +54,7 @@ class Document(Base):
     # processing | ready | failed
     status: Mapped[str] = mapped_column(String(16), default="processing")
     index_version: Mapped[str] = mapped_column(String(32), default="")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utc_now)
 
 
 class IngestionJob(Base):
@@ -47,8 +70,8 @@ class IngestionJob(Base):
     progress: Mapped[float] = mapped_column(Float, default=0.0)
     message: Mapped[str] = mapped_column(Text, default="")
     error_code: Mapped[str] = mapped_column(String(32), default="")  # F4.3: başarısızsa
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
-    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utc_now)
+    finished_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
 
 
 class Conversation(Base):
@@ -59,8 +82,8 @@ class Conversation(Base):
     # Bu sohbette aramaya katılan doküman kimlikleri (her sohbet kendi kapsamını hatırlar)
     scope: Mapped[list[str]] = mapped_column(JSON, default=list)
     model_id: Mapped[str] = mapped_column(String(64), default="")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utc_now)
 
 
 class Message(Base):
@@ -79,7 +102,7 @@ class Message(Base):
     search_query: Mapped[str] = mapped_column(Text, default="")
     sources: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
     metrics: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utc_now)
 
 
 class QueryLog(Base):
@@ -95,7 +118,7 @@ class QueryLog(Base):
     prompt: Mapped[str] = mapped_column(Text, default="")
     settings: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     metrics: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utc_now)
 
 
 class Meta(Base):
