@@ -8,7 +8,7 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 5** 🔄 |
-| Sürmekte olan adım | yok |
+| Sürmekte olan adım | F5.2 · Cam bileşenlerinin kurulumu |
 | Sıradaki adım | F5.2 · liquid-glass kurulumu |
 | Son commit | `F5.1: React ve Vite geliştirme temeli` |
 | Engeller | yok |
@@ -84,7 +84,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 
 ### Faz 5: Frontend temeli, tasarım sistemi, kabuk
 - [x] ✅ F5.1 Vite + React 19 + TS + Tailwind v4 iskeleti
-- [ ] F5.2 shadcn + liquid-glass kurulumu, vitrin, WebGL bağlam sayımı
+- [ ] 🔄 F5.2 shadcn + liquid-glass kurulumu, vitrin, WebGL bağlam sayımı
 - [ ] F5.3 Tasarım belirteçleri, font, arka plan, `components/ui`
 - [ ] F5.4 AppShell + yönlendirme
 - [ ] F5.5 Topbar + `useScrollDirection` (T1–T8)
