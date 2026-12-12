@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 3**: LLM katmanı, 3 model ve istem sistemi |
-| Sürmekte olan adım | 🔄 F3.4 istem şablonları + bağlam kurucu |
-| Sıradaki adım | F3.5 son işlem (yok tespiti, atıflar) |
-| Son commit | `F3.3: model yöneticisi (3 model, VRAM politikası, boşta kapatma)` |
+| Sürmekte olan adım | 🔄 F3.5 son işlem (yok tespiti, atıflar) |
+| Sıradaki adım | F3.6 sohbet servisi (uçtan uca akış + ölçüm) |
+| Son commit | F3.4: istem şablonları ve bağlam kurucu |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -67,7 +67,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F3.1 `llm/base.py` + `OllamaProvider`
 - [x] F3.2 `LlamaCppProvider` + `llm/process.py` (llama-server yaşam döngüsü)
 - [x] F3.3 `llm/manager.py` (kayıt defteri, VRAM politikası, durumlar)
-- [ ] F3.4 İstem şablonları (`rag_chat@v1`, `@v2a/b/c`, `rag_base@v1`, `general_chat@v1`) + bağlam kurucu
+- [x] F3.4 İstem şablonları (`rag_chat@v1`, `@v2a/b/c`, `rag_base@v1`, `general_chat@v1`) + bağlam kurucu
 - [ ] F3.5 `postprocess` ("yok" tespiti, atıflar, durum)
 - [ ] F3.6 `services/chat.py` (uçtan uca akış + ölçüm kaydı)
 - [ ] F3.7 `eval/runners/generation.py` + 3 modelin ölçümü
@@ -147,6 +147,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F3.4 İstem şablonları ve bağlam kurucu
+- **Yapılan:** `app/rag/prompting/`: 7 şablon dosyası `templates/<id>@<sürüm>.md` (ön bilgi + `## system`/`## user` ya da `## prompt` bölümleri): `rag_chat@v1` (v1 birebir), `rag_chat@v2a/v2b/v2c` (numaralı kaynaklar `<kaynaklar>` içinde; v2b atıf kuralı, v2c 6 kural), `rag_base@v1` (F0.6 Şablon B, stop `\n\n`, `\n[`, `###`; 160 token), `general_chat@v1`, `general_base@v1`. `templates.py` yükleyici (dosya adı = `id@sürüm` denetimi, bölüm denetimi, `###` alt başlıkları bölüm sayılmaz). `context.py`: iki kaynak biçimi (`v1`: `[Sayfa N]`, `numbered`: `[n] dosya · sayfa p`), token tahmini uzunluk/2,5 (Ministral Türkçede ölçülen ~2,95 karakter/token; güvenli taraf), bütçe aşılınca en alttaki kaynaklar düşer, ilk kaynak her zaman girer. `builder.py`: chat → sistem + geçmiş + kullanıcı (v1 düzeni); base → tek metin, geçmiş yok; bütçe = num_ctx − 512 cevap payı − şablon/soru/geçmiş; `BuiltPrompt.params()` şablonun stop/max_tokens değerlerini genel ayarların üstüne yazar.
+- **Doğrulama:** 13 birim testi; `rag_chat@v1` çıktısı v1 `rag_mesajlari` ile geçmişli ve geçmişsiz **birebir aynı** (anlık görüntü). Uzun bağlamda kırpma 4096 − 512 sınırında. `check.ps1` çıkış 0 (148 test).
+- **Karar:** Şablon metinleri kodda değil dosyada (PLAN §5.2); sürüm adı (`rag_chat@v2a`) ölçüm kaydına yazılacak.
+- **Commit:** `F3.4: istem şablonları ve bağlam kurucu`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F3.3 Model yöneticisi
 - **Yapılan:** `app/llm/registry.py`: 3 model (`ministral-3b` varsayılan, `ministral-8b`, `bilge-9b`; aile chat/base; BİLGE notu "Bilge ile geliştirilmiştir · lisans bağlantısı"). `app/llm/manager.py` `ModelManager`: `statuses()` (ready/loading/offline/missing + `loaded` + Türkçe ayrıntı, ör. "ollama pull …", ".env'de yol yok"); `ensure_ready(id, on_status)` VRAM politikasıyla: **V1** Ollama modelleri arası geçişte diğeri boşaltılır, **V2** BİLGE öncesi Ollama sohbet modelleri boşaltılır + "BİLGE yükleniyor…" bildirimi + llama-server başlat/bekle, **V3** Ollama'ya dönünce llama-server durur, **V4** embedding'e dokunulmaz. `shutdown_if_idle()` (15 dk), `touch()`, `shutdown()` (yalnız kendi süreci). Kilitle iş parçacığı güvenli.
