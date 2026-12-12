@@ -7,12 +7,12 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 4** ✅ bitti (etiket `v2-faz4`) |
+| Aktif faz | **Faz 5** 🔄 |
 | Sürmekte olan adım | yok |
-| Sıradaki adım | Faz 5: Frontend temeli, tasarım sistemi, kabuk ("Faz 5'e başla" komutu bekleniyor) |
-| Son commit | `F4.7: Faz 4 kapanışı` |
+| Sıradaki adım | F5.2 · liquid-glass kurulumu |
+| Son commit | `F5.1: React ve Vite geliştirme temeli` |
 | Engeller | yok |
-| Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
+| Son güncelleme | 2026-12-12 · Codex |
 
 ## FAZ ÖZETİ
 
@@ -23,7 +23,7 @@
 | 2 | Arama ve değerlendirme altyapısı | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz2` |
 | 3 | LLM katmanı, 3 model, istem sistemi | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz3` |
 | 4 | API katmanı | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz4` |
-| 5 | Frontend temeli, tasarım sistemi, kabuk | ⬜ | | | |
+| 5 | Frontend temeli, tasarım sistemi, kabuk | 🔄 | 2026-12-12 | | |
 | 6 | Sohbet deneyimi | ⬜ | | | |
 | 7 | Dokümanlar ve Laboratuvar | ⬜ | | | |
 | 8 | Kalite, performans, erişilebilirlik | ⬜ | | | |
@@ -83,7 +83,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F4.7 Walkthrough, `v2-faz4`
 
 ### Faz 5: Frontend temeli, tasarım sistemi, kabuk
-- [ ] F5.1 Vite + React 19 + TS + Tailwind v4 iskeleti
+- [x] ✅ F5.1 Vite + React 19 + TS + Tailwind v4 iskeleti
 - [ ] F5.2 shadcn + liquid-glass kurulumu, vitrin, WebGL bağlam sayımı
 - [ ] F5.3 Tasarım belirteçleri, font, arka plan, `components/ui`
 - [ ] F5.4 AppShell + yönlendirme
@@ -147,6 +147,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F5.1 React ve Vite geliştirme temeli
+- React ve React DOM 19.3.1, Vite 8.4.2, TypeScript 5.9.3, Tailwind ve Vite eklentisi 4.3.5, React eklentisi 6.3.1. ESLint 9.39.5, typescript-eslint 8.75.0, Prettier 3.10.2, Vitest 5.1.2. Tip paketleri Node 26.6.12, React 19.3.3 ve React DOM 19.3.0.
+- `scripts/check.ps1` çıkış 0. Sekiz kontrol geçti, 236 Python testi ve 1 arayüz testi geçti. `/api` vekili 8000 portuna bağlı.
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F4.7 Faz 4 kapanışı
 - **Yapılan:**
