@@ -13,6 +13,19 @@ from pydantic import BaseModel
 from pydantic.json_schema import models_json_schema
 
 
+def event_stream_doc(
+    description: str, models: Sequence[type[BaseModel]]
+) -> dict[int | str, dict[str, Any]]:
+    """Bir SSE ucunun 200 yanıtı: olay modellerinden biri (oneOf) — rota belgesi için."""
+    refs = [{"$ref": f"#/components/schemas/{m.__name__}"} for m in models]
+    return {
+        200: {
+            "description": description,
+            "content": {"text/event-stream": {"schema": {"oneOf": refs}}},
+        }
+    }
+
+
 def install_openapi(app: FastAPI, extra_models: Sequence[type[BaseModel]]) -> None:
     def build() -> dict[str, Any]:
         if app.openapi_schema:

@@ -27,6 +27,7 @@ from app.api.middleware import RequestLogMiddleware
 from app.api.openapi import install_openapi
 from app.api.routes import api_router
 from app.api.schemas.events import CHAT_EVENT_MODELS
+from app.api.schemas.jobs import JOB_EVENT_MODELS
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging
 from app.services.container import Services, build_services
@@ -106,5 +107,5 @@ def create_app(
     )
     app.add_middleware(RequestLogMiddleware)
     app.include_router(api_router)
-    install_openapi(app, CHAT_EVENT_MODELS)
+    install_openapi(app, CHAT_EVENT_MODELS + JOB_EVENT_MODELS)
     return app

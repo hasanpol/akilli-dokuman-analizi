@@ -54,6 +54,13 @@ def test_taranmis_pdf_sayfalari_bos_parca_cikmaz(edge_case_dir: Path) -> None:
     assert RecursiveChunker().split(pages) == []
 
 
+def test_pdf_olmayan_icerik_okunamaz() -> None:
+    """Uzantısı .pdf ama içeriği HTML/metin olan dosya (PyMuPDF bunu 'açabiliyor')."""
+    for data in (b"<html><body>degil</body></html>", "düz metin".encode()):
+        with pytest.raises(PdfUnreadableError):
+            load_pdf(data)
+
+
 def test_bos_bayt_okunamaz() -> None:
     with pytest.raises(PdfUnreadableError):
         load_pdf(b"")

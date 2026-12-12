@@ -21,9 +21,11 @@ from app.rag.embedding import Embedder
 from app.rag.retrieval import build_retriever
 from app.services.chat import ChatService, ModelProvider
 from app.services.ingestion import IngestionService, build_ingestion_service
+from app.services.jobs import IngestionQueue
 from app.services.search import SearchService
 from app.storage.db import create_db_engine, init_db, make_session_factory
 from app.storage.repositories.conversations import ConversationRepository
+from app.storage.repositories.jobs import JobRepository
 
 logger = logging.getLogger(__name__)
 
@@ -47,9 +49,10 @@ class Services:
     models: ModelControl
     chat: ChatService
     search: SearchService
+    jobs: IngestionQueue
 
     def start(self) -> None:
-        """Açılış işleri: önceki çalışmadan yarım kalan dokümanları temizle."""
+        """Açılış işleri: yarım kalan dokümanları temizle, yükleme kuyruğunu başlat."""
         cleaned = self.ingestion.recover_incomplete()
         if cleaned:
             logger.warning("Açılışta %d yarım doküman temizlendi", cleaned)
@@ -57,10 +60,12 @@ class Services:
             logger.warning(
                 "Kütüphane eski ayarlarla indekslenmiş. Çalıştır: python -m app.cli reindex"
             )
+        self.jobs.start()
 
     def close(self) -> None:
         """Kapanış: kendi başlattığımız llama-server'ı durdur, veritabanı bağlantılarını bırak."""
         try:
+            self.jobs.stop()
             self.models.shutdown()
         finally:
             self.engine.dispose()
@@ -97,4 +102,5 @@ def build_services(
         models=model_control,
         chat=chat,
         search=SearchService.build(settings, ingestion.vectors, ingestion.embedder),
+        jobs=IngestionQueue(ingestion, JobRepository(sessions)),
     )

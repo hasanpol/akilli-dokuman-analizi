@@ -18,6 +18,10 @@ def load_pdf(data: bytes) -> list[Page]:
     except Exception as exc:  # PyMuPDF bozuk dosyada farklı hata türleri verebiliyor
         raise PdfUnreadableError(detail=f"{type(exc).__name__}: {exc}") from exc
     try:
+        if not document.is_pdf:
+            # PyMuPDF içeriğe bakıp HTML/metin dosyasını da açabiliyor (F4.3'te bulundu):
+            # uzantısı .pdf olan bir web sayfası 1 sayfalık "PDF" sanılıyordu.
+            raise PdfUnreadableError(detail=f"PDF değil: {document.metadata.get('format', '?')}")
         if document.needs_pass:
             raise PdfEncryptedError()
         return [

@@ -2,8 +2,8 @@
 
 from fastapi import APIRouter
 
-from app.api.routes import conversations, documents, health, models, search
+from app.api.routes import conversations, documents, health, jobs, models, search
 
 api_router = APIRouter(prefix="/api")
-for module in (health, models, documents, search, conversations):
+for module in (health, models, documents, jobs, search, conversations):
     api_router.include_router(module.router)

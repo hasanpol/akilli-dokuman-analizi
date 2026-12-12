@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 4** 🔄 API katmanı |
-| Sürmekte olan adım | F4.3 Arka plan işleme kuyruğu |
-| Sıradaki adım | F4.4 `migrate-v1` |
-| Son commit | `F4.2: rotalar ve sohbet SSE akışı (istemci kopunca durur)` |
+| Sürmekte olan adım | F4.4 `migrate-v1` |
+| Sıradaki adım | F4.5 Sorgu kaydı + CSV |
+| Son commit | `F4.3: arka plan yükleme kuyruğu ve ilerleme akışı` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -76,7 +76,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 ### Faz 4: API katmanı
 - [x] F4.1 Uygulama fabrikası, hata işleyici, OpenAPI
 - [x] F4.2 Rotalar + sohbet SSE
-- [ ] F4.3 Arka plan işleme kuyruğu
+- [x] F4.3 Arka plan işleme kuyruğu
 - [ ] F4.4 `migrate-v1` (sohbetler + dokümanlar)
 - [ ] F4.5 Sorgu kaydı + CSV dışa aktarımı
 - [ ] F4.6 API testleri + `dev-backend.ps1`
@@ -147,6 +147,15 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F4.3 Arka plan işleme kuyruğu
+- **Yapılan:**
+  - `services/jobs.py` `IngestionQueue`: tek işçi iş parçacığı, işler geldiği sırayla. `submit()` iş satırı açar (`queued`, doküman kimliği = parmak izi hemen) ve 202 ile döner; işçi `running` → ilerleme ("sayfa X / Y") → `done` (doküman kimliği) ya da `failed` (hata kodu + Türkçe mesaj). `reject()`: işlenmeden reddedilen dosyaya başarısız iş kaydı; çoklu yüklemede her dosyanın bir sonucu olur, bozuk dosya diğerlerini durdurmaz. Açılışta yarıda kalmış işler `JOB_INTERRUPTED` olur (bayt bellekte kaybolduğu için); kapanışta kuyruk durdurulur.
+  - `storage/repositories/jobs.py` `JobRepository`; `ingestion_jobs` tablosuna `error_code` sütunu (henüz gerçek `data/` yok, göç gerekmedi).
+  - `POST /api/documents` (multipart, çoklu `files`): uzantı .pdf değilse `UNSUPPORTED_FILE`, `max_upload_mb` aşılırsa `FILE_TOO_LARGE` (iş hemen başarısız). `GET /api/jobs` (son 50), `GET /api/jobs/{id}`, `GET /api/jobs/{id}/events` (SSE: `progress`… → `done` + doküman bilgisi ya da `failed` + kod). Akış iş durumunu 0,2 sn aralıkla yokluyor (bilinçli seçim: durum zaten veritabanında, en basit yol); değişmeyen durumda olay yok, 15 sn sessizlikte keep-alive. İş olay şemaları da OpenAPI'de (`event_stream_doc` ortak yardımcısı).
+- **Bulunan hata (F1.3 okuyucusu):** PyMuPDF `filetype="pdf"` ipucuna rağmen HTML/düz metni içerikten tanıyıp açıyordu; uzantısı .pdf olan bir web sayfası 1 sayfalık doküman olarak kabul ediliyordu. `load_pdf` artık `document.is_pdf` değilse `PDF_UNREADABLE` veriyor + birim testi. Gerçek PDF'lerde davranış aynı (parça sayıları testleri geçiyor), arama/üretim etkilenmiyor.
+- **Doğrulama:** 6 yeni API testi: 5 dosyalık çoklu yükleme (deneme, bozuk, .txt, şifreli, isg) → sonuçlar sırayla `done/failed(PDF_UNREADABLE)/failed(UNSUPPORTED_FILE)/failed(PDF_ENCRYPTED)/done`; işleme sırası gönderim sırası, **aynı anda en fazla 1** iş (ingest sarmalanarak ölçüldü), bitiş zamanları artan; isg akışında ilerleme değerleri artan, son olay `done` + 168 parça. Tekrar yükleme `DOCUMENT_EXISTS` (aynı doküman kimliği); bitmiş işin akışı tek olay; 404; sahte PDF ve büyük dosya; dosyasız istek; yeniden açılışta `JOB_INTERRUPTED`. `check.ps1` çıkış 0 (225 test).
+- **Commit:** `F4.3: arka plan yükleme kuyruğu ve ilerleme akışı`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F4.2 Rotalar + sohbet SSE
 - **Yapılan:** PLAN §4.6 uçları (yükleme ve işler F4.3'te, CSV F4.5'te):

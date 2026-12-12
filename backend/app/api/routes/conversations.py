@@ -2,13 +2,13 @@
 
 import threading
 from collections.abc import AsyncIterator, Iterator
-from typing import Any
 from urllib.parse import quote
 
 from fastapi import APIRouter, Response
 from pydantic import BaseModel
 
 from app.api.deps import ServicesDep, require_documents
+from app.api.openapi import event_stream_doc
 from app.api.schemas.common import ERROR_RESPONSES
 from app.api.schemas.conversations import (
     ConversationCreate,
@@ -20,6 +20,7 @@ from app.api.schemas.conversations import (
     SourceOut,
 )
 from app.api.schemas.events import (
+    CHAT_EVENT_MODELS,
     DoneEventData,
     ErrorEventData,
     MetaEventData,
@@ -134,27 +135,9 @@ def chat_event_data(event: ChatEvent) -> BaseModel:
             )
 
 
-_CHAT_STREAM_DOC: dict[int | str, dict[str, Any]] = {
-    200: {
-        "description": "Olay akışı: status → meta → token… → done (ya da error)",
-        "content": {
-            "text/event-stream": {
-                "schema": {
-                    "oneOf": [
-                        {"$ref": f"#/components/schemas/{name}"}
-                        for name in (
-                            "StatusEventData",
-                            "MetaEventData",
-                            "TokenEventData",
-                            "DoneEventData",
-                            "ErrorEventData",
-                        )
-                    ]
-                }
-            }
-        },
-    }
-}
+_CHAT_STREAM_DOC = event_stream_doc(
+    "Olay akışı: status → meta → token… → done (ya da error)", CHAT_EVENT_MODELS
+)
 
 
 @router.post(
