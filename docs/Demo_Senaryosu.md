@@ -75,11 +75,13 @@ Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıy
 
 Her provada işaretle. Erişilebilirlik maddeleri `docs/accessibility-faz8.md` sonundaki listedir (PLAN K-26).
 
-- [ ] 1–9. adımlar hatasız, süreler yukarıdakine yakın
-- [ ] Atıf tıklanınca doğru sayfa açılıyor
-- [ ] Durdur, Yeniden üret, Kopyala çalışıyor
-- [ ] Ollama kapalıyken uygulama Türkçe uyarı veriyor; açılınca düzeliyor
-- [ ] Klavye turu: Tab / Shift+Tab / Escape; menüler ve iletişim kutuları kapanınca odak geri dönüyor
-- [ ] Ekran okuyucu (Ctrl+Win+Enter) akan cevabı okuyor
-- [ ] Cam yüzeylerde metin her durumda okunaklı; %200 yakınlaştırmada yatay kaydırma yok; dar pencerede çekmece çalışıyor
-- [ ] Üst çubuk (T1–T8) ve kenar menüsü (S1–S8) maddeleri PLAN §6.3–§6.4'e göre denendi
+**2026-12-12:** Hasan provaları kendi cihazında yaptı ve onayladı. Provada çıkan bulgular (PDF önizlemesi, arayüz cilası, sohbet menüsü) düzeltildi; ayrıntılar `docs/ILERLEME.md` günlüğünde.
+
+- [x] 1–9. adımlar hatasız, süreler yukarıdakine yakın
+- [x] Atıf tıklanınca doğru sayfa açılıyor
+- [x] Durdur, Yeniden üret, Kopyala çalışıyor
+- [x] Ollama kapalıyken uygulama Türkçe uyarı veriyor; açılınca düzeliyor
+- [x] Klavye turu: Tab / Shift+Tab / Escape; menüler ve iletişim kutuları kapanınca odak geri dönüyor
+- [x] Ekran okuyucu (Ctrl+Win+Enter) akan cevabı okuyor
+- [x] Cam yüzeylerde metin her durumda okunaklı; %200 yakınlaştırmada yatay kaydırma yok; dar pencerede çekmece çalışıyor
+- [x] Üst çubuk (T1–T8) ve kenar menüsü (S1–S8) maddeleri PLAN §6.3–§6.4'e göre denendi

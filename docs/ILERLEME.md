@@ -7,11 +7,11 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 9** 🔄 |
-| Sürmekte olan adım | F9.5 · Hasan'ın elle demo provası ×2 🔄 |
-| Sıradaki adım | Hasan: `docs/Demo_Senaryosu.md` sonundaki prova listesiyle 2 prova → sonuç ILERLEME'ye → F9.6 `v2.0.0` |
-| Son commit | `F9.5: sohbet silme menüsü, cam mesaj balonları, akıcı yazım` |
-| Engeller | F9.5 elle prova (klavye, ekran okuyucu, kontrast, T1–T8/S1–S8; K-26) yalnız Hasan'ın cihazında yapılabilir |
+| Aktif faz | – (v2 tamamlandı, `v2.0.0`) ✅ |
+| Sürmekte olan adım | – |
+| Sıradaki adım | Plan bitti. Sunum: `docs/Demo_Senaryosu.md`. Yeni iş gelirse önce PLAN'a yazılır |
+| Son commit | `F9.6: v2.0.0, Faz 9 kapanışı` |
+| Engeller | – |
 | Son güncelleme | 2026-12-12 · Claude |
 
 ## FAZ ÖZETİ
@@ -27,7 +27,7 @@
 | 6 | Sohbet deneyimi | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz6` |
 | 7 | Dokümanlar ve Laboratuvar | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz7` |
 | 8 | Kalite, performans, erişilebilirlik | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz8` |
-| 9 | Geçiş, temizlik, teslim | 🔄 | 2026-12-12 | | |
+| 9 | Geçiş, temizlik, teslim | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz9`, `v2.0.0` |
 
 ## ADIMLAR
 
@@ -121,8 +121,8 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F9.2 `Baslat.bat` → `scripts/start.ps1`, yedekleme betiği
 - [x] ✅ F9.3 Legacy emekliliği ve son klasör düzeni
 - [x] ✅ F9.4 Belgeler (README, ARCHITECTURE, walkthrough, demo)
-- [ ] 🔄 F9.5 Temiz kurulum testi + demo provası ×2 — temiz kurulum ve teknik prova ×2 tamam; Hasan'ın elle provası ×2 bekliyor
-- [ ] F9.6 `v2.0.0`
+- [x] ✅ F9.5 Temiz kurulum testi + demo provası ×2 (teknik prova ×2 ajan, elle prova ×2 Hasan; K-26 turu dahil)
+- [x] ✅ F9.6 `v2.0.0`
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
@@ -147,6 +147,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude · F9.6 `v2.0.0` ve Faz 9 kapanışı
+- **F9.5 kapandı:** Hasan iki elle provayı (K-26 erişilebilirlik turu ve T1–T8/S1–S8 dahil) kendi cihazında yaptı ve onayladı. `docs/Demo_Senaryosu.md` prova listesi işaretlendi. Provalarda çıkan üç bulgu aynı gün düzeltilmişti: PDF önizlemesi (IDM, blob adresi), arayüz cilası (K-27), görünmez sohbet menüsü ve cam balonlar. Temiz kurulum ve teknik prova ×2 daha önce ajan tarafından yapılmıştı.
+- `docs/walkthrough/faz9.md`'ye arayüz cilası bölümü eklendi (CSS cam katmanı, akıcı yazım, `asChild` hatası).
+- Doğrulama: `check.ps1` 8/8 (sonuç aşağıdaki commit öncesinde alındı). Etiketler: `v2-faz9`, `v2.0.0`. Uzak depo tanımlı değil; etiketler yalnız yerelde.
 
 ### 2026-12-12 · Claude · F9.5 prova bulgusu: sohbet menüsü ve cam balonlar (K-27)
 - **Hata:** kenar menüsündeki ⋯ menüsü açılınca hiçbir şey görünmüyordu (Hasan: "sohbet silme seçeneği yok"). Neden: tetikleyici vendor `GlassDropdownMenuTrigger`'a `asChild` ile verilmişti; bu modda cam açılma animasyonunun çapası (`GlassPopupAnchor`) çizilmiyor, animasyon döngüsü hiç başlamıyor ve listenin opaklığı (`--glass-out`) 0'da kalıyor. "Yeniden adlandır" ve "İndir" de görünmüyordu. **Düzeltme:** vendor'un kendi cam tetikleyicisi kullanıldı (satıcı koduna dokunulmadı), satıra sığan 30 px daireye CSS ile indirildi; menü sağa hizalı, simgeli, ayraçlı, "Sohbeti sil" kırmızı. Onay penceresinin düğmeleri vendor `DialogClose` varyantlarıyla (sil: destructive, kaydet: yeşil). Cam tuvali düğmeden taştığı için kenar listesinde yatay kaydırma çubuğu çıkıyordu; `.lists` yatay taşmayı gizler.

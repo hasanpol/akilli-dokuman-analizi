@@ -38,6 +38,14 @@ Veri klasörünün yerini tahmin etmez, uygulamanın kendi ayarından sorar (`ge
 
 `Kod/`, `.streamlit/` ve `requirements.txt` depodan silindi. Kaybolmadılar; `git checkout v1-streamlit` ile o günkü hâl geri gelir. `Veri/` klasöründeki test setleri ve ölçümler zaten Faz 2'de `eval/` altına kopyalanmıştı. Silmeden önce her dosyanın içerik özeti (hash) `eval/` altındaki kopyasıyla karşılaştırıldı. Git'te olmayan kişisel veri (eski kütüphane, sohbetler, sorgu kayıtları) silinmedi, `data/v1-arsiv/` klasörüne taşındı. Taşıma öncesi ve sonrası 11 dosyanın SHA-256 özeti aynı çıktı. `Notlar/` artık `docs/archive/v1/`, logo ise `frontend/public/favicon.ico`.
 
+## Arayüz cilası (provadan sonra, PLAN K-27)
+
+Prova sırasında arayüzde düzeltilecek yerler çıktı. Üç ders:
+
+- **İki tür cam:** Büyük yüzeyler (kenar menüsü, üst çubuk, yazı kutusu) satıcının WebGL camıyla çizilir. Düğme, baloncuk, kart gibi çok sayıdaki küçük öğe ise `frontend/src/styles/glass.css` dosyasındaki sade CSS ile cam görünür (`backdrop-filter: blur(...)`, üst kenarda ışık, hafif gölge). Her küçük öğeye WebGL açmak tarayıcıyı yorar; CSS aynı görünümü bedavaya verir.
+- **Akıcı yazım (`features/chat/useSmoothText.ts`):** Model cevabı parça parça gönderir. Bu küçük kanca, ekrandaki metni her karede (saniyede ~60 kez) birkaç harf ilerletir. Geride çok harf birikirse daha hızlı ilerler, yani hiç gecikmez. Kısaca: "gelen metni hemen basma, kare kare aç".
+- **Görünmez menü hatası:** Kenar menüsündeki ⋯ menüsü açılıyordu ama görünmüyordu. Satıcı bileşeni, cam açılma animasyonunu kendi düğmesine bağlıyor; biz `asChild` ile kendi düğmemizi vermiştik, animasyon hiç başlamadı ve liste saydam kaldı. Ders: hazır bir bileşenin belgelenmiş kullanım biçiminin dışına çıkınca gözle denemek şart. Test geçse de ekranda görünmeyen bir şey olabilir.
+
 ## Jüri sorarsa
 
 - **"Uygulamayı nasıl çalıştırıyorsun?"** Tek bir Python süreci: FastAPI hem API'yi hem derlenmiş arayüzü 8000 portundan sunar. Node.js yalnız derleme için gerekli.
