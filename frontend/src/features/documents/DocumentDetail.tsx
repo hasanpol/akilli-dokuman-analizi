@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { ArrowLeft, ExternalLink, Search } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { request } from "@/lib/api";
 import { pdfLinkHandler, pdfObjectUrl } from "@/lib/pdf";
@@ -67,66 +68,95 @@ export function DocumentDetail({ id }: { id: string }) {
         }));
   return (
     <section className="document-page">
-      <Link to="/documents">← Dokümanlar</Link>
+      <header className="page-head">
+        <Link
+          to="/documents"
+          className="glass-btn glass-btn--sm glass-btn--ghost"
+        >
+          <ArrowLeft size={15} aria-hidden /> Dokümanlar
+        </Link>
+        {doc.data && (
+          <p>
+            {doc.data.page_count} sayfa · {doc.data.chunk_count} parça
+          </p>
+        )}
+      </header>
       <h1>{doc.data?.filename ?? "Dokümanlar"}</h1>
       {error && <p role="alert">{error.message}</p>}
       {doc.isPending && <p role="status">Belge yükleniyor…</p>}
-      <div className="detail-tabs" role="group" aria-label="Belge görünümü">
-        {[
-          ["preview", "Önizleme"],
-          ["text", "Metin"],
-          ["chunks", "Parçalar"],
-        ].map(([value, label]) => (
-          <button
-            key={value}
-            aria-pressed={tab === value}
-            onClick={() => setParams({ tab: value, page: String(page) })}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <label>
-        Sayfa{" "}
-        <input
-          type="number"
-          min={1}
-          max={doc.data?.page_count ?? 1}
-          value={page}
-          onChange={(e) => setParams({ tab, page: e.target.value })}
-        />
-      </label>
-      {tab === "preview" && doc.data && (
-        <>
+      <div className="detail-toolbar">
+        <div
+          className="detail-tabs glass"
+          role="group"
+          aria-label="Belge görünümü"
+        >
+          {[
+            ["preview", "Önizleme"],
+            ["text", "Metin"],
+            ["chunks", "Parçalar"],
+          ].map(([value, label]) => (
+            <button
+              key={value}
+              aria-pressed={tab === value}
+              onClick={() => setParams({ tab: value, page: String(page) })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <label className="inline-field">
+          <span className="glass-pill">Sayfa</span>
+          <input
+            className="glass-field"
+            type="number"
+            min={1}
+            max={doc.data?.page_count ?? 1}
+            value={page}
+            onChange={(e) => setParams({ tab, page: e.target.value })}
+          />
+        </label>
+        {tab === "preview" && doc.data && (
           <a
+            className="glass-btn glass-btn--sm"
             href={"/api" + root + "/file#page=" + page}
             target="_blank"
             rel="noreferrer"
             onClick={pdfLinkHandler(id, page, notifyError)}
           >
-            PDF’i ayrı sekmede aç
+            <ExternalLink size={15} aria-hidden /> PDF’i ayrı sekmede aç
           </a>
+        )}
+      </div>
+      {tab === "preview" && doc.data && (
+        <>
           {pdf.isPending && <p role="status">PDF yükleniyor…</p>}
           {pdf.isError && (
             <p role="alert">PDF açılamadı: {pdf.error.message}</p>
           )}
           {pdf.data && (
-            <iframe
-              key={page}
-              title={doc.data.filename}
-              src={pdf.data + "#page=" + page}
-            />
+            <div className="pdf-frame glass-panel">
+              <iframe
+                key={page}
+                title={doc.data.filename}
+                src={pdf.data + "#page=" + page}
+              />
+            </div>
           )}
         </>
       )}
       {tab !== "preview" && (
         <>
-          <input
-            aria-label="Metinde ara"
-            placeholder="Metinde ara"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+          <label className="inline-field search-field">
+            <Search size={16} aria-hidden />
+            <input
+              className="glass-field"
+              type="search"
+              aria-label="Metinde ara"
+              placeholder="Metinde ara"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
           {(pages.isFetching || chunks.isFetching) && (
             <p role="status">Metin yükleniyor…</p>
           )}
@@ -137,17 +167,20 @@ export function DocumentDetail({ id }: { id: string }) {
                 .includes(query.toLocaleLowerCase("tr")),
             )
             .map((row) => (
-              <article className="text-page" key={row.key}>
-                <h2>
-                  Sayfa {row.page} · {row.count} karakter
-                </h2>
-                <button
-                  onClick={() =>
-                    setParams({ tab: "preview", page: String(row.page) })
-                  }
-                >
-                  Sayfayı aç
-                </button>
+              <article className="text-page glass-panel" key={row.key}>
+                <header>
+                  <h2>
+                    Sayfa {row.page} · {row.count} karakter
+                  </h2>
+                  <button
+                    className="glass-btn glass-btn--sm"
+                    onClick={() =>
+                      setParams({ tab: "preview", page: String(row.page) })
+                    }
+                  >
+                    Sayfayı aç
+                  </button>
+                </header>
                 <pre>
                   <Highlight text={row.text} query={query} />
                 </pre>

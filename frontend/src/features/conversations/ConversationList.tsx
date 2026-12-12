@@ -46,7 +46,7 @@ export function ConversationList({
   );
   return (
     <section aria-label={strings.chats}>
-      <h2>{strings.chats}</h2>
+      <h2 className="glass-pill">{strings.chats}</h2>
       {!filtered.length && (
         <p className="quiet">{search ? strings.noMatch : strings.noChats}</p>
       )}

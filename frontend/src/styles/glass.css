@@ -1,0 +1,287 @@
+/*
+ * Uygulamanın CSS cam katmanı (PLAN K-27).
+ *
+ * Büyük krom yüzeyler (sidebar, üst bar, composer) satıcının WebGL camıyla çizilir.
+ * Küçük ve çok sayıda olan öğeler (başlık baloncukları, butonlar, alanlar, kartlar) ise
+ * burada backdrop-filter ile yapılır: arkadaki fotoğraf bulanıklaşır ve doygunlaşır,
+ * üst kenarda ışık parlaması, altta hafif gölge olur. WebGL bağlamı açılmaz (G2), WebGL
+ * olmayan tarayıcıda da aynı görünür (G4). Hareketler prefers-reduced-motion'da kapanır
+ * (global.css).
+ */
+:root {
+  --glass-fill: rgba(18, 40, 30, 0.42);
+  --glass-fill-strong: rgba(14, 32, 24, 0.62);
+  --glass-edge: rgba(220, 243, 226, 0.2);
+  --glass-edge-hover: rgba(220, 243, 226, 0.34);
+  --glass-light:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+  --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  --glass-sheen: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.03) 45%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  --green-glow:
+    0 0 0 4px rgba(83, 189, 123, 0.13), 0 0 28px rgba(83, 189, 123, 0.2);
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---- Temel cam yüzey ---- */
+.glass,
+.glass-btn,
+.glass-pill,
+.glass-chip {
+  position: relative;
+  isolation: isolate;
+  background: var(--glass-sheen), var(--glass-fill);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-light), var(--glass-shadow);
+  backdrop-filter: blur(14px) saturate(165%);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+}
+
+/* Üst kenardaki ışık yansıması: imleç gelince biraz parlar. */
+.glass-btn::before,
+.glass-pill::before,
+.glass-chip::before,
+.glass-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    120% 70% at 30% 0%,
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0) 60%
+  );
+  opacity: 0.7;
+  transition: opacity var(--normal) var(--ease-soft);
+}
+
+/* ---- Başlık baloncuğu (yeşil) ---- */
+.glass-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border-color: rgba(133, 214, 162, 0.38);
+  background: var(--glass-sheen), rgba(1, 105, 44, 0.42);
+  box-shadow:
+    var(--glass-light),
+    0 4px 16px rgba(1, 105, 44, 0.28);
+  color: var(--brand-50);
+  font-size: 0.74rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* ---- Butonlar ---- */
+.glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform var(--panel) var(--spring),
+    border-color var(--normal) var(--ease-soft),
+    box-shadow var(--normal) var(--ease-soft),
+    background-color var(--normal) var(--ease-soft);
+}
+.glass-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--glass-edge-hover);
+  box-shadow:
+    var(--glass-light),
+    0 12px 28px rgba(0, 0, 0, 0.28);
+}
+.glass-btn:hover:not(:disabled)::before {
+  opacity: 1;
+}
+.glass-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 90ms;
+}
+.glass-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.glass-btn--sm {
+  min-height: 30px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+}
+.glass-btn--primary {
+  border-color: rgba(133, 214, 162, 0.45);
+  background: var(--glass-sheen), rgba(1, 105, 44, 0.78);
+  box-shadow:
+    var(--glass-light),
+    0 8px 24px rgba(1, 105, 44, 0.35);
+  color: #fff;
+}
+.glass-btn--primary:hover:not(:disabled) {
+  border-color: rgba(183, 232, 198, 0.6);
+  box-shadow:
+    var(--glass-light),
+    0 12px 32px rgba(1, 105, 44, 0.45);
+}
+.glass-btn--danger:hover:not(:disabled) {
+  border-color: rgba(255, 170, 164, 0.55);
+  background: var(--glass-sheen), rgba(120, 28, 24, 0.45);
+  color: #ffe3e0;
+}
+.glass-btn--ghost {
+  background: var(--glass-sheen), rgba(18, 40, 30, 0.22);
+  box-shadow: var(--glass-light);
+}
+
+/* ---- Seçilebilir küçük kutu (kapsam seçimi gibi) ---- */
+.glass-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition:
+    transform var(--panel) var(--spring),
+    border-color var(--normal) var(--ease-soft),
+    background-color var(--normal) var(--ease-soft);
+}
+.glass-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--glass-edge-hover);
+}
+.glass-chip:has(input:checked) {
+  border-color: rgba(133, 214, 162, 0.55);
+  background: var(--glass-sheen), rgba(1, 105, 44, 0.5);
+}
+.glass-chip:has(input:focus-visible) {
+  box-shadow: var(--glass-light), var(--green-glow);
+}
+.glass-chip input {
+  accent-color: var(--brand-400);
+}
+
+/* ---- Alanlar (input, select, textarea) ----
+ * Sert odak çerçevesi yerine yumuşak yeşil parıltı: kenar yeşile döner, çevresine
+ * sprey gibi hafif bir ışık yayılır. Görünür odak işareti olarak bu yeterlidir. */
+.glass-field {
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 14px;
+  background: var(--glass-sheen), rgba(8, 20, 14, 0.5);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  color: var(--ink);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  transition:
+    border-color var(--normal) var(--ease-soft),
+    box-shadow var(--panel) var(--ease-soft),
+    background-color var(--normal) var(--ease-soft);
+}
+.glass-field::placeholder {
+  color: rgba(190, 207, 198, 0.7);
+}
+.glass-field:hover {
+  border-color: var(--glass-edge-hover);
+}
+.glass-field:focus,
+.glass-field:focus-visible {
+  outline: none;
+  border-color: rgba(133, 214, 162, 0.6);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.35),
+    var(--green-glow);
+}
+select.glass-field {
+  appearance: none;
+  padding-right: 38px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23b7e8c6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")
+      right 14px center / 16px no-repeat,
+    var(--glass-sheen),
+    rgba(8, 20, 14, 0.5);
+}
+select.glass-field option {
+  background: #12251b;
+  color: var(--ink);
+}
+
+/* ---- Kartlar ---- */
+.glass-panel {
+  position: relative;
+  isolation: isolate;
+  padding: 20px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 20px;
+  background: var(--glass-sheen), var(--glass-fill);
+  box-shadow: var(--glass-light), var(--glass-shadow);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  transition:
+    border-color var(--normal) var(--ease-soft),
+    box-shadow var(--panel) var(--ease-soft),
+    transform var(--panel) var(--spring);
+}
+.glass-panel--hover:hover {
+  border-color: var(--glass-edge-hover);
+  box-shadow:
+    var(--glass-light),
+    0 14px 36px rgba(0, 0, 0, 0.3);
+}
+.glass-panel--hover:hover::before {
+  opacity: 1;
+}
+
+/* ---- İlerleme çubuğu ---- */
+progress.glass-progress {
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(8, 20, 14, 0.55);
+}
+progress.glass-progress::-webkit-progress-bar {
+  background: rgba(8, 20, 14, 0.55);
+}
+progress.glass-progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand-600), var(--brand-300));
+}
+progress.glass-progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand-600), var(--brand-300));
+}
+
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .glass,
+  .glass-btn,
+  .glass-pill,
+  .glass-chip,
+  .glass-panel,
+  .glass-field {
+    background-color: rgba(16, 34, 26, 0.92);
+  }
+}

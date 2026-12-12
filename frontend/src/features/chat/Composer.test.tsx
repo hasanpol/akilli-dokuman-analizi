@@ -11,12 +11,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Composer } from "./Composer";
 
 vi.mock("@/components/ui/Glass", () => ({ Surface: "div" }));
-vi.mock("@/components/ui/Controls", () => ({ Select: () => null }));
 vi.mock("@/lib/notifyError", () => ({ notifyError: vi.fn() }));
 vi.mock("@/components/layout/sidebarData", () => ({
   useList: () => ({ data: [] }),
-  useModels: () => ({ data: [] }),
-  states: {},
 }));
 afterEach(cleanup);
 function setup(busy = false) {
@@ -31,7 +28,6 @@ function setup(busy = false) {
         scope={[]}
         model="ministral-3b"
         onScope={vi.fn()}
-        onModel={vi.fn()}
       />
     </QueryClientProvider>,
   );

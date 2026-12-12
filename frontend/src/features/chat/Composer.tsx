@@ -1,17 +1,16 @@
-import { useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { ArrowUp, Layers, Paperclip, Square } from "lucide-react";
 import { Surface } from "@/components/ui/Glass";
-import { Select } from "@/components/ui/Controls";
 import {
   useList,
-  useModels,
-  states,
   type DocumentInfo,
   type Job,
 } from "@/components/layout/sidebarData";
 import { request } from "@/lib/api";
 import { notifyError } from "@/lib/notifyError";
 
+/** Sohbetin altındaki yazı kutusu. Model seçimi kenar menüsündedir (K-27). */
 export function Composer({
   busy,
   send,
@@ -19,7 +18,7 @@ export function Composer({
   scope,
   model,
   onScope,
-  onModel,
+  prefill,
 }: {
   busy: boolean;
   send: (text: string) => Promise<void | boolean>;
@@ -27,16 +26,29 @@ export function Composer({
   scope: string[];
   model: string;
   onScope: (ids: string[]) => void;
-  onModel: (id: string) => void;
+  /** Örnek soru çipine basılınca kutuya yazılacak metin. */
+  prefill?: { text: string; at: number };
 }) {
   const [text, setText] = useState("");
   const [uploading, setUploading] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const area = useRef<HTMLTextAreaElement>(null);
   const submitting = useRef(false);
   const client = useQueryClient();
   const documents = useList<DocumentInfo>("documents");
-  const models = useModels();
   const jobs = useList<Job>("jobs", 3000);
+  // Kutu, yazı uzadıkça büyür (CSS'teki max-height'a kadar).
+  useLayoutEffect(() => {
+    const el = area.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = el.scrollHeight + "px";
+  }, [text]);
+  useEffect(() => {
+    if (!prefill) return;
+    setText(prefill.text);
+    area.current?.focus();
+  }, [prefill]);
   async function upload(files: File[]) {
     if (!files.length) return;
     setUploading(true);
@@ -56,7 +68,7 @@ export function Composer({
     const content = text.trim();
     submitting.current = true;
     try {
-      if (await send(content) === false) return;
+      if ((await send(content)) === false) return;
       setText((current) => (current.trim() === content ? "" : current));
     } catch (error) {
       notifyError(error as Error);
@@ -64,6 +76,9 @@ export function Composer({
       submitting.current = false;
     }
   }
+  const running = jobs.data?.filter(
+    (j) => j.status === "running" || j.status === "queued",
+  );
   return (
     <Surface
       className="composer rounded-[24px]"
@@ -80,6 +95,8 @@ export function Composer({
         }}
       >
         <textarea
+          ref={area}
+          rows={1}
           aria-label="Sorunu yaz"
           placeholder="Dokümanların hakkında sor…"
           maxLength={4000}
@@ -97,89 +114,107 @@ export function Composer({
           }}
         />
         <div className="composer-tools">
-          <input
-            hidden
-            ref={input}
-            type="file"
-            accept=".pdf,application/pdf"
-            multiple
-            onChange={(e) => {
-              void upload(Array.from(e.target.files ?? []));
-              e.target.value = "";
-            }}
-          />
-          <button
-            type="button"
-            disabled={uploading}
-            onClick={() => input.current?.click()}
-          >
-            ＋ PDF
-          </button>
-          <details>
-            <summary>
-              {scope.length ? scope.length + " doküman içinde" : "Genel sohbet"}
-            </summary>
-            <div className="scope-options">
-              {documents.data?.map((d) => (
-                <label key={d.id}>
-                  <input
-                    type="checkbox"
-                    disabled={busy}
-                    checked={scope.includes(d.id)}
-                    onChange={(e) =>
-                      onScope(
-                        e.target.checked
-                          ? [...scope, d.id]
-                          : scope.filter((id) => id !== d.id),
-                      )
-                    }
-                  />
-                  {d.filename}
-                </label>
-              ))}
-            </div>
-          </details>
-          <Select
-            label="Model"
-            value={model}
-            disabled={busy}
-            options={(models.data ?? []).map((m) => ({
-              value: m.id,
-              label: m.label + " · " + states[m.state],
-            }))}
-            onValueChange={(id) => {
-              if (id) onModel(id);
-            }}
-          />
-          {busy ? (
-            <button type="button" onClick={stop}>
-              Durdur
-            </button>
-          ) : (
-            <button disabled={!text.trim()}>Gönder</button>
-          )}
-        </div>
-        {model === "bilge-9b" && (
-          <p>
-            Bilge ile geliştirilmiştir ·{" "}
-            <a
-              href="https://bilge.gov.tr/license"
-              target="_blank"
-              rel="noreferrer"
+          <div className="tools-group">
+            <input
+              hidden
+              ref={input}
+              type="file"
+              accept=".pdf,application/pdf"
+              multiple
+              onChange={(e) => {
+                void upload(Array.from(e.target.files ?? []));
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              className="glass-btn glass-btn--sm glass-btn--ghost"
+              disabled={uploading}
+              onClick={() => input.current?.click()}
             >
-              Lisans
-            </a>
-          </p>
+              <Paperclip size={15} aria-hidden /> PDF ekle
+            </button>
+            <details className="scope-toggle">
+              <summary className="glass-btn glass-btn--sm glass-btn--ghost">
+                <Layers size={15} aria-hidden />
+                {scope.length
+                  ? scope.length + " doküman içinde"
+                  : "Genel sohbet"}
+              </summary>
+              <div className="scope-options glass">
+                {!documents.data?.length && (
+                  <p className="quiet">Henüz doküman yok.</p>
+                )}
+                {documents.data?.map((d) => (
+                  <label key={d.id} className="glass-chip">
+                    <input
+                      type="checkbox"
+                      disabled={busy}
+                      checked={scope.includes(d.id)}
+                      onChange={(e) =>
+                        onScope(
+                          e.target.checked
+                            ? [...scope, d.id]
+                            : scope.filter((id) => id !== d.id),
+                        )
+                      }
+                    />
+                    {d.filename}
+                  </label>
+                ))}
+              </div>
+            </details>
+          </div>
+          <div className="tools-group">
+            <span className="composer-hint" aria-hidden>
+              Enter gönder · Shift+Enter yeni satır
+            </span>
+            {busy ? (
+              <button
+                type="button"
+                className="glass-btn glass-btn--sm glass-btn--danger"
+                onClick={stop}
+              >
+                <Square size={13} aria-hidden /> Durdur
+              </button>
+            ) : (
+              <button
+                className="glass-btn glass-btn--sm glass-btn--primary"
+                disabled={!text.trim()}
+              >
+                Gönder <ArrowUp size={15} aria-hidden />
+              </button>
+            )}
+          </div>
+        </div>
+        {(model === "bilge-9b" || uploading || !!running?.length) && (
+          <div className="composer-status">
+            {model === "bilge-9b" && (
+              <p>
+                Bilge ile geliştirilmiştir ·{" "}
+                <a
+                  href="https://bilge.gov.tr/license"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Lisans
+                </a>
+              </p>
+            )}
+            {uploading && <p role="status">PDF yükleniyor…</p>}
+            {running?.map((j) => (
+              <div key={j.id} role="status">
+                {j.filename} · {j.message}
+                <progress
+                  className="glass-progress"
+                  aria-label={j.filename}
+                  value={j.progress}
+                  max={1}
+                />
+              </div>
+            ))}
+          </div>
         )}
-        {uploading && <p role="status">PDF yükleniyor…</p>}
-        {jobs.data
-          ?.filter((j) => j.status === "running" || j.status === "queued")
-          .map((j) => (
-            <div key={j.id} role="status">
-              {j.filename} · {j.message}
-              <progress aria-label={j.filename} value={j.progress} max={1} />
-            </div>
-          ))}
       </form>
     </Surface>
   );

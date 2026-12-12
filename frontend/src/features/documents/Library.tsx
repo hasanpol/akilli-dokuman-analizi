@@ -41,7 +41,7 @@ export function Library({
   });
   return (
     <section>
-      <h2>{strings.library}</h2>
+      <h2 className="glass-pill">{strings.library}</h2>
       {docs.isPending && <p>{strings.loadingDocs}</p>}
       {docs.error && <p role="alert">{docs.error.message}</p>}
       {docs.data?.length === 0 && <p className="quiet">{strings.noPdfs}</p>}
@@ -119,7 +119,7 @@ export function Library({
         }}
       />
       <button
-        className="text-action"
+        className="text-action glass-btn glass-btn--sm glass-btn--ghost"
         disabled={upload.isPending}
         onClick={() => input.current?.click()}
       >

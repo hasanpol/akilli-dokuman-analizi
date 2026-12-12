@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
+import { Search } from "lucide-react";
 import {
   useList,
   useModels,
@@ -34,74 +36,101 @@ export function LabPage() {
   });
   return (
     <section className="lab-page">
-      <h1>Laboratuvar</h1>
+      <header className="page-head">
+        <h1>Laboratuvar</h1>
+        <p>Arama yöntemlerini aynı soruda yan yana karşılaştır.</p>
+      </header>
       <form
+        className="lab-form glass-panel"
         onSubmit={(e) => {
           e.preventDefault();
           search.mutate();
         }}
       >
-        <label>
-          Arama sorgusu
-          <input
-            required
-            maxLength={2000}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-        <label>
-          Model
-          <select value={model} onChange={(e) => setModel(e.target.value)}>
-            {models.data?.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Modele gönderilecek parça
-          <input
-            type="number"
-            min={1}
-            max={20}
-            value={k}
-            onChange={(e) => setK(e.target.valueAsNumber)}
-          />
-        </label>
-        <label>
-          Aday sayısı
-          <input
-            type="number"
-            min={1}
-            max={30}
-            value={depth}
-            onChange={(e) => setDepth(e.target.valueAsNumber)}
-          />
-        </label>
-        <fieldset>
-          <legend>Kapsam · seçim boşsa tüm kütüphane</legend>
-          {docs.data?.map((d) => (
-            <label key={d.id}>
-              <input
-                type="checkbox"
-                checked={scope.includes(d.id)}
-                onChange={(e) =>
-                  setScope(
-                    e.target.checked
-                      ? [...scope, d.id]
-                      : scope.filter((id) => id !== d.id),
-                  )
-                }
-              />
-              {d.filename}
-            </label>
-          ))}
-        </fieldset>
-        <button disabled={search.isPending || !query.trim()}>
-          {search.isPending ? "Aranıyor…" : "Ara"}
-        </button>
+        {/* Üst satır: sorgu, model, modele gidecek parça sayısı. */}
+        <div className="lab-row">
+          <label className="lab-field">
+            <span className="glass-pill">Arama sorgusu</span>
+            <input
+              className="glass-field"
+              required
+              maxLength={2000}
+              placeholder="Ör. İşverenin yükümlülükleri neler?"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          <label className="lab-field">
+            <span className="glass-pill">Model</span>
+            <select
+              className="glass-field"
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+            >
+              {models.data?.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="lab-field">
+            <span className="glass-pill">Modele gönderilecek parça</span>
+            <input
+              className="glass-field"
+              type="number"
+              min={1}
+              max={20}
+              value={k}
+              onChange={(e) => setK(e.target.valueAsNumber)}
+            />
+          </label>
+        </div>
+        {/* Alt blok: aday sayısı ve kapsam alt alta, biraz aralıklı. */}
+        <div className="lab-stack">
+          <label className="lab-field lab-field--narrow">
+            <span className="glass-pill">Aday sayısı</span>
+            <input
+              className="glass-field"
+              type="number"
+              min={1}
+              max={30}
+              value={depth}
+              onChange={(e) => setDepth(e.target.valueAsNumber)}
+            />
+          </label>
+          <fieldset className="lab-scope">
+            <legend className="glass-pill">Kapsam</legend>
+            <span className="muted">Seçim boşsa tüm kütüphanede aranır.</span>
+            <div className="chips">
+              {docs.data?.map((d) => (
+                <label key={d.id} className="glass-chip">
+                  <input
+                    type="checkbox"
+                    checked={scope.includes(d.id)}
+                    onChange={(e) =>
+                      setScope(
+                        e.target.checked
+                          ? [...scope, d.id]
+                          : scope.filter((id) => id !== d.id),
+                      )
+                    }
+                  />
+                  {d.filename}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+        <div className="lab-actions">
+          <button
+            className="glass-btn glass-btn--primary"
+            disabled={search.isPending || !query.trim()}
+          >
+            <Search size={16} aria-hidden />
+            {search.isPending ? "Aranıyor…" : "Ara"}
+          </button>
+        </div>
       </form>
       {(search.error ?? docs.error ?? models.error) && (
         <p role="alert">
@@ -109,16 +138,21 @@ export function LabPage() {
         </p>
       )}
       {search.data && (
-        <div>
-          <p>Aranan sorgu · {search.data.query}</p>
+        <div className="lab-results">
+          <p className="muted">Aranan sorgu · {search.data.query}</p>
           <div className="method-results">
             {search.data.results.map((method) => (
-              <section key={method.method}>
-                <h2>
-                  {method.name}
-                  {method.active ? " · Sohbette kullanılan" : ""}
-                </h2>
-                <p>{method.elapsed_ms.toFixed(1)} ms</p>
+              <section key={method.method} className="glass-panel">
+                <h2>{method.name}</h2>
+                <p className="muted">
+                  {method.elapsed_ms.toFixed(1)} ms
+                  {method.active && (
+                    <>
+                      {" "}
+                      · <span className="glass-pill">Sohbette kullanılan</span>
+                    </>
+                  )}
+                </p>
                 {method.hits.map((hit) => (
                   <details key={hit.chunk_id}>
                     <summary>
@@ -126,19 +160,23 @@ export function LabPage() {
                       {hit.score.toFixed(4)}
                     </summary>
                     <p>{hit.text}</p>
-                    <a
-                      href={
-                        "/documents/" + hit.document_id + "?page=" + hit.page
+                    <Link
+                      className="glass-btn glass-btn--sm"
+                      to={
+                        "/documents/" +
+                        hit.document_id +
+                        "?tab=preview&page=" +
+                        hit.page
                       }
                     >
                       Sayfayı aç
-                    </a>
+                    </Link>
                   </details>
                 ))}
               </section>
             ))}
           </div>
-          <details>
+          <details className="lab-details glass-panel">
             <summary>
               Modele gidecek parçalar ({search.data.sources.length})
             </summary>
@@ -151,7 +189,7 @@ export function LabPage() {
               </article>
             ))}
           </details>
-          <details>
+          <details className="lab-details glass-panel">
             <summary>
               İstem önizlemesi · {search.data.prompt_version} · yaklaşık{" "}
               {search.data.prompt_tokens_estimate} token
@@ -165,18 +203,20 @@ export function LabPage() {
           </details>
         </div>
       )}
-      <details>
+      <details className="lab-details glass-panel">
         <summary>Deney sonuçları ({rows.length})</summary>
-        <p>
+        <p className="muted">
           Derleme sırasında eval/results/experiments.csv dosyasından alınır.
         </p>
         <div className="table-scroll">
           <table>
-            <caption>Kaydedilmiş arama deneyleri</caption>
+            <caption className="sr-only">Kaydedilmiş arama deneyleri</caption>
             <thead>
               <tr>
                 {columns.map((c) => (
-                  <th scope="col" key={c}>{c}</th>
+                  <th scope="col" key={c}>
+                    {c}
+                  </th>
                 ))}
               </tr>
             </thead>

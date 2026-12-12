@@ -2,7 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { request, json } from "@/lib/api";
 import type { ConversationDetail } from "./types";
 import { MessageView } from "./MessageView";
-import { useEffect, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
+import { Copy, RefreshCw, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Composer } from "./Composer";
 import { usePreferences } from "@/app/preferences";
@@ -15,6 +16,8 @@ import {
 import { useChatStream } from "./useChatStream";
 import { useChatScroll } from "./useChatScroll";
 import { notifyError } from "@/lib/notifyError";
+
+const EXAMPLES = ["Embedding nedir?", "İşverenin yükümlülükleri neler?"];
 
 export function ChatPage({
   id,
@@ -34,6 +37,7 @@ export function ChatPage({
   const scope = current?.scope ?? draft.scope,
     model = current?.model_id ?? prefs.model;
   const models = useModels();
+  const [prefill, setPrefill] = useState<{ text: string; at: number }>();
   const selected = models.data?.find((m) => m.id === model);
   async function update(body: object) {
     try {
@@ -92,12 +96,23 @@ export function ChatPage({
       )}
       {!messages.length && !detail.isLoading && (
         <div className="chat-empty">
+          <span className="glass-pill">
+            <Sparkles size={14} aria-hidden /> Yerel modellerle, kaynaklı cevap
+          </span>
           <h2>Dokümanların hakkında ne öğrenmek istersin?</h2>
           <p>PDF ekle, kapsamını seç ve bir soru yaz.</p>
-          <p>
-            Örnek sorular · “Embedding nedir?” · “İşverenin yükümlülükleri
-            neler?”
-          </p>
+          <div className="suggestions" aria-label="Örnek sorular">
+            {EXAMPLES.map((q) => (
+              <button
+                key={q}
+                type="button"
+                className="glass-btn glass-btn--sm glass-btn--ghost"
+                onClick={() => setPrefill({ text: q, at: Date.now() })}
+              >
+                {q}
+              </button>
+            ))}
+          </div>
         </div>
       )}
       {messages.map((message, index) => (
@@ -105,16 +120,18 @@ export function ChatPage({
           {message.role === "assistant" && (
             <div className="message-actions">
               <button
+                className="glass-btn glass-btn--sm glass-btn--ghost"
                 onClick={() =>
                   void navigator.clipboard
                     .writeText(message.content)
                     .catch(notifyError)
                 }
               >
-                Kopyala
+                <Copy size={14} aria-hidden /> Kopyala
               </button>
               {index === messages.length - 1 && (
                 <button
+                  className="glass-btn glass-btn--sm glass-btn--ghost"
                   disabled={stream.busy}
                   onClick={() => {
                     const question = messages
@@ -123,7 +140,7 @@ export function ChatPage({
                     if (question) void stream.send(question.content);
                   }}
                 >
-                  Yeniden üret
+                  <RefreshCw size={14} aria-hidden /> Yeniden üret
                 </button>
               )}
             </div>
@@ -135,7 +152,10 @@ export function ChatPage({
       </p>
       {stream.error && <p role="alert">{stream.error}</p>}
       {scroll.away && (
-        <button className="to-bottom" onClick={scroll.bottom}>
+        <button
+          className="to-bottom glass-btn glass-btn--sm"
+          onClick={scroll.bottom}
+        >
           ↓ En sona git
         </button>
       )}
@@ -148,10 +168,7 @@ export function ChatPage({
           if (id) void update({ scope: ids });
           else draft.setScope(ids);
         }}
-        onModel={(value) => {
-          if (id) void update({ model_id: value });
-          else prefs.setModel(value);
-        }}
+        prefill={prefill}
         send={async (text) => {
           if (id) {
             scroll.bottom();
