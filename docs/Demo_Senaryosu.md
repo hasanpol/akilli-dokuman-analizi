@@ -10,6 +10,7 @@ Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıy
 - Test PDF'leri: `eval\datasets\documents\deneme.pdf` ve `isg_kanunu_6331.pdf`. Masaüstüne kopyala.
 - Arkada açık dursun: `docs\RESULTS.md` (VS Code önizleme) ve rapor.
 - BİLGE gösterilecekse `.env`'deki yolların doğru olduğunu kontrol et. Kenar menüsünde BİLGE "kurulu değil" yazmamalı.
+- Model değiştirmek zaman alır: ekran kartına aynı anda tek model sığdığı için 3B'den 8B'ye ilk geçişte cevap ~20 sn sonra başlar (teknik provada ölçüldü). 6. adımı bu bekleme sırasında anlatacak şekilde planla.
 
 ## 1. Açılış (0:00–0:30)
 
@@ -23,8 +24,8 @@ Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıy
 
 ## 3. Kaynaklı cevap (1:15–2:15)
 
-**Yap:** İki dokümanın kapsam kutucuğu işaretliyken "İşveren risk değerlendirmesi yapmak zorunda mı?" diye sor. Cevabın kelime kelime aktığını göster. Cevaptaki **[1]** atfına tıkla; PDF doğru sayfada açılır. Ardından **Kullanılan parçalar** panelini aç.
-**Söyle:** "Soru da vektöre çevriliyor, en yakın 4 parça bulunuyor ve modele yalnız bu parçalar veriliyor. Model her bilgiyi numaralı kaynağa bağlıyor; tıklayınca PDF'in o sayfası açılıyor. Yani cevap kontrol edilebilir."
+**Yap:** İki dokümanın kapsam kutucuğu işaretliyken "İşveren risk değerlendirmesi yapmak zorunda mı?" diye sor. Cevabın kelime kelime aktığını göster. Cevabın altındaki **Kullanılan parçalar** panelini aç; `isg_kanunu_6331.pdf · s. 8` gibi satırlarda **Kaynak sayfayı aç**'a tıkla, PDF o sayfada açılır.
+**Söyle:** "Soru da vektöre çevriliyor, en yakın 4 parça bulunuyor ve modele yalnız bu parçalar veriliyor. Hangi dosyanın hangi sayfasının kullanıldığı her cevabın altında; tıklayınca PDF'in o sayfası açılıyor. Yani cevap kontrol edilebilir."
 
 ## 4. Devam sorusu (2:15–2:45)
 
@@ -38,7 +39,7 @@ Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıy
 
 ## 6. Model değiştirme (3:15–4:00)
 
-**Yap:** Kenar menüsünden **Ministral 8B**'yi seç ve 3. adımdaki soruyu tekrar sor. Zaman ve kurulum varsa **BİLGE 9B**'yi seç; "BİLGE yükleniyor" durumunu göster.
+**Yap:** Kenar menüsünden **Ministral 8B**'yi seç ve 3. adımdaki soruyu tekrar sor; model yüklenirken (~20 sn) aşağıdakini anlat. Zaman ve kurulum varsa **BİLGE 9B**'yi seç; "BİLGE yükleniyor" durumunu göster. BİLGE cevabın içine `[1]` gibi atıf numarası yazar; numaraya tıklanınca da kaynak açılır.
 **Söyle:** "Üç model var: 3B hızlı, 8B daha doğru, BİLGE Türkçe odaklı bir Base model. Ekran kartında 6 GB bellek var; aynı anda tek büyük model sığıyor. Bu yüzden model değişince öbürü bellekten boşaltılıyor. BİLGE'nin sohbet şablonu yok; ona örnekli bir tamamlama metni veriyorum."
 
 ## 7. İçini gösterme: Dokümanlar ve Laboratuvar (4:00–5:15)
@@ -64,7 +65,7 @@ Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıy
 
 - **Neden yerel model?** Gizlilik (doküman dışarı çıkmıyor), ücretsiz, internetsiz.
 - **Neden varsayılan 3B?** 6 GB ekran kartına rahat sığıyor, ilk kelime yarım saniyede geliyor. Puanı 8B'ye yakın.
-- **Halüsinasyonu nasıl önlüyorsun?** Model yalnız getirilen parçaları görüyor, istem "parçalarda yoksa 'yok' de" diyor, her bilgi numaralı kaynağa bağlanıyor. "Yok" soruları her değişiklikte ölçülüyor; istem denemelerinden bazıları puanı artırdı ama "yok" sorularında uydurdu, o yüzden kabul edilmedi.
+- **Halüsinasyonu nasıl önlüyorsun?** Model yalnız getirilen parçaları görüyor, istem "parçalarda yoksa 'yok' de" diyor, kullanılan parçalar her cevabın altında gösteriliyor. "Yok" soruları her değişiklikte ölçülüyor. Cevaba `[1]` atıfları yazdıran istemler puanı artırdı ama "yok" sorularında uydurdu (6'da 2); o yüzden kabul edilmedi ve 3B/8B atıf numarası yazmıyor.
 - **Recall@1 neden v1'de 0,72, şimdi 0,70?** Ollama ölçümler arasında kendini güncelledi (0.40.21 → 0.40.22). Eski v1 kodunu yeni sürümde çalıştırdım: o da 0,70 verdi ve 57 sorunun hepsinde v2 ile aynı sıralamayı üretti. Yani fark koddan değil, embedding'i hesaplayan programdan geliyor (`eval/results/f8_v1_ayni_ortam.md`).
 - **Neden v1'i yeniden yazdın?** Streamlit her etkileşimde sayfayı baştan çalıştırıyordu; veriler JSON/CSV dosyalarındaydı; ölçüm betikleri uygulamanın kodunu değil kopyasını kullanıyordu; test yoktu. v2'de katmanlı bir backend, SQLite, akışlı cevap, 3 model ve testler var.
 - **BİLGE nedir?** TÜBİTAK BİLGEM'in `bilge-community-1.0` lisansıyla yayımladığı, Türkçe için eğitilmiş 9 milyar parametreli açık bir Base model. Ben topluluğun hazırladığı resmî olmayan bir GGUF sürümünü kullandım; bu, projenin TÜBİTAK tarafından onaylandığı anlamına gelmez. Özel bir tokenizer kullandığı için Ollama tanımıyor; özel derlenmiş llama.cpp sunucusuyla çalışıyor. "Bilge ile geliştirilmiştir" atfı arayüzde var.

@@ -8,10 +8,10 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 9** 🔄 |
-| Sürmekte olan adım | – |
-| Sıradaki adım | F9.5 Temiz kurulum testi + demo provası ×2 (prova Hasan'da, K-26) |
-| Son commit | `F9.4: v2 belgeleri, mimari ve demo senaryosu` |
-| Engeller | Yok. F9.5'te Hasan'ın elle erişilebilirlik ve Q12 turu var (K-26) |
+| Sürmekte olan adım | F9.5 · Hasan'ın elle demo provası ×2 🔄 |
+| Sıradaki adım | Hasan: `docs/Demo_Senaryosu.md` sonundaki prova listesiyle 2 prova → sonuç ILERLEME'ye → F9.6 `v2.0.0` |
+| Son commit | `F9.5 [yarım]: temiz kurulum testi ve teknik demo provası` |
+| Engeller | F9.5 elle prova (klavye, ekran okuyucu, kontrast, T1–T8/S1–S8; K-26) yalnız Hasan'ın cihazında yapılabilir |
 | Son güncelleme | 2026-12-12 · Claude |
 
 ## FAZ ÖZETİ
@@ -121,7 +121,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F9.2 `Baslat.bat` → `scripts/start.ps1`, yedekleme betiği
 - [x] ✅ F9.3 Legacy emekliliği ve son klasör düzeni
 - [x] ✅ F9.4 Belgeler (README, ARCHITECTURE, walkthrough, demo)
-- [ ] F9.5 Temiz kurulum testi + demo provası ×2
+- [ ] 🔄 F9.5 Temiz kurulum testi + demo provası ×2 — temiz kurulum ve teknik prova ×2 tamam; Hasan'ın elle provası ×2 bekliyor
 - [ ] F9.6 `v2.0.0`
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
@@ -147,6 +147,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude · F9.5 [yarım] Temiz kurulum ve teknik prova
+- **Temiz kurulum:** `git clone` → "Hasan PÖL" (Ö + boşluk) içeren geçici klasör; README adımları birebir: venv 12 sn, `pip install -r requirements.lock` + `-e backend[dev] --no-deps` çıkış 0, `npm ci` çıkış 0 (332 paket); toplam ~4,5 dk. Stderr'de yalnız pip sürüm bildirimi ve eslint deprecation uyarısı. Klonda `check.ps1` **8/8** (248 passed + 1 skipped: v1 arşivi temiz kurulumda yok, beklenen; 25 Vitest).
+- Klondan `cmd /c Baslat.bat -Port 8020 -NoBrowser` (`.env` yok, klonun boş `data/`'sı): ilk derleme dahil **12,8 sn**; health ok, ollama true, llama_server missing (beklenen); `/`, `/chat`, `/favicon.ico` 200.
+- **Teknik prova ×2** (Demo 2–6. adımlar API üzerinden; 2. turdan önce dokümanlar silindi): yükleme 8,0 / 7,8 sn, 4 s·18 p ve 28 s·168 p; 3B ilk soru 5,3 / 5,0 sn (model yükleme), devam sorusu ilk token 0,49 / 0,58 sn, "başkent" sorusu `not_found` iki turda; 8B'ye geçişte ilk token **20,0 / 19,8 sn** (model değişimi); kaynak PDF s. 8 200 application/pdf. İki turda cevaplar aynı. Sunucu ağacı kendi PID'iyle kapatıldı; klon silindi.
+- **Bulgu ve düzeltme:** 3B/8B cevaplarında `[n]` atıfı yok (prova `citations: []`; F8 koşularında 3B 0/63, 8B 0/63, BİLGE 29/63). Atıf isteyen istemler Q6'yı geçemediği için varsayılan `rag_chat@v1` (K-20); bu bir gerileme değil, belgelerdeki iddia yanlıştı. README, RESULTS karşılaştırma tablosu ve Demo 3./6. adım ile hazır cevap düzeltildi: kaynak, cevap altındaki "Kullanılan parçalar" panelinden "Kaynak sayfayı aç" ile gösterilir. Demo hazırlığına 8B geçişinin ~20 sn sürdüğü notu eklendi.
+- **Kalan (Hasan):** `docs/Demo_Senaryosu.md` sonundaki prova listesiyle iki elle prova (K-26 erişilebilirlik ve T1–T8/S1–S8 dahil). Sonuç buraya yazılınca F9.5 kapanır, F9.6 `v2.0.0` etiketi atılır.
 
 ### 2026-12-12 · Claude · F9.4 Belgeler
 - `README.md` v2'ye göre baştan yazıldı: ne yapar, 3 model, ölçüm özeti, gereksinimler, kurulum (`requirements.lock` + `-e --no-deps`, `npm ci`, model pull, `.env`), `Baslat.bat`, yedekleme, geliştirme komutları, sorun giderme, sınırlılıklar, BİLGE atfı.

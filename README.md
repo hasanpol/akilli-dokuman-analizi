@@ -2,7 +2,7 @@
 
 Çukurova Üniversitesi bitirme projesi · Hasan PÖL (2023238064)
 
-Türkçe PDF dokümanlarını yükleyip onlara soru sorabildiğin, tamamen **kendi bilgisayarında** (internetsiz, ücretsiz) çalışan bir soru-cevap uygulaması. Cevaplar dokümandan bulunan parçalara dayanır. Her cevapta hangi dosyanın hangi sayfasından geldiği numaralı kaynak olarak görünür ve tek tıkla PDF'in o sayfası açılır.
+Türkçe PDF dokümanlarını yükleyip onlara soru sorabildiğin, tamamen **kendi bilgisayarında** (internetsiz, ücretsiz) çalışan bir soru-cevap uygulaması. Cevaplar dokümandan bulunan parçalara dayanır. Her cevabın altındaki **Kullanılan parçalar** panelinde hangi dosyanın hangi sayfasının kullanıldığı görünür; tek tıkla PDF o sayfada açılır. Model cevabın içine `[1]` gibi numara yazarsa (bugün BİLGE yazıyor) o numara da tıklanabilir olur.
 
 **RAG (Retrieval-Augmented Generation, getirme destekli üretim):** Önce soruya en yakın doküman parçaları bulunur (getirme). Sonra bu parçalar soruyla birlikte dil modeline verilir ve model cevabı bu parçalara bakarak yazar (üretim).
 

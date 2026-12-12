@@ -59,7 +59,7 @@ Test soruları dokümanlar bilinerek ekip tarafından hazırlanmıştır. Hakem 
 | Sunucu | Streamlit süreci | FastAPI; REST + SSE; tek port, derlenmiş arayüzü de sunar |
 | Cevap | Akar (Streamlit `write_stream`) | Akar (SSE); Durdur; Yeniden üret; bağlantı koparsa soru ve yarım cevap saklanır |
 | Modeller | 3B / 8B (Ollama) | 3B / 8B + BİLGE 9B (llama.cpp); VRAM politikası |
-| Kaynak gösterme | Cevap altında sayfa listesi | Numaralı atıf `[1]`; tıklayınca PDF'in o sayfası |
+| Kaynak gösterme | Cevap altında sayfa listesi | Kullanılan parçalar paneli (dosya, sayfa, skor, alıntı) ve "Kaynak sayfayı aç"; model `[1]` yazarsa tıklanabilir atıf. 3B/8B varsayılan istemde atıf yazmıyor (F8: 0/63), BİLGE 29/63. Atıf isteyen istemler "yok" kapısını geçemedi (K-20) |
 | Veri | JSON (sohbetler), CSV (kayıt), göreli yollar | SQLite (şemalı), mutlak yollar, `index_version`, yeniden indeksleme komutu |
 | Doküman ekleme | İlerleme çubuğu; işlem bitene kadar sayfa bekler | Arka plan kuyruğu, dosya başına ilerleme, başarısız dosyayı tekrar deneme |
 | Ölçüm | Ayrı betik, uygulama kodunun kopyası | `eval/runners` uygulamanın kendi kodunu kullanır; 30+ deney kaydı; 8B hakem (κ 0,73) |
