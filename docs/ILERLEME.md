@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 6** 🔄 |
+| Aktif faz | **Faz 6** ✅ tamamlandı (etiket `v2-faz6`, elle kabul maddeleri günlükte) |
 | Sürmekte olan adım | yok |
-| Sıradaki adım | F6.7 · Kabul ve kapanış |
-| Son commit | `F6.6: Kullanılan parçalar paneli` |
+| Sıradaki adım | Faz 7 · Kullanıcı komutu bekleniyor |
+| Son commit | `F6.7: Faz 6 kapanışı` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Codex |
 
@@ -24,7 +24,7 @@
 | 3 | LLM katmanı, 3 model, istem sistemi | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz3` |
 | 4 | API katmanı | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz4` |
 | 5 | Frontend temeli, tasarım sistemi, kabuk | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz5` |
-| 6 | Sohbet deneyimi | 🔄 | 2026-12-12 | | |
+| 6 | Sohbet deneyimi | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz6` |
 | 7 | Dokümanlar ve Laboratuvar | ⬜ | | | |
 | 8 | Kalite, performans, erişilebilirlik | ⬜ | | | |
 | 9 | Geçiş, temizlik, teslim | ⬜ | | | |
@@ -99,7 +99,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F6.4 Composer (sürükle-bırak, kapsam, model seçici)
 - [x] ✅ F6.5 Boş, "yok" ve hata durumları
 - [x] ✅ F6.6 "Kullanılan parçalar" paneli
-- [ ] F6.7 Testler + demo adım 1–5, `v2-faz6`
+- [x] ✅ F6.7 Testler + demo adım 1–5, `v2-faz6`
 
 ### Faz 7: Dokümanlar ve Laboratuvar
 - [ ] F7.1 Dokümanlar sayfası (yükleme, ilerleme, onaylı silme)
@@ -147,6 +147,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F6.7 Faz 6 kapanışı
+- `docs/walkthrough/faz6.md` yazıldı. Sohbet listesi, Markdown mesajlar, kaynak atıfları, SSE akışı, Durdur, Yeniden üret, Kopyala, akıllı kaydırma, composer, belge kapsamı, durumlar ve Kullanılan parçalar paneli tamamlandı.
+- `scripts/check.ps1` yükseltilmiş Python erişimiyle 8/8 geçti. 236 Python testi ve 18 Vitest testi geçti. Vite build başarılı. Ana JS 967 kB (gzip 323 kB) ve Vite 500 kB uyarısı devam ediyor.
+- Geçici `ADA_DATA_DIR` ile Chromium ve gerçek backend üzerinde yeni sohbet POST 201, sohbet ayrıntısı GET 200, mesaj SSE POST 200 ve tamamlanmış cevap metni arayüzde görüldü. Gerçek data klasörüne yazılmadı.
+- Kullanıcı elle doğrulamalı: Demo senaryosunun 1–5 adımı, gerçek PDF kapsamıyla kaynak sayfası, Durdur, Yeniden üret, Kopyala, sürükle-bırak, Ollama kapalı, BİLGE yükleniyor ve backend kapalı durumları.
+- Bilinen uyarılar: Chroma deprecation uyarısı ve büyük frontend bundle. Faz 7’de dokümanlar ve Laboratuvar sayfaları yapılacak.
 
 ### 2026-12-12 · Codex · F6.6 Kullanılan parçalar paneli
 - Kaynak dosya/sayfa, arama metni, puan ve alıntı düz CSS details panelinde gösterilir. Eski kayıtlardaki null skor açıklanır.
