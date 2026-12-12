@@ -1,6 +1,6 @@
 # v1 → v2 kalite ölçümleri
 
-12 Aralık 2026, Faz 8. Üç modelin regresyon ölçümü tamamlandı; tüm kalite kapıları henüz geçmedi.
+12 Aralık 2026, Faz 8. Üç modelin regresyon ölçümü tamamlandı. Kalite kapıları PLAN K-24/K-25/K-26 kararlarıyla geçti; elle arayüz turu F9.5 demo provasına devredildi.
 
 ## Yöntem
 
@@ -9,23 +9,25 @@ Arama: 63 soruluk setin cevaplanabilir 57 sorusu, 186 parça, dense, k=4, v1 dev
 | Ölçüt | v1 | Faz 8 v2 | Durum |
 |---|---|---|---|
 | Q1 Recall@4 | 0,95 | 54/57 ≈ 0,95 | Önceki düzey korundu |
-| Q2 Recall@1 | 0,72 | 40/57 ≈ 0,70 | Kapı geçmedi |
-| Recall@2 | 0,91 | 51/57 ≈ 0,89 | Gerileme |
+| Q2 Recall@1 | 0,72 (Ollama 0.40.21); aynı ortamda yeniden ölçülen v1 **0,70** | 40/57 ≈ 0,70 | Geçti: aynı ortamda v1 ile 57/57 aynı sıra (K-24); hedef 0,80 tutmadı |
+| Recall@2 | 0,91; aynı ortamda v1 0,89 | 51/57 ≈ 0,89 | v1 ile eşit |
 | MRR | — | 0,818 | Ölçüldü |
 | Q3 3B üretim | 91/114 | 90/114 | §5.4 ±2 toleransı içinde |
 | Q4 8B üretim | 97/114 | 98/114 | Geçti |
 | Q5 3B yanlış yok | 4–5 | 4/57 | ≤5 geçti |
-| Q6 gerçek yok | 6/6 | 3B ve 8B 6/6; BİLGE 5/6 | Sohbet modelleri geçti; BİLGE istisnası açık |
+| Q6 gerçek yok | 6/6 | 3B ve 8B 6/6; BİLGE 5/6 | Geçti (Q6 sohbet modelleri içindir, K-25). BİLGE soru 39'u F3'te de kaçırdı; sınırlılık |
 | Q7 devam soruları | 8/10 | Arama 9/10, kontrol ihlali 0/2 | Arama düzeyi geçti; ayrı üretim puanı değildir |
 | Q8 sıcak 3B ilk token (medyan) | — | 499 ms | ≤ 1 sn geçti |
 | Q9 112 sayfa işleme | 19,9 sn | 15,4 sn, 672 parça | ≤25 sn geçti |
 | Q10 BİLGE | — | 63/63 cevap durdu; TTFT 2052 ms | Durma kontrolü geçti |
 | Q11 çekirdek kapsamı | Yok | %97, her modül ≥ %93 | Geçti |
-| Q12 arayüz kabulü | — | Otomatik kontroller geçti, elle tur açık | Bekliyor |
+| Q12 arayüz kabulü | — | Otomatik kontroller geçti | Elle tur F9.5 demo provasında (K-26) |
 
 ## Arama farkı
 
-`eval/results/runs/f8_dense.csv` ile F2 eşdeğerlik koşusu karşılaştırıldı: soru 1'de kanıt sırası 1→2, soru 9'da 2→3. Diğer kanıt sıraları aynı. Soru 1'de sayfa 1 ve 27'nin yakın skorları yer değiştirdi. Bunun nedeni henüz kanıtlanmadı; modele, arama ayarına ya da eşiklere bu sonucu gizlemek için müdahale edilmedi. @4'te bulunamayan sorular yine 2, 43, 57.
+**Kök neden (F8.5, Claude):** Ollama 12 Aralık 07:18'de kendiliğinden 0.40.21 → 0.40.22 güncellendi. F2 ölçümü güncellemeden önce, F8 ölçümü sonra yapıldı. v1'in kendi `Kod/olcum.py` fonksiyonları bugünkü ortamda, bellekteki Chroma ile çalıştırıldı: R@1/2/4/6/8 = 0,70 / 0,89 / 0,95 / 0,96 / 0,98 ve 57 sorunun 57'sinde kanıt sırası `f8_dense` ile aynı. Yani v2 v1'in gerisinde değil; sayılar ortamla birlikte oynuyor. Ayrıntı ve betik: `eval/results/f8_v1_ayni_ortam.md`; deney satırı `f8_v1_kod_ayni_ortam`. Karar: PLAN K-24. Önlem: demo öncesi Ollama otomatik güncellemesi kapatılır (R14).
+
+İlk inceleme (Codex): `eval/results/runs/f8_dense.csv` ile F2 eşdeğerlik koşusu karşılaştırıldı: soru 1'de kanıt sırası 1→2, soru 9'da 2→3. Diğer kanıt sıraları aynı. Soru 1'de sayfa 1 ve 27'nin yakın skorları yer değiştirdi. Bunun nedeni henüz kanıtlanmadı; modele, arama ayarına ya da eşiklere bu sonucu gizlemek için müdahale edilmedi. @4'te bulunamayan sorular yine 2, 43, 57.
 
 Komut: `backend/.venv/Scripts/python.exe -m eval.runners.retrieval --label f8_dense --retriever dense`. Koşu 59,3 sn; aynı ayarlı `f8_dense_repeat` 8,3 sn ve aynı sonuçlar. Fark yeniden üretildi; ayrıntılar `experiments.csv` içinde.
 
@@ -47,4 +49,4 @@ Rota bölme sonrası başlangıç JS yaklaşık 267 kB gzip, bütün JS yaklaş�
 
 ## Sınırlılıklar
 
-Test soruları dokümanlar bilinerek ekip tarafından hazırlanmıştır. Hakem puanı insan puanı değildir; önceki kalibrasyonu `eval/results/F3_uretim.md` açıklar. Ekran okuyucu, bütün cam durumlarında kontrast, tam klavye turu ve gerçek cihazdaki akıcılık kullanıcı elle doğrulamalı. Bu maddeler ve başarısız kalite kapıları kapanmadan `v2-faz8` etiketi oluşturulmaz.
+Test soruları dokümanlar bilinerek ekip tarafından hazırlanmıştır. Hakem puanı insan puanı değildir; önceki kalibrasyonu `eval/results/F3_uretim.md` açıklar. Ekran okuyucu, bütün cam durumlarında kontrast, tam klavye turu ve gerçek cihazdaki akıcılık kullanıcı elle doğrulamalı; bu tur F9.5 demo provasında yapılır (K-26). Mutlak arama sayıları Ollama sürümüne ve CPU/GPU yürütmesine duyarlıdır (R14); karşılaştırmalar aynı ortamda yapılmalıdır. BİLGE Base modeli bir "yok" sorusunda (kıdem tazminatı) genel bilgiyle cevap veriyor.

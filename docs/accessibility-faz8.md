@@ -16,3 +16,12 @@
 | Tablo ve ilerleme | Deney tablosu başlığı ve sütun kapsamı; dosya ilerleme çubukları dosya adıyla etiketli. |
 
 Kullanıcı elle doğrulamalı: bütün menü/iletişim kutularında Tab/Shift+Tab/Escape ve odak dönüşü; ekran okuyucuda canlı cevap deneyimi; fotoğraf üzerindeki yarı saydam camın bütün durumlarında AA kontrastı; yüzde 200 yakınlaştırma ve mobil dokunma. Temel renk çiftleri ölçümü, bütün cam piksellerinde AA doğrulandığı anlamına gelmez. Bu nedenle tam erişilebilirlik kabulü henüz kapanmış değildir.
+
+**Karar (PLAN K-26):** Elle tur F9.5 demo provasına taşındı. Provada işaretlenecek liste:
+
+- [ ] Topbar, sidebar, menüler ve iletişim kutularında Tab / Shift+Tab / Escape; kapanınca odak açan düğmeye döner
+- [ ] Ekran okuyucu (Windows Ayarlar → Erişilebilirlik → Ekran Okuyucusu, Ctrl+Win+Enter): akan cevap okunuyor, hata bildiriliyor
+- [ ] Arka plan fotoğrafı üstünde camın bütün durumlarında (normal, üzerine gelme, odak, devre dışı) metin okunaklı
+- [ ] Tarayıcı %200 yakınlaştırmada yatay kaydırma yok, işlevler kullanılabilir
+- [ ] Mobil genişlik (390 px) ve dokunma: çekmece açılıp kapanıyor
+- [ ] PLAN §6.3 T1–T8 ve §6.4 S1–S8 tek tek denendi

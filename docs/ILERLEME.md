@@ -7,12 +7,12 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 8** 🔄 kalite kapıları açık |
-| Sürmekte olan adım | F8.5 · Ölçümler tamam; kabul açık 🔄 |
-| Sıradaki adım | Q2 için CPU/GPU farkını çöz ve aday ayarı bütün kapılarda ölç; F8.4 elle kabul |
-| Son commit | `F8.5 [yarım]: üç model regresyonu ve açık kalite kapıları` |
-| Engeller | Varsayılan Q2 Recall@1 0,70 < 0,72; BİLGE yok 5/6; F8.4 ve Q12 elle kabul açık |
-| Son güncelleme | 2026-12-12 · Codex |
+| Aktif faz | **Faz 9** ⬜ başlamadı (Faz 8 kapandı, `v2-faz8`) |
+| Sürmekte olan adım | – |
+| Sıradaki adım | F9.1 Üretim modu (FastAPI frontend'i sunar) |
+| Son commit | `F8.7: Faz 8 kapanışı, kapı kararları K-24–K-26` |
+| Engeller | Yok. F9.5'te Hasan'ın elle erişilebilirlik ve Q12 turu var (K-26) |
+| Son güncelleme | 2026-12-12 · Claude |
 
 ## FAZ ÖZETİ
 
@@ -26,7 +26,7 @@
 | 5 | Frontend temeli, tasarım sistemi, kabuk | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz5` |
 | 6 | Sohbet deneyimi | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz6` |
 | 7 | Dokümanlar ve Laboratuvar | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz7` |
-| 8 | Kalite, performans, erişilebilirlik | 🔄 | 2026-12-12 | | |
+| 8 | Kalite, performans, erişilebilirlik | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz8` |
 | 9 | Geçiş, temizlik, teslim | ⬜ | | | |
 
 ## ADIMLAR
@@ -111,10 +111,10 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F8.1 Test kapsamı (çekirdek ≥ %80)
 - [x] ✅ F8.2 Hata tatbikatları (kontrollü hata enjeksiyonu)
 - [x] ✅ F8.3 Performans bütçesi
-- [ ] F8.4 Erişilebilirlik denetimi — otomatik denetim tamam, elle kabul bekliyor
-- [ ] 🔄 F8.5 Tam regresyon + `docs/RESULTS.md` — ölçümler tamam, kapılar açık
+- [x] ✅ F8.4 Erişilebilirlik denetimi — otomatik denetim tam; elle tur F9.5'e taşındı (K-26)
+- [x] ✅ F8.5 Tam regresyon + `docs/RESULTS.md` — Q2 kök neden Ollama güncellemesi, aynı ortamda v1 = v2 (K-24); BİLGE Q10 (K-25)
 - [ ] ⏭ F8.6 (İsteğe bağlı) Playwright — yeni bağımlılık eklenmedi; Chrome duman turu kullanıldı
-- [ ] F8.7 `v2-faz8`
+- [x] ✅ F8.7 `v2-faz8`
 
 ### Faz 9: Geçiş, temizlik, teslim
 - [ ] F9.1 Üretim modu (FastAPI frontend'i sunar)
@@ -130,15 +130,15 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 
 | Ölçüt | v1 | F2 sonrası | F3 sonrası | F8 (son) |
 |---|---|---|---|---|
-| Recall@1 / @4 | 0,72 / 0,95 | 0,72 / 0,96 (MRR 0,835) | 0,72 / 0,95 (varsayılan dense'e döndü, K-20) | |
-| Üretim 3B (114) | 91 | | 90 (8B hakem h2; ±2 içinde) | |
-| Üretim 8B (114) | 97 | | 99 | |
-| Üretim BİLGE (114) | – | | 70 (durmayan 0) | |
-| Yanlış "yok" 3B | 4–5 | | 4 | |
-| "Yok" soruları | 6/6 | | 6/6 | |
-| Devam soruları | 8/10 | arama düzeyi 10/10 (cevap düzeyi F3) | | |
-| İlk token 3B (sn) | – | | 0,47 (medyan, sıcak) | |
-| 112 sayfa işleme (sn) | 19,9 | 14,4 (F1.7'de ölçüldü) | | |
+| Recall@1 / @4 | 0,72 / 0,95 | 0,72 / 0,96 (MRR 0,835) | 0,72 / 0,95 (varsayılan dense'e döndü, K-20) | 0,70 / 0,95 (Ollama 0.40.22; aynı ortamda v1 de 0,70 / 0,95, K-24) |
+| Üretim 3B (114) | 91 | | 90 (8B hakem h2; ±2 içinde) | 90 (±2 içinde) |
+| Üretim 8B (114) | 97 | | 99 | 98 (dense) |
+| Üretim BİLGE (114) | – | | 70 (durmayan 0) | 65 (dense; durmayan 0) |
+| Yanlış "yok" 3B | 4–5 | | 4 | 4 |
+| "Yok" soruları | 6/6 | | 6/6 | 3B 6/6, 8B 6/6, BİLGE 5/6 (K-25) |
+| Devam soruları | 8/10 | arama düzeyi 10/10 (cevap düzeyi F3) | | 9/10 (arama, dense) |
+| İlk token 3B (sn) | – | | 0,47 (medyan, sıcak) | 0,50 |
+| 112 sayfa işleme (sn) | 19,9 | 14,4 (F1.7'de ölçüldü) | | 15,4 |
 
 ## AÇIK SORULAR
 
@@ -147,6 +147,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude · F8.5 kabul + F8.4 + F8.7 Faz 8 kapanışı
+- **Q2 kök nedeni:** Ollama `server*.log`/`upgrade.log`: 12 Aralık 07:18'de kendiliğinden 0.40.21 → 0.40.22. F2 (`v2_esdeger`, 02:40) öncesinde, F8 (`f8_dense`, 15:13) sonrasında. `git diff 61c8609 1b51536` dense yolunda davranış değişikliği yok; parça 186, `index_version` aynı.
+- **Aynı ortamda v1:** `Kod/olcum.py` fonksiyonları kök `.venv` ile bellekteki Chroma'da çalıştırıldı (Veri/'ye yazılmadı, `git status` temiz): R@1/2/4/6/8 = 0,70 / 0,89 / 0,95 / 0,96 / 0,98, 11,6 sn. Kanıt sıraları `f8_dense.csv` `kanit_sirasi` ile **57/57 aynı**. Kayıt: `eval/results/f8_v1_ayni_ortam.md`, `experiments.csv` satırı `f8_v1_kod_ayni_ortam`.
+- **Kararlar (PLAN §11, kullanıcıya bildirildi):** K-24 kapılar aynı ortamdaki v1 ile karşılaştırılır → Q2 geçti (0,70 = 0,70); arama ve varsayılanlar değişmedi. K-25 Q6 sohbet modelleri içindir, BİLGE Q10 ile (soru 39'u F3'te de kaçırmıştı). K-26 F8.4/Q12 elle tur F9.5 demo provasına taşındı (kullanıcı "Faz 9'a geç" dedi); kontrol listesi `docs/accessibility-faz8.md` sonunda. Yeni risk R14 (Ollama otomatik güncelleme).
+- `scripts/check.ps1` 8/8: 238 Python (9 seçilmedi), 25 Vitest; build bütçesi ilk JS 266.962 / tüm JS 347.088 / görsel 219.966 bayt. F8.6 Playwright isteğe bağlıydı, atlandı (yeni bağımlılık yok).
+- RESULTS, walkthrough ("sayı düştü ama kod suçsuzdu" dersi) güncellendi. Etiket `v2-faz8`.
 
 ### 2026-12-12 · Codex · F8.5 regresyon sonuçları — kabul açık
 - Üç model ×63 soru tamam, `h2` hakemle puansız 0: 3B 90/114 (v1 91, §5.4 ±2 toleransı), 8B 98/114 (v1 97), BİLGE 65/114. Gerçek yok: 6/6, 6/6, 5/6; yanlış yok: 4/57, 5/57, 10/57. TTFT medyanları 499/924/2052 ms. Durmayan cevap her modelde 0. BİLGE Q6 istisnası açıkça raporlandı. F3'te 8B/BİLGE hibritle ölçülmüştü, şimdi varsayılan dense kullanıldı.

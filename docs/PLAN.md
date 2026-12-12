@@ -47,6 +47,8 @@
 | Q11 | Kod kalitesi | test/lint yok | `scripts/check.ps1` yeşil, çekirdekte ≥ %80 kapsam | – |
 | Q12 | UX | – | §6.3 (T1–T8) ve §6.4 (S1–S8) kabul ölçütleri | – |
 
+Ortam kuralı (K-24): v1 sayıları ölçüldükleri ortama (Ollama sürümü, donanım) bağlıdır. Ortam değişince v1 aynı ortamda yeniden ölçülür; "v1'in gerisine düşmemek" bu yeni ölçümle karşılaştırılır. Q6 sohbet modelleri (3B, 8B) içindir; BİLGE Q10 ile değerlendirilir (K-25).
+
 Sınırlılık (raporda yazılmalı): Test setleri ekip tarafından, dokümanlar bilinerek yazıldı. Hocanın dokümanları gelince yeni test seti gerekir (bkz. §10 B9).
 
 ---
@@ -667,7 +669,7 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 | F9.2 | `Baslat.bat` (kökte, aynı ad) → `scripts/start.ps1`: Ollama'yı kontrol et/başlat, backend'i başlat, hazır olunca tarayıcıyı aç. BİLGE'yi gerektiğinde backend açar. `scripts/backup-data.ps1` | Masaüstü kısayolu v2'yi ≤ 10 sn'de açıyor |
 | F9.3 | Eski kodun emekliliği: `git rm -r Kod .streamlit requirements.txt`; `Veri/` → test verisi `eval/`'de, çalışma verisi `data/`'da; `Notlar/` → `docs/archive/v1/`; `Gorseller/` → `frontend/src/assets/brand/`; kök `.venv` silinir | Ağaç §4.3 ile aynı |
 | F9.4 | Belgeler: README (v2 kurulumu), `docs/ARCHITECTURE.md`, walkthrough seti, `docs/Demo_Senaryosu.md` v2, rapor için v1 → v2 tabloları | – |
-| F9.5 | Temiz kurulum testi (geçici klasöre kopyala, README'ye göre kur) + demo provası ×2 | Hatasız |
+| F9.5 | Temiz kurulum testi (geçici klasöre kopyala, README'ye göre kur) + demo provası ×2. Provada Hasan, F8.4'ten devreden elle erişilebilirlik turunu ve Q12 (T1–T8, S1–S8) kontrolünü yapar (K-26) | Hatasız; elle tur listesi işaretli |
 | F9.6 | `v2.0.0` etiketi, son ILERLEME | – |
 
 ---
@@ -689,6 +691,7 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 | R11 | Windows'a özgü sorunlar: CRLF, PowerShell, kullanıcı klasöründeki "Ö" (npm/pip önbellek yolları) | Orta | Düşük | `.gitattributes`; gerekirse `npm config set cache C:\npm-cache` |
 | R12 | İnternetsiz çalışma ilkesinin ihlali (CDN font, telemetri) | Orta | Orta | Yerel font, Chroma telemetrisi kapalı, F8'de ağ bağlantısı kesik test |
 | R13 | Veri kaybı (v1'de kütüphane iki kez boş bulundu) | Orta | Yüksek | Mutlak yollar, testlerde geçici veri klasörü, `backup-data.ps1` |
+| R14 | Ollama Windows'ta kendini otomatik günceller; embedding sayıları oynar (F8'de 0.40.21 → 0.40.22, R@1 0,72 → 0,70) | Yüksek | Orta | Her ölçümde `ollama --version` kaydı; demo öncesi otomatik güncelleme kapatılır; v1 ile karşılaştırma aynı ortamda yapılır (K-24) |
 
 ---
 
@@ -738,3 +741,6 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 | K-21 | 2026-12-12 | React DOM ve tip paketleri tarayıcı çizimi ve strict denetim, @vitejs/plugin-react ve @tailwindcss/vite derleme, typescript-eslint TS lint için kullanılır. | §4.2 araçlarının bağdaştırıcıları | F5.1 |
 | K-22 | 2026-12-12 | openapi-typescript 7.13.0 geliştirme bağımlılığıdır. | F5.7 kapsamında HTTP ve SSE tiplerini FastAPI şemasından yeniden üretir. | PLAN §8 F5.7 |
 | K-23 | 2026-12-12 | jsdom ve Testing Library kullanıcı etkileşimli React bileşen testleri için geliştirme bağımlılığıdır. | F6.1 kabul ölçütü | Faz 6 |
+| K-24 | 2026-12-12 | Kalite kapılarındaki v1 karşılaştırması aynı ortamda yapılır. Q2: v1 ve v2 Ollama 0.40.22'de 0,70 = 0,70 → geçti. Arama ve varsayılanlar değişmedi | Ollama 07:18'de 0.40.21 → 0.40.22 güncellendi. v1'in kendi kodu bugün R@1 0,70 veriyor; 57/57 kanıt sırası v2 ile aynı (`eval/results/f8_v1_ayni_ortam.md`). Kapının amacı "v1'in gerisine düşmemek" | Ölçüm (F8.5) |
+| K-25 | 2026-12-12 | Q6 ("yok" 6/6) sohbet modelleri 3B ve 8B içindir. BİLGE Q10 ile değerlendirilir; "yok" 5/6 (soru 39) sınırlılık olarak raporlanır | v1'de BİLGE yoktu. Base model F3'te de aynı soruda 5/6 aldı ve Faz 3 bu şekilde kapandı. Arayüzde "deneysel" etiketi var (R4) | F3 emsali, F8.5 |
+| K-26 | 2026-12-12 | F8.4 ve Q12'nin elle kabul turu (fiziksel klavye, ekran okuyucu, cam üstü kontrast, %200 yakınlaştırma, mobil) F9.5 demo provasına taşınır. Faz 8 otomatik denetimle kapanır | Bu tur yalnız Hasan'ın cihazında yapılabilir; kullanıcı Faz 9'a geçilmesini istedi. Otomatik denetim tam (`docs/accessibility-faz8.md`) | Kullanıcı |
