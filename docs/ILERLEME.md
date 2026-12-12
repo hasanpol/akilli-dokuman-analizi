@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 3**: LLM katmanı, 3 model ve istem sistemi |
-| Sürmekte olan adım | 🔄 F3.2 `LlamaCppProvider` + `llm/process.py` |
-| Sıradaki adım | F3.3 `llm/manager.py` |
-| Son commit | `F3.1: LLM arayüzü ve Ollama sağlayıcısı (akış, iptal, ölçüm)` |
+| Sürmekte olan adım | 🔄 F3.3 `llm/manager.py` |
+| Sıradaki adım | F3.4 istem şablonları + bağlam kurucu |
+| Son commit | `F3.2: BİLGE için llama.cpp sağlayıcısı ve sunucu süreci` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -65,7 +65,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 
 ### Faz 3: LLM katmanı, 3 model ve istem sistemi
 - [x] F3.1 `llm/base.py` + `OllamaProvider`
-- [ ] F3.2 `LlamaCppProvider` + `llm/process.py` (llama-server yaşam döngüsü)
+- [x] F3.2 `LlamaCppProvider` + `llm/process.py` (llama-server yaşam döngüsü)
 - [ ] F3.3 `llm/manager.py` (kayıt defteri, VRAM politikası, durumlar)
 - [ ] F3.4 İstem şablonları (`rag_chat@v1`, `@v2a/b/c`, `rag_base@v1`, `general_chat@v1`) + bağlam kurucu
 - [ ] F3.5 `postprocess` ("yok" tespiti, atıflar, durum)
@@ -147,6 +147,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F3.2 llama.cpp sağlayıcısı + llama-server süreci
+- **Yapılan:** `app/llm/llamacpp_provider.py`: `/completion` SSE akışı (`data: {...}` satırları), yalnız `CompletionPrompt` (Base model; sohbet istemi `ProviderError`), varsayılan `n_predict` 160, `cache_prompt`, stop/seed/top_p/repeat_penalty; `stop_type` → stop/length; iptal (bağlantı kapanır → sunucu üretimi keser); token sayıları `timings`'ten. `app/llm/process.py`: `LlamaServerConfig` (F0.6 bayrakları `-c 4096 -np 1 -ngl 99 -fa on --no-webui`, 127.0.0.1), `LlamaServerProcess.start/wait_ready/stop/is_running` (pencere açmadan, çıktı `data/logs/llama-server.log`'a; port doluysa başlatmaz; yalnız kendi sürecini kapatır). `find_cuda_bin_dirs`: ayar → `CUDA_PATH` → **makine ortamı (kayıt defteri)**: bu oturumun süreci `CUDA_PATH`'i görmüyordu, F0.6 bulgusu yeniden doğrulandı. Çökme teşhisi: çıkış kodu, `0xC0000135` için CUDA ipucu, günlüğün son 15 satırı. Yeni hatalar `ModelStartError` (`MODEL_START_FAILED`), `ModelUnavailableError`. Ayarlar: `llama_server_ctx/gpu_layers/start_timeout`, `bilge_idle_minutes` (15).
+- **Doğrulama:** 8 birim testi (sahte HTTP: akış + istek gövdesi, sınır → length, iptal, sohbet istemi reddi, sunucu/bağlantı hatası; CUDA klasörleri ve PATH, komut bayrakları, eksik dosya, DLL hatası açıklaması). **`@bilge`:** gerçek llama-server başladı, "Ankara" cevabı, durdu (10,7 sn toplam); VRAM 261 MiB'a döndü, 8081'de süreç kalmadı. `check.ps1` çıkış 0.
+- **Commit:** `F3.2: BİLGE için llama.cpp sağlayıcısı ve sunucu süreci`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F3.1 LLM arayüzü + Ollama sağlayıcısı
 - **Başlangıç:** Kullanıcı "Faz 3'e başla" dedi. Faz kurulumu: kökte `.env`, `.env.example`'dan oluşturuldu (BİLGE yolları; git dışı). F0.6 Şablon B'nin tam metni yalnız oturum scratchpad'indeki spike betiğindeydi; F3.4'te kalıcı şablon dosyasına taşınacak.

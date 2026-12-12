@@ -103,6 +103,25 @@ class ProviderError(AppError):
     )
 
 
+class ModelStartError(AppError):
+    """BİLGE'nin llama-server'ı başlatılamadı ya da hazır olmadan kapandı (F3.2)."""
+
+    code = "MODEL_START_FAILED"
+    http_status = 503
+    default_message = (
+        "BİLGE modeli başlatılamadı. .env'deki ADA_BILGE_MODEL_PATH ve ADA_LLAMA_SERVER_PATH "
+        "yollarını kontrol et; ayrıntı data/logs/llama-server.log dosyasında."
+    )
+
+
+class ModelUnavailableError(AppError):
+    """Seçilen model bu bilgisayarda kullanılamıyor (dosya ya da Ollama modeli yok)."""
+
+    code = "MODEL_UNAVAILABLE"
+    http_status = 503
+    default_message = "Seçilen model bu bilgisayarda kullanılamıyor."
+
+
 def map_ollama_error(exc: Exception, model_name: str = "") -> AppError:
     """Ollama çağrısında çıkan bir hatayı uygulama hatasına çevirir.
 

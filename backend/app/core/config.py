@@ -89,6 +89,11 @@ class Settings(BaseSettings):
         description="Boşsa CUDA_PATH'ten bulunur. llama-server'ın PATH'ine eklenir (F0.6).",
     )
     llama_server_port: int = 8081
+    # F0.6'da ölçülen bayraklar: -c 4096 -np 1 -ngl 99 -fa on (VRAM 5,6/6,1 GB, ~32 t/s)
+    llama_server_ctx: int = 4096
+    llama_server_gpu_layers: int = 99
+    llama_server_start_timeout: float = 120.0  # sn; ölçülen hazır olma süresi ~6 sn
+    bilge_idle_minutes: float = 15.0  # bu kadar kullanılmazsa llama-server kapatılır (VRAM)
 
     # ---- Türetilen yollar ----
     @property
