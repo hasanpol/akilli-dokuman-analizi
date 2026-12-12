@@ -1,3 +1,4 @@
+import { strings } from "@/lib/strings";
 import { useRef, useEffect } from "react";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { FilePlus2 } from "lucide-react";
@@ -40,10 +41,10 @@ export function Library({
   });
   return (
     <section>
-      <h2>Kütüphane</h2>
-      {docs.isPending && <p>Belgeler yükleniyor…</p>}
+      <h2>{strings.library}</h2>
+      {docs.isPending && <p>{strings.loadingDocs}</p>}
       {docs.error && <p role="alert">{docs.error.message}</p>}
-      {docs.data?.length === 0 && <p className="quiet">Henüz PDF yok.</p>}
+      {docs.data?.length === 0 && <p className="quiet">{strings.noPdfs}</p>}
       {docs.data?.map((d) => (
         <label key={d.id} className="doc-row">
           <input
@@ -63,10 +64,12 @@ export function Library({
             <small>
               {d.page_count} sayfa · {d.chunk_count} parça ·{" "}
               {d.stale
-                ? "Güncelleme gerekli"
+                ? strings.stale
                 : d.status === "ready"
-                  ? "Hazır"
-                  : d.status}
+                  ? strings.ready
+                  : d.status === "processing"
+                    ? strings.processing
+                    : strings.notReady}
             </small>
           </span>
         </label>
@@ -120,7 +123,7 @@ export function Library({
         disabled={upload.isPending}
         onClick={() => input.current?.click()}
       >
-        <FilePlus2 size={16} /> PDF ekle
+        <FilePlus2 size={16} /> {strings.uploadPdf}
       </button>
     </section>
   );

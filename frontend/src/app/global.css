@@ -1,6 +1,17 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 @import "../styles/tokens.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+.temperature-native {
+  display: grid;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+.temperature-native input {
+  width: 100%;
+  accent-color: var(--brand-400);
+}
 
 body {
   margin: 0;
@@ -329,6 +340,27 @@ footer {
 .rail-tools {
   display: grid;
   gap: 12px;
+  position: absolute;
+  top: 170px;
+  z-index: 1;
+}
+.panel-content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 12px;
+  align-self: flex-start;
+  width: 254px;
+  opacity: 1;
+  transition: opacity var(--panel);
+}
+.panel-content[inert] {
+  opacity: 0;
+  pointer-events: none;
+}
+.side-drawer .panel-content {
+  width: 100%;
 }
 .brand {
   position: relative;
@@ -373,7 +405,9 @@ footer {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .shell {
+  .shell,
+  .panel-content,
+  .brand strong {
     transition: none;
   }
 }

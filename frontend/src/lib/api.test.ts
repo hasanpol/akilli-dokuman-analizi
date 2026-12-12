@@ -48,13 +48,11 @@ it("sunucunun Türkçe hatasını ve kodunu korur", async () => {
   });
 });
 it("POST akışına durdurma sinyalini geçirir, yarım cevabı bildirir", async () => {
-  const fetch = vi
-    .fn()
-    .mockResolvedValue(
-      new Response(stream('data: {"type":"token","text":"A"}\n\n'), {
-        headers: { "Content-Type": "text/event-stream" },
-      }),
-    );
+  const fetch = vi.fn().mockResolvedValue(
+    new Response(stream('data: {"type":"token","text":"A"}\n\n'), {
+      headers: { "Content-Type": "text/event-stream" },
+    }),
+  );
   vi.stubGlobal("fetch", fetch);
   const { signal } = new AbortController();
   await expect(

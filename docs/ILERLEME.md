@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 5** 🔄 |
+| Aktif faz | **Faz 5** ✅ tamamlandı (etiket `v2-faz5`, elle kabul maddeleri günlükte) |
 | Sürmekte olan adım | yok |
-| Sıradaki adım | F5.8 · Kapanış ve walkthrough |
-| Son commit | `F5.7: OpenAPI tipleri ve durdurulabilir SSE istemcisi` |
+| Sıradaki adım | Faz 6 · Kullanıcı komutu bekleniyor |
+| Son commit | `F5.8: Faz 5 kapanışı` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Codex |
 
@@ -23,7 +23,7 @@
 | 2 | Arama ve değerlendirme altyapısı | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz2` |
 | 3 | LLM katmanı, 3 model, istem sistemi | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz3` |
 | 4 | API katmanı | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz4` |
-| 5 | Frontend temeli, tasarım sistemi, kabuk | 🔄 | 2026-12-12 | | |
+| 5 | Frontend temeli, tasarım sistemi, kabuk | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz5` |
 | 6 | Sohbet deneyimi | ⬜ | | | |
 | 7 | Dokümanlar ve Laboratuvar | ⬜ | | | |
 | 8 | Kalite, performans, erişilebilirlik | ⬜ | | | |
@@ -90,7 +90,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F5.5 Topbar + `useScrollDirection` (T1–T8)
 - [x] ✅ F5.6 Sidebar (S1–S8)
 - [x] ✅ F5.7 API istemcisi (OpenAPI tipleri, SSE)
-- [ ] F5.8 Walkthrough, `v2-faz5`
+- [x] ✅ F5.8 Walkthrough, `v2-faz5`
 
 ### Faz 6: Sohbet deneyimi
 - [ ] F6.1 Sohbet listesi (gruplar, arama, ad değiştirme, indirme, onaylı silme)
@@ -147,6 +147,16 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F5.8 Faz 5 kapanışı
+- `docs/walkthrough/faz5.md` ve UTF-8 BOM/CRLF `scripts/dev-frontend.ps1` tamamlandı. Betik ayrıştırma hatası 0, tek LF 0. Son `scripts/check.ps1` çıkış 0, sekiz kontrol yeşil, 236 Python ve 11 Vitest testi geçti.
+- Gerçek veritabanının geçici kopyasında belge 28 sayfa / 168 parça gösterildi. Kapsam PATCH 200, yeniden adlandırma PATCH 200, dışa aktarım GET 200, onaylı silme DELETE 204. Sohbet sayısı 3 → 2. Yazma işlemleri geçici ADA_DATA_DIR kullandı.
+- Üretim derlemesi, dış DNS erişimi kapalı Chrome profilinde açıldı. Harici kaynak isteği 0. WebGL kapalıyken 0 bağlam ve 256 px genişlikte standart sıcaklık kaydırıcısı görüldü. Satıcının slider fallback eksiği uygulama sarmalayıcısında giderildi.
+- DevTools Tracing (devtools.timeline, frame) ile altı 240 ms panel geçişi ölçüldü. İlk sürümde 45 fps görüldü. Panel içeriği bağlı tutulunca DrawFrame ölçümleri 137 / 71 / 139 / 137 / 140 / 140 fps oldu. Bağlam sayısı 2. Başsız Chrome ölçümüdür.
+- Backend ve legacy dosyalarının `git diff v2-faz4` sonucu boş. Test sunucuları kapatıldı, 8000 ve 5195 portlarında dinleyen süreç kalmadı.
+- Kullanıcı elle doğrulamalı: T1–T8 ve S1–S8 için fiziksel klavye/touchpad turu, mobil Escape ve uzun liste odağı, ekran okuyucu, tüm cam durumlarında 4,5:1 kontrast ve görünür tarayıcıda en az 55 fps. Otomatik ölçümler bu kişisel cihaz turunun yerine geçmez.
+- Bilinen uyarılar: ana JS 791 kB (gzip 269 kB), Vite 500 kB uyarısı; mevcut Chroma deprecation uyarısı. F5.2 günlük güncellemesindeki PowerShell alıntı hatası ayrı takip commit ile düzeltildi.
+- Faz 6 için: mesaj görünümü `sendMessage` ve `scrollToEnd` girişlerini kullanmalı. Model seçimi sohbet tercihini kaydeder. Yeni mesaj sıcaklığı kalıcı tercihten gönderilmeli.
 
 ### 2026-12-12 · Codex · F5.7 OpenAPI tipleri ve durdurulabilir SSE istemcisi
 - Geçici backend ile `npm run gen:api`, openapi-typescript 7.13.0 ve HTTP 200. Sidebar tipleri üretilen şemaya bağlı. Hata mesajı ve kodu korunuyor. POST akışı AbortSignal alıyor. Yarım cevap, terminal hata, bozuk olay, UTF-8 bayt bölünmesi, CR/LF ve keep-alive test edildi. `scripts/check.ps1` 8/8, 11 Vitest.

@@ -1,3 +1,4 @@
+import { strings } from "@/lib/strings";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -99,120 +100,116 @@ export function Sidebar({ active }: { active?: string }) {
     <Surface className="sidebar-surface rounded-[24px]">
       <div ref={panel} className="panel-body" data-rail={rail}>
         <header className="brand">
-          <img src={logo} alt="Çukurova Üniversitesi" />
-          <strong>Akıllı Doküman Analizi</strong>
+          <img src={logo} alt={strings.university} />
+          <strong>{strings.name}</strong>
         </header>
         <button
           className="toggle-side"
           onClick={toggle}
-          title="Kenar menüsü (Ctrl+B)"
-          aria-label={rail ? "Menüyü genişlet" : "Menüyü daralt"}
+          title={strings.sidebarShortcut}
+          aria-label={rail ? strings.expand : strings.collapse}
         >
           {rail ? <PanelLeftOpen /> : <PanelLeftClose />}
         </button>
         <PrimaryButton
           icon={<Plus size={18} />}
-          aria-label="Yeni sohbet"
-          title="Yeni sohbet"
+          aria-label={strings.newChat}
+          title={strings.newChat}
           disabled={mutation.isPending}
           onClick={create}
         >
-          {rail ? null : "Yeni sohbet"}
+          {rail ? null : strings.newChat}
         </PrimaryButton>
-        {rail ? (
+        {rail && (
           <div className="rail-tools">
             <button
-              title="Sohbet ara"
-              aria-label="Sohbet ara"
+              title={strings.search}
+              aria-label={strings.search}
               onClick={() => jump("input")}
             >
               <Search />
             </button>
             <button
-              title="Kütüphane"
-              aria-label="Kütüphane"
+              title={strings.library}
+              aria-label={strings.library}
               onClick={() => jump(".library-target")}
             >
               <LibraryIcon />
             </button>
           </div>
-        ) : (
-          <>
-            <SearchInput
-              start={<Search size={16} />}
-              value={search}
-              onValueChange={setSearch}
-            />
-            <div className="lists">
-              {conversations.isPending && <p>Sohbetler yükleniyor…</p>}
-              {conversations.error && (
-                <p role="alert">{conversations.error.message}</p>
-              )}
-              {conversations.data && (
-                <ConversationList
-                  rows={conversations.data}
-                  search={search}
-                  active={active}
-                  busy={mutation.isPending}
-                  close={() => setOpen(false)}
-                  rename={(id, title) =>
-                    mutation.mutateAsync(async () => {
-                      await update(id, { title });
-                    })
-                  }
-                  remove={(id) =>
-                    mutation.mutateAsync(async () => {
-                      await request(
-                        "/conversations/" + encodeURIComponent(id),
-                        { method: "DELETE" },
-                      );
-                      if (active === id) navigate("/chat");
-                    })
-                  }
-                />
-              )}
-              <div tabIndex={-1} className="library-target">
-                <Library
-                  scope={scope}
-                  onScope={changeScope}
-                  disabled={mutation.isPending}
-                />
-              </div>
-            </div>
-            <div className="model-settings">
-              {models.error && <p role="alert">{models.error.message}</p>}
-              <Select
-                label="Model"
-                value={model}
-                placeholder="Model seç"
-                disabled={!models.data?.length || mutation.isPending}
-                options={(models.data ?? []).map((m) => ({
-                  value: m.id,
-                  label: (
-                    <span title={m.note}>
-                      <i className={"dot " + m.state} />
-                      {m.label} · {states[m.state]}
-                    </span>
-                  ),
-                }))}
-                onValueChange={(id) => {
-                  if (id)
-                    mutation.mutate(async () => {
-                      if (current) await update(current.id, { model_id: id });
-                      prefs.setModel(id);
-                    });
-                }}
-              />
-              {model === "bilge-9b" && (
-                <small>Bilge ile geliştirilmiştir</small>
-              )}
-              <Temperature
-                value={prefs.temperature}
-                onChange={prefs.setTemperature}
-              />
-            </div>
-          </>
         )}
+        <div className="panel-content" inert={rail} aria-hidden={rail}>
+          <SearchInput
+            start={<Search size={16} />}
+            value={search}
+            onValueChange={setSearch}
+          />
+          <div className="lists">
+            {conversations.isPending && <p>{strings.loadingChats}</p>}
+            {conversations.error && (
+              <p role="alert">{conversations.error.message}</p>
+            )}
+            {conversations.data && (
+              <ConversationList
+                rows={conversations.data}
+                search={search}
+                active={active}
+                busy={mutation.isPending}
+                close={() => setOpen(false)}
+                rename={(id, title) =>
+                  mutation.mutateAsync(async () => {
+                    await update(id, { title });
+                  })
+                }
+                remove={(id) =>
+                  mutation.mutateAsync(async () => {
+                    await request("/conversations/" + encodeURIComponent(id), {
+                      method: "DELETE",
+                    });
+                    if (active === id) navigate("/chat");
+                  })
+                }
+              />
+            )}
+            <div tabIndex={-1} className="library-target">
+              <Library
+                scope={scope}
+                onScope={changeScope}
+                disabled={mutation.isPending}
+              />
+            </div>
+          </div>
+          <div className="model-settings">
+            {models.error && <p role="alert">{models.error.message}</p>}
+            <Select
+              label={strings.model}
+              value={model}
+              placeholder={strings.pickModel}
+              disabled={!models.data?.length || mutation.isPending}
+              options={(models.data ?? []).map((m) => ({
+                value: m.id,
+                label: (
+                  <span title={m.note}>
+                    <i className={"dot " + m.state} />
+                    {m.label} · {states[m.state]}
+                  </span>
+                ),
+              }))}
+              onValueChange={(id) => {
+                if (id)
+                  mutation.mutate(async () => {
+                    if (current) await update(current.id, { model_id: id });
+                    prefs.setModel(id);
+                  });
+              }}
+            />
+            {model === "bilge-9b" && <small>{strings.bilgeCredit}</small>}
+            <Temperature
+              value={prefs.temperature}
+              onChange={prefs.setTemperature}
+            />
+          </div>
+        </div>
       </div>
     </Surface>
   );
@@ -221,15 +218,15 @@ export function Sidebar({ active }: { active?: string }) {
       <>
         <button
           className="drawer-open"
-          title="Menüyü aç"
-          aria-label="Menüyü aç"
+          title={strings.openMenu}
+          aria-label={strings.openMenu}
           onClick={() => setOpen(true)}
         >
           <PanelLeftOpen />
         </button>
         <dialog
           className="side-drawer"
-          aria-label="Kenar menüsü"
+          aria-label={strings.sidebar}
           ref={dialog}
           onClose={() => setOpen(false)}
           onClick={(e) => {
@@ -241,7 +238,7 @@ export function Sidebar({ active }: { active?: string }) {
       </>
     );
   return (
-    <aside className="side-slot" aria-label="Kenar menüsü">
+    <aside className="side-slot" aria-label={strings.sidebar}>
       {body}
     </aside>
   );

@@ -2,7 +2,7 @@
 
 v2'nin arayüzü: React 19 + TypeScript + Vite + Tailwind CSS v4 + liquid-glass. Ayrıntılı tasarım: [PLAN §6](../docs/PLAN.md).
 
-F5.1'de Vite iskeleti buraya kurulacak. Hedef yapı:
+İlk kurulumda bu klasörde `npm ci` çalıştır. Geliştirmede proje kökünden ayrı pencerelerde `scripts\dev-backend.ps1` ve `scripts\dev-frontend.ps1` ile sunucuları başlat. Arayüz 5173, API 8000 portundadır. [Faz 5 anlatımında](../docs/walkthrough/faz5.md) örnek akış ve kontroller bulunur.
 
 | Klasör | Ne var |
 |---|---|

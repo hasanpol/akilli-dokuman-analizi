@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { usePreferences } from "@/app/preferences";
 import { states, useList, useModels, type Conversation } from "./sidebarData";
-import type { RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { Surface } from "@/components/ui/Glass";
 import { Tabs } from "@/components/ui/Controls";
@@ -18,6 +18,10 @@ export function Topbar({
   scrollRef: RefObject<HTMLElement | null>;
 }) {
   const hidden = useScrollDirection(scrollRef, route);
+  const lastRoutes = useRef(new Map<string, string>());
+  useEffect(() => {
+    lastRoutes.current.set(page.value, route);
+  }, [page.value, route]);
   const navigate = useNavigate();
   const { id } = useParams();
   const preferred = usePreferences((p) => p.model);
@@ -36,7 +40,9 @@ export function Topbar({
         <Tabs
           options={pages}
           value={page.value}
-          onValueChange={(value) => void navigate(value)}
+          onValueChange={(value) =>
+            void navigate(lastRoutes.current.get(value) ?? value)
+          }
           aria-label={strings.navigation}
         />
         {model && (

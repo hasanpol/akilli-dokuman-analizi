@@ -1,3 +1,4 @@
+import { strings } from "@/lib/strings";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Ellipsis } from "lucide-react";
@@ -44,12 +45,10 @@ export function ConversationList({
       .includes(search.trim().toLocaleLowerCase("tr")),
   );
   return (
-    <section aria-label="Sohbetler">
-      <h2>Sohbetler</h2>
+    <section aria-label={strings.chats}>
+      <h2>{strings.chats}</h2>
       {!filtered.length && (
-        <p className="quiet">
-          {search ? "Eşleşen sohbet yok." : "Henüz sohbet yok."}
-        </p>
+        <p className="quiet">{search ? strings.noMatch : strings.noChats}</p>
       )}
       {groups.map((group) => {
         const items = filtered.filter((c) => groupFor(c.updated_at) === group);
@@ -87,7 +86,7 @@ export function ConversationList({
                           setTitle(c.title);
                         }}
                       >
-                        Yeniden adlandır
+                        {strings.rename}
                       </MenuItem>
                       <MenuItem
                         onSelect={() => {
@@ -100,13 +99,13 @@ export function ConversationList({
                           a.click();
                         }}
                       >
-                        İndir
+                        {strings.download}
                       </MenuItem>
                       <MenuItem
                         destructive
                         onSelect={() => setEdit({ row: c, action: "delete" })}
                       >
-                        Sil
+                        {strings.remove}
                       </MenuItem>
                     </MenuContent>
                   </Menu>
@@ -125,8 +124,8 @@ export function ConversationList({
         <DialogContent>
           <DialogTitle>
             {edit?.action === "delete"
-              ? "Sohbet silinsin mi?"
-              : "Sohbeti yeniden adlandır"}
+              ? strings.confirmDelete
+              : strings.renameChat}
           </DialogTitle>
           <DialogDescription>{edit?.row.title}</DialogDescription>
           <form
@@ -144,7 +143,7 @@ export function ConversationList({
           >
             {edit?.action === "rename" && (
               <input
-                aria-label="Sohbet adı"
+                aria-label={strings.chatName}
                 className="edit-title"
                 value={title}
                 maxLength={255}
@@ -153,11 +152,11 @@ export function ConversationList({
               />
             )}
             <div className="actions">
-              <DialogClose type="button">Vazgeç</DialogClose>
+              <DialogClose type="button">{strings.cancel}</DialogClose>
               <button
                 disabled={busy || (edit?.action === "rename" && !title.trim())}
               >
-                {edit?.action === "delete" ? "Sil" : "Kaydet"}
+                {edit?.action === "delete" ? strings.remove : strings.save}
               </button>
             </div>
           </form>
