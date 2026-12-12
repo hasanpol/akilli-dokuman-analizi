@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 6** ✅ tamamlandı (etiket `v2-faz6`, elle kabul maddeleri günlükte) |
-| Sürmekte olan adım | F7.3 · Laboratuvar 🔄 |
-| Sıradaki adım | Faz 7 · Kullanıcı komutu bekleniyor |
-| Son commit | `F6.7: Faz 6 kapanışı` |
+| Aktif faz | **Faz 7** ✅ uygulama tamamlandı (etiket `v2-faz7`, elle kabul maddeleri günlükte) |
+| Sürmekte olan adım | yok |
+| Sıradaki adım | Faz 8 · Kullanıcı komutu bekleniyor |
+| Son commit | `F7.4: Faz 7 kapanışı` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Codex |
 
@@ -25,7 +25,7 @@
 | 4 | API katmanı | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz4` |
 | 5 | Frontend temeli, tasarım sistemi, kabuk | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz5` |
 | 6 | Sohbet deneyimi | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz6` |
-| 7 | Dokümanlar ve Laboratuvar | ⬜ | | | |
+| 7 | Dokümanlar ve Laboratuvar | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz7` |
 | 8 | Kalite, performans, erişilebilirlik | ⬜ | | | |
 | 9 | Geçiş, temizlik, teslim | ⬜ | | | |
 
@@ -105,7 +105,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F7.1 Dokümanlar sayfası (yükleme, ilerleme, onaylı silme)
 - [x] ✅ F7.2 Doküman ayrıntısı (Önizleme, Metin, Parçalar)
 - [x] ✅ F7.3 Laboratuvar (skorlar, istem önizlemesi, deney tablosu)
-- [ ] F7.4 Testler, walkthrough, `v2-faz7`
+- [x] ✅ F7.4 Testler, walkthrough, `v2-faz7`
 
 ### Faz 8: Kalite, performans, erişilebilirlik
 - [ ] F8.1 Test kapsamı (çekirdek ≥ %80)
@@ -147,6 +147,14 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F7.4 Faz 7 kapanışı
+- Doküman yönetimi, PDF/metin/parça ayrıntısı ve Laboratuvar tamamlandı. Başarısız işler için dosya bazında tekrar deneme eklendi; sayfa yenilenmişse dosyanın yeniden seçilmesi istenir. Yeni bağımlılık yok. Backend ve legacy değiştirilmedi.
+- `scripts/check.ps1`: 8/8 başarılı, 236 Python testi (9 seçilmedi), 20 Vitest testi; Vite build başarılı. Ana JS 982,78 kB (gzip 326,72 kB); mevcut 500 kB paket uyarısı ve Chroma deprecation uyarısı sürüyor.
+- Geçici `ADA_DATA_DIR`, veritabanı/PDF kopyası ve headless Chrome ile kabul: `ada-phase5-live.py documents snapshot` + `ada-f7-test.js`. Bozuk PDF POST 202 ardından `PDF_UNREADABLE`; belge/PDF/metin GET 200, 28 metin sayfası; önizleme adresi `#page=1`; Laboratuvar tablosu 27 deney satırı. İlk denemede test kopyasında PDF eksikti; kopya düzeltilerek tekrarlandı. Gerçek data'ya yazılmadı; geçici sunucu ve tarayıcı süreçleri test sonunda kapandı.
+- CSV'de tırnaklı alanlar ve metin vurgusunda özel karakter/HTML güvenliği test edildi. Kod anlatımı: `docs/walkthrough/faz7.md`.
+- **Kullanıcı elle doğrulamalı:** 112 sayfalık yüklemede ilerlemenin görsel akıcılığı; atıftan PDF görüntüleyicide doğru sayfaya gidiş; çoklu sürükle-bırak, tekrar yükleme ve silme onayı turu; canlı indeks üzerinde Laboratuvar yöntem sonuçları/istem karşılaştırması ve jüri gösterimi. Bunlar otomatik testlerle tamamlanmış kabul edilmedi.
+- Deney tablosu derleme anındaki yerel CSV'yi içerir; CSV güncellenince üretim paketi yeniden derlenir. Faz 8'e geçilmedi.
 
 ### 2026-12-12 · Codex · F7.3 Laboratuvar
 - /api/search üzerinden yöntem sıraları, skorlar, süreler, seçilen parçalar ve sohbet/base istemi gösterilir. Model, kapsam, k ve aday sayısı seçilebilir. Deney CSV dosyası derlemeye yerel olarak alınır.
