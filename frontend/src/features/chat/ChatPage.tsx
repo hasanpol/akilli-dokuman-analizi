@@ -1,17 +1,29 @@
-import { useQuery } from "@tanstack/react-query";
-import {request} from "@/lib/api";
+import { useQuery,useQueryClient } from "@tanstack/react-query";
+import {request,json} from "@/lib/api";
 import type {ConversationDetail} from "./types";
 import {MessageView} from "./MessageView";
-import {useState,type RefObject} from "react";
+import {useEffect,type RefObject} from "react";
+import {useNavigate} from "react-router-dom";
+import {Composer} from "./Composer";
+import {usePreferences} from "@/app/preferences";
+import {useChatDraft} from "./draft";
+import {useList,type Conversation} from "@/components/layout/sidebarData";
 import {useChatStream} from "./useChatStream";
 import {useChatScroll} from "./useChatScroll";
 import {notifyError} from "@/lib/notifyError";
 
 export function ChatPage({id,scrollRef}:{id?:string;scrollRef:RefObject<HTMLElement|null>}){
  const stream=useChatStream(id);
- const [text,setText]=useState("");
+ const client=useQueryClient(),navigate=useNavigate();
+ const prefs=usePreferences(),draft=useChatDraft();
+ const current=useList<Conversation>("conversations").data?.find(c=>c.id===id);
+ const scope=current?.scope??draft.scope, model=current?.model_id??prefs.model;
+ async function update(body:object){
+  try{await request("/conversations/"+id,json("PATCH",body));await client.invalidateQueries({queryKey:["conversations"]})}catch(e){notifyError(e as Error)}
+ }
  const detail=useQuery({queryKey:["conversation",id],enabled:!!id,queryFn:({signal})=>request<ConversationDetail>("/conversations/"+encodeURIComponent(id!),{signal})});
  const messages=[...(detail.data?.messages??[]),...stream.pending];
+ useEffect(()=>{if(!id)return;const key="ada-first-"+id;const text=sessionStorage.getItem(key);if(text){sessionStorage.removeItem(key);void stream.send(text)}},[id]);
  const scroll=useChatScroll(scrollRef,messages.map(m=>m.content).join(""));
  return <section className="chat-page">
   <h1 className="chat-title">{detail.data?.title??"Sohbet"}</h1>
@@ -26,9 +38,10 @@ export function ChatPage({id,scrollRef}:{id?:string;scrollRef:RefObject<HTMLElem
   <p role="status" aria-live="polite">{stream.status}</p>
   {stream.error&&<p role="alert">{stream.error}</p>}
   {scroll.away&&<button className="to-bottom" onClick={scroll.bottom}>↓ En sona git</button>}
-  {id&&<form onSubmit={e=>{e.preventDefault();if(text.trim()){void stream.send(text.trim());setText("");scroll.bottom()}}}>
-   <textarea aria-label="Sorunu yaz" value={text} onChange={e=>setText(e.target.value)} maxLength={4000}/>
-   {stream.busy?<button type="button" onClick={stream.stop}>Durdur</button>:<button disabled={!text.trim()}>Gönder</button>}
-  </form>}
+  <Composer busy={stream.busy} scope={scope} model={model} stop={stream.stop}
+   onScope={ids=>{if(id)void update({scope:ids});else draft.setScope(ids)}}
+   onModel={value=>{if(id)void update({model_id:value});else prefs.setModel(value)}}
+   send={async text=>{if(id){scroll.bottom();await stream.send(text,model,scope)}
+    else{try{const c=await request<Conversation>("/conversations",json("POST",{scope,model_id:model}));sessionStorage.setItem("ada-first-"+c.id,text);await client.invalidateQueries({queryKey:["conversations"]});navigate("/chat/"+c.id)}catch(e){notifyError(e as Error)}}}}/>
  </section>;
 }

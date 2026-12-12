@@ -1,4 +1,5 @@
 import { strings } from "@/lib/strings";
+import {useChatDraft} from "@/features/chat/draft";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -21,7 +22,7 @@ import logo from "@/assets/brand/cu_logo.webp";
 
 export function Sidebar({ active }: { active?: string }) {
   const [search, setSearch] = useState("");
-  const [draftScope, setDraftScope] = useState<string[]>([]);
+  const {scope:draftScope,setScope:setDraftScope}=useChatDraft();
   const [mobile, setMobile] = useState(
     () =>
       typeof window !== "undefined" &&

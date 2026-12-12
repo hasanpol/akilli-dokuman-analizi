@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | **Faz 6** 🔄 |
 | Sürmekte olan adım | yok |
-| Sıradaki adım | F6.4 · Composer |
-| Son commit | `F6.3: Akış, durdurma ve mesaj eylemleri` |
+| Sıradaki adım | F6.5 · Durumlar |
+| Son commit | `F6.4: Cam composer ve sohbet kapsamı` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Codex |
 
@@ -96,7 +96,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F6.1 Sohbet listesi (gruplar, arama, ad değiştirme, indirme, onaylı silme)
 - [x] ✅ F6.2 Mesaj görünümü + atıf rozetleri
 - [x] ✅ F6.3 Akış, Durdur, Yeniden üret, Kopyala, akıllı kaydırma
-- [ ] F6.4 Composer (sürükle-bırak, kapsam, model seçici)
+- [x] ✅ F6.4 Composer (sürükle-bırak, kapsam, model seçici)
 - [ ] F6.5 Boş, "yok" ve hata durumları
 - [ ] F6.6 "Kullanılan parçalar" paneli
 - [ ] F6.7 Testler + demo adım 1–5, `v2-faz6`
@@ -147,6 +147,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F6.4 Cam composer ve sohbet kapsamı
+- Enter/Shift+Enter ve IME ayrımı, çoklu PDF seçimi ve sürükleme, iş ilerlemesi, kapsam kutucukları, üç model ve BİLGE lisans bağlantısı. Sidebar ve yeni sohbet aynı taslak kapsamı paylaşır.
+- `scripts/check.ps1` 8/8, 15 Vitest. Tip kontrolü geçti.
 
 ### 2026-12-12 · Codex · F6.3 Akış, durdurma ve mesaj eylemleri
 - SSE metni anlık gösterilir; kullanıcı yukarı çıkınca alta çekilmez. Durdur AbortController kullanır. Kopyala panoya yazar. Yeniden üret mevcut API ile son soruyu tekrar gönderir ve yeni mesaj çifti kaydeder.
