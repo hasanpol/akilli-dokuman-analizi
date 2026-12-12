@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | **Faz 6** 🔄 |
 | Sürmekte olan adım | yok |
-| Sıradaki adım | F6.3 · Akış ve mesaj eylemleri |
-| Son commit | `F6.2: Markdown mesajlar ve kaynak atıfları` |
+| Sıradaki adım | F6.4 · Composer |
+| Son commit | `F6.3: Akış, durdurma ve mesaj eylemleri` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Codex |
 
@@ -95,7 +95,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 ### Faz 6: Sohbet deneyimi
 - [x] ✅ F6.1 Sohbet listesi (gruplar, arama, ad değiştirme, indirme, onaylı silme)
 - [x] ✅ F6.2 Mesaj görünümü + atıf rozetleri
-- [ ] F6.3 Akış, Durdur, Yeniden üret, Kopyala, akıllı kaydırma
+- [x] ✅ F6.3 Akış, Durdur, Yeniden üret, Kopyala, akıllı kaydırma
 - [ ] F6.4 Composer (sürükle-bırak, kapsam, model seçici)
 - [ ] F6.5 Boş, "yok" ve hata durumları
 - [ ] F6.6 "Kullanılan parçalar" paneli
@@ -147,6 +147,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F6.3 Akış, durdurma ve mesaj eylemleri
+- SSE metni anlık gösterilir; kullanıcı yukarı çıkınca alta çekilmez. Durdur AbortController kullanır. Kopyala panoya yazar. Yeniden üret mevcut API ile son soruyu tekrar gönderir ve yeni mesaj çifti kaydeder.
+- `scripts/check.ps1` 8/8, 15 Vitest testi. İptal testi aynı olay turunda AbortSignal değerinin değiştiğini ve 300 ms altında kaldığını doğruladı.
 
 ### 2026-12-12 · Codex · F6.2 Markdown mesajlar ve kaynak atıfları
 - react-markdown 10.1.0, remark-gfm 4.0.1. Kayıtlı sohbetler API üzerinden okunur. Atıf rozeti alıntıyı gösterir ve PDF dosyasını #page ile açar. Model kaynaklı HTML atlanır, uzak görsel yüklenmez.

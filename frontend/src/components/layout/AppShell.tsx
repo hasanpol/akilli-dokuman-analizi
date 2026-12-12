@@ -42,7 +42,7 @@ export function AppShell({ page }: { page: Page }) {
           aria-label={page.label}
           tabIndex={-1}
         >
-          {page.value === "/chat" ? <ChatPage key={id??"new"} id={id}/> : <section className="page-heading">
+          {page.value === "/chat" ? <ChatPage key={id??"new"} id={id} scrollRef={scrollRef}/> : <section className="page-heading">
             <Icon size={36} strokeWidth={1.4} aria-hidden />
             <p>{strings.name}</p>
             <h1>{page.label}</h1>
