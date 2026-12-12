@@ -80,6 +80,13 @@ class Settings(BaseSettings):
         description="Devam sorusu birleştirme kuralı: v1 (ölçülmüş, 8/10) ya da v2 (F2.7 adayı).",
     )
     default_model: str = "ministral-3b"
+    # İstem şablonları (F3.4). Varsayılan, değerlendirme kapısını (PLAN §5.4) geçmiş olandır.
+    prompt_chat: str = "rag_chat@v1"
+    prompt_base: str = "rag_base@v1"
+    prompt_general_chat: str = "general_chat@v1"
+    prompt_general_base: str = "general_base@v1"
+    answer_max_tokens: int = 512  # cevap sınırı (token); bağlam bütçesindeki cevap payıyla aynı
+    temperature: float = 0.0  # v1 varsayılanı
 
     # ---- BİLGE 9B (llama.cpp sunucusu; makineye özel yollar .env'de) ----
     bilge_model_path: Path | None = None

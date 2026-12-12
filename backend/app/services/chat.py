@@ -1,0 +1,406 @@
+"""Sohbet servisi (F3.6): bir sorunun uçtan uca yolculuğu (PLAN §4.7).
+
+    soru → geçmiş penceresi → (kapsam varsa) arama metni + arama → istem → model → son işlem
+         → mesaj ve sorgu kaydı
+
+`ask()` bir olay akışı (generator) döner. API (F4) bu olayları SSE olarak gönderir:
+    StatusEvent  ör. "BİLGE yükleniyor…" (model hazırlanırken)
+    MetaEvent    arama metni, kaynaklar, model, istem sürümü (cevaptan önce; arayüz kaynakları
+                 hemen gösterebilsin)
+    TokenOut     cevabın bir parçası
+    DoneOut      mesaj id, durum, atıflar, ölçümler
+    ErrorOut     kod + Türkçe mesaj (bu durumda DoneOut gelmez)
+İptal: `cancel` olayı kurulursa ya da tüketici akışı kapatırsa (istemci bağlantıyı kesti)
+üretim durur ve cevap "stopped" olarak kaydedilir.
+"""
+
+import json
+import logging
+import queue
+import threading
+import time
+from collections.abc import Callable, Iterator, Sequence
+from dataclasses import dataclass
+from typing import Any, Protocol
+
+from app.core.config import Settings
+from app.core.errors import AppError, ProviderError
+from app.llm.base import (
+    ChatPrompt,
+    GenerationParams,
+    LLMProvider,
+    Message,
+    Prompt,
+    TokenEvent,
+    as_dicts,
+)
+from app.llm.manager import StatusCallback
+from app.llm.registry import ModelSpec
+from app.rag.generation import PostProcessed, postprocess
+from app.rag.prompting import BuiltPrompt, build_prompt, get_template
+from app.rag.prompting.context import SourceRef
+from app.rag.query.followup import RULES, build_search_query
+from app.rag.retrieval.base import Retriever
+from app.rag.types import ScoredChunk
+from app.storage.repositories.conversations import ConversationRepository
+
+logger = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------- olaylar
+@dataclass(frozen=True)
+class StatusEvent:
+    message: str
+
+
+@dataclass(frozen=True)
+class MetaEvent:
+    search_query: str
+    sources: list[dict[str, Any]]
+    model_id: str
+    prompt_version: str
+
+
+@dataclass(frozen=True)
+class TokenOut:
+    text: str
+
+
+@dataclass(frozen=True)
+class DoneOut:
+    message_id: int
+    status: str
+    citations: list[int]
+    invalid_citations: list[int]
+    metrics: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class ErrorOut:
+    code: str
+    message: str
+    message_id: int | None = None
+
+
+ChatEvent = StatusEvent | MetaEvent | TokenOut | DoneOut | ErrorOut
+
+
+class ModelProvider(Protocol):
+    """Servisin model yöneticisinden beklediği (testlerde sahtesi verilir)."""
+
+    def spec(self, model_id: str) -> ModelSpec: ...
+
+    def ensure_ready(
+        self, model_id: str, on_status: StatusCallback | None = None
+    ) -> LLMProvider: ...
+
+
+@dataclass
+class ChatRequest:
+    conversation_id: str
+    content: str
+    model_id: str | None = None
+    temperature: float | None = None
+    scope: list[str] | None = None  # verilirse sohbetin kapsamı güncellenir
+    seed: int | None = None
+
+
+class _Timer:
+    def __init__(self, clock: Callable[[], float]) -> None:
+        self.clock = clock
+        self.start = clock()
+
+    def ms(self, since: float | None = None) -> float:
+        return round((self.clock() - (self.start if since is None else since)) * 1000, 1)
+
+
+def source_payload(ref: SourceRef) -> dict[str, Any]:
+    chunk = ref.chunk
+    return {
+        "n": ref.number,
+        "document_id": chunk.document_id,
+        "filename": chunk.filename,
+        "page": chunk.page,
+        "chunk_id": chunk.chunk_id,
+        "score": round(ref.score, 4),
+        "text": chunk.text,
+    }
+
+
+def prompt_text(prompt: Prompt) -> str:
+    """Sorgu kaydı için istemin düz hâli (mesaj listesi JSON olarak)."""
+    if isinstance(prompt, ChatPrompt):
+        return json.dumps(as_dicts(prompt.messages), ensure_ascii=False, indent=1)
+    return prompt.text
+
+
+class ChatService:
+    def __init__(
+        self,
+        settings: Settings,
+        conversations: ConversationRepository,
+        retriever: Retriever,
+        models: ModelProvider,
+        index_version: Callable[[], str] = lambda: "",
+        clock: Callable[[], float] = time.perf_counter,
+    ) -> None:
+        self.settings = settings
+        self.conversations = conversations
+        self.retriever = retriever
+        self.models = models
+        self.index_version = index_version
+        self.clock = clock
+
+    # ------------------------------------------------------------ yardımcılar
+    def _template_key(self, family: str, rag: bool) -> str:
+        s = self.settings
+        if rag:
+            return s.prompt_chat if family == "chat" else s.prompt_base
+        return s.prompt_general_chat if family == "chat" else s.prompt_general_base
+
+    def _num_ctx(self, spec: ModelSpec) -> int:
+        return (
+            self.settings.llama_server_ctx if spec.provider == "llamacpp" else self.settings.num_ctx
+        )
+
+    def _ready(self, model_id: str) -> Iterator[StatusEvent | LLMProvider]:
+        """Modeli hazırlarken gelen durum mesajlarını anında akışa verir, en son sağlayıcıyı.
+
+        `ensure_ready` BİLGE için saniyelerce bekler; bekleme ayrı iş parçacığında yapılır ki
+        "BİLGE yükleniyor…" mesajı yükleme bitmeden arayüze ulaşsın.
+        """
+        updates: queue.Queue[tuple[str, Any]] = queue.Queue()
+
+        def work() -> None:
+            try:
+                provider = self.models.ensure_ready(
+                    model_id, lambda message: updates.put(("status", message))
+                )
+                updates.put(("ready", provider))
+            except BaseException as exc:  # noqa: BLE001 — ana akışa taşınır
+                updates.put(("error", exc))
+
+        threading.Thread(target=work, name="model-ready", daemon=True).start()
+        while True:
+            kind, value = updates.get()
+            if kind == "status":
+                yield StatusEvent(value)
+            elif kind == "ready":
+                yield value
+                return
+            else:
+                raise value
+
+    # ------------------------------------------------------------ ana akış
+    def ask(
+        self, request: ChatRequest, cancel: threading.Event | None = None
+    ) -> Iterator[ChatEvent]:
+        timer = _Timer(self.clock)
+        cancel = cancel or threading.Event()
+        conversation = self.conversations.get(request.conversation_id)
+        if request.scope is not None:
+            conversation = self.conversations.update(conversation.id, scope=request.scope)
+        model_id = request.model_id or conversation.model_id or self.settings.default_model
+        spec = self.models.spec(model_id)
+        if conversation.model_id != model_id:
+            self.conversations.update(conversation.id, model_id=model_id)
+
+        history_pairs = self.conversations.history(conversation.id, self.settings.history_turns)
+        previous = self.conversations.user_questions(conversation.id)
+        self.conversations.add_message(conversation.id, "user", request.content)
+
+        # 1) Arama (kapsam boşsa genel sohbet: arama yok)
+        rag = bool(conversation.scope)
+        search_query = ""
+        hits: list[ScoredChunk] = []
+        retrieval_ms = 0.0
+        state = _Answer(self, request, conversation.id, spec)
+        try:
+            if rag:
+                rule = RULES[self.settings.followup_rule]
+                search_query = build_search_query(previous, request.content, rule)
+                started = self.clock()
+                hits = self.retriever.retrieve(
+                    search_query, self.settings.top_k, conversation.scope
+                )
+                retrieval_ms = timer.ms(started)
+
+            # 2) İstem
+            template = get_template(self._template_key(spec.family, rag))
+            history = build_history(history_pairs)
+            built = build_prompt(template, request.content, hits, history, self._num_ctx(spec))
+            state.built = built
+            state.search_query = search_query
+            yield MetaEvent(
+                search_query,
+                [source_payload(r) for r in built.sources],
+                spec.id,
+                built.template_key,
+            )
+
+            # 3) Model
+            provider: LLMProvider | None = None
+            for item in self._ready(spec.id):
+                if isinstance(item, StatusEvent):
+                    yield item
+                else:
+                    provider = item
+            assert provider is not None
+            params = built.params(
+                GenerationParams(
+                    temperature=(
+                        request.temperature
+                        if request.temperature is not None
+                        else self.settings.temperature
+                    ),
+                    max_tokens=self.settings.answer_max_tokens,
+                    seed=request.seed,
+                )
+            )
+            state.params = params
+            generation_started = self.clock()
+            for event in provider.stream(built.prompt, params, cancel):
+                if isinstance(event, TokenEvent):
+                    if not state.parts:
+                        state.ttft_ms = timer.ms()
+                    state.parts.append(event.text)
+                    yield TokenOut(event.text)
+                else:
+                    state.usage = event.usage
+            state.generation_ms = timer.ms(generation_started)
+        except GeneratorExit:
+            # Tüketici akışı kapattı (istemci bağlantıyı kesti): yarım cevap "stopped" kaydedilir.
+            cancel.set()
+            state.save(stopped=True, retrieval_ms=retrieval_ms, total_ms=timer.ms())
+            raise
+        except AppError as exc:
+            message_id, _ = state.save(
+                failed=True, retrieval_ms=retrieval_ms, total_ms=timer.ms(), error=exc
+            )
+            yield ErrorOut(exc.code, exc.user_message, message_id)
+            return
+        except Exception as exc:  # beklenmeyen: teknik ayrıntı günlüğe, kullanıcıya genel mesaj
+            logger.exception("Sohbet akışında beklenmeyen hata")
+            wrapped = ProviderError(detail=f"{type(exc).__name__}: {exc}")
+            message_id, _ = state.save(
+                failed=True, retrieval_ms=retrieval_ms, total_ms=timer.ms(), error=wrapped
+            )
+            yield ErrorOut(wrapped.code, wrapped.user_message, message_id)
+            return
+
+        stopped = cancel.is_set() or state.usage_stop_reason() == "cancelled"
+        message_id, result = state.save(
+            stopped=stopped, retrieval_ms=retrieval_ms, total_ms=timer.ms()
+        )
+        yield DoneOut(
+            message_id, result.status, result.citations, result.invalid_citations, state.metrics
+        )
+
+
+class _Answer:
+    """Bir cevabın üretim sırasında biriken durumu ve kaydı (hata/iptal yolları da kaydeder)."""
+
+    def __init__(
+        self, service: ChatService, request: ChatRequest, conversation_id: str, spec: ModelSpec
+    ) -> None:
+        self.service = service
+        self.request = request
+        self.conversation_id = conversation_id
+        self.spec = spec
+        self.built: BuiltPrompt | None = None
+        self.search_query = ""
+        self.params: GenerationParams | None = None
+        self.parts: list[str] = []
+        self.usage: Any = None
+        self.ttft_ms: float | None = None
+        self.generation_ms: float | None = None
+        self.metrics: dict[str, Any] = {}
+        self.saved_id: int | None = None
+
+    def usage_stop_reason(self) -> str:
+        return str(getattr(self.usage, "stop_reason", "") or "")
+
+    def _metrics(self, retrieval_ms: float, total_ms: float) -> dict[str, Any]:
+        usage = self.usage
+        return {
+            "retrieval_ms": retrieval_ms,
+            "ttft_ms": self.ttft_ms,  # soru gönderilinceden ilk token'a (kullanıcının beklediği)
+            "llm_ttft_ms": getattr(usage, "ttft_ms", None),  # yalnız modelin ilk token süresi
+            "generation_ms": self.generation_ms,
+            "total_ms": total_ms,
+            "prompt_tokens": getattr(usage, "prompt_tokens", None),
+            "completion_tokens": getattr(usage, "completion_tokens", None),
+            "stop_reason": self.usage_stop_reason(),
+            "index_version": self.service.index_version(),
+        }
+
+    def save(
+        self,
+        *,
+        stopped: bool = False,
+        failed: bool = False,
+        retrieval_ms: float,
+        total_ms: float,
+        error: AppError | None = None,
+    ) -> tuple[int, PostProcessed]:
+        """Cevabı son işlemden geçirip mesaj + sorgu kaydı olarak yazar (bir kez)."""
+        sources = self.built.sources if self.built else []
+        result = postprocess("".join(self.parts), len(sources), stopped=stopped, failed=failed)
+        return self._store(result.status, result.text, retrieval_ms, total_ms, error), result
+
+    def _store(
+        self,
+        status: str,
+        text: str,
+        retrieval_ms: float,
+        total_ms: float,
+        error: AppError | None,
+    ) -> int:
+        if self.saved_id is not None:
+            return self.saved_id
+        repo = self.service.conversations
+        self.metrics = self._metrics(retrieval_ms, total_ms)
+        if error is not None:
+            self.metrics["error_code"] = error.code
+        built = self.built
+        sources = [source_payload(r) for r in built.sources] if built else []
+        self.saved_id = repo.add_message(
+            self.conversation_id,
+            "assistant",
+            text,
+            status=status,
+            model_id=self.spec.id,
+            prompt_version=built.template_key if built else "",
+            search_query=self.search_query,
+            sources=sources,
+            metrics=self.metrics,
+        )
+        settings = self.service.settings
+        params = self.params
+        repo.add_query_log(
+            self.saved_id,
+            context="\n\n".join(
+                f"[{s['n']}] {s['filename']} · sayfa {s['page']}\n{s['text']}" for s in sources
+            ),
+            prompt=prompt_text(built.prompt) if built else "",
+            settings={
+                "model_id": self.spec.id,
+                "model_source": self.spec.source,
+                "prompt_version": built.template_key if built else "",
+                "question": self.request.content,
+                "search_query": self.search_query,
+                "retriever": self.service.retriever.name,
+                "top_k": settings.top_k,
+                "followup_rule": settings.followup_rule,
+                "temperature": params.temperature if params else None,
+                "max_tokens": params.max_tokens if params else None,
+                "seed": params.seed if params else None,
+                "error": error.to_dict() if error else None,
+            },
+            metrics=self.metrics,
+        )
+        return self.saved_id
+
+
+def build_history(pairs: Sequence[tuple[str, str]]) -> list[Message]:
+    return [m for q, a in pairs for m in (Message("user", q), Message("assistant", a))]

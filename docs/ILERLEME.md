@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 3**: LLM katmanı, 3 model ve istem sistemi |
-| Sürmekte olan adım | 🔄 F3.6 sohbet servisi (uçtan uca akış + ölçüm) |
-| Sıradaki adım | F3.7 üretim değerlendirmesi |
-| Son commit | `F3.5: cevap son işlemi (yok tespiti, atıflar, durum)` |
+| Sürmekte olan adım | 🔄 F3.7 üretim değerlendirmesi |
+| Sıradaki adım | F3.8 Faz 3 kapanışı |
+| Son commit | `F3.6: sohbet servisi (uçtan uca akış, iptal, ölçüm kaydı)` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -69,7 +69,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F3.3 `llm/manager.py` (kayıt defteri, VRAM politikası, durumlar)
 - [x] F3.4 İstem şablonları (`rag_chat@v1`, `@v2a/b/c`, `rag_base@v1`, `general_chat@v1`) + bağlam kurucu
 - [x] F3.5 `postprocess` ("yok" tespiti, atıflar, durum)
-- [ ] F3.6 `services/chat.py` (uçtan uca akış + ölçüm kaydı)
+- [x] F3.6 `services/chat.py` (uçtan uca akış + ölçüm kaydı)
 - [ ] F3.7 `eval/runners/generation.py` + 3 modelin ölçümü
 - [ ] F3.8 Testler, walkthrough, `v2-faz3`
 
@@ -147,6 +147,24 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F3.6 Sohbet servisi (uçtan uca akış + ölçüm)
+- **Yapılan:**
+  - `storage/repositories/conversations.py` `ConversationRepository`: sohbet oluştur/getir/listele (`all`)/güncelle/sil; mesaj ekle (ilk sorudan en fazla 60 karakterlik başlık); `history(turns)` (yalnız answered/not_found cevaplar; yarım ve hatalı cevap modele geri verilmez); `user_questions`; sorgu kaydı ekle/oku. Sohbet silinince mesajlar CASCADE ile gider, sorgu kayıtları (araştırma verisi) kalır.
+  - `core/errors.py`: `ConversationNotFoundError` (404).
+  - `core/config.py`: `prompt_chat` (`rag_chat@v1`), `prompt_base` (`rag_base@v1`), `prompt_general_chat`, `prompt_general_base`, `answer_max_tokens` 512, `temperature` 0,0.
+  - `services/chat.py` `ChatService.ask(ChatRequest, cancel)`: PLAN §4.7 akışı (geçmiş, devam sorusu arama metni, kapsamlı arama, şablon seçimi, `ModelManager.ensure_ready`, akış, son işlem, mesaj ve `query_logs`). Olaylar: `MetaEvent` → (`StatusEvent`) → `TokenOut`… → `DoneOut` ya da `ErrorOut`. Model hazırlığı ayrı iş parçacığında çalışır, böylece "BİLGE yükleniyor…" yükleme sürerken akışa düşer. İptal iki yolla olur: `cancel` olayı ya da istemcinin akışı kapatması (GeneratorExit). İkisinde de yarım cevap `stopped` kaydedilir. Hata yolunda mesaj `error` kaydedilir ve `error_code` yazılır.
+  - Ölçümler: `retrieval_ms`, `ttft_ms` (sorudan ilk token'a, kullanıcının beklediği), `llm_ttft_ms` (yalnız model), `generation_ms`, `total_ms`, token'lar, `stop_reason`, `index_version`.
+- **Doğrulama:**
+  - 10 bütünleşme testi, sahte model ile; SQLite, Chroma, hibrit arama ve şablonlar gerçek. Kapsanan durumlar: RAG akışı, geçmiş + devam sorusu, kapsamsız genel sohbet, kapsam güncelleme + BİLGE (durum olayı, completion istemi, stop dizgileri), iptal, istemci kopması, sağlayıcı hatası, model başlatma hatası, olmayan sohbet, silmede sorgu kaydının kalması.
+  - `check.ps1` çıkış 0 (181 test).
+- **Gerçek donanım duman testi** (3B, isg PDF, geçici data/):
+  - "Risk ne demektir?" ve "İş kazası nasıl tanımlanır?" doğru cevaplandı.
+  - İlk token: soğuk başlangıçta 3,1 sn (model yükleme); ısınınca 0,42–0,56 sn, Q8 sınırı (≤ 1,0 sn) içinde.
+  - Arama 42–86 ms.
+  - "Ev hizmetleri" sorusu bilinen arama kaçırması (F2: 2. soru): "yok" cevabı geldi, durum `not_found`.
+  - Devam sorusu ("Peki askeri işyerlerine?") arama metnine birleşti.
+- **Commit:** `F3.6: sohbet servisi (uçtan uca akış, iptal, ölçüm kaydı)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F3.5 Son işlem: "yok" tespiti, atıflar, cevap durumu
 - **Yapılan:** `app/rag/generation/postprocess.py`. **"Yok" tespiti:** metin normalize edilir (Türkçe küçük harf, `* _ \` # >` atılır, boşluk teke), kalıplar v1'in üç kalıbını kapsar ve başka söyleyişleri de tanır: doküman/kaynak/parça/metin + 0–4 kelime + yok / bulunmuyor / yer almamaktadır / geçmiyor / belirtilmemiş …, ayrıca "cevaplanmamış" (BİLGE). Olumsuz ekler açıkça yazıldı ("belirtilmiş" olumlu ≠ "belirtilmemiş"). Yalnızca **ilk cümleye** bakılır. **Çekince kuralı:** "yok"tan sonra ilk iki cümlede ancak/fakat/ama/yine de gelirse cevap bilgi veriyor demektir ve "cevaplandı" sayılır. **Atıflar:** `[1]`, `[1][3]`, `[1, 3]`, `[1-3]`; kaynak sayısı dışındaki numara geçersiz listesine gider. **Durum** önceliği: error > stopped > not_found > answered; boş cevap not_found.

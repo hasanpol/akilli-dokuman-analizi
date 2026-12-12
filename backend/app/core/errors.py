@@ -65,6 +65,12 @@ class DocumentNotFoundError(AppError):
     default_message = "Doküman bulunamadı. Silinmiş olabilir."
 
 
+class ConversationNotFoundError(AppError):
+    code = "CONVERSATION_NOT_FOUND"
+    http_status = 404
+    default_message = "Sohbet bulunamadı. Silinmiş olabilir."
+
+
 # ---------------- Model / sağlayıcı hataları ----------------
 
 OLLAMA_DOWN_MESSAGE = (

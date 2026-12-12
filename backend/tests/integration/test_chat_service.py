@@ -1,0 +1,322 @@
+"""F3.6: sohbet servisi uçtan uca, sahte model sağlayıcıyla (Ollama/GPU gerekmez).
+
+Gerçek parçalar: SQLite, Chroma, BM25+hibrit arama, istem şablonları, son işlem.
+Sahte parçalar: embedder (conftest) ve model (aşağıda).
+"""
+
+import threading
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
+
+import pytest
+
+from app.core.config import Settings
+from app.core.errors import ConversationNotFoundError, OllamaUnavailableError
+from app.llm.base import (
+    ChatPrompt,
+    CompletionPrompt,
+    DoneEvent,
+    GenerationParams,
+    LLMProvider,
+    Prompt,
+    StreamEvent,
+    TokenEvent,
+    Usage,
+)
+from app.llm.manager import StatusCallback
+from app.llm.registry import BY_ID, ModelSpec
+from app.rag.retrieval.factory import build_retriever
+from app.services.chat import (
+    ChatEvent,
+    ChatRequest,
+    ChatService,
+    DoneOut,
+    ErrorOut,
+    MetaEvent,
+    StatusEvent,
+    TokenOut,
+)
+from app.services.ingestion import IngestionService
+from app.storage.db import create_db_engine, make_session_factory
+from app.storage.repositories.conversations import ConversationRepository
+
+
+class FakeProvider:
+    """Verilen parçaları token token akıtır; gördüğü istemleri ve ayarları saklar."""
+
+    def __init__(self, tokens: list[str], fail: Exception | None = None) -> None:
+        self.tokens = tokens
+        self.fail = fail
+        self.prompts: list[Prompt] = []
+        self.params: list[GenerationParams] = []
+
+    @property
+    def name(self) -> str:
+        return "fake"
+
+    def stream(
+        self, prompt: Prompt, params: GenerationParams, cancel: threading.Event | None = None
+    ) -> Iterator[StreamEvent]:
+        self.prompts.append(prompt)
+        self.params.append(params)
+        if self.fail is not None:
+            raise self.fail
+        sent = 0
+        for token in self.tokens:
+            if cancel is not None and cancel.is_set():
+                yield DoneEvent(Usage(stop_reason="cancelled", completion_tokens=sent))
+                return
+            sent += 1
+            yield TokenEvent(token)
+        yield DoneEvent(Usage(prompt_tokens=100, completion_tokens=sent, stop_reason="stop"))
+
+
+class FakeModels:
+    def __init__(self, provider: FakeProvider, fail: Exception | None = None) -> None:
+        self.provider = provider
+        self.fail = fail
+        self.activated: list[str] = []
+
+    def spec(self, model_id: str) -> ModelSpec:
+        return BY_ID[model_id]
+
+    def ensure_ready(self, model_id: str, on_status: StatusCallback | None = None) -> LLMProvider:
+        if self.fail is not None:
+            raise self.fail
+        if model_id == "bilge-9b" and on_status is not None:
+            on_status("BİLGE yükleniyor…")
+        self.activated.append(model_id)
+        return self.provider
+
+
+@dataclass
+class Library:
+    ingestion: IngestionService
+    deneme: str
+    isg: str
+
+
+@pytest.fixture
+def library(
+    make_service: Callable[..., IngestionService], deneme_pdf: bytes, isg_pdf: bytes
+) -> Library:
+    ingestion = make_service()
+    deneme = ingestion.ingest(deneme_pdf, "deneme.pdf")
+    isg = ingestion.ingest(isg_pdf, "isg_kanunu_6331.pdf")
+    return Library(ingestion, deneme.id, isg.id)
+
+
+def make_chat(
+    settings: Settings,
+    library: Library,
+    provider: FakeProvider,
+    models_fail: Exception | None = None,
+) -> tuple[ChatService, ConversationRepository, FakeModels]:
+    ingestion = library.ingestion
+    repo = ConversationRepository(make_session_factory(create_db_engine(settings.db_path)))
+    retriever = build_retriever(settings, ingestion.vectors, ingestion.embedder)
+    models = FakeModels(provider, models_fail)
+    service = ChatService(
+        settings, repo, retriever, models, index_version=lambda: ingestion.index_version
+    )
+    return service, repo, models
+
+
+def run(service: ChatService, request: ChatRequest) -> list[ChatEvent]:
+    return list(service.ask(request))
+
+
+def test_rag_answer_flow(settings: Settings, library: Library) -> None:
+    provider = FakeProvider(["Ev hizmetleri ", "kanunun kapsamı ", "dışındadır. [1]"])
+    service, repo, models = make_chat(settings, library, provider)
+    conversation = repo.create(scope=[library.isg])
+
+    events = run(service, ChatRequest(conversation.id, "Kanun ev hizmetlerine uygulanır mı?"))
+
+    meta, *tokens, done = events
+    assert isinstance(meta, MetaEvent)
+    assert meta.prompt_version == "rag_chat@v1"
+    assert meta.model_id == "ministral-3b"
+    assert len(meta.sources) == 4
+    assert {s["document_id"] for s in meta.sources} == {library.isg}  # kapsam dışı yok
+    assert "".join(t.text for t in tokens if isinstance(t, TokenOut)).endswith("[1]")
+    assert isinstance(done, DoneOut)
+    assert done.status == "answered"
+    assert done.citations == [1]
+    for key in ("retrieval_ms", "ttft_ms", "total_ms", "prompt_tokens", "index_version"):
+        assert done.metrics[key] is not None, key
+    assert done.metrics["completion_tokens"] == 3
+    assert models.activated == ["ministral-3b"]
+
+    # İstem: v1 şablonu, kaynaklar [Sayfa N] biçiminde, sıcaklık 0, cevap sınırı ayardan
+    prompt = provider.prompts[0]
+    assert isinstance(prompt, ChatPrompt)
+    assert prompt.messages[0].role == "system"
+    assert "[Sayfa " in prompt.messages[-1].content
+    assert provider.params[0].temperature == 0.0
+    assert provider.params[0].max_tokens == settings.answer_max_tokens
+
+    # Kayıtlar: kullanıcı + asistan mesajı, başlık ilk sorudan, sorgu kaydı
+    messages = repo.messages(conversation.id)
+    assert [m.role for m in messages] == ["user", "assistant"]
+    answer = messages[1]
+    assert answer.id == done.message_id
+    assert answer.status == "answered"
+    assert answer.prompt_version == "rag_chat@v1"
+    assert len(answer.sources) == 4
+    assert repo.get(conversation.id).title == "Kanun ev hizmetlerine uygulanır mı?"
+    logs = repo.query_logs()
+    assert len(logs) == 1
+    assert logs[0]["message_id"] == done.message_id
+    assert logs[0]["settings"]["retriever"].startswith("hybrid(dense+bm25")
+    assert "[1] isg_kanunu_6331.pdf · sayfa" in logs[0]["context"]
+
+
+def test_history_and_followup(settings: Settings, library: Library) -> None:
+    provider = FakeProvider(["Bu bilgi dokümanda yok."])
+    service, repo, _ = make_chat(settings, library, provider)
+    conversation = repo.create(scope=[library.isg])
+
+    first = run(service, ChatRequest(conversation.id, "Çalışan temsilcisi kaç kişidir?"))
+    assert isinstance(first[-1], DoneOut) and first[-1].status == "not_found"
+    second = run(service, ChatRequest(conversation.id, "Peki bunun cezası ne kadar?"))
+
+    meta = second[0]
+    assert isinstance(meta, MetaEvent)
+    # "peki" bağlantı kelimesi: önceki soru arama metnine eklenir (v1 kuralı)
+    assert meta.search_query == "Çalışan temsilcisi kaç kişidir? Peki bunun cezası ne kadar?"
+    prompt = provider.prompts[1]
+    assert isinstance(prompt, ChatPrompt)
+    roles = [m.role for m in prompt.messages]
+    assert roles == ["system", "user", "assistant", "user"]  # geçmiş araya girer
+    assert prompt.messages[1].content == "Çalışan temsilcisi kaç kişidir?"
+
+
+def test_general_chat_without_scope(settings: Settings, library: Library) -> None:
+    provider = FakeProvider(["Merhaba!"])
+    service, repo, _ = make_chat(settings, library, provider)
+    conversation = repo.create()
+
+    events = run(service, ChatRequest(conversation.id, "Merhaba"))
+
+    meta = events[0]
+    assert isinstance(meta, MetaEvent)
+    assert meta.prompt_version == "general_chat@v1"
+    assert meta.sources == []
+    assert meta.search_query == ""
+    done = events[-1]
+    assert isinstance(done, DoneOut) and done.metrics["retrieval_ms"] == 0.0
+
+
+def test_scope_update_and_bilge(settings: Settings, library: Library) -> None:
+    provider = FakeProvider(["Bütünleme ", "sınavına girer. [2]"])
+    service, repo, models = make_chat(settings, library, provider)
+    conversation = repo.create()
+
+    events = run(
+        service,
+        ChatRequest(conversation.id, "Risk nedir?", model_id="bilge-9b", scope=[library.isg]),
+    )
+
+    kinds = [type(e).__name__ for e in events]
+    assert kinds[:2] == ["MetaEvent", "StatusEvent"]  # model hazırlanırken durum mesajı
+    assert isinstance(events[1], StatusEvent) and "BİLGE" in events[1].message
+    meta = events[0]
+    assert isinstance(meta, MetaEvent) and meta.prompt_version == "rag_base@v1"
+    prompt = provider.prompts[0]
+    assert isinstance(prompt, CompletionPrompt)
+    assert prompt.text.endswith("### Soru\nRisk nedir?\n### Cevap\n")
+    assert provider.params[0].stop == ("\n\n", "\n[", "###")
+    assert provider.params[0].max_tokens == 160
+    stored = repo.get(conversation.id)
+    assert stored.scope == [library.isg]
+    assert stored.model_id == "bilge-9b"
+    assert models.activated == ["bilge-9b"]
+
+
+def test_cancel_marks_stopped(settings: Settings, library: Library) -> None:
+    provider = FakeProvider(["bir ", "iki ", "üç ", "dört "])
+    service, repo, _ = make_chat(settings, library, provider)
+    conversation = repo.create(scope=[library.deneme])
+    cancel = threading.Event()
+
+    events: list[ChatEvent] = []
+    for event in service.ask(ChatRequest(conversation.id, "Soru?"), cancel):
+        events.append(event)
+        if isinstance(event, TokenOut) and event.text == "iki ":
+            cancel.set()
+
+    done = events[-1]
+    assert isinstance(done, DoneOut)
+    assert done.status == "stopped"
+    assert repo.messages(conversation.id)[-1].content == "bir iki"
+    # Yarım cevap geçmiş penceresine girmez
+    assert repo.history(conversation.id, 3) == []
+
+
+def test_client_disconnect_saves_stopped(settings: Settings, library: Library) -> None:
+    provider = FakeProvider(["bir ", "iki ", "üç "])
+    service, repo, _ = make_chat(settings, library, provider)
+    conversation = repo.create(scope=[library.deneme])
+
+    stream = service.ask(ChatRequest(conversation.id, "Soru?"))
+    for event in stream:
+        if isinstance(event, TokenOut):
+            break
+    stream.close()  # SSE bağlantısı koptu
+
+    last = repo.messages(conversation.id)[-1]
+    assert last.role == "assistant"
+    assert last.status == "stopped"
+    assert last.content == "bir"
+    assert len(repo.query_logs()) == 1
+
+
+def test_provider_error(settings: Settings, library: Library) -> None:
+    provider = FakeProvider([], fail=OllamaUnavailableError(detail="test"))
+    service, repo, _ = make_chat(settings, library, provider)
+    conversation = repo.create(scope=[library.deneme])
+
+    events = run(service, ChatRequest(conversation.id, "Soru?"))
+
+    error = events[-1]
+    assert isinstance(error, ErrorOut)
+    assert error.code == "OLLAMA_UNAVAILABLE"
+    assert "Ollama" in error.message
+    assert not any(isinstance(e, DoneOut) for e in events)
+    last = repo.messages(conversation.id)[-1]
+    assert last.status == "error"
+    assert last.metrics["error_code"] == "OLLAMA_UNAVAILABLE"
+    assert repo.query_logs()[0]["settings"]["error"]["code"] == "OLLAMA_UNAVAILABLE"
+
+
+def test_model_start_error(settings: Settings, library: Library) -> None:
+    service, repo, _ = make_chat(
+        settings, library, FakeProvider([]), models_fail=RuntimeError("çöktü")
+    )
+    conversation = repo.create(scope=[library.deneme])
+
+    events = run(service, ChatRequest(conversation.id, "Soru?"))
+
+    error = events[-1]
+    assert isinstance(error, ErrorOut) and error.code == "PROVIDER_ERROR"
+    assert repo.messages(conversation.id)[-1].status == "error"
+
+
+def test_unknown_conversation(settings: Settings, library: Library) -> None:
+    service, _, _ = make_chat(settings, library, FakeProvider([]))
+    with pytest.raises(ConversationNotFoundError):
+        run(service, ChatRequest("yok", "Soru?"))
+
+
+def test_delete_conversation_keeps_query_logs(settings: Settings, library: Library) -> None:
+    service, repo, _ = make_chat(settings, library, FakeProvider(["cevap"]))
+    conversation = repo.create(scope=[library.deneme])
+    run(service, ChatRequest(conversation.id, "Soru?"))
+
+    repo.delete(conversation.id)
+
+    assert repo.all() == []
+    assert repo.messages(conversation.id) == []
+    logs = repo.query_logs()
+    assert len(logs) == 1 and logs[0]["message_id"] is None
