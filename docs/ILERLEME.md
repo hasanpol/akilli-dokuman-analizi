@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 5** ✅ tamamlandı (etiket `v2-faz5`, elle kabul maddeleri günlükte) |
+| Aktif faz | **Faz 6** 🔄 |
 | Sürmekte olan adım | yok |
-| Sıradaki adım | Faz 6 · Kullanıcı komutu bekleniyor |
-| Son commit | `F5.8: Faz 5 kapanışı` |
+| Sıradaki adım | F6.2 · Mesaj görünümü |
+| Son commit | `F6.1: Sohbet listesi bileşen doğrulaması` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Codex |
 
@@ -24,7 +24,7 @@
 | 3 | LLM katmanı, 3 model, istem sistemi | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz3` |
 | 4 | API katmanı | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz4` |
 | 5 | Frontend temeli, tasarım sistemi, kabuk | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz5` |
-| 6 | Sohbet deneyimi | ⬜ | | | |
+| 6 | Sohbet deneyimi | 🔄 | 2026-12-12 | | |
 | 7 | Dokümanlar ve Laboratuvar | ⬜ | | | |
 | 8 | Kalite, performans, erişilebilirlik | ⬜ | | | |
 | 9 | Geçiş, temizlik, teslim | ⬜ | | | |
@@ -93,7 +93,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F5.8 Walkthrough, `v2-faz5`
 
 ### Faz 6: Sohbet deneyimi
-- [ ] F6.1 Sohbet listesi (gruplar, arama, ad değiştirme, indirme, onaylı silme)
+- [x] ✅ F6.1 Sohbet listesi (gruplar, arama, ad değiştirme, indirme, onaylı silme)
 - [ ] F6.2 Mesaj görünümü + atıf rozetleri
 - [ ] F6.3 Akış, Durdur, Yeniden üret, Kopyala, akıllı kaydırma
 - [ ] F6.4 Composer (sürükle-bırak, kapsam, model seçici)
@@ -147,6 +147,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F6.1 Sohbet listesi bileşen doğrulaması
+- Faz 5 listesi yeniden kullanıldı. Türkçe arama, Bugün grubu, etkin satır ve ayrıntı bağlantısı DOM ortamında test edildi. Yeniden adlandırma, indirme, onaylı silme gerçek API kanıtı F5.8 kaydında.
+- Testing Library React 16.3.3, user-event 14.6.15, jsdom 31.2.0. `scripts/check.ps1` 8/8, 236 Python ve 13 Vitest testi geçti.
 
 ### 2026-12-12 · Codex · F5.8 Faz 5 kapanışı
 - `docs/walkthrough/faz5.md` ve UTF-8 BOM/CRLF `scripts/dev-frontend.ps1` tamamlandı. Betik ayrıştırma hatası 0, tek LF 0. Son `scripts/check.ps1` çıkış 0, sekiz kontrol yeşil, 236 Python ve 11 Vitest testi geçti.

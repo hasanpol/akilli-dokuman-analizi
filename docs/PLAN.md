@@ -737,3 +737,4 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 | K-19 | 2026-12-12 | Devam sorusu kuralı v1 kalır; "kısa soru" kuralı reddedildi, ek bağlantı kelimeleri (v2a) aday olarak kodda | F2.7: v1 + hibrit arama 10/10, kontrol ihlali 0/2; kısa soru kuralı konu değişimini birleştirdi (1/2 ihlal); v2a fark yaratmadı | Ölçüm |
 | K-21 | 2026-12-12 | React DOM ve tip paketleri tarayıcı çizimi ve strict denetim, @vitejs/plugin-react ve @tailwindcss/vite derleme, typescript-eslint TS lint için kullanılır. | §4.2 araçlarının bağdaştırıcıları | F5.1 |
 | K-22 | 2026-12-12 | openapi-typescript 7.13.0 geliştirme bağımlılığıdır. | F5.7 kapsamında HTTP ve SSE tiplerini FastAPI şemasından yeniden üretir. | PLAN §8 F5.7 |
+| K-23 | 2026-12-12 | jsdom ve Testing Library kullanıcı etkileşimli React bileşen testleri için geliştirme bağımlılığıdır. | F6.1 kabul ölçütü | Faz 6 |
