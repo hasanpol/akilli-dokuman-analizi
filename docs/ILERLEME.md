@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 2**: Arama ve değerlendirme altyapısı (önce ölç) |
-| Sürmekte olan adım | 🔄 F2.8 testler, walkthrough, `v2-faz2` |
-| Sıradaki adım | Faz 3 (kullanıcı "Faz 3'e başla" deyince) |
-| Son commit | `F2.7: devam soruları ölçümü (v1 kural + hibrit 10/10)` |
+| Aktif faz | **Faz 2 bitti**: kullanıcının "Faz 3'e başla" demesi bekleniyor |
+| Sürmekte olan adım | yok |
+| Sıradaki adım | F3.1 `llm/base.py` + `OllamaProvider` (kullanıcı "Faz 3'e başla" deyince) |
+| Son commit | `F2.8: Faz 2 kapanışı` (etiket `v2-faz2`) |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -20,7 +20,7 @@
 |---|---|---|---|---|---|
 | 0 | Zemin, araçlar, teknik keşif | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz0` |
 | 1 | Backend çekirdeği ve doküman işleme | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz1` |
-| 2 | Arama ve değerlendirme altyapısı | 🔄 | 2026-12-12 | | |
+| 2 | Arama ve değerlendirme altyapısı | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz2` |
 | 3 | LLM katmanı, 3 model, istem sistemi | ⬜ | | | |
 | 4 | API katmanı | ⬜ | | | |
 | 5 | Frontend temeli, tasarım sistemi, kabuk | ⬜ | | | |
@@ -61,7 +61,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F2.5 Deneyler: önekler, parçalama, BM25+RRF, MMR, k/eşik, (pymupdf4llm)
 - [x] F2.6 v2 arama yapılandırması + `index_version` + `reindex`
 - [x] F2.7 `rag/query/followup.py` + devam seti ölçümü
-- [ ] F2.8 Testler, walkthrough, `v2-faz2`
+- [x] F2.8 Testler, walkthrough, `v2-faz2`
 
 ### Faz 3: LLM katmanı, 3 model ve istem sistemi
 - [ ] F3.1 `llm/base.py` + `OllamaProvider`
@@ -148,12 +148,20 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 
 ## GÜNLÜK (en yeni en üstte)
 
+### 2026-12-12 · Claude Code (Opus 5.5) · F2.8 Faz 2 kapanışı
+- **Yapılan:** `docs/walkthrough/faz2.md` (Hasan için: ölçüm verisi, Recall/MRR, arama yöntemleri, eşdeğerlik, deneyler ve aşırı uyum kontrolü, reindex, devam soruları, jüri soruları). Kapsam ölçümü. ILERLEME faz özeti, etiket `v2-faz2`.
+- **Kapsam (Q11):** Ollama'sız varsayılan koşuda `app` **%96** (918 satır); `ollama` testleriyle birlikte `app` + `eval` %94. Kapı ≥ %80 ✅.
+- **Faz kabul (PLAN §8 Faz 2):** v1 eşdeğerliği kanıtlandı (63/63 soru aynı) ✅; seçilen yapılandırma Q1 (R@4 0,96 ≥ 0,95) ✅ ve Q2 (R@1 0,72 ≥ 0,72) ✅; devam setinde ≥ v1 (arama düzeyi 10/10) ✅; 2. ve 43. sorular raporlandı (43 hibritle çözüldü, 2 tek satırlık bent: açık) ✅. `check.ps1` yeşil.
+- **Bilinen küçük not:** Testler her serviste yeni bir SQLite motoru kuruyor ve kapatmıyor → `ResourceWarning` (yalnız testlerde; uygulamada motor tek). F4'te uygulama yaşam döngüsüne (lifespan) motoru kapatma eklenecek.
+- **Faz 3'e not:** Yapı farkındalıklı parçalama (B10) üretim ölçümünde aday; devam soruları cevap düzeyinde (v1 8/10) Faz 3'te ölçülecek; ölçüm betiklerindeki arama hattı Faz 3'ün sohbet servisine taşınınca tek kod yolu korunacak.
+- **Commit:** `F2.8: Faz 2 kapanışı`
+
 ### 2026-12-12 · Claude Code (Opus 5.5) · F2.7 Devam soruları
 - **Yapılan:** `app/rag/query/followup.py`: kural değer nesnesi `FollowupRule` (bağlantı kelimeleri, "kısa soru" eşiği, n). `V1_RULE` (birebir), `V2A_RULE` (+ ek bağlantı kelimeleri: ya, hani, onunla, bunlara…), `V2_RULE` (v2a + "≤ 3 kelimelik soru devamdır"). Türkçe küçük harf: v1'in `lower()`'ı "İkincisi"ni kaçırıyordu, düzeltildi (63'lük sette etkisi yok). Ayar `followup_rule` (varsayılan v1). Retrieval betiğine `--followup` eklendi.
 - **Veri:** `eval/datasets/devam_seti.csv` kopyasına `dokuman` + `kanit` sütunları eklendi (11 kanıt, PDF metninde birebir doğrulandı). Asıl `Veri/devam_test_seti.csv` değişmedi.
 - **Ölçüm** (`eval/runners/followup.py`, arama düzeyi, @4): v1+dense 9/10 · **v1+hibrit 10/10**, kontrol ihlali 0/2 · v2a+hibrit 10/10 (fark yok) · v2: 1/2 kontrol ihlali (7.1 "Embedding nedir?" konu değişimi birleşti, kanıt kayboldu). 63'lük sette v2a/v2 = v1. Ayrıntı: `eval/results/F2_deneyler.md` (F2.7 bölümü).
 - **Karar:** PLAN **K-19**: devam kuralı v1 kalır (K-15 doğrulandı), "kısa soru" kuralı reddedildi; v2a kodda aday. Devam sorularındaki kazanç hibrit aramadan geldi.
-- **Doğrulama:** 3 yeni birim testi (v2a kelimeleri, kısa soru kuralının konu değişimini birleştirmesi, İ harfi) + `@ollama` regresyon testi (10/10, 0/2). `check.ps1` çıkış 0, 117 passed; `-m ollama` 6 passed.
+- **Doğrulama:** 3 yeni birim testi (v2a kelimeleri, kısa soru kuralının konu değişimini birleştirmesi, İ harfi) + `@ollama` regresyon testi (10/10, 0/2). `check.ps1` çıkış 0, 114 passed (6 `ollama` testi ayrı); `-m ollama` 6 passed.
 - **Commit:** `F2.7: devam soruları ölçümü (v1 kural + hibrit 10/10)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F2.6 v2 arama yapılandırması + reindex
