@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 2 bitti**: kullanıcının "Faz 3'e başla" demesi bekleniyor |
-| Sürmekte olan adım | yok |
-| Sıradaki adım | F3.1 `llm/base.py` + `OllamaProvider` (kullanıcı "Faz 3'e başla" deyince) |
-| Son commit | `F2.8: Faz 2 kapanışı` (etiket `v2-faz2`) |
+| Aktif faz | **Faz 3**: LLM katmanı, 3 model ve istem sistemi |
+| Sürmekte olan adım | 🔄 F3.2 `LlamaCppProvider` + `llm/process.py` |
+| Sıradaki adım | F3.3 `llm/manager.py` |
+| Son commit | `F3.1: LLM arayüzü ve Ollama sağlayıcısı (akış, iptal, ölçüm)` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -21,7 +21,7 @@
 | 0 | Zemin, araçlar, teknik keşif | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz0` |
 | 1 | Backend çekirdeği ve doküman işleme | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz1` |
 | 2 | Arama ve değerlendirme altyapısı | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz2` |
-| 3 | LLM katmanı, 3 model, istem sistemi | ⬜ | | | |
+| 3 | LLM katmanı, 3 model, istem sistemi | 🔄 | 2026-12-12 | | |
 | 4 | API katmanı | ⬜ | | | |
 | 5 | Frontend temeli, tasarım sistemi, kabuk | ⬜ | | | |
 | 6 | Sohbet deneyimi | ⬜ | | | |
@@ -64,7 +64,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F2.8 Testler, walkthrough, `v2-faz2`
 
 ### Faz 3: LLM katmanı, 3 model ve istem sistemi
-- [ ] F3.1 `llm/base.py` + `OllamaProvider`
+- [x] F3.1 `llm/base.py` + `OllamaProvider`
 - [ ] F3.2 `LlamaCppProvider` + `llm/process.py` (llama-server yaşam döngüsü)
 - [ ] F3.3 `llm/manager.py` (kayıt defteri, VRAM politikası, durumlar)
 - [ ] F3.4 İstem şablonları (`rag_chat@v1`, `@v2a/b/c`, `rag_base@v1`, `general_chat@v1`) + bağlam kurucu
@@ -147,6 +147,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F3.1 LLM arayüzü + Ollama sağlayıcısı
+- **Başlangıç:** Kullanıcı "Faz 3'e başla" dedi. Faz kurulumu: kökte `.env`, `.env.example`'dan oluşturuldu (BİLGE yolları; git dışı). F0.6 Şablon B'nin tam metni yalnız oturum scratchpad'indeki spike betiğindeydi; F3.4'te kalıcı şablon dosyasına taşınacak.
+- **Yapılan:** `app/llm/base.py`: `ChatPrompt` (mesajlar) / `CompletionPrompt` (düz metin, Base model), `GenerationParams` (temperature, max_tokens, stop, seed, top_p, repeat_penalty), `Usage` (prompt/completion token, **ttft_ms**, total_ms, stop_reason), olaylar `TokenEvent`/`DoneEvent`, `LLMProvider` protokolü, `collect()`. `app/llm/ollama_provider.py`: `client.chat`/`generate(raw=True)` akışla; iptal (`threading.Event` ya da üreteci kapatma → bağlantı kapanır, `stop_reason="cancelled"`); token sayıları Ollama'nın son parçasından; `keep_alive` (varsayılan 30 dk); `unload()` (keep_alive=0, VRAM V2), `is_loaded()` (`ps`); `list_ollama_models`, `model_installed` ("ad" = "ad:latest").
+- **Doğrulama:** 6 birim testi (sahte istemci: akış/kullanım, completion ham istem ve seçenekler, iptal, üreteci kapatma, hata eşlemesi, model listesi) + `@ollama`: gerçek 3B "Ankara" cevabı ve token/ttft ölçümü, 5. tokende iptal, `unload` sonrası bellekte değil. `check.ps1` çıkış 0.
+- **Commit:** `F3.1: LLM arayüzü ve Ollama sağlayıcısı (akış, iptal, ölçüm)`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F2.8 Faz 2 kapanışı
 - **Yapılan:** `docs/walkthrough/faz2.md` (Hasan için: ölçüm verisi, Recall/MRR, arama yöntemleri, eşdeğerlik, deneyler ve aşırı uyum kontrolü, reindex, devam soruları, jüri soruları). Kapsam ölçümü. ILERLEME faz özeti, etiket `v2-faz2`.
