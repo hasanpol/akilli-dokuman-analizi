@@ -11,7 +11,12 @@ from dataclasses import dataclass
 import pytest
 
 from app.core.config import Settings
-from app.core.errors import ConversationNotFoundError, OllamaUnavailableError
+from app.core.errors import (
+    ConversationNotFoundError,
+    ModelMissingError,
+    OllamaUnavailableError,
+    ProviderError,
+)
 from app.llm.base import (
     ChatPrompt,
     CompletionPrompt,
@@ -301,6 +306,37 @@ def test_model_start_error(settings: Settings, library: Library) -> None:
     error = events[-1]
     assert isinstance(error, ErrorOut) and error.code == "PROVIDER_ERROR"
     assert repo.messages(conversation.id)[-1].status == "error"
+
+
+def test_missing_model_preserves_question(settings: Settings, library: Library) -> None:
+    service, repo, _ = make_chat(
+        settings, library, FakeProvider([]), models_fail=ModelMissingError("ministral-3:3b")
+    )
+    conversation = repo.create()
+    events = run(service, ChatRequest(conversation.id, "Kaybolmasın"))
+    assert isinstance(events[-1], ErrorOut)
+    assert events[-1].code == "MODEL_MISSING"
+    assert "ollama pull ministral-3:3b" in events[-1].message
+    assert repo.messages(conversation.id)[0].content == "Kaybolmasın"
+
+
+def test_midstream_crash_preserves_partial_answer(settings: Settings, library: Library) -> None:
+    class CrashingProvider(FakeProvider):
+        def stream(
+            self, prompt: Prompt, params: GenerationParams, cancel: threading.Event | None = None
+        ) -> Iterator[StreamEvent]:
+            yield TokenEvent("Yarım cevap")
+            raise ProviderError(detail="llama-server bağlantısı kesildi")
+
+    service, repo, _ = make_chat(settings, library, CrashingProvider([]))
+    conversation = repo.create(model_id="bilge-9b")
+    events = run(service, ChatRequest(conversation.id, "Soru"))
+    assert isinstance(events[-1], ErrorOut)
+    assert events[-1].code == "PROVIDER_ERROR"
+    saved = repo.messages(conversation.id)
+    assert saved[0].content == "Soru"
+    assert saved[-1].content == "Yarım cevap"
+    assert saved[-1].status == "error"
 
 
 def test_unknown_conversation(settings: Settings, library: Library) -> None:

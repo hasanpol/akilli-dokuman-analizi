@@ -6,23 +6,35 @@ import type { ReactNode } from "react";
 import { useChatStream } from "./useChatStream";
 import { sendMessage } from "@/lib/sse";
 vi.mock("@/lib/sse", () => ({ sendMessage: vi.fn() }));
-afterEach(() => { cleanup(); vi.resetAllMocks(); });
+afterEach(() => {
+  cleanup();
+  vi.resetAllMocks();
+});
 function setup() {
   const client = new QueryClient();
   const invalidate = vi.spyOn(client, "invalidateQueries");
-  const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-  return { ...renderHook(() => useChatStream("test"), { wrapper }), invalidate };
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+  return {
+    ...renderHook(() => useChatStream("test"), { wrapper }),
+    invalidate,
+  };
 }
 it("Durdur aynı olay turunda isteği iptal eder", async () => {
   let signal!: AbortSignal;
   vi.mocked(sendMessage).mockImplementation(async function* (_id, _body, s) {
     signal = s;
     yield { type: "token", text: "Cevap" };
-    await new Promise<void>((resolve) => s.addEventListener("abort", () => resolve()));
+    await new Promise<void>((resolve) =>
+      s.addEventListener("abort", () => resolve()),
+    );
   });
   const { result } = setup();
-  let running!: Promise<void>;
-  act(() => { running = result.current.send("Soru"); });
+  let running!: Promise<false | undefined>;
+  act(() => {
+    running = result.current.send("Soru");
+  });
   await waitFor(() => expect(result.current.pending[1]?.content).toBe("Cevap"));
   const start = performance.now();
   act(() => result.current.stop());
@@ -33,25 +45,39 @@ it("Durdur aynı olay turunda isteği iptal eder", async () => {
 });
 it("sunucunun Türkçe hata mesajını korur ve kalıcı sohbeti yeniden okur", async () => {
   vi.mocked(sendMessage).mockImplementation(async function* () {
-    yield { type: "error", code: "MODEL_MISSING", message: "Model kurulu değil.", message_id: null };
+    yield {
+      type: "error",
+      code: "MODEL_MISSING",
+      message: "Model kurulu değil.",
+      message_id: null,
+    };
   });
   const { result, invalidate } = setup();
   await act(() => result.current.send("Soru"));
   expect(result.current.error).toBe("Model kurulu değil.");
   expect(result.current.busy).toBe(false);
-  expect(invalidate).toHaveBeenCalledWith({ queryKey: ["conversation", "test"] });
+  expect(invalidate).toHaveBeenCalledWith({
+    queryKey: ["conversation", "test"],
+  });
 });
 it("eşzamanlı ikinci gönderimi engeller", async () => {
   let finish!: () => void;
-  const gate = new Promise<void>((resolve) => { finish = resolve; });
+  const gate = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
   vi.mocked(sendMessage).mockImplementation(async function* () {
     await gate;
     yield { type: "token", text: "Cevap" };
   });
   const { result } = setup();
-  let first!: Promise<void>;
-  act(() => { first = result.current.send("İlk"); });
+  let first!: Promise<false | undefined>;
+  act(() => {
+    first = result.current.send("İlk");
+  });
   await act(() => result.current.send("İkinci"));
   expect(sendMessage).toHaveBeenCalledTimes(1);
-  await act(async () => { finish(); await first; });
+  await act(async () => {
+    finish();
+    await first;
+  });
 });

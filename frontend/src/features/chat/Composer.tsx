@@ -22,7 +22,7 @@ export function Composer({
   onModel,
 }: {
   busy: boolean;
-  send: (text: string) => Promise<void>;
+  send: (text: string) => Promise<void | boolean>;
   stop: () => void;
   scope: string[];
   model: string;
@@ -32,6 +32,7 @@ export function Composer({
   const [text, setText] = useState("");
   const [uploading, setUploading] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const submitting = useRef(false);
   const client = useQueryClient();
   const documents = useList<DocumentInfo>("documents");
   const models = useModels();
@@ -51,10 +52,17 @@ export function Composer({
     }
   }
   async function submit() {
-    if (!text.trim() || busy) return;
+    if (!text.trim() || busy || submitting.current) return;
     const content = text.trim();
-    setText("");
-    await send(content);
+    submitting.current = true;
+    try {
+      if (await send(content) === false) return;
+      setText((current) => (current.trim() === content ? "" : current));
+    } catch (error) {
+      notifyError(error as Error);
+    } finally {
+      submitting.current = false;
+    }
   }
   return (
     <Surface

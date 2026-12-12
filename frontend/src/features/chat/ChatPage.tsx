@@ -155,7 +155,7 @@ export function ChatPage({
         send={async (text) => {
           if (id) {
             scroll.bottom();
-            await stream.send(text, model, scope);
+            return stream.send(text, model, scope);
           } else {
             try {
               const c = await request<Conversation>(
@@ -166,7 +166,7 @@ export function ChatPage({
               await client.invalidateQueries({ queryKey: ["conversations"] });
               navigate("/chat/" + c.id);
             } catch (e) {
-              notifyError(e as Error);
+              throw e;
             }
           }
         }}

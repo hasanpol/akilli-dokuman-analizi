@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | **Faz 8** 🔄 |
 | Sürmekte olan adım | yok |
-| Sıradaki adım | F8.2 · Hata tatbikatları |
-| Son commit | `F8.1: çekirdek kapsamı ve sohbet etkileşim testleri` |
+| Sıradaki adım | F8.3 · Performans |
+| Son commit | `F8.2: hata durumunda soru ve yarım cevabı koru` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Codex |
 
@@ -109,7 +109,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 
 ### Faz 8: Kalite, performans, erişilebilirlik
 - [x] ✅ F8.1 Test kapsamı (çekirdek ≥ %80)
-- [ ] F8.2 Hata tatbikatları
+- [x] ✅ F8.2 Hata tatbikatları (kontrollü hata enjeksiyonu)
 - [ ] F8.3 Performans bütçesi
 - [ ] F8.4 Erişilebilirlik denetimi
 - [ ] F8.5 Tam regresyon + `docs/RESULTS.md`
@@ -147,6 +147,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F8.2 Hata tatbikatları
+- Kontrollü hata enjeksiyonu: Ollama erişilemiyor, model eksik, BİLGE sağlayıcısı token sonrası çöküyor; Türkçe mesaj/kod, sorunun ve yarım cevabın SQLite'da korunması doğrulandı. Gerçek kullanıcının sunucusu kapatılmadı; süreç öldürme yerine sağlayıcı hatası enjekte edildi.
+- Backend bağlantı hatasında composer soruyu korur; akış koparsa eldeki cevap ekranda kalır. Gönderme sırasında ikinci submit engellenir. Yeni sohbet oluşturulamazsa soru kaybolmaz.
+- `scripts/check.ps1`: 8/8, 238 Python ve 25 frontend testi. API istemcisi sunucu metnini değiştirmez; akış hatası yeniden denemeye izin verir.
 
 ### 2026-12-12 · Codex · F8.1 Test kapsamı
 - `backend` içinde `.venv/Scripts/python.exe -m pytest -m 'not ollama and not bilge' --cov=app.rag --cov=app.services --cov-report=term-missing --cov-report=json:../eval/results/f8-coverage.json`: 236 test, toplam dal dahil %97; kapsamdaki her modül en az %93. Çekirdekte ≥ %80 kapısı geçti. Ham rapor depoda.

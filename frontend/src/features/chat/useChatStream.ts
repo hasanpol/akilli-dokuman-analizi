@@ -43,6 +43,7 @@ export function useChatStream(id?: string) {
     setBusy(true);
     setError("");
     setStatus("Cevap hazırlanıyor…");
+    let failed = false;
     try {
       for await (const event of sendMessage(
         id,
@@ -82,8 +83,11 @@ export function useChatStream(id?: string) {
         setPending([base, answer]);
       }
     } catch (e) {
-      if (!abort.signal.aborted)
+      if (!abort.signal.aborted) {
+        failed = true;
         setError(e instanceof Error ? e.message : "Cevap alınamadı.");
+        return false;
+      }
     } finally {
       setBusy(false);
       setStatus("");
@@ -92,7 +96,7 @@ export function useChatStream(id?: string) {
         await new Promise((resolve) => setTimeout(resolve, 350));
       await client.invalidateQueries({ queryKey: ["conversation", id] });
       await client.invalidateQueries({ queryKey: ["conversations"] });
-      setPending([]);
+      if (!failed) setPending([]);
       controller.current = null;
     }
   }
