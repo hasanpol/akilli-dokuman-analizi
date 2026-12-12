@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | **Faz 5** 🔄 |
 | Sürmekte olan adım | yok |
-| Sıradaki adım | F5.3 · Tasarım belirteçleri |
-| Son commit | `F5.2: Cam bileşenleri ve geliştirme vitrini` |
+| Sıradaki adım | F5.4 · Uygulama kabuğu |
+| Son commit | `F5.3: Yerel font, kampüs ve cam sarmalayıcıları` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Codex |
 
@@ -85,7 +85,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 ### Faz 5: Frontend temeli, tasarım sistemi, kabuk
 - [x] ✅ F5.1 Vite + React 19 + TS + Tailwind v4 iskeleti
 - [x] ✅ F5.2 shadcn + liquid-glass kurulumu, vitrin, WebGL bağlam sayımı
-- [ ] F5.3 Tasarım belirteçleri, font, arka plan, `components/ui`
+- [x] ✅ F5.3 Tasarım belirteçleri, font, arka plan, `components/ui`
 - [ ] F5.4 AppShell + yönlendirme
 - [ ] F5.5 Topbar + `useScrollDirection` (T1–T8)
 - [ ] F5.6 Sidebar (S1–S8)
@@ -147,6 +147,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Codex · F5.3 Yerel font, kampüs ve cam sarmalayıcıları
+- Inter 5.3.1 ve lucide-react 1.90.0. Orijinal kampüsten 1327×1000 WebP (219.966 bayt) üretildi ve logo kopyalandı. Vitrinde 19 renk örneği, boyutlar, katmanlar ve font görüldü. Dış kaynak isteği 0.
+- Font içe aktarımı paketin ana CSS girişine düzeltildikten sonra `scripts/check.ps1` 8/8 geçti.
 
 ### 2026-12-12 · Codex · F5.2 Cam bileşenleri ve geliştirme vitrini
 - shadcn 4.24.1 kurulumu 38 dosya üretti. MIT başlıkları için 3.4.8 kaynak ağacı birebir kopyalandı (40 dosya, VERSION.md). UI SDK core/react 0.1.0-beta.13.
