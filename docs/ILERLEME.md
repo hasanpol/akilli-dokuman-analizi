@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 3**: LLM katmanı, 3 model ve istem sistemi |
-| Sürmekte olan adım | 🔄 F3.8 Faz 3 kapanışı |
-| Sıradaki adım | Faz 4'e başla komutu bekleniyor |
-| Son commit | `F3.7: üretim ölçümü, 8B hakem kalibrasyonu, kapı kararı (K-20)` |
+| Aktif faz | **Faz 3** ✅ bitti (etiket `v2-faz3`) |
+| Sürmekte olan adım | yok |
+| Sıradaki adım | Faz 4: API katmanı ("Faz 4'e başla" komutu bekleniyor) |
+| Son commit | `F3.8: Faz 3 kapanışı` |
 | Engeller | yok |
 | Son güncelleme | 2026-12-12 · Claude Code (Opus 5.5) |
 
@@ -21,7 +21,7 @@
 | 0 | Zemin, araçlar, teknik keşif | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz0` |
 | 1 | Backend çekirdeği ve doküman işleme | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz1` |
 | 2 | Arama ve değerlendirme altyapısı | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz2` |
-| 3 | LLM katmanı, 3 model, istem sistemi | 🔄 | 2026-12-12 | | |
+| 3 | LLM katmanı, 3 model, istem sistemi | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz3` |
 | 4 | API katmanı | ⬜ | | | |
 | 5 | Frontend temeli, tasarım sistemi, kabuk | ⬜ | | | |
 | 6 | Sohbet deneyimi | ⬜ | | | |
@@ -71,7 +71,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] F3.5 `postprocess` ("yok" tespiti, atıflar, durum)
 - [x] F3.6 `services/chat.py` (uçtan uca akış + ölçüm kaydı)
 - [x] F3.7 `eval/runners/generation.py` + 3 modelin ölçümü
-- [ ] F3.8 Testler, walkthrough, `v2-faz3`
+- [x] F3.8 Testler, walkthrough, `v2-faz3`
 
 ### Faz 4: API katmanı
 - [ ] F4.1 Uygulama fabrikası, hata işleyici, OpenAPI
@@ -147,6 +147,22 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude Code (Opus 5.5) · F3.8 Faz 3 kapanışı
+- **Yapılan:**
+  - `docs/walkthrough/faz3.md`, Hasan için: ortak LLM arayüzü, Ollama ve BİLGE sağlayıcıları, VRAM politikası, sürümlü şablonlar, "yok" tespiti, sohbet servisi ve olayları, ölçüm ve hakem, iki ders.
+  - ILERLEME faz özeti, etiket `v2-faz3`.
+- **Kapsam (Q11):** Ollama'sız koşuda `app` **%93** (190 test). Yeni modüllerin çoğu %90–100. İstisna `llm/process.py` %56: gerçek llama-server'ı başlatan kod yalnız `@bilge` testinde çalışıyor. Kapı ≥ %80 ✅.
+- **Faz kabul (PLAN §8 Faz 3):**
+  - 3 model tek arayüzden çalışıyor; 3B → BİLGE → 8B → 3B geçişinde bellek hatası yok ✅.
+  - `rag_chat@v1`, v1 istemini birebir üretiyor ✅.
+  - Üretim kapısı: 3B 90/114 (91 ± 2) ✅, yok 6/6 ✅, yanlış "yok" 4 (≤ 5) ✅; 8B 99 (≥ 97) ✅; Q8 0,47 sn ✅; BİLGE 70/114 raporlandı, durmayan 0 ✅.
+  - Kapıyı geçmeyen v2 istemleri ve hibrit arama varsayılan yapılmadı (K-20).
+- **Faz 4'e not:**
+  - API, `ChatService` olaylarını SSE'ye çevirecek; istemci koparsa `stream.close()` ile cevap `stopped` kaydedilir (test edildi).
+  - Uygulama yaşam döngüsünde (lifespan) tek SQLite motoru kurulup kapatılmalı; `ModelManager.shutdown_if_idle` için zamanlayıcı ve kapanışta `shutdown` gerekiyor.
+  - `GET /api/models`, `ModelManager.statuses()` ile beslenecek.
+- **Commit:** `F3.8: Faz 3 kapanışı`
 
 ### 2026-12-12 · Claude Code (Opus 5.5) · F3.7 Üretim değerlendirmesi
 - **Yapılan:**
