@@ -108,6 +108,12 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
     max_upload_mb: int = 100  # tek PDF için üst sınır (112 sayfalık test PDF'i ~2 MB)
     idle_check_seconds: float = 60.0  # BİLGE boşta mı, bu aralıkla bakılır
+    # Üretim modu (F9.1): derlenmiş frontend varsa API ile aynı porttan sunulur.
+    # Klasörde index.html yoksa yalnız API çalışır (geliştirme modu: Vite ayrı porttan).
+    frontend_dist: Path | None = Field(
+        default=PROJECT_ROOT / "frontend" / "dist",
+        description="npm run build çıktısı. index.html yoksa yalnız API sunulur.",
+    )
 
     # ---- Türetilen yollar ----
     @property

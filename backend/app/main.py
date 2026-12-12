@@ -3,6 +3,7 @@
 Geliştirmede çalıştırma (proje kökünde):  scripts\\dev-backend.ps1
     = uvicorn --factory app.main:create_app --reload --port 8000
 Belge: http://127.0.0.1:8000/docs (OpenAPI, deneme yapılabilir)
+Üretim modu (F9.1): frontend/dist varsa arayüz de http://127.0.0.1:8000/ adresinden açılır.
 
 Yaşam döngüsü (lifespan):
   açılış  → günlük ayarı, servisler (tek SQLite motoru), yarım kalanların temizliği,
@@ -23,6 +24,7 @@ from fastapi.routing import APIRoute
 
 from app import __version__
 from app.api.errors import register_error_handlers
+from app.api.frontend import install_frontend
 from app.api.middleware import RequestLogMiddleware
 from app.api.openapi import install_openapi
 from app.api.routes import api_router
@@ -108,4 +110,5 @@ def create_app(
     app.add_middleware(RequestLogMiddleware)
     app.include_router(api_router)
     install_openapi(app, CHAT_EVENT_MODELS + JOB_EVENT_MODELS)
+    install_frontend(app, config.frontend_dist)  # en sonda: yakalayıcı rota (F9.1)
     return app

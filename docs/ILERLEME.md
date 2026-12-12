@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 9** ⬜ başlamadı (Faz 8 kapandı, `v2-faz8`) |
+| Aktif faz | **Faz 9** 🔄 |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F9.1 Üretim modu (FastAPI frontend'i sunar) |
-| Son commit | `F8.7: Faz 8 kapanışı, kapı kararları K-24–K-26` |
+| Sıradaki adım | F9.2 `Baslat.bat` → `scripts/start.ps1`, yedekleme betiği |
+| Son commit | `F9.1: FastAPI derlenmiş frontend'i tek porttan sunar` |
 | Engeller | Yok. F9.5'te Hasan'ın elle erişilebilirlik ve Q12 turu var (K-26) |
 | Son güncelleme | 2026-12-12 · Claude |
 
@@ -27,7 +27,7 @@
 | 6 | Sohbet deneyimi | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz6` |
 | 7 | Dokümanlar ve Laboratuvar | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz7` |
 | 8 | Kalite, performans, erişilebilirlik | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz8` |
-| 9 | Geçiş, temizlik, teslim | ⬜ | | | |
+| 9 | Geçiş, temizlik, teslim | 🔄 | 2026-12-12 | | |
 
 ## ADIMLAR
 
@@ -117,7 +117,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F8.7 `v2-faz8`
 
 ### Faz 9: Geçiş, temizlik, teslim
-- [ ] F9.1 Üretim modu (FastAPI frontend'i sunar)
+- [x] ✅ F9.1 Üretim modu (FastAPI frontend'i sunar)
 - [ ] F9.2 `Baslat.bat` → `scripts/start.ps1`, yedekleme betiği
 - [ ] F9.3 Legacy emekliliği ve son klasör düzeni
 - [ ] F9.4 Belgeler (README, ARCHITECTURE, walkthrough, demo)
@@ -147,6 +147,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-12 · Claude · F9.1 Üretim modu
+- `app/api/frontend.py`: `frontend/dist/index.html` varsa `/assets` statik (uzun önbellek, `immutable`), dist kökündeki dosyalar ve geri kalan bütün GET adresleri `index.html` (`no-cache`; React Router derin bağlantı/yenileme). `/api/…`, `/docs`, `/redoc`, `/openapi.json` asla index'e düşmez; uzantılı olmayan dosya 404; `..` ile dist dışına çıkılamaz. dist yoksa yalnız API. Ayar `ADA_FRONTEND_DIST` (varsayılan `<kök>/frontend/dist`), `.env.example` güncellendi. Yeni bağımlılık yok (StaticFiles Starlette'te).
+- Testler: `tests/api/test_frontend.py` 11 test. Kök conftest `ADA_FRONTEND_DIST`'i olmayan geçici klasöre yönlendirir: ilk denemede gerçek `dist` varken iki eski test yakalayıcı rotaya takıldı (test sonradan rota ekliyordu); artık testler derleme durumundan bağımsız. Backend 249 passed, ruff/format/mypy temiz.
+- Kabul: `npm --prefix frontend run build`, ardından yalnız uvicorn (port 8010, geçici ADA_DATA_DIR, Node süreci yok): 2,5 sn'de hazır; `/`, `/chat`, `/documents`, `/lab` 200 text/html; paket JS 200 + immutable; `/api/yok` 404. Başsız Chrome üç rotada başlıkları çizdi (Sohbet / Dokümanlar / Laboratuvar), nav 1; tek `role=alert` UI SDK'nın boş duyuru alanı. Sunucu kendi PID'iyle kapatıldı.
 
 ### 2026-12-12 · Claude · F8.5 kabul + F8.4 + F8.7 Faz 8 kapanışı
 - **Q2 kök nedeni:** Ollama `server*.log`/`upgrade.log`: 12 Aralık 07:18'de kendiliğinden 0.40.21 → 0.40.22. F2 (`v2_esdeger`, 02:40) öncesinde, F8 (`f8_dense`, 15:13) sonrasında. `git diff 61c8609 1b51536` dense yolunda davranış değişikliği yok; parça 186, `index_version` aynı.

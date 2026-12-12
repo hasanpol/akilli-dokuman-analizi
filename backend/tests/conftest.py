@@ -23,6 +23,9 @@ DATASETS = PROJECT_ROOT / "eval" / "datasets"
 def isolated_data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     data_dir = tmp_path / "data"
     monkeypatch.setenv("ADA_DATA_DIR", str(data_dir))
+    # Testler derlenmiş frontend'in varlığına bağlı olmasın (F9.1): varsayılan yalnız API.
+    # Üretim modunu sınayan testler `settings.frontend_dist`'i kendileri verir.
+    monkeypatch.setenv("ADA_FRONTEND_DIST", str(tmp_path / "frontend-dist-yok"))
     get_settings.cache_clear()
     yield data_dir
     get_settings.cache_clear()
