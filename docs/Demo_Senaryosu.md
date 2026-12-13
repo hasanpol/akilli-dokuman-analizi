@@ -1,4 +1,4 @@
-# Demo senaryosu v2 (yaklaşık 7 dakika)
+# Demo senaryosu v2.1 (yaklaşık 8,5 dakika)
 
 Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıyor. Süreler yaklaşık. v1 senaryosu: `docs/archive/v1/Demo_Senaryosu.md`.
 
@@ -9,6 +9,8 @@ Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıy
 - Kütüphaneyi canlı yükleme gösterecek şekilde hazırla: iki dokümanı **Dokümanlar** sayfasından sil, ya da zaman kısaysa yüklü bırak ve 2. adımı anlatarak geç.
 - Internet Download Manager kuruluysa PDF önizlemesi yine çalışır (PDF tarayıcı içinden yüklenir). Yine de IDM'de Seçenekler → Dosya türleri → "Şu sitelerden otomatik indirme başlatma" listesine `127.0.0.1` eklemek güvenlidir.
 - Test PDF'leri: `eval\datasets\documents\deneme.pdf` ve `isg_kanunu_6331.pdf`. Masaüstüne kopyala.
+- Çok biçim için (7b): taranmış PDF `eval\datasets\edge_cases\taranmis.pdf`, kendi hazırladığın kısa bir Word (.docx) ve bir PowerPoint (.pptx). **Dokümanlar** sayfasında "OCR kurulu değil" uyarısı **olmamalı** (yoksa `scripts\setup-ocr.ps1`).
+- `isg_kanunu_6331.pdf`'in analizini sunumdan önce bir kez oluştur (Dokümanlar → Analiz → **Analizi oluştur**, 3B ile ~1–2 dk). Rapor saklanır; sunumda anında açılır.
 - Arkada açık dursun: `docs\RESULTS.md` (VS Code önizleme) ve rapor.
 - BİLGE gösterilecekse `.env`'deki yolların doğru olduğunu kontrol et. Kenar menüsünde BİLGE "kurulu değil" yazmamalı.
 - Model değiştirmek zaman alır: ekran kartına aynı anda tek model sığdığı için 3B'den 8B'ye ilk geçişte cevap ~20 sn sonra başlar (teknik provada ölçüldü). 6. adımı bu bekleme sırasında anlatacak şekilde planla.
@@ -48,19 +50,25 @@ Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıy
 **Yap:** **Dokümanlar** → `isg_kanunu_6331.pdf`: PDF, Metin ve Parçalar sekmelerini göster; parçalarda bir kelime ara. Sonra **Laboratuvar**: "Embedding nedir?" yaz; yöntemlerin getirdiği parçaları, skorları ve modele giden istemi göster. Aşağıdaki deney tablosunu kaydır.
 **Söyle:** "Cevabın kalitesi önce doğru parçanın bulunmasına bağlı. Laboratuvar aramanın ne getirdiğini ve modele tam olarak ne gittiğini gösteriyor. Her ayar değişikliğini önce ölçtüm: 30'dan fazla deney bu tabloda. Örneğin hibrit arama parça bulmada biraz daha iyiydi ama 3B'nin cevap puanını düşürdü, o yüzden varsayılan yapmadım."
 
-## 8. Sonuçlar (5:15–6:30)
+## 7b. Her biçim ve doküman analizi (5:15–6:45)
+
+**Yap:** **Dokümanlar** sayfasında taranmış PDF'i, Word'ü ve PowerPoint'i birlikte bırak. Taranmış PDF'in satırında "OCR" simgesini, sunumda "2 slayt" yazdığını göster. Sunumun ayrıntısında önizlemeyi ve **Orijinali indir**'i göster. Sonra `isg_kanunu_6331.pdf` → **Analiz** sekmesi: hazır raporu aç, bir `(s. N)` atfına tıkla, önizleme o sayfaya gider. Sohbete dön, kapsamda bir doküman seçiliyken "Bu dokümanı özetle" yaz. Son olarak yazı kutusunda **Yorumlu** modu açıp 3. adımdaki soruyu tekrar sor; cevabın altındaki **Değerlendirme**'yi göster.
+**Söyle:** "Her dosya önce ortak bir biçime, sayfalı metin ve önizleme PDF'ine çevriliyor; atıflar bu önizlemenin sayfalarını gösteriyor. Metni olmayan sayfaları OCR okuyor, yan taranmış sayfayı kendisi döndürüyor. Word'de tablolar, PowerPoint'te slayt ve grafik verileri, Excel'de her satır sütun adlarıyla okunuyor. Özet sorusu 4 parçayla cevaplanamaz; bu yüzden doküman analizi dokümanın tamamını bölüm bölüm okuyup sayfa atıflı bir rapor yazıyor ve saklıyor. Yorumlu modda cevap yine kaynaklı, yorum ayrı bir başlıkta; böylece hangisinin dokümandan, hangisinin modelin yorumu olduğu karışmıyor."
+
+## 8. Sonuçlar (6:45–8:00)
 
 **Yap:** `docs\RESULTS.md` tablosunu göster.
 **Söyle (sayılar):**
 - 63 soruluk test setinde doğru parça ilk 4 içinde: **0,95** (v1 ile aynı).
 - Cevap puanı (114 üzerinden): 3B **90**, 8B **98**, BİLGE **65**. v1: 91 ve 97. Puanları 8B model hakem olarak verdi; elle puanlamayla uyumu ölçüldü (κ 0,73).
 - İlk kelime: 3B **0,5 sn**, 8B **0,9 sn**, BİLGE **2 sn**.
-- 112 sayfalık PDF: v1 **19,9 sn** → v2 **15,4 sn**.
-- 249 backend ve 25 arayüz testi; çekirdek kodun %97'si testli.
+- 112 sayfalık PDF: v1 **19,9 sn** → v2 **13,5 sn** (çok biçimli okumayla da aynı arama sonuçları, 57/57 soru).
+- Yorumlu mod: "yok" sorularında 8B **6/6**, 3B **5/6**; atıfların **%98,8–100**'ü geçerli. 112 sayfanın analizi 3B ile ~5 dk, sonra anında.
+- 335 backend ve 36 arayüz testi.
 
-## 9. Kapanış (6:30–7:00)
+## 9. Kapanış (8:00–8:30)
 
-**Söyle:** "Hata durumları da ele alındı: Ollama kapalıysa, model eksikse, PDF şifreli, bozuk ya da taranmışsa uygulama çökmeden Türkçe mesaj veriyor. Bağlantı koparsa soru ve yarım cevap kaybolmuyor. Sınırlar: taranmış PDF için OCR yok, test sorularını dokümanları bilerek biz yazdık, BİLGE bir 'yok' sorusunda genel bilgiyle cevap verdi."
+**Söyle:** "Hata durumları da ele alındı: Ollama kapalıysa, model eksikse, PDF şifreli, bozuk ya da taranmışsa uygulama çökmeden Türkçe mesaj veriyor. Bağlantı koparsa soru ve yarım cevap kaybolmuyor. Sınırlar: OCR'ın doğruluğu tarama kalitesine bağlı ve el yazısını okumuyor; analiz ve değerlendirme modelin yorumu, atıflı sayfalardan kontrol edilmeli; test sorularını dokümanları bilerek biz yazdık, BİLGE bir 'yok' sorusunda genel bilgiyle cevap verdi."
 
 ## Soru gelirse hazır cevaplar
 

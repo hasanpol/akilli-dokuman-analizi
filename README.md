@@ -2,7 +2,7 @@
 
 Çukurova Üniversitesi bitirme projesi · Hasan PÖL (2023238064)
 
-Türkçe PDF dokümanlarını yükleyip onlara soru sorabildiğin, tamamen **kendi bilgisayarında** (internetsiz, ücretsiz) çalışan bir soru-cevap uygulaması. Cevaplar dokümandan bulunan parçalara dayanır. Her cevabın altındaki **Kullanılan parçalar** panelinde hangi dosyanın hangi sayfasının kullanıldığı görünür; tek tıkla PDF o sayfada açılır. Model cevabın içine `[1]` gibi numara yazarsa (bugün BİLGE yazıyor) o numara da tıklanabilir olur.
+Türkçe dokümanları (PDF, taranmış PDF, Word, PowerPoint, Excel, CSV, metin, HTML, görüntü) yükleyip onlara soru sorabildiğin, dokümanın tamamını analiz ettirebildiğin, tamamen **kendi bilgisayarında** (internetsiz, ücretsiz) çalışan bir soru-cevap uygulaması. Cevaplar dokümandan bulunan parçalara dayanır. Her cevabın altındaki **Kullanılan parçalar** panelinde hangi dosyanın hangi sayfasının kullanıldığı görünür; tek tıkla PDF o sayfada açılır. Model cevabın içine `[1]` gibi numara yazarsa (bugün BİLGE yazıyor) o numara da tıklanabilir olur.
 
 **RAG (Retrieval-Augmented Generation, getirme destekli üretim):** Önce soruya en yakın doküman parçaları bulunur (getirme). Sonra bu parçalar soruyla birlikte dil modeline verilir ve model cevabı bu parçalara bakarak yazar (üretim).
 
@@ -10,11 +10,13 @@ Bu, projenin 2. sürümüdür (v2: FastAPI + React). İlk sürüm (v1, Streamlit
 
 ## Nasıl çalışır
 
-1. **PDF okuma:** PyMuPDF her sayfanın metnini çıkarır. Şifreli, bozuk ya da taranmış (metinsiz) PDF'te Türkçe hata mesajı verilir.
+1. **Okuma (her biçim):** Her dosya önce sayfalara bölünmüş metne ve bir **önizleme PDF'ine** çevrilir; atıflardaki sayfa numarası bu önizlemeye göredir (sunumda 1 slayt = 1 sayfa). PDF'i PyMuPDF okur. Metni olmayan ya da bozuk görünen sayfalar **OCR** ile (Tesseract, Türkçe + İngilizce, yan ya da ters taranmış sayfa kendiliğinden döndürülür) okunur. Word'de başlıklar, listeler, tablolar ve metin kutuları; PowerPoint'te slayt metni, tablolar, grafik verileri ve konuşmacı notları; Excel/CSV'de her satır sütun adlarıyla ("Ay: Ocak · Tutar: 1000") okunur. Belgelerin ve sunumların içindeki resimlerdeki yazı da OCR ile okunur. Eski biçimler (.doc, .ppt, .xls, .odt…) LibreOffice kuruluysa çevrilir; değilse hangi biçimle kaydedileceği söylenir. Şifreli, bozuk ya da okunamayan dosyada Türkçe hata mesajı verilir.
 2. **Parçalama:** Metin 500 karakterlik parçalara bölünür (art arda iki parça 50 karakter ortak).
 3. **Embedding:** Her parça `embeddinggemma` modeliyle bir sayı dizisine (vektöre) çevrilip Chroma'ya kaydedilir.
 4. **Arama:** Soru da vektöre çevrilir, seçili dokümanlarda en yakın 4 parça getirilir. "Peki bunun cezası ne?" gibi devam sorularında arama metni önceki soruyla birleştirilir.
 5. **Cevap:** Parçalar, son 3 soru-cevap ve soru seçilen modele gider. Cevap ekrana kelime kelime akar. Bilgi parçalarda yoksa model "Bu bilgi dokümanda yok." der.
+6. **Yorumlu mod:** Yazı kutusundaki **Kaynağa sadık / Yorumlu** düğmesiyle seçilir. Yorumlu modda cevap yine `[n]` atıflıdır; altına ayrıca modelin **Değerlendirme**'si (ne anlama geldiği, nelere dikkat edilmeli) eklenir. En güvenilir sonucu 8B verir.
+7. **Doküman analizi:** Dokümanın tamamı bölüm bölüm okunur, notlar birleştirilir ve **Özet / Ana konular / Önemli bilgiler / Değerlendirme** raporu `(s. N)` sayfa atıflarıyla yazılır. Doküman sayfasındaki **Analiz** sekmesinden ya da sohbette "Bu dokümanı özetle" diyerek açılır. Rapor saklanır; ikinci açılış anında gelir (112 sayfa ilk seferde ~5 dk, 3B).
 
 Üç model seçilebilir:
 
@@ -85,7 +87,7 @@ Copy-Item .env.example .env   # sonra .env içindeki BİLGE yollarını düzenle
 
 Kapatmak için açılan siyah pencereyi kapat. BİLGE seçilirse `llama-server` uygulama tarafından açılır. 15 dakika kullanılmazsa ekran kartı belleği boşalsın diye kapatılır.
 
-**Kullanım:** Kenar menüsünden ya da mesaj kutusundaki **+** ile PDF ekle. Kapsam kutucuklarıyla hangi dokümanlarda aranacağını seç ve soru yaz. Doküman seçili değilse model genel sohbet yapar. **Dokümanlar** sayfası PDF önizlemesini, sayfa metnini ve parçaları gösterir. **Laboratuvar** sayfası aramanın iç işleyişini (sıralar, skorlar, modele giden istem) ve deney tablosunu gösterir.
+**Kullanım:** Kenar menüsünden ya da mesaj kutusundaki **Dosya ekle** ile doküman ekle. Kapsam kutucuklarıyla hangi dokümanlarda aranacağını seç ve soru yaz. Doküman seçili değilse model genel sohbet yapar. **Dokümanlar** sayfası önizlemeyi, analiz raporunu, sayfa metnini ve parçaları gösterir; PDF dışı dosyanın orijinali de indirilebilir. **Laboratuvar** sayfası aramanın iç işleyişini (sıralar, skorlar, modele giden istem) ve deney tablosunu gösterir.
 
 **Verin nerede:** `data\` klasöründe (veritabanı, vektörler, PDF kopyaları, günlükler; git dışı). Yedek almak için önce uygulamayı kapat, sonra şunu çalıştır: `powershell -ExecutionPolicy Bypass -File scripts\backup-data.ps1` (çıktı: `backups\ada-data-<tarih>.zip`).
 
@@ -123,11 +125,13 @@ data\                   çalışma verisi (git dışı)
 | BİLGE "kurulu değil" | `.env`'de yol yok ya da yanlış | `ADA_BILGE_MODEL_PATH` ve `ADA_LLAMA_SERVER_PATH` yollarını düzelt |
 | Kenar menüsünde "Güncelleme gerekli" | Parçalama/embedding ayarı değişmiş | `backend` klasöründe `.venv\Scripts\python -m app.cli reindex` |
 | Başlatıcı "Port 8000 kullanılıyor" diyor | Başka program aynı portta | Programı kapat ya da `scripts\start.ps1 -Port 8010` |
+| Taranmış PDF ya da görüntü okunmuyor, Dokümanlar sayfasında "OCR kurulu değil" | Türkçe OCR verisi yok | `powershell -ExecutionPolicy Bypass -File scripts\setup-ocr.ps1` (verisi `C:\AI\tessdata`, yol `.env`'de `ADA_TESSDATA_DIR`) |
+| .doc / .ppt / .xls yüklenmiyor | LibreOffice kurulu değil | Dosyayı Word/PowerPoint/Excel'de .docx/.pptx/.xlsx olarak kaydet ya da LibreOffice kur (`ADA_LIBREOFFICE_PATH`) |
 | Ölçüm sayıları önceki raporla az farklı | Ollama kendini güncellemiş olabilir | Karşılaştırmayı aynı sürümde yap (`ollama --version`), bkz. RESULTS |
 
 ## Sınırlılıklar
 
-Taranmış PDF için OCR (görüntüden metin okuma) yok. Test soruları dokümanlar bilinerek ekip tarafından yazıldı. Cevap puanlarını 8B model hakem olarak verdi, elle puanlamayla uyumu ölçüldü (κ 0,73). BİLGE Base modeli olduğu için "yok" sorularından birinde genel bilgiyle cevap verdi (5/6).
+OCR'ın doğruluğu taramanın kalitesine bağlıdır; el yazısı okunmaz. Analiz raporu ve Değerlendirme modelin yorumudur, karar vermeden önce atıf verilen sayfalar kontrol edilmelidir. Yorumlu modda 3B, dokümanda olmayan bir ayrıntıyı bir kez genel bilgiyle tamamladı ("yok" 5/6; 8B 6/6). Test soruları dokümanlar bilinerek ekip tarafından yazıldı. Cevap puanlarını 8B model hakem olarak verdi, elle puanlamayla uyumu ölçüldü (κ 0,73). BİLGE Base modeli olduğu için "yok" sorularından birinde genel bilgiyle cevap verdi (5/6).
 
 ## Atıf
 

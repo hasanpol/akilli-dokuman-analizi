@@ -48,7 +48,7 @@ Bağımlılık yalnızca içe doğrudur: `api → services → rag / llm / stora
 2. `ChatService` kullanıcı mesajını kaydeder, son 3 soru-cevabı geçmiş olarak alır.
 3. Kapsam boşsa genel sohbet istemiyle 6. adıma geçilir.
 4. Devam kuralı arama metnini kurar. `Retriever` kapsamdaki dokümanlarda 4 parça getirir. Bağlam kurucu bunları numaralı kaynaklar olarak bütçeye sığdırır. Arayüze `meta` olayı gider (kaynaklar, arama metni).
-5. Model ailesine göre şablon seçilir: sohbet modelleri için mesaj listesi (`rag_chat@v1`), BİLGE için few-shot tamamlama metni (`rag_base@v1`).
+5. Model ailesine ve moda göre şablon seçilir: sohbet modelleri için mesaj listesi (`rag_chat@v1`; yorumlu modda `rag_analysis@v4`, cevap + **Değerlendirme**), BİLGE için few-shot tamamlama metni (`rag_base@v1`). Soru "bu dokümanı özetle" türündeyse (`rag/query/intent.py`, ≤3 doküman) arama yapılmaz; cevap aşağıdaki doküman analizidir.
 6. `ModelManager.ensure_ready()` modeli hazırlar (gerekirse `status` olayı: "BİLGE yükleniyor"). Ardından sağlayıcı `token` olaylarını akıtır.
 7. Son işlem durumu belirler (`answered`, `not_found`, `stopped`, `error`). Mesaj ve sorgu kaydı SQLite'a yazılır, `done` olayı gider. Bağlantı koparsa üretim durur, eldeki yarım cevap `stopped` olarak saklanır.
 
@@ -72,6 +72,12 @@ Veri klasörü `ADA_DATA_DIR` ile değiştirilebilir. Testler ve ölçümler her
 
 `registry.py` üç modeli tanımlar: `ministral-3b` (varsayılan), `ministral-8b` (Ollama, sohbet ailesi) ve `bilge-9b` (llama.cpp, Base ailesi). 6 GB VRAM'de aynı anda tek üretim modeli tutulur. BİLGE seçilince Ollama sohbet modelleri boşaltılır ve `llama-server` başlatılır. Ollama modeline dönülünce `llama-server` durdurulur. 15 dakika kullanılmazsa da kapatılır. Embedding modeli küçük olduğu için yerinde kalır. Uygulama yalnız kendi başlattığı `llama-server` sürecini kapatır.
 
+## Çok biçimli okuma ve doküman analizi (Faz 10)
+
+`rag/ingestion/formats/` her dosyayı aynı çıktıya çevirir: sayfa metinleri (`list[Page]`) + önizleme PDF'i. Arama, parçalama ve atıf bu ortak çıktı üzerinde çalışır; biçim ne olursa olsun "sayfa N" önizlemedeki sayfadır (K-30). Okuyucular: `pdf.py` (sayfa başına "OCR gerekli mi" kararı), `ocr.py` (PyMuPDF'in Tesseract'ı, `tessdata_fast` tur+eng, otomatik döndürme; K-31), `word.py`, `slides.py`, `sheets.py` (satırlar başlıklarıyla), `text.py` (kodlama tespiti: BOM, UTF-16, UTF-8, Windows-1254), `image.py`, `office_images.py` (gömülü resimlerde OCR), `legacy.py` (LibreOffice ile .doc/.ppt/.xls, isteğe bağlı). Office biçimleri HTML'e dökülüp PyMuPDF Story ile PDF'e dizilir; hangi bloğun hangi sayfaya düştüğü kaydedilir. Dosya deposu önizlemeyi (`<id>.pdf`), orijinali (`<id>.original.<uzantı>`) ve sayfa metinlerini (`<id>.pages.json`) tutar.
+
+`services/analysis.py` doküman analizini map-reduce ile yapar: sayfalar bağlam bütçesine sığan bölümlere ayrılır, her bölümden `(s. N)` atıflı notlar çıkarılır (`doc_notes@v1`), notlar gerekirse yoğunlaştırılır, sonra rapor yazılır (`doc_report@v1`: Özet / Ana konular / Önemli bilgiler / Değerlendirme). Rapor `document_analyses` tablosunda doküman + model başına saklanır; doküman silinince silinir. Sınıra takılan rapor görünür bir notla işaretlenir.
+
 ## API
 
 Belge, uygulama çalışırken `http://127.0.0.1:8000/docs` adresindedir (OpenAPI). Arayüzün TypeScript tipleri bu şemadan üretilir (`npm run gen:api` → `frontend/src/types/api.gen.ts`).
@@ -80,11 +86,13 @@ Belge, uygulama çalışırken `http://127.0.0.1:8000/docs` adresindedir (OpenAP
 |---|---|
 | `GET /api/health` | Veritabanı, Ollama, llama-server durumu |
 | `GET /api/models` · `POST /api/models/{id}/activate` | Model durumları (`ready`/`loading`/`offline`/`missing`), etkinleştirme |
-| `GET/POST /api/documents` · `GET/DELETE /api/documents/{id}` · `…/pages` · `…/chunks` · `…/file` | Kütüphane |
+| `GET/POST /api/documents` · `GET/DELETE /api/documents/{id}` · `…/pages` · `…/chunks` · `…/file` (önizleme PDF) · `…/original` | Kütüphane |
+| `GET /api/documents/formats` | Desteklenen uzantılar, OCR ve LibreOffice kurulu mu |
+| `GET/POST /api/documents/{id}/analysis` | Saklı analiz raporu; yeni rapor SSE ile (`status`… → `token`… → `done`/`error`, `force`) |
 | `GET /api/jobs` · `GET /api/jobs/{id}/events` | Yükleme işleri ve ilerleme (SSE) |
 | `POST /api/search` | Laboratuvar: yöntem sıraları, skorlar, istem önizlemesi |
 | `GET/POST /api/conversations` · `GET/PATCH/DELETE /api/conversations/{id}` · `…/export` | Sohbetler |
-| `POST /api/conversations/{id}/messages` | Soru gönder, cevabı SSE ile al (`status` → `meta` → `token`… → `done`/`error`) |
+| `POST /api/conversations/{id}/messages` | Soru gönder (`mode`: `strict` · `analysis`), cevabı SSE ile al (`status` → `meta` → `token`… → `done`/`error`) |
 | `GET /api/logs/export.csv` | Sorgu kaydı (Excel uyumlu) |
 
 Hata yanıtı her zaman aynı biçimdedir: `{"code": "PDF_ENCRYPTED", "message": "<Türkçe>", "detail": "<teknik>"}`.
@@ -100,11 +108,11 @@ Hata yanıtı her zaman aynı biçimdedir: `{"code": "PDF_ENCRYPTED", "message":
 | `components/ui` | Cam bileşen sarmalayıcıları. `components/liquid-glass` satıcı kodudur, düzenlenmez |
 | `features/chat` | Sohbet sayfası, SSE akışı ve Durdur (`useChatStream`), mesajlar ve atıflar, kaynak paneli, composer |
 | `features/conversations` | Sohbet listesi, tarih gruplaması |
-| `features/documents` | Kütüphane, yükleme kuyruğu, PDF/metin/parça ayrıntısı |
+| `features/documents` | Kütüphane, yükleme kuyruğu, önizleme/analiz/metin/parça ayrıntısı (`AnalysisPanel`) |
 | `features/lab` | Arama yöntemleri karşılaştırması, deney tablosu (`eval/results/experiments.csv` derlemeye gömülür) |
-| `lib/` | API istemcisi, SSE ayrıştırıcı, Türkçe metinler |
+| `lib/` | API istemcisi, SSE ayrıştırıcı, biçim listesi (`formats.ts`), Türkçe metinler |
 
-Sunucu durumu TanStack Query'de, küçük arayüz durumları (kenar menüsü, model, sıcaklık) Zustand'da tutulur. Sayfalar ayrı paketlere bölünür. İlk yükleme bütçesi 300 kB gzip, `npm run build` sırasında denetlenir. WebGL yoksa cam bileşenler düz CSS'e düşer. Hareket azaltma tercihine uyulur.
+Sunucu durumu TanStack Query'de, küçük arayüz durumları (kenar menüsü, model, sıcaklık, cevap modu) Zustand'da tutulur. Sayfalar ayrı paketlere bölünür. İlk yükleme bütçesi 300 kB gzip, `npm run build` sırasında denetlenir. WebGL yoksa cam bileşenler düz CSS'e düşer. Hareket azaltma tercihine uyulur.
 
 ## Değerlendirme
 

@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | 10: Çok biçimli doküman ve analiz 🔄 |
-| Sürmekte olan adım | F10.8 Kapanış |
-| Sıradaki adım | – (Faz 10 bitince kullanıcı karar verir) |
-| Son commit | `F10.7: arayüz, biçimler, analiz sekmesi ve cevap modu` |
+| Aktif faz | – (Faz 10 bitti) |
+| Sürmekte olan adım | – |
+| Sıradaki adım | – (yeni faz kullanıcının kararıyla) |
+| Son commit | `F10.8: Faz 10 kapanışı, belgeler ve walkthrough` |
 | Engeller | – |
 | Son güncelleme | 2026-12-13 |
 
@@ -28,7 +28,7 @@
 | 7 | Dokümanlar ve Laboratuvar | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz7` |
 | 8 | Kalite, performans, erişilebilirlik | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz8` |
 | 9 | Geçiş, temizlik, teslim | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz9`, `v2.0.0` |
-| 10 | Çok biçimli doküman ve analiz | 🔄 | 2026-12-13 | | |
+| 10 | Çok biçimli doküman ve analiz | ✅ | 2026-12-13 | 2026-12-13 | `v2-faz10`, `v2.1.0` |
 
 ## ADIMLAR
 
@@ -133,7 +133,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F10.5 Yorumlu cevap modu (`rag_analysis@v4`, K-34) + ölçüm
 - [x] ✅ F10.6 Doküman analizi servisi + sohbette özet niyeti
 - [x] ✅ F10.7 Arayüz
-- [ ] 🔄 F10.8 Kapanış (`v2-faz10`, `v2.1.0`)
+- [x] ✅ F10.8 Kapanış (`v2-faz10`, `v2.1.0`)
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
@@ -161,6 +161,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-13 · F10.8 Faz 10 kapanışı
+- `docs/walkthrough/faz10.md` (sade anlatım), README (biçimler, yorumlu mod, analiz, OCR/LibreOffice sorun giderme, sınırlılıklar), ARCHITECTURE (biçim okuyucular, analiz servisi, yeni uçlar), RESULTS (Faz 10 tablosu), Demo_Senaryosu (7b: her biçim ve analiz; hazırlıkta OCR kontrolü ve analizin önceden oluşturulması).
+- **Doğrulama:** `check.ps1` 8/8. Etiketler `v2-faz10`, `v2.1.0`; origin'e yüklendi.
+- **Açık kalan:** LibreOffice bu makinede kurulu değil (eski .doc/.ppt/.xls için isteğe bağlı). `test_v1_parity` (ollama işaretli) R@1 0,70: F8'den beri bilinen Ollama farkı (K-24).
 
 ### 2026-12-13 · F10.7 Arayüz
 - `api.gen.ts` yeniden üretildi (openapi-typescript, Türkçe karakterli yol okunamadığı için şema ASCII bir yoldan verildi).

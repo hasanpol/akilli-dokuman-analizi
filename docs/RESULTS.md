@@ -47,9 +47,22 @@ Hakem `h2` ile tamamlanmış üretim puanları: **3B 90/114, 8B 98/114, BİLGE 6
 
 Rota bölme sonrası başlangıç JS yaklaşık 267 kB gzip, bütün JS yaklaşık 347 kB gzip; en büyük WebP 219.966 bayt. Build bütçeleri 300.000 / 400.000 / 250.000 bayt. Deney CSV'sinin eklenmesiyle toplam birkaç yüz bayt değişir; bütçe build sırasında yeniden ölçülür. WebGL kapalı Chrome turunda üç rota açıldı, dış kaynak 0. Ayrıntılar `accessibility-faz8.md` içindedir.
 
+## Faz 10 (v2.1): çok biçimli okuma ve analiz
+
+13 Aralık 2026. Ayrıntı: `eval/results/F10_kapi.md`.
+
+| Ölçüt | Sonuç |
+|---|---|
+| Çok biçimli okumadan sonra arama (Q1, Q2) | R@1/R@4 0,70/0,95, MRR 0,818; **57/57 sorunun kanıt sırası F8 ile aynı**, `index_version` aynı |
+| 112 sayfa işleme (Q9) | 13,5 sn (okuma + "taranmış mı" denetimi 0,16 sn) |
+| OCR (4 sayfalık gerçek tarama) | `tessdata_fast` 3,4 sn, 944 kelime (`best`: 11,0 sn, 946) |
+| Yorumlu mod `rag_analysis@v4` | 8B: "yok" **6/6**, atıflı cevap 54/54, atıf geçerliliği %100 · 3B: "yok" 5/6, 54/54, %98,8 (K-34) |
+| Doküman analizi, 112 sayfa, 3B | 40 bölüm, 291 sn; ikinci açılış önbellekten 4 ms |
+| Varsayılan cevap modu | Değişmedi (`rag_chat@v1`); yorumlu mod isteğe bağlı |
+
 ## Sınırlılıklar
 
-Test soruları dokümanlar bilinerek ekip tarafından hazırlanmıştır. Hakem puanı insan puanı değildir; önceki kalibrasyonu `eval/results/F3_uretim.md` açıklar. Ekran okuyucu, bütün cam durumlarında kontrast, tam klavye turu ve gerçek cihazdaki akıcılık kullanıcı elle doğrulamalı; bu tur F9.5 demo provasında yapılır (K-26). Mutlak arama sayıları Ollama sürümüne ve CPU/GPU yürütmesine duyarlıdır (R14); karşılaştırmalar aynı ortamda yapılmalıdır. BİLGE Base modeli bir "yok" sorusunda (kıdem tazminatı) genel bilgiyle cevap veriyor.
+Test soruları dokümanlar bilinerek ekip tarafından hazırlanmıştır. Hakem puanı insan puanı değildir; önceki kalibrasyonu `eval/results/F3_uretim.md` açıklar. Ekran okuyucu, bütün cam durumlarında kontrast, tam klavye turu ve gerçek cihazdaki akıcılık kullanıcı elle doğrulamalı; bu tur F9.5 demo provasında yapılır (K-26). Mutlak arama sayıları Ollama sürümüne ve CPU/GPU yürütmesine duyarlıdır (R14); karşılaştırmalar aynı ortamda yapılmalıdır. BİLGE Base modeli bir "yok" sorusunda (kıdem tazminatı) genel bilgiyle cevap veriyor. Yorumlu modda 3B, kaynakta anılan ama dili yazılmayan Chroma için "Python" diye tamamladı (8B doğru). OCR doğruluğu tarama kalitesine bağlıdır; el yazısı okunmaz. Analiz raporu modelin özetidir; birimi yazmayan tablolarda yorum yapabilir, atıflı sayfalar kontrol edilmelidir.
 
 ## Rapor için: v1 → v2 yapısal karşılaştırma
 
@@ -63,5 +76,7 @@ Test soruları dokümanlar bilinerek ekip tarafından hazırlanmıştır. Hakem 
 | Veri | JSON (sohbetler), CSV (kayıt), göreli yollar | SQLite (şemalı), mutlak yollar, `index_version`, yeniden indeksleme komutu |
 | Doküman ekleme | İlerleme çubuğu; işlem bitene kadar sayfa bekler | Arka plan kuyruğu, dosya başına ilerleme, başarısız dosyayı tekrar deneme |
 | Ölçüm | Ayrı betik, uygulama kodunun kopyası | `eval/runners` uygulamanın kendi kodunu kullanır; 30+ deney kaydı; 8B hakem (κ 0,73) |
-| Test | Yok | 249 Python + 25 arayüz testi; çekirdek kapsamı %97; tek komutla 8 kontrol |
+| Test | Yok | 335 Python + 36 arayüz testi (v2.1); tek komutla 8 kontrol |
+| Biçimler | Yalnız metinli PDF | PDF (taranmış dahil, OCR), Word, PowerPoint, Excel, CSV, metin, Markdown, HTML, görüntü; eski Office LibreOffice ile |
+| Analiz | Yok | Yorumlu cevap modu ve sayfa atıflı doküman analizi raporu |
 | Başlatma | `Baslat.bat` → Streamlit | `Baslat.bat` → Ollama kontrolü, derleme, sunucu, tarayıcı (~6 sn) |
