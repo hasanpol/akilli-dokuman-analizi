@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | 12: Arayüz ve jüri vitrini |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F12.3–F12.4 Kapsam tek yerde; boş sohbet, öneri kartları, bırakma, adım adım durum |
-| Son commit | `F12.1–F12.2: kaynak paneli, kaynak kartları, kanıt şeridi, atıf parlaması` |
+| Sıradaki adım | F12.5 Dokümanlar ızgarası ve bölünmüş ayrıntı (küçük resim uç noktası, api.gen yenile) |
+| Son commit | `F12.3–F12.4: kapsam tek yerde, boş sohbet, öneri kartları, adım adım durum` |
 | Engeller | – |
 | Son güncelleme | 2026-12-14 |
 
@@ -150,8 +150,8 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 ### Faz 12: Arayüz ve jüri vitrini
 - [x] ✅ F12.1 Uygulama içi kaynak paneli
 - [x] ✅ F12.2 Kaynak kartları, kanıt şeridi, atıf parlaması
-- [ ] ⬜ F12.3 Kapsam tek yerde
-- [ ] ⬜ F12.4 Boş sohbet, öneri kartları, her yere bırakma, adım adım durum
+- [x] ✅ F12.3 Kapsam tek yerde
+- [x] ✅ F12.4 Boş sohbet, öneri kartları, her yere bırakma, adım adım durum
 - [ ] ⬜ F12.5 Dokümanlar ızgarası ve bölünmüş ayrıntı
 - [ ] ⬜ F12.6 Laboratuvar alt sekmeleri ve ölçüm panosu
 - [ ] ⬜ F12.7 Cila
@@ -183,6 +183,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-14 · F12.3–F12.4 Kapsam tek yerde; boş sohbet, öneri kartları, her yere bırakma, adım adım durum
+- **Tek commit, iki adım:** `Composer.tsx` ve `ChatPage.tsx` iki adımın (kapsam çipleri, bırakma, boş sohbet) değişikliklerini birlikte taşıyor. Aynı dosyalardaki F12.7 parçaları da burada: tek uyarı bileşeni `components/ui/Banner.tsx` (ChatPage'deki bütün durum ve hata satırları), cevap modunun segmentli kontrolü (`role="radiogroup"`), kullanıcı mesajı balonu (CSS "Cila" bölümü).
+- **F12.3 kapsam tek yerde:** kenar menüsündeki kütüphane artık bir gezinme listesi: onay kutusu yok, satır dokümanın ayrıntısını açar, menüde "Bu dokümanla sohbet et". Kapsam yalnız yazı kutusunun üstündeki çiplerle seçilir: her seçili doküman bir çip (× ile çıkar), hiçbiri seçili değilse "Genel sohbet: bütün kütüphane", "Doküman seç/ekle" açılır listesi. `Sidebar` kapsam mantığını bıraktı.
+- **F12.4 boş sohbet:** `EmptyChat.tsx`: dosya bırakma alanı, son dokümanlardan hızlı seçim, kapsama göre değişen öneri kartları (tıklayınca soru sorulur). Dosya pencerenin herhangi bir yerine bırakılabilir (`drop-overlay`). `useChatStream` artık adımı da bildirir (`stage`: aranıyor → N parça bulundu → yazıyor) ve `StreamSteps` bunu gösterir.
+- **Doğrulama:** `Library.test.tsx`, `EmptyChat.test.tsx`, Composer testleri (çipler, segmentli mod). Hazırlanan anlık görüntüde eslint, tsc, vitest 59, vite build; ilk JS gzip 270 / 300 KB.
 
 ### 2026-12-14 · F12.1–F12.2 Uygulama içi kaynak paneli; kaynak kartları, kanıt şeridi, atıf parlaması
 - **Tek commit, iki adım:** `SourcesPanel.tsx` ve `MessageView.tsx` iki adımın değişikliklerini birlikte taşıyor (panel açma ve kartlar aynı bileşende); ayrı commit ara durumda derlenmeyen bir dosya bırakırdı.

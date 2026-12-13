@@ -2,7 +2,13 @@ import { strings } from "@/lib/strings";
 import { useRef, useEffect, useState } from "react";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { Ellipsis, FilePlus2, FileSearch, Trash2 } from "lucide-react";
+import {
+  Ellipsis,
+  FilePlus2,
+  FileSearch,
+  MessageSquarePlus,
+  Trash2,
+} from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -25,21 +31,20 @@ import {
 } from "@/components/layout/sidebarData";
 import { request } from "@/lib/api";
 import { ACCEPT, kindInfo, sizeText } from "@/lib/formats";
+import { useChatDraft } from "@/features/chat/draft";
 
-export function Library({
-  scope,
-  onScope,
-  disabled,
-}: {
-  scope: string[];
-  onScope: (ids: string[]) => void;
-  disabled: boolean;
-}) {
+/**
+ * Kenar kütüphanesi (F12.3): seçim değil gezinme listesidir. Satıra tıklamak dokümanı açar;
+ * sohbet kapsamı yalnız yazı kutusunun üstündeki çiplerden yönetilir. Satır menüsündeki
+ * "Bu dokümanla sohbet et" yeni bir sohbeti yalnız o dokümanla başlatır.
+ */
+export function Library() {
   const input = useRef<HTMLInputElement>(null);
   const docs = useList<DocumentInfo>("documents");
   const jobs = useJobs();
   const client = useQueryClient();
   const navigate = useNavigate();
+  const setDraftScope = useChatDraft((s) => s.setScope);
   const [target, setTarget] = useState<DocumentInfo | null>(null);
   const removal = useDeleteDocument();
   const finished = jobs.data
@@ -66,19 +71,12 @@ export function Library({
       {docs.data?.length === 0 && <p className="quiet">{strings.noPdfs}</p>}
       {docs.data?.map((d) => (
         <div key={d.id} className="doc-row">
-          <label className="doc-pick">
-            <input
-              type="checkbox"
-              disabled={disabled}
-              checked={scope.includes(d.id)}
-              onChange={(e) =>
-                onScope(
-                  e.target.checked
-                    ? [...scope, d.id]
-                    : scope.filter((id) => id !== d.id),
-                )
-              }
-            />
+          <button
+            type="button"
+            className="doc-pick"
+            onClick={() => navigate("/documents/" + d.id)}
+            title={strings.openDocument}
+          >
             <span>
               <strong title={d.filename}>{d.filename}</strong>
               <small>
@@ -92,7 +90,7 @@ export function Library({
                       : strings.notReady}
               </small>
             </span>
-          </label>
+          </button>
           {/* Satır işlemleri: sohbet satırındaki ⋯ menüsünün aynısı (asChild yok, bkz.
               ConversationList). Silmek için Dokümanlar sayfasına gitmek gerekmez. */}
           <Menu>
@@ -103,6 +101,14 @@ export function Library({
               <Ellipsis aria-hidden />
             </MenuTrigger>
             <MenuContent align="end">
+              <MenuItem
+                onSelect={() => {
+                  setDraftScope([d.id]);
+                  navigate("/chat");
+                }}
+              >
+                <MessageSquarePlus aria-hidden /> {strings.chatWithDocument}
+              </MenuItem>
               <MenuItem onSelect={() => navigate("/documents/" + d.id)}>
                 <FileSearch aria-hidden /> {strings.openDocument}
               </MenuItem>

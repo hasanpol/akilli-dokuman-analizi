@@ -2,9 +2,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { request, json } from "@/lib/api";
 import type { ConversationDetail } from "./types";
 import { MessageView } from "./MessageView";
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { Copy, Info, MessagesSquare, RefreshCw } from "lucide-react";
-import { AnalysisMark } from "@/components/ui/AnalysisMark";
+import { EmptyChat, StreamSteps } from "./EmptyChat";
+import { Banner } from "@/components/ui/Banner";
 import { useNavigate } from "react-router-dom";
 import { Composer } from "./Composer";
 import { usePreferences } from "@/app/preferences";
@@ -14,6 +15,7 @@ import {
   useList,
   useModels,
   type Conversation,
+  type DocumentInfo,
 } from "@/components/layout/sidebarData";
 import { useChatStream } from "./useChatStream";
 import { useChatScroll } from "./useChatScroll";
@@ -64,6 +66,27 @@ export function ChatPage({
       void stream.send(text);
     }
   }, [id]);
+  const documents = useList<DocumentInfo>("documents");
+  const picker = useRef<(() => void) | null>(null);
+  function changeScope(ids: string[]) {
+    if (id) void update({ scope: ids });
+    else draft.setScope(ids);
+  }
+  async function ask(text: string) {
+    if (id) {
+      scroll.bottom();
+      return stream.send(text, model, scope);
+    }
+    const c = await request<Conversation>(
+      "/conversations",
+      json("POST", { scope, model_id: model }),
+    );
+    // İşlenmesi süren, yazı kutusundan eklenmiş dosyalar yeni sohbete seçilsin.
+    useAutoScope.getState().retarget(DRAFT, c.id);
+    sessionStorage.setItem("ada-first-" + c.id, text);
+    await client.invalidateQueries({ queryKey: ["conversations"] });
+    navigate("/chat/" + c.id);
+  }
   const scroll = useChatScroll(
     scrollRef,
     messages.map((m) => m.content).join(""),
@@ -74,48 +97,42 @@ export function ChatPage({
         <MessagesSquare size={16} aria-hidden />
         <span>{detail.data?.title ?? "Sohbet"}</span>
       </h1>
-      {detail.isLoading && <p role="status">Sohbet yükleniyor…</p>}
-      {detail.error && <p role="alert">{detail.error.message}</p>}
+      {detail.isLoading && <Banner>Sohbet yükleniyor…</Banner>}
+      {detail.error && <Banner tone="error">{detail.error.message}</Banner>}
       {models.error && (
-        <p role="alert">
+        <Banner tone="error">
           Backend bağlantısı kurulamadı. {models.error.message}
-        </p>
+        </Banner>
       )}
       {selected?.state === "offline" && (
-        <p role="status">
+        <Banner tone="warning">
           {model === "bilge-9b"
             ? "BİLGE kapalı. İlk soruda başlatılacak."
             : "Ollama kapalı. Ollama uygulamasını başlat."}
-        </p>
+        </Banner>
       )}
       {selected?.state === "loading" && (
-        <p role="status">
-          {model === "bilge-9b" ? "BİLGE" : "Model"} yükleniyor…
-        </p>
+        <Banner>{model === "bilge-9b" ? "BİLGE" : "Model"} yükleniyor…</Banner>
       )}
       {selected?.state === "missing" && (
-        <p role="status">Seçili model kurulu değil. Başka bir model seç.</p>
+        <Banner tone="warning">
+          Seçili model kurulu değil. Başka bir model seç.
+        </Banner>
       )}
       {!messages.length && !detail.isLoading && (
-        <div className="chat-empty">
-          {/* Cam küre içinde analiz işareti: yavaşça süzülür, çevresinde yeşil bir hale
-              nefes alır (hareket azaltmada durağan). Yalnız CSS; WebGL cam kullanılmaz. */}
-          <div className="hero-orb" aria-hidden>
-            <span className="hero-orb__halo" />
-            <span className="hero-orb__glass">
-              <AnalysisMark size={46} />
-            </span>
-          </div>
-          <h2 className="hero-title">
-            Dokümanların hakkında{" "}
-            <span className="hero-title__accent">ne öğrenmek istersin?</span>
-          </h2>
-        </div>
+        <EmptyChat
+          documents={documents.data}
+          scope={scope}
+          onScope={changeScope}
+          onPick={() => picker.current?.()}
+          onAsk={(text) => void ask(text).catch(notifyError)}
+        />
       )}
       {messages.map((message, index) => (
         <MessageView
           key={message.id + ":" + index}
           message={message}
+          modelName={models.data?.find((m) => m.id === message.model_id)?.label}
           streaming={
             stream.busy &&
             message.role === "assistant" &&
@@ -153,10 +170,11 @@ export function ChatPage({
           )}
         </MessageView>
       ))}
-      <p role="status" aria-live="polite">
+      <StreamSteps stage={stream.stage} />
+      <p role="status" aria-live="polite" className="stream-status">
         {stream.status}
       </p>
-      {stream.error && <p role="alert">{stream.error}</p>}
+      {stream.error && <Banner tone="error">{stream.error}</Banner>}
       {scroll.away && (
         <button
           className="to-bottom glass-btn glass-btn--sm"
@@ -179,30 +197,9 @@ export function ChatPage({
           model={model}
           conversationId={id}
           stop={stream.stop}
-          onScope={(ids) => {
-            if (id) void update({ scope: ids });
-            else draft.setScope(ids);
-          }}
-          send={async (text) => {
-            if (id) {
-              scroll.bottom();
-              return stream.send(text, model, scope);
-            } else {
-              try {
-                const c = await request<Conversation>(
-                  "/conversations",
-                  json("POST", { scope, model_id: model }),
-                );
-                // İşlenmesi süren, yazı kutusundan eklenmiş dosyalar yeni sohbete seçilsin.
-                useAutoScope.getState().retarget(DRAFT, c.id);
-                sessionStorage.setItem("ada-first-" + c.id, text);
-                await client.invalidateQueries({ queryKey: ["conversations"] });
-                navigate("/chat/" + c.id);
-              } catch (e) {
-                throw e;
-              }
-            }
-          }}
+          onScope={changeScope}
+          pickerRef={picker}
+          send={ask}
         />
       </div>
     </section>

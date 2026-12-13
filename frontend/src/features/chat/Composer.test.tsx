@@ -16,16 +16,18 @@ vi.mock("@/components/ui/Glass", () => ({ Surface: "div" }));
 vi.mock("@/lib/notifyError", () => ({ notifyError: vi.fn() }));
 const fake = vi.hoisted(() => ({
   jobs: [] as Record<string, unknown>[],
+  documents: [] as Record<string, unknown>[],
   request: vi.fn(),
 }));
 vi.mock("@/components/layout/sidebarData", () => ({
-  useList: () => ({ data: [] }),
+  useList: () => ({ data: fake.documents }),
   useJobs: () => ({ data: fake.jobs }),
 }));
 vi.mock("@/lib/api", () => ({ request: fake.request }));
 afterEach(() => {
   cleanup();
   fake.jobs = [];
+  fake.documents = [];
   useAutoScope.setState({ pending: [] });
 });
 function setup(busy = false) {
@@ -73,7 +75,7 @@ it("backend kapalıysa yazılmış soruyu kaybetmez", async () => {
   expect((input as HTMLTextAreaElement).value).toBe("Kaybolmasın");
 });
 
-it("cevap modu düğmesi tercihi değiştirir; genel sohbette kapalıdır", () => {
+it("cevap modu segmentli kontrolü tercihi değiştirir; genel sohbette kapalıdır", () => {
   usePreferences.setState({ mode: "strict" });
   const { rerender } = render(
     <QueryClientProvider client={new QueryClient()}>
@@ -88,7 +90,7 @@ it("cevap modu düğmesi tercihi değiştirir; genel sohbette kapalıdır", () =
     </QueryClientProvider>,
   );
   expect(
-    (screen.getByRole("button", { name: /Kaynağa sadık/ }) as HTMLButtonElement)
+    (screen.getByRole("radio", { name: "Kaynağa sadık" }) as HTMLButtonElement)
       .disabled,
   ).toBe(true);
   rerender(
@@ -103,13 +105,15 @@ it("cevap modu düğmesi tercihi değiştirir; genel sohbette kapalıdır", () =
       />
     </QueryClientProvider>,
   );
-  const toggle = screen.getByRole("button", { name: /Kaynağa sadık/ });
-  fireEvent.click(toggle);
-  expect(usePreferences.getState().mode).toBe("analysis");
   expect(
     screen
-      .getByRole("button", { name: /Yorumlu/ })
-      .getAttribute("aria-pressed"),
+      .getByRole("radio", { name: "Kaynağa sadık" })
+      .getAttribute("aria-checked"),
+  ).toBe("true");
+  fireEvent.click(screen.getByRole("radio", { name: "Yorumlu" }));
+  expect(usePreferences.getState().mode).toBe("analysis");
+  expect(
+    screen.getByRole("radio", { name: "Yorumlu" }).getAttribute("aria-checked"),
   ).toBe("true");
 });
 
@@ -180,4 +184,44 @@ it("biten işin dokümanı kapsama eklenir; aynı dosya zaten varsa o seçilir",
     { job: "j3", target: "sohbet-1" },
     { job: "j4", target: "baska-sohbet" },
   ]);
+});
+
+it("kapsam yazı kutusunun üstünde çiptir, × ile çıkarılır; boşken ne olduğu yazar", () => {
+  fake.documents = [
+    { id: "a", filename: "kanun.pdf", kind: "pdf" },
+    { id: "b", filename: "tablo.xlsx", kind: "xlsx" },
+  ];
+  const onScope = vi.fn();
+  const { rerender } = render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Composer
+        busy={false}
+        send={vi.fn()}
+        stop={vi.fn()}
+        scope={["a", "b"]}
+        model="ministral-3b"
+        onScope={onScope}
+      />
+    </QueryClientProvider>,
+  );
+  const group = screen.getByRole("group", { name: "Sohbet kapsamı" });
+  expect(group.textContent).toContain("kanun.pdf");
+  expect(group.textContent).toContain("tablo.xlsx");
+  fireEvent.click(
+    screen.getByRole("button", { name: "kanun.pdf kapsamdan çıkar" }),
+  );
+  expect(onScope).toHaveBeenCalledWith(["b"]);
+  rerender(
+    <QueryClientProvider client={new QueryClient()}>
+      <Composer
+        busy={false}
+        send={vi.fn()}
+        stop={vi.fn()}
+        scope={[]}
+        model="ministral-3b"
+        onScope={onScope}
+      />
+    </QueryClientProvider>,
+  );
+  expect(screen.getByText(/Genel sohbet: doküman seçili değil/)).toBeTruthy();
 });

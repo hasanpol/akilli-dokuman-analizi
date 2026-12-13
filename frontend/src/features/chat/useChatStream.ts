@@ -4,12 +4,20 @@ import { sendMessage } from "@/lib/sse";
 import { usePreferences } from "@/app/preferences";
 import type { ChatMessage } from "./types";
 
+export interface Stage {
+  step: "search" | "found" | "writing";
+  /** Bulunan kaynak parça sayısı (meta olayından). */
+  found: number;
+}
+
 export function useChatStream(id?: string) {
   const client = useQueryClient();
   const controller = useRef<AbortController | null>(null);
   const [pending, setPending] = useState<ChatMessage[]>([]);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
+  // Adım adım akış durumu (F12.4): aranıyor → N parça bulundu → yazıyor.
+  const [stage, setStage] = useState<Stage | null>(null);
   const [error, setError] = useState("");
   useEffect(
     () => () => {
@@ -43,6 +51,7 @@ export function useChatStream(id?: string) {
     setBusy(true);
     setError("");
     setStatus("Cevap hazırlanıyor…");
+    setStage({ step: "search", found: 0 });
     let failed = false;
     try {
       for await (const event of sendMessage(
@@ -58,7 +67,8 @@ export function useChatStream(id?: string) {
       )) {
         if (abort.signal.aborted) break;
         if (event.type === "status") setStatus(event.message);
-        if (event.type === "meta")
+        if (event.type === "meta") {
+          setStage({ step: "found", found: event.sources.length });
           answer = {
             ...answer,
             sources: event.sources,
@@ -66,9 +76,15 @@ export function useChatStream(id?: string) {
             model_id: event.model_id,
             prompt_version: event.prompt_version,
           };
+        }
         if (event.type === "token") {
           answer = { ...answer, content: answer.content + event.text };
           setStatus("Yazıyor…");
+          setStage((s) =>
+            s?.step === "writing"
+              ? s
+              : { step: "writing", found: s?.found ?? 0 },
+          );
         }
         if (event.type === "done")
           answer = {
@@ -92,6 +108,7 @@ export function useChatStream(id?: string) {
     } finally {
       setBusy(false);
       setStatus("");
+      setStage(null);
       // Sunucunun bağlantı kesilmesini kaydetmesine süre tanınır.
       if (abort.signal.aborted)
         await new Promise((resolve) => setTimeout(resolve, 350));
@@ -106,5 +123,5 @@ export function useChatStream(id?: string) {
     setBusy(false);
     setStatus("Durduruldu");
   }
-  return { send, stop, pending, busy, status, error };
+  return { send, stop, pending, busy, status, stage, error };
 }

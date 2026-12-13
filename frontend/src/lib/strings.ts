@@ -17,6 +17,7 @@ export const strings = {
   uploadPdf: "Dosya ekle",
   noPdfs: "Henüz doküman yok.",
   openDocument: "Ayrıntıları aç",
+  chatWithDocument: "Bu dokümanla sohbet et",
   removeDocument: "Dokümanı sil",
   confirmDocumentDelete: "Doküman silinsin mi?",
   loadingDocs: "Belgeler yükleniyor…",

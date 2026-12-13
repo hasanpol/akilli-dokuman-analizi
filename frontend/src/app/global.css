@@ -1656,3 +1656,247 @@ button.page-citation {
   padding-top: 6px;
 }
 
+/* ---- Kütüphane satırı gezinme düğmesi (F12.3) ---- */
+button.doc-pick {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.doc-pick > span {
+  display: grid;
+  min-width: 0;
+}
+button.doc-pick strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Kapsam çipleri (F12.3): kapsam yalnız burada seçilir ---- */
+.scope-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.scope-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 240px;
+  padding: 3px 4px 3px 9px;
+  border: 1px solid rgba(83, 189, 123, 0.45);
+  border-radius: 999px;
+  background: rgba(83, 189, 123, 0.12);
+  font-size: 0.78rem;
+}
+.scope-chip__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scope-chip button {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.scope-chip button:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--ink);
+}
+.scope-empty {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.scope-chips .scope-toggle {
+  position: relative;
+}
+/* Yazı kutusu ekranın altında: seçenekler yukarı açılır. */
+.scope-chips .scope-options {
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: var(--z-pop);
+}
+
+/* ---- Boş sohbet: bırakma alanı, hızlı seçim, öneri kartları; adım adım durum (F12.4) ---- */
+.drop-zone {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(520px, 100%);
+  padding: 32px 24px;
+  border: 1.5px dashed rgba(133, 214, 162, 0.55);
+  border-radius: 20px;
+  background: rgba(83, 189, 123, 0.06);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background var(--normal, 160ms);
+}
+.drop-zone:hover,
+.drop-zone:focus-visible {
+  background: rgba(83, 189, 123, 0.12);
+}
+.drop-zone small {
+  color: var(--muted);
+}
+.quick-pick {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.quick-pick p {
+  margin: 0;
+  color: var(--muted);
+}
+.quick-pick > div,
+.suggestions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  width: min(720px, 100%);
+}
+.suggestion-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--glass-sheen), rgba(201, 245, 216, 0.05);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--normal, 160ms),
+    background var(--normal, 160ms);
+}
+.suggestion-card:hover,
+.suggestion-card:focus-visible {
+  border-color: var(--brand-400);
+  background: var(--glass-sheen), rgba(201, 245, 216, 0.1);
+}
+.suggestion-card span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.drop-overlay {
+  position: fixed;
+  inset: 12px;
+  z-index: var(--z-dialog);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  border: 2px dashed var(--brand-300);
+  border-radius: 24px;
+  background: rgba(9, 27, 19, 0.82);
+  color: var(--ink);
+  font-size: 1.1rem;
+  pointer-events: none;
+}
+.stream-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+}
+.stream-steps li {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+}
+.stream-steps li[data-state="done"] {
+  color: var(--brand-200);
+  border-color: rgba(83, 189, 123, 0.4);
+}
+.stream-steps li[data-state="active"] {
+  color: var(--ink);
+  border-color: var(--brand-400);
+  background: rgba(83, 189, 123, 0.16);
+}
+.stream-status:empty {
+  display: none;
+}
+
+/* ---- Cila (F12.7): tek uyarı bileşeni, segmentli kontrol, mesaj balonları ---- */
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left-width: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.86rem;
+}
+.banner svg {
+  flex: none;
+  margin-top: 2px;
+}
+.banner[data-tone="info"] {
+  border-left-color: #338ced;
+}
+.banner[data-tone="warning"] {
+  border-left-color: var(--warning);
+  background: rgba(245, 204, 131, 0.07);
+}
+.banner[data-tone="error"] {
+  border-left-color: #eb6263;
+  background: rgba(235, 98, 99, 0.08);
+}
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 2px 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+}
+.segmented button {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.segmented button[aria-checked="true"] {
+  background: rgba(1, 105, 44, 0.85);
+  color: #fff;
+}
+.segmented button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+/* Kullanıcı mesajı sağda balon, asistan cevabı geniş okuma yüzeyi. */
+.message.message-user {
+  align-self: flex-end;
+  width: fit-content;
+  max-width: min(78%, 640px);
+  margin-left: auto;
+  border-radius: 20px 20px 6px 20px;
+}
+.message.message-assistant {
+  width: 100%;
+}
+

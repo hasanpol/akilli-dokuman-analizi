@@ -28,7 +28,7 @@ import logo from "@/assets/brand/cu_logo.webp";
 
 export function Sidebar({ active }: { active?: string }) {
   const [search, setSearch] = useState("");
-  const { scope: draftScope, setScope: setDraftScope } = useChatDraft();
+  const draftScope = useChatDraft((s) => s.scope);
   const [mobile, setMobile] = useState(
     () =>
       typeof window !== "undefined" &&
@@ -77,13 +77,6 @@ export function Sidebar({ active }: { active?: string }) {
   });
   const update = (id: string, body: object) =>
     request("/conversations/" + encodeURIComponent(id), json("PATCH", body));
-  const changeScope = (ids: string[]) => {
-    if (current)
-      mutation.mutate(async () => {
-        await update(current.id, { scope: ids });
-      });
-    else setDraftScope(ids);
-  };
   const create = () =>
     mutation.mutate(async () => {
       const c = await request<Conversation>(
@@ -179,11 +172,7 @@ export function Sidebar({ active }: { active?: string }) {
               />
             )}
             <div tabIndex={-1} className="library-target">
-              <Library
-                scope={scope}
-                onScope={changeScope}
-                disabled={mutation.isPending}
-              />
+              <Library />
             </div>
           </div>
           <div className="model-settings">
