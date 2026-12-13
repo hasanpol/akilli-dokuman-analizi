@@ -9,6 +9,8 @@ bırakılmalı.
 """
 
 import logging
+import threading
+import time
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -16,6 +18,7 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import Settings
+from app.core.errors import AppError
 from app.llm.manager import ModelManager, ModelStatus
 from app.rag.embedding import Embedder
 from app.rag.retrieval import build_retriever
@@ -39,6 +42,7 @@ class ModelControl(ModelProvider, Protocol):
     def touch(self) -> None: ...
     def shutdown_if_idle(self) -> bool: ...
     def shutdown(self) -> None: ...
+    def warm_up(self, model_id: str) -> bool: ...
 
 
 @dataclass
@@ -64,6 +68,20 @@ class Services:
                 "Kütüphane eski ayarlarla indekslenmiş. Çalıştır: python -m app.cli reindex"
             )
         self.jobs.start()
+        if self.settings.warmup_on_start:
+            threading.Thread(target=self.warm_up, name="warm-up", daemon=True).start()
+
+    def warm_up(self) -> None:
+        """F11.2: embedding modelini ve varsayılan sohbet modelini belleğe yükler. Ollama
+        kapalıysa sessizce vazgeçer; kullanıcı ilk soruda zaten açıklayıcı hata görür."""
+        started = time.perf_counter()
+        try:
+            self.ingestion.embedder.embed_query("ısınma")
+        except AppError as exc:
+            logger.warning("Embedding ısınması yapılamadı: %s", exc.user_message)
+            return
+        self.models.warm_up(self.settings.default_model)
+        logger.info("Isınma bitti: %.1f sn", time.perf_counter() - started)
 
     def close(self) -> None:
         """Kapanış: kendi başlattığımız llama-server'ı durdur, veritabanı bağlantılarını bırak."""

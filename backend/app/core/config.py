@@ -61,6 +61,9 @@ class Settings(BaseSettings):
     embedding_backend: str = "ollama"
     embedding_server_url: str = "http://127.0.0.1:8082"
     embedding_workers: int = 8  # llamacpp: aynı anda gönderilen paket (sunucu -np ile aynı)
+    # Embedding modeli bellekte ne kadar kalsın (Ollama varsayılanı 5 dk; dolunca bir sonraki
+    # soruda model ~5 sn yeniden yüklenir, F11.1 ölçümü). Sohbet modelleriyle aynı süre.
+    embed_keep_alive: str = "30m"
     embed_query_prefix: str = ""
     embed_document_prefix: str = ""
     vector_distance: str = Field(
@@ -140,6 +143,9 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
     max_upload_mb: int = 100  # tek dosya için üst sınır (112 sayfalık test PDF'i ~2 MB)
     idle_check_seconds: float = 60.0  # BİLGE boşta mı, bu aralıkla bakılır
+    # F11.2: açılışta embedding modeli ve varsayılan sohbet modeli arka planda belleğe
+    # yüklenir; ilk soru model yüklemesini beklemez. Testlerde kapalıdır.
+    warmup_on_start: bool = True
     # Üretim modu (F9.1): derlenmiş frontend varsa API ile aynı porttan sunulur.
     # Klasörde index.html yoksa yalnız API çalışır (geliştirme modu: Vite ayrı porttan).
     frontend_dist: Path | None = Field(

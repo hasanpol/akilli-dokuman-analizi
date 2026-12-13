@@ -27,6 +27,7 @@ import io
 import json
 import os
 import statistics
+import sys
 import tempfile
 import time
 import urllib.request
@@ -42,7 +43,12 @@ import ollama
 from app.core.config import Settings
 from app.llm.base import GenerationParams, collect, messages
 from app.rag.ingestion import clean_pages, convert
-from app.services.analysis import AnalysisDone, AnalysisError, AnalysisStatus, AnalysisToken
+from app.services.analysis import (
+    AnalysisDone,
+    AnalysisError,
+    AnalysisStatus,
+    AnalysisToken,
+)
 from app.services.chat import ChatRequest, DoneOut, ErrorOut, TokenOut
 from app.services.container import Services, build_services
 from app.services.ingestion import convert_options
@@ -387,6 +393,131 @@ def measure_analysis(documents: Sequence[str]) -> list[dict[str, Any]]:
     return results
 
 
+# ---------------------------------------------------------------- uygulama (F11.2+)
+def _http(method: str, url: str, body: Any = None, files: tuple[str, bytes] | None = None) -> Any:
+    headers: dict[str, str] = {}
+    data: bytes | None = None
+    if files is not None:
+        boundary = "adaolcumsiniri"
+        name, content = files
+        data = (
+            (
+                f'--{boundary}\r\nContent-Disposition: form-data; name="files"; '
+                f'filename="{name}"\r\nContent-Type: application/octet-stream\r\n\r\n'
+            ).encode()
+            + content
+            + f"\r\n--{boundary}--\r\n".encode()
+        )
+        headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
+    elif body is not None:
+        data = json.dumps(body).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    request = urllib.request.Request(url, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(request, timeout=600) as response:
+        raw = response.read()
+    return json.loads(raw) if raw and raw[:1] in (b"{", b"[") else raw
+
+
+def _first_token(base: str, conversation: str, question: str) -> tuple[float, float]:
+    """Soruyu gönderir; (ilk token süresi, toplam süre) sn. Arayüzün yaptığı gibi SSE okur."""
+    request = urllib.request.Request(
+        f"{base}/api/conversations/{conversation}/messages",
+        data=json.dumps({"content": question}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    start = time.perf_counter()
+    first: float | None = None
+    with urllib.request.urlopen(request, timeout=600) as response:
+        for line in response:
+            if line.startswith(b"event: token") and first is None:
+                first = time.perf_counter() - start
+    return round(first or -1.0, 3), seconds(start)
+
+
+def measure_app(idle_minutes: float, port: int = 8765) -> dict[str, Any]:
+    """Gerçek uygulama: açılış → 20 sn sonra Word yükle ("Hazır"a kadar, arayüzün 0,4 sn'lik
+    yoklamasıyla) → ilk soru. İstenirse boşta bekleyip bir soru daha. Önden analiz kapalı
+    (yalnız ısınmanın etkisi ölçülsün). Sunucu bu betiğin kendi sürecidir, sonunda kapatılır."""
+    import subprocess
+
+    settings = Settings()
+    unload_all(settings)
+    base = f"http://127.0.0.1:{port}"
+    result: dict[str, Any] = {}
+    with tempfile.TemporaryDirectory(prefix="ada-app-", ignore_cleanup_errors=True) as tmp:
+        env = dict(
+            os.environ,
+            ADA_DATA_DIR=str(Path(tmp) / "data"),
+            ADA_ANALYSIS_PREFETCH="false",
+            PYTHONIOENCODING="utf-8",
+        )
+        backend = Path(__file__).resolve().parents[2] / "backend"
+        started = time.perf_counter()
+        server = subprocess.Popen(
+            [
+                sys.executable,
+                "-m",
+                "uvicorn",
+                "--factory",
+                "app.main:create_app",
+                "--port",
+                str(port),
+                "--log-level",
+                "warning",
+            ],
+            cwd=backend,
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        try:
+            while True:
+                try:
+                    _http("GET", base + "/api/health")
+                    break
+                except OSError:
+                    time.sleep(0.2)
+            result["health_s"] = seconds(started)
+            time.sleep(max(0.0, 20 - (time.perf_counter() - started)))
+            result["loaded_at_20s"] = loaded_models(settings)
+            upload = time.perf_counter()
+            jobs = _http(
+                "POST", base + "/api/documents", files=("isg_10_sayfa.docx", word_document())
+            )
+            job = jobs[0]["id"]
+            while (state := _http("GET", f"{base}/api/jobs/{job}"))["status"] not in (
+                "done",
+                "failed",
+            ):
+                time.sleep(0.4)
+            result["upload_to_ready_s"] = seconds(upload)
+            result["upload_status"] = state["status"]
+            conversation = _http(
+                "POST", base + "/api/conversations", {"scope": [state["document_id"]]}
+            )["id"]
+            ttft, total = _first_token(base, conversation, CHAT_QUESTIONS[0])
+            result["first_question"] = {"ttft_s": ttft, "total_s": total}
+            print(
+                f"  sunucu hazır {result['health_s']:.1f} sn · Word yükleme → Hazır "
+                f"{result['upload_to_ready_s']:.2f} sn · ilk soru ilk token {ttft:.2f} sn",
+                flush=True,
+            )
+            result["expires"] = {
+                m["model"]: m.get("expires_at") for m in client(settings).ps()["models"]
+            }
+            if idle_minutes > 0:
+                time.sleep(idle_minutes * 60)
+                result["loaded_after_idle"] = loaded_models(settings)
+                ttft, total = _first_token(base, conversation, CHAT_QUESTIONS[2])
+                result["after_idle"] = {"minutes": idle_minutes, "ttft_s": ttft, "total_s": total}
+                print(f"  {idle_minutes:g} dk boşta sonra ilk token {ttft:.2f} sn", flush=True)
+        finally:
+            server.terminate()
+            server.wait(10)
+    return result
+
+
 # ---------------------------------------------------------------- giriş
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -395,6 +526,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--batches", default="16,32,64,128")
     parser.add_argument("--workers", default="1,2,4")
     parser.add_argument("--analysis-docs", default="isg_kanunu_6331.pdf,uzun_112_sayfa.pdf")
+    parser.add_argument("--idle-minutes", type=float, default=0.0, help="app: boşta bekleme")
     return parser.parse_args(argv)
 
 
@@ -416,9 +548,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     if "analysis" in parts:
         print("Analiz:")
         out["analysis"] = measure_analysis(args.analysis_docs.split(","))
+    if "app" in parts:
+        print("Uygulama (açılış, yükleme, ilk soru):")
+        out["app"] = measure_app(args.idle_minutes)
     SPEED_DIR.mkdir(parents=True, exist_ok=True)
     path = SPEED_DIR / f"{args.label}.json"
-    path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     print(f"Sonuç: {path.relative_to(RESULTS_DIR.parent.parent)}")
 
 

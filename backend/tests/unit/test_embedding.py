@@ -16,8 +16,12 @@ class FakeClient:
         self.calls: list[dict[str, Any]] = []
         self.error = error
 
-    def embed(self, model: str, input: list[str], options: Any = None) -> dict[str, Any]:
-        self.calls.append({"model": model, "input": list(input), "options": options})
+    def embed(
+        self, model: str, input: list[str], options: Any = None, keep_alive: Any = None
+    ) -> dict[str, Any]:
+        self.calls.append(
+            {"model": model, "input": list(input), "options": options, "keep_alive": keep_alive}
+        )
         if self.error is not None:
             raise self.error
         return {"embeddings": [[float(len(t)), float(i)] for i, t in enumerate(input)]}
@@ -107,3 +111,19 @@ def test_gercek_ollama(settings: Settings) -> None:
     assert len(docs) == 2
     assert len(docs[0]) == len(query) > 100
     assert docs[0] != docs[1]
+
+
+def test_keep_alive_iletilir() -> None:
+    """F11.2: embedding modeli Ollama'nın 5 dk'lık varsayılanıyla bellekten düşmesin."""
+    client = FakeClient()
+    make(client, keep_alive="30m").embed_query("soru")
+    assert client.calls[0]["keep_alive"] == "30m"
+    plain = FakeClient()
+    make(plain).embed_query("soru")
+    assert plain.calls[0]["keep_alive"] is None
+
+
+def test_ayarlardan_keep_alive(settings: Settings) -> None:
+    embedder = build_embedder(settings)
+    assert isinstance(embedder, OllamaEmbedder)
+    assert embedder.keep_alive == "30m"

@@ -121,3 +121,24 @@ def test_cors_gelistirme_kaynagina_izin_verir(api: ApiEnv) -> None:
         headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "GET"},
     )
     assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_acilista_isinma(settings: Settings, fake_models: FakeModels) -> None:
+    """F11.2: açılışta varsayılan sohbet modeli ısıtılır; ayar kapalıysa dokunulmaz."""
+    import time
+
+    on = settings.model_copy(update={"warmup_on_start": True})
+    services = build_services(on, embedder=FakeEmbedder(), models=fake_models)
+    services.start()
+    for _ in range(100):
+        if fake_models.activated:
+            break
+        time.sleep(0.02)
+    services.close()
+    assert fake_models.activated == [on.default_model]
+
+    quiet = FakeModels()
+    services = build_services(settings, embedder=FakeEmbedder(), models=quiet)
+    services.start()
+    services.close()
+    assert quiet.activated == []

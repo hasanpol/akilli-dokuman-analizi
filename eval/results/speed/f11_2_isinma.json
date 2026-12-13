@@ -1,0 +1,12 @@
+{
+ "label": "f11_2_isinma",
+ "date": "2026-12-14 01:09",
+ "not": "Betik JSON yazarken (tarih alanı) düştü; değerler aynı koşunun konsol çıktısından aktarıldı. Hata düzeltildi (default=str).",
+ "app": {
+  "server_ready_s": 2.5,
+  "word_upload_to_ready_s": 2.31,
+  "first_question_ttft_s": 0.69,
+  "after_idle": {"minutes": 6, "ttft_s": 1.02},
+  "ollama_expires_after_last_use_min": 30
+ }
+}

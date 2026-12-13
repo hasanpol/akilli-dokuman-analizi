@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | 11: Hız ve doğruluk |
-| Sürmekte olan adım | 🔄 F11.2 Isınma ve bellekte tutma |
-| Sıradaki adım | F11.2 kabul ölçümü (H6, H8), sonra F11.3 |
-| Son commit | `F10.7 ek: çitli cevap düz yazı, yazı kutusundan yüklenen dosya seçili` |
+| Sürmekte olan adım | – |
+| Sıradaki adım | F11.3 Yükleme hattı: kabul ölçümü (H1, H2, H3) ve commit |
+| Son commit | `F11.2: açılışta ısınma ve embedding modelini bellekte tutma` |
 | Engeller | – |
 | Son güncelleme | 2026-12-14 |
 
@@ -139,7 +139,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 
 ### Faz 11: Hız ve doğruluk
 - [x] ✅ F11.1 Plan, karar kaydı (K-35, K-36), ölçüm temeli (`eval/runners/speed.py`)
-- [ ] 🔄 F11.2 Isınma ve bellekte tutma
+- [x] ✅ F11.2 Isınma ve bellekte tutma
 - [ ] ⬜ F11.3 Yükleme hattı (embedding paketi, tekrar eden parça, paralel OCR, SSE iş durumu)
 - [ ] ⬜ F11.4 Analiz hızı
 - [ ] ⬜ F11.5 Önden analiz (arka plan kuyruğu)
@@ -183,6 +183,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-14 · F11.2 Açılışta ısınma ve embedding modelini bellekte tutma
+- **Isınma:** `Services.start()` arka planda (`warm-up` iş parçacığı) önce embedding modeline bir sorgu gömdürür, sonra varsayılan sohbet modelini tek token ürettirerek belleğe yükler (`ModelManager.warm_up`; VRAM politikasına uyar, BİLGE ısıtılmaz). Isınma sürerken `/models` o modeli "loading / Isınıyor…" gösterir. Ollama kapalıysa sessizce vazgeçer. Ayar `ADA_WARMUP_ON_START` (testlerde kapalı).
+- **Bellekte tutma:** embedding isteğine `keep_alive` (`ADA_EMBED_KEEP_ALIVE`, varsayılan `30m`, sohbet modelleriyle aynı) eklendi. Ollama'nın 5 dakikalık varsayılanı dolunca bir sonraki soru ~1,9 sn bekliyordu.
+- **Doğrulama:** `python -m eval.runners.speed --label f11_2_isinma --parts app --idle-minutes 6` (gerçek uygulama, geçici veri, port 8765): sunucu 2,5 sn'de hazır, açılıştan 20 sn sonra ilk soru **ilk token 0,69 sn** (H6 hedef ≤ 2 sn, temel 6,6–9,1 sn); 6 dk boşta kaldıktan sonra ilk token **1,02 sn** (H8 hedef ≤ 1 sn, sınırda; temel 1,9 sn; kalan fark ekran kartının boşta güç durumu). Ollama `/api/ps`: embeddinggemma'nın bellekten düşme zamanı son istekten 30 dk sonra. Sıcak ilk token (H7) değişmedi: ısınma yalnız açılışta çalışıyor.
+- Yeni testler: açılışta ısınma (`test_app`), keep_alive iletimi (2), ısınırken durum, BİLGE ısıtılmaz, ısınma hatası uygulamayı durdurmaz. `check.ps1` 8/8.
+- Not: `num_ctx` 8192 sohbet kapısı (F11.4 için) bu sırada koşuldu: 3B 90/114 (63 cevabın 63'ü 4096 ile aynı), 8B 98/114, "yok" ikisinde de 6/6 → `eval/results/F11_hiz.md`.
 
 ### 2026-12-14 · F11.1 Faz 11–12 planı ve hız ölçümünün temeli
 - **Plan:** kullanıcı yavaşlıktan (yükleme, analiz, cevap) şikâyetçi ve doğruluk artışı istiyor. PLAN'a Faz 11 "Hız ve doğruluk" (hedef tablosu H1–H8, D1–D4) ve Faz 12 "Arayüz ve jüri vitrini" (önceki arayüz tavsiyeleri) yazıldı. Önce Faz 11 (K-35). Kullanıcı gece boyunca iki fazın da sırayla bitirilmesini istedi.

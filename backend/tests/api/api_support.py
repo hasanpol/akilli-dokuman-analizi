@@ -123,6 +123,10 @@ class FakeModels:
     def touch(self) -> None:
         self.touched += 1
 
+    def warm_up(self, model_id: str) -> bool:
+        self.activated.append(model_id)
+        return True
+
     def shutdown_if_idle(self) -> bool:
         return False
 

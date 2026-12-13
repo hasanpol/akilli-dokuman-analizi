@@ -97,3 +97,31 @@ Süre bölüm sayısıyla doğrusal: 40 bölüm × 6,2 sn = 248 sn. Bölüm sür
 | Yükleme yavaş | Embedding (saniyede ~47 parça); ilk yüklemede +4,6 sn model yükü; arayüz 1–3 sn geç görüyor | F11.2 ısınma, F11.3 tekrar eden parça, arayüz yoklaması |
 | Taranmış belge yavaş | OCR tek çekirdekte sırayla (4 sayfa 3,6 sn) | F11.3 paralel OCR |
 | Analiz çok yavaş | 40 bölüm × 6,2 sn; elle başlatılıyor | F11.4 büyük bölüm, F11.5 önden analiz |
+
+## F11.2 Isınma ve bellekte tutma (`f11_2_isinma.json`)
+
+Gerçek uygulama (`uvicorn`, geçici veri, port 8765) açıldı; 20 sn sonra 10 sayfalık Word yüklendi ve ilk soru soruldu; sonra 6 dk hiçbir şey yapılmadı ve bir soru daha soruldu.
+
+| Ölçüt | Temel (F11.1) | F11.2 | Hedef |
+|---|---|---|---|
+| H6 · açılıştan 20 sn sonra ilk soru, ilk token | 6,6–9,1 sn | **0,69 sn** | ≤ 2 sn (iddialı ≤ 1 sn) ✔ |
+| H8 · boşta kaldıktan sonra ilk token | 1,94 sn (embedding düşmüş) | **1,02 sn** (6 dk) | ≤ 1 sn · sınırda |
+| H2 · Word bırakıldı → arayüzde "Hazır" | 1,7 sn işleme + 1–3 sn yoklama | **2,31 sn** | ≤ 3 sn ✔ |
+
+- Ollama `/api/ps`: embeddinggemma ve 3B son kullanımdan 30 dk sonra bellekten düşecek (önce embedding 5 dk'da düşüyordu). 6 dk sonra ikisi de bellekteydi; kalan ~0,5 sn (sıcak 0,45 sn'ye göre) ekran kartının boşta güç durumundan uyanması. Bu, uygulamanın denetiminde değil.
+- Isınma arka planda çalışıyor; sunucu 2,5 sn'de istek kabul ediyor, ısınma sürerken gelen soru modelin yüklenmesini bekler.
+
+## F11.4 Sohbet kapısı: `num_ctx` 8192 (63 soru, hakem 8B)
+
+Bağlam boyu analiz için büyütülürken sohbet de aynı bağlamla çalışacağı için (model yeniden yüklenmesin diye) 63'lük setle kapıdan geçirildi.
+
+| Koşu | Puan | basit | sayı | çoklu | devam | "yok" doğru | yanlış "yok" | İlk token medyan |
+|---|---|---|---|---|---|---|---|---|
+| `f8_gen_3b` (4096, bugünkü) | 90/114 | 51/60 | 18/26 | 12/14 | 9/14 | 6/6 | 4/57 | 499 ms |
+| `f11_gen_3b_ctx8192` | **90/114** | 51/60 | 18/26 | 12/14 | 9/14 | **6/6** | 4/57 | 457 ms |
+| `f8_gen_8b` (4096, bugünkü) | 98/114 | 54/60 | 21/26 | 14/14 | 9/14 | 6/6 | 5/57 | 924 ms |
+| `f11_gen_8b_ctx8192` | **98/114** | 54/60 | 21/26 | 14/14 | 9/14 | **6/6** | 5/57 | 973 ms |
+
+- 3B'nin 63 cevabının 63'ü 4096 ile bayt bayt aynı: sohbet istemi 4096'ya zaten sığıyordu, bağlam boyu cevabı değiştirmiyor.
+- 8B'de puan, kategori kırılımı ve "yok" sayıları birebir aynı; ilk token +49 ms (ölçüm gürültüsü sınırında).
+- Kapı (§5.4) iki modelde de geçti → K-37: `num_ctx` varsayılanı 8192.

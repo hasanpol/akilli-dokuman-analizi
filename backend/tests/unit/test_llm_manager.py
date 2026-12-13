@@ -199,3 +199,42 @@ def test_gercek_gecis_3b_bilge_8b_3b(
             OllamaProvider(spec_source, settings.ollama_host).unload()
     with capsys.disabled():
         print("\n" + "\n".join(log))
+
+
+# ---------------------------------------------------------------- F11.2 ısınma
+class _WarmProvider:
+    """Akarken yöneticinin durumuna bakan sahte sağlayıcı."""
+
+    def __init__(self, manager: ModelManager) -> None:
+        self.manager = manager
+        self.seen_state = ""
+
+    def stream(self, prompt: Any, params: GenerationParams, cancel: Any = None) -> Any:
+        state = {s.id: s for s in self.manager.statuses()}["ministral-3b"]
+        self.seen_state = f"{state.state}:{state.detail}"
+        assert params.max_tokens == 1
+        yield from ()
+
+
+def test_isinma_sirasinda_durum_isiniyor(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manager = make(settings, FakeOllama(ALL))
+    provider = _WarmProvider(manager)
+    monkeypatch.setattr(manager, "ensure_ready", lambda model_id, on_status=None: provider)
+    assert manager.warm_up("ministral-3b") is True
+    assert provider.seen_state == "loading:Isınıyor…"
+    after = {s.id: s for s in manager.statuses()}["ministral-3b"]
+    assert after.state == "ready"
+
+
+def test_bilge_isitilmaz(bilge_settings: Settings) -> None:
+    manager = make(bilge_settings, FakeOllama(ALL))
+    assert manager.warm_up("bilge-9b") is False
+    assert FakeProcess.instances == []  # llama-server açılmadı
+
+
+def test_isinma_hatasi_uygulamayi_durdurmaz(settings: Settings) -> None:
+    manager = make(settings, FakeOllama(ALL[2:]))  # 3B kurulu değil
+    assert manager.warm_up("ministral-3b") is False
+    assert {s.id: s for s in manager.statuses()}["ministral-3b"].state == "missing"

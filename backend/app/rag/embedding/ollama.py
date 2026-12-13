@@ -30,6 +30,7 @@ class OllamaEmbedder:
         query_prefix: str = "",
         document_prefix: str = "",
         num_gpu: int | None = None,
+        keep_alive: str | None = None,
         client: Any = None,
     ) -> None:
         if batch_size < 1:
@@ -39,6 +40,7 @@ class OllamaEmbedder:
         self.query_prefix = query_prefix
         self.document_prefix = document_prefix
         self.num_gpu = num_gpu
+        self.keep_alive = keep_alive
         # client dışarıdan verilebilir (testlerde sahte istemci).
         self._client: Any = client if client is not None else ollama.Client(host=host)
 
@@ -51,7 +53,10 @@ class OllamaEmbedder:
 
     def _embed(self, texts: list[str]) -> list[list[float]]:
         try:
-            response = self._client.embed(model=self.model, input=texts, options=self._options())
+            extra = {"keep_alive": self.keep_alive} if self.keep_alive is not None else {}
+            response = self._client.embed(
+                model=self.model, input=texts, options=self._options(), **extra
+            )
         except Exception as exc:
             raise map_ollama_error(exc, self.model) from exc
         vectors = [list(map(float, v)) for v in response["embeddings"]]
@@ -94,4 +99,5 @@ def build_embedder(settings: Settings) -> Embedder:
         query_prefix=settings.embed_query_prefix,
         document_prefix=settings.embed_document_prefix,
         num_gpu=settings.embed_num_gpu,
+        keep_alive=settings.embed_keep_alive,
     )

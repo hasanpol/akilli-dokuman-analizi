@@ -22,7 +22,7 @@ import ollama
 
 from app.core.config import Settings
 from app.core.errors import AppError, ModelUnavailableError
-from app.llm.base import LLMProvider
+from app.llm.base import GenerationParams, LLMProvider, collect, messages
 from app.llm.llamacpp_provider import LlamaCppProvider
 from app.llm.ollama_provider import OllamaProvider, model_installed
 from app.llm.process import LlamaServerConfig, LlamaServerProcess, find_cuda_bin_dirs
@@ -73,6 +73,7 @@ class ModelManager:
         self._lock = threading.RLock()
         self._process: ServerProcess | None = None
         self._bilge_loading = False
+        self._warming: str | None = None  # F11.2: açılışta ısınan model
         self._last_used: float | None = None
         self.active_model_id: str | None = None
 
@@ -124,6 +125,8 @@ class ModelManager:
                     detail = "Ollama çalışmıyor."
                 elif not model_installed(installed, spec.source):
                     state, detail = "missing", f"Kurmak için: ollama pull {spec.source}"
+                elif self._warming == spec.id:
+                    state, detail = "loading", "Isınıyor…"
                 else:
                     state, detail = "ready", ""
                 is_loaded = model_installed(loaded, spec.source)
@@ -204,6 +207,25 @@ class ModelManager:
                     self._ollama.generate(model=spec.source, prompt="", keep_alive=0)
                 except Exception:
                     logger.exception("Model boşaltılamadı: %s", spec.source)
+
+    def warm_up(self, model_id: str) -> bool:
+        """Ollama sohbet modelini belleğe yükler (tek token üreterek; aynı `num_ctx` ile, yoksa
+        ilk soruda model yeniden yüklenirdi). BİLGE ısıtılmaz: 5 GB VRAM'i kendiliğinden
+        almamalı. Hata uygulamayı durdurmaz, yalnız günlüğe yazılır. Dönen değer: ısındı mı."""
+        spec = self.spec(model_id)
+        if spec.provider != "ollama":
+            return False
+        self._warming = spec.id
+        try:
+            provider = self.ensure_ready(model_id)
+            collect(provider.stream(messages(("user", "Merhaba")), GenerationParams(max_tokens=1)))
+            logger.info("Isındı: %s", spec.source)
+            return True
+        except AppError as exc:
+            logger.warning("Isınma yapılamadı (%s): %s", spec.source, exc.user_message)
+            return False
+        finally:
+            self._warming = None
 
     # ---------------------------------------------------------------- kapatma
     def _stop_bilge(self) -> None:
