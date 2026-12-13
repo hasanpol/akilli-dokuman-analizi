@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | 10: Çok biçimli doküman ve analiz 🔄 |
-| Sürmekte olan adım | F10.5 Yorumlu cevap modu (`rag_analysis@v1`) + ölçüm |
-| Sıradaki adım | F10.6 Doküman analizi servisi |
-| Son commit | `F10.4: kalite kapısı, metinli PDF yolu değişmedi` |
+| Sürmekte olan adım | F10.7 Arayüz (kod ve vitest bitti; tarayıcıda deneme kaldı) |
+| Sıradaki adım | F10.8 Kapanış (walkthrough, belgeler, `v2-faz10`, `v2.1.0`) |
+| Son commit | `F10.5–F10.6: yorumlu cevap modu (v4) ve doküman analizi` |
 | Engeller | – |
 | Son güncelleme | 2026-12-13 |
 
@@ -130,9 +130,9 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F10.2 Biçim okuyucuları + önizleme PDF'i + OCR (`rag/ingestion/formats/`)
 - [x] ✅ F10.3 Depolama, şema göçü, servis ve API
 - [x] ✅ F10.4 Kalite kapısı (PDF yolu değişmedi) + uç durumlar
-- [ ] 🔄 F10.5 Yorumlu cevap modu (`rag_analysis@v1`) + ölçüm
-- [ ] ⬜ F10.6 Doküman analizi servisi + sohbette özet niyeti
-- [ ] ⬜ F10.7 Arayüz
+- [x] ✅ F10.5 Yorumlu cevap modu (`rag_analysis@v4`, K-34) + ölçüm
+- [x] ✅ F10.6 Doküman analizi servisi + sohbette özet niyeti
+- [ ] 🔄 F10.7 Arayüz
 - [ ] ⬜ F10.8 Kapanış (`v2-faz10`, `v2.1.0`)
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
@@ -151,6 +151,8 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 | İlk token 3B (sn) | – | | 0,47 (medyan, sıcak) | 0,50 |
 | 112 sayfa işleme (sn) | 19,9 | 14,4 (F1.7'de ölçüldü) | | 15,4 |
 | F10.4 (çok biçimli okuma sonrası) | – | R@1/R@4 0,70/0,95, MRR 0,818 (57/57 aynı) | | 112 sayfa 13,5 sn |
+| F10.5 yorumlu mod (`rag_analysis@v4`) | – | | 3B "yok" 5/6, atıf %98,8 · 8B "yok" 6/6, atıf %100 | – |
+| F10.6 doküman analizi | – | | 112 sayfa: 40 bölüm, 291 sn (3B); önbellekten 4 ms | – |
 
 ## AÇIK SORULAR
 
@@ -159,6 +161,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-13 · F10.5–F10.6 Yorumlu cevap modu ve doküman analizi
+- **Sapma:** iki adım tek commit'te. Sohbet servisindeki mod alanı (F10.5) ile özet yönlendirmesi (F10.6) aynı dosyada ve birbirine bağlı; ayrı commit'te ilki ikincisiz derlenmezdi.
+- **F10.5 ölçümü** (`eval/results/F10_kapi.md`): v1 3B "yok" 4/6. 3B istemdeki "önce bak / 1. / 2." adımlarını cevaba yazdı ("Kaynaklar soruyu cevaplıyor…"), iki hata da bundan. v2'nin `<…>` yer tutucusu aynen kopyalandı, ölçüm durduruldu. v3 (ölçülmüş v2d'nin düz anlatımı + Değerlendirme cümlesi) iskelet sorununu bitirdi. v4 her cümleye atıf ve "konu anılsa da ayrıntı yoksa yok de" kuralı: 3B "yok" 5/6, atıflı 54/54, atıf %98,8; **8B "yok" 6/6, atıf %100**. 3B'nin tek hatası soru 60 (Chroma'nın dili); v2d de geçemiyor. **K-34:** `rag_analysis@v4` analiz şablonu, kapı 8B'de geçti, 3B'de 5/6 kabul; arayüz yorumlu modda 8B'yi önerir. Varsayılan `strict` (`rag_chat@v1`) değişmedi.
+- **F10.6:** `services/analysis.py` map-reduce (bölüm notları `doc_notes@v1` → gerekirse yoğunlaştırma → rapor `doc_report@v1`: Özet / Ana konular / Önemli bilgiler / Değerlendirme, (s. N) atıflı). `document_analyses` tablosu önbellek; doküman silinince yabancı anahtarla (CASCADE) silinir. Uçlar: `GET /documents/{id}/analysis`, `POST …/analysis` (SSE: status… → token… → done | error; `force` yeniden üretir). Sohbette `is_summary_request` (≤3 doküman, sohbet ailesi modeller) analiz yoluna gider; mesaj `doc_report@v1` sürümüyle, sorgu kaydı `route: document_analysis` ile saklanır.
+- **Ölçüm:** 112 sayfalık PDF, gerçek 3B: 40 bölüm, 291 sn, rapor tam (ilk denemede 1100 token sınırında "Değerlendirme" kesildi → sınır 1600, "Önemli bilgiler" en çok 10 madde; sınıra takılan rapora artık görünür not eklenir, `metrics.truncated`). İkinci istek önbellekten 4 ms. Niyet kuralı 63 + 10 + 18 değerlendirme sorusunun hiçbirini yakalamıyor (`test_intent.py`).
+- **Doğrulama:** `check.ps1` 8/8; pytest 335 geçti (yeni: `test_analysis_service.py` 13, `test_analysis_api.py` 4, `test_intent.py` 20, sohbet analiz modu 2). `test_v1_parity` (ollama işaretli, check dışı) R@1 0,70 ≠ 0,72: F8'den beri bilinen Ollama 0.40.22 farkı (K-24), arama kodu değişmedi.
 
 ### 2026-12-13 · F10.4 Kalite kapısı: metinli PDF yolu değişmedi
 - **Arama (Q1, Q2):** `eval.runners.retrieval --label f10_pdf_yolu`, Ollama 0.40.22 (F8 ile aynı ortam, K-24). Kütüphane artık `formats.convert` üzerinden kuruluyor. `index_version` `76426b043e74` (aynı), 186 parça (aynı), R@1/2/4/6/8 = 0,70/0,89/0,95/0,96/0,98, MRR 0,818; **57/57 sorunun kanıt sırası F8 ile birebir aynı**.

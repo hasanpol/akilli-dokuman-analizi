@@ -40,11 +40,24 @@ from app.rag.generation import PostProcessed, postprocess
 from app.rag.prompting import BuiltPrompt, build_prompt, get_template
 from app.rag.prompting.context import SourceRef
 from app.rag.query.followup import RULES, build_search_query
+from app.rag.query.intent import is_summary_request
 from app.rag.retrieval.base import Retriever
 from app.rag.types import ScoredChunk
+from app.services.analysis import (
+    REPORT_TEMPLATE,
+    AnalysisDone,
+    AnalysisError,
+    AnalysisService,
+    AnalysisStatus,
+    AnalysisToken,
+)
 from app.storage.repositories.conversations import ConversationRepository
 
 logger = logging.getLogger(__name__)
+
+# Sohbette "özetle" denince doküman analizine yönlendirilecek en çok doküman (F10.6). Daha
+# fazlası için her dokümanın analizi dakikalar sürebilir; o zaman normal aramalı cevap verilir.
+MAX_SUMMARY_DOCUMENTS = 3
 
 
 # ---------------------------------------------------------------- olaylar
@@ -103,6 +116,8 @@ class ChatRequest:
     temperature: float | None = None
     scope: list[str] | None = None  # verilirse sohbetin kapsamı güncellenir
     seed: int | None = None
+    # F10.5: "strict" kaynağa sadık (ölçülmüş varsayılan) · "analysis" kaynaklı cevap + yorum
+    mode: str = "strict"
 
 
 class _Timer:
@@ -143,7 +158,9 @@ class ChatService:
         models: ModelProvider,
         index_version: Callable[[], str] = lambda: "",
         clock: Callable[[], float] = time.perf_counter,
+        analysis: AnalysisService | None = None,
     ) -> None:
+        self.analysis = analysis
         self.settings = settings
         self.conversations = conversations
         self.retriever = retriever
@@ -152,8 +169,10 @@ class ChatService:
         self.clock = clock
 
     # ------------------------------------------------------------ yardımcılar
-    def _template_key(self, family: str, rag: bool) -> str:
+    def _template_key(self, family: str, rag: bool, mode: str = "strict") -> str:
         s = self.settings
+        if rag and family == "chat" and mode == "analysis":
+            return s.prompt_analysis
         if rag:
             return s.prompt_chat if family == "chat" else s.prompt_base
         return s.prompt_general_chat if family == "chat" else s.prompt_general_base
@@ -211,6 +230,17 @@ class ChatService:
 
         # 1) Arama (kapsam boşsa genel sohbet: arama yok)
         rag = bool(conversation.scope)
+        if (
+            rag
+            and self.analysis is not None
+            and spec.family == "chat"
+            and len(conversation.scope) <= MAX_SUMMARY_DOCUMENTS
+            and is_summary_request(request.content)
+        ):
+            # "Bu dokümanı özetle" gibi bütün dokümanı isteyen soruya birkaç parçalık arama
+            # yetmez: doküman analizi (map-reduce, önbellekli) cevap olur (F10.6, K-33).
+            yield from self._summarize(request, conversation.id, conversation.scope, spec, cancel)
+            return
         search_query = ""
         hits: list[ScoredChunk] = []
         retrieval_ms = 0.0
@@ -226,7 +256,7 @@ class ChatService:
                 retrieval_ms = timer.ms(started)
 
             # 2) İstem
-            template = get_template(self._template_key(spec.family, rag))
+            template = get_template(self._template_key(spec.family, rag, request.mode))
             history = build_history(history_pairs)
             built = build_prompt(template, request.content, hits, history, self._num_ctx(spec))
             state.built = built
@@ -295,6 +325,120 @@ class ChatService:
         yield DoneOut(
             message_id, result.status, result.citations, result.invalid_citations, state.metrics
         )
+
+    def _summarize(
+        self,
+        request: ChatRequest,
+        conversation_id: str,
+        scope: Sequence[str],
+        spec: ModelSpec,
+        cancel: threading.Event,
+    ) -> Iterator[ChatEvent]:
+        """Kapsamdaki dokümanların analiz raporlarını cevap olarak akıtır ve kaydeder."""
+        assert self.analysis is not None
+        timer = _Timer(self.clock)
+        sources: list[dict[str, Any]] = [
+            {
+                "n": i,
+                "document_id": document_id,
+                "filename": self.analysis.filename(document_id),
+                "page": 1,
+                "chunk_id": "",
+                "score": None,
+                "text": "Dokümanın tamamı okundu (doküman analizi).",
+            }
+            for i, document_id in enumerate(scope, start=1)
+        ]
+        yield MetaEvent("", sources, spec.id, REPORT_TEMPLATE)
+        parts: list[str] = []
+        error: tuple[str, str] | None = None
+        cached = 0
+
+        def emit(text: str) -> TokenOut:
+            parts.append(text)
+            return TokenOut(text)
+
+        try:
+            for source in sources:
+                if len(sources) > 1:
+                    yield emit(("\n\n" if parts else "") + f"# {source['filename']}\n\n")
+                document_id = str(source["document_id"])
+                for event in self.analysis.analyze(document_id, spec.id, cancel=cancel):
+                    if isinstance(event, AnalysisStatus):
+                        yield StatusEvent(event.message)
+                    elif isinstance(event, AnalysisToken):
+                        yield emit(event.text)
+                    elif isinstance(event, AnalysisDone):
+                        if event.cached:
+                            cached += 1
+                            yield emit(event.analysis.content)
+                    elif isinstance(event, AnalysisError):
+                        error = (event.code, event.message)
+                if error is not None or cancel.is_set():
+                    break
+        except GeneratorExit:
+            cancel.set()
+            self._store_summary(request, conversation_id, spec, sources, parts, "stopped", timer)
+            raise
+        if error is not None:
+            message_id = self._store_summary(
+                request, conversation_id, spec, sources, parts, "error", timer, error[0]
+            )
+            yield ErrorOut(error[0], error[1], message_id)
+            return
+        status = "stopped" if cancel.is_set() else "answered"
+        message_id = self._store_summary(
+            request, conversation_id, spec, sources, parts, status, timer, cached=cached
+        )
+        yield DoneOut(message_id, status, [], [], {"total_ms": timer.ms(), "summary": True})
+
+    def _store_summary(
+        self,
+        request: ChatRequest,
+        conversation_id: str,
+        spec: ModelSpec,
+        sources: list[dict[str, Any]],
+        parts: list[str],
+        status: str,
+        timer: "_Timer",
+        error_code: str | None = None,
+        cached: int = 0,
+    ) -> int:
+        metrics: dict[str, Any] = {
+            "total_ms": timer.ms(),
+            "summary": True,
+            "cached_analyses": cached,
+            "index_version": self.index_version(),
+        }
+        if error_code is not None:
+            metrics["error_code"] = error_code
+        message_id = self.conversations.add_message(
+            conversation_id,
+            "assistant",
+            "".join(parts).strip(),
+            status=status,
+            model_id=spec.id,
+            prompt_version=REPORT_TEMPLATE,
+            search_query="",
+            sources=sources,
+            metrics=metrics,
+        )
+        self.conversations.add_query_log(
+            message_id,
+            context="",
+            prompt="",
+            settings={
+                "model_id": spec.id,
+                "model_source": spec.source,
+                "prompt_version": REPORT_TEMPLATE,
+                "question": request.content,
+                "route": "document_analysis",
+                "documents": [s["document_id"] for s in sources],
+                "mode": request.mode,
+            },
+            metrics=metrics,
+        )
+        return message_id
 
 
 class _Answer:
@@ -392,6 +536,7 @@ class _Answer:
                 "retriever": self.service.retriever.name,
                 "top_k": settings.top_k,
                 "followup_rule": settings.followup_rule,
+                "mode": self.request.mode,
                 "temperature": params.temperature if params else None,
                 "max_tokens": params.max_tokens if params else None,
                 "seed": params.seed if params else None,

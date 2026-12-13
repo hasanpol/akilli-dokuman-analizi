@@ -164,6 +164,7 @@ def send_message(
         temperature=body.temperature,
         scope=body.scope,
         seed=body.seed,
+        mode=body.mode,
     )
 
     def produce(cancel: threading.Event) -> Iterator[ChatEvent]:

@@ -30,6 +30,7 @@ from app.llm.base import (
 )
 from app.llm.manager import StatusCallback
 from app.llm.registry import BY_ID, ModelSpec
+from app.rag.prompting.context import estimate_tokens
 from app.rag.retrieval.factory import build_retriever
 from app.services.chat import (
     ChatEvent,
@@ -356,3 +357,45 @@ def test_delete_conversation_keeps_query_logs(settings: Settings, library: Libra
     assert repo.messages(conversation.id) == []
     logs = repo.query_logs()
     assert len(logs) == 1 and logs[0]["message_id"] is None
+
+
+def test_analysis_mode_uses_analysis_template(settings: Settings, library: Library) -> None:
+    """F10.5: "Yorumlu" mod: kaynak numaralı istem, uzun cevap payı; varsayılan değişmez."""
+    provider = FakeProvider(["Kapsam dışıdır [1].\n\n", "**Değerlendirme:** Ev işçileri…"])
+    service, repo, _ = make_chat(settings, library, provider)
+    conversation = repo.create(scope=[library.isg])
+
+    events = run(
+        service,
+        ChatRequest(conversation.id, "Kanun ev hizmetlerine uygulanır mı?", mode="analysis"),
+    )
+
+    meta, *_, done = events
+    assert isinstance(meta, MetaEvent) and isinstance(done, DoneOut)
+    assert meta.prompt_version == "rag_analysis@v4"
+    assert done.status == "answered" and done.citations == [1]
+    prompt = provider.prompts[0]
+    assert isinstance(prompt, ChatPrompt)
+    assert "[1] isg_kanunu_6331.pdf · sayfa" in prompt.messages[-1].content
+    assert "Değerlendirme" in prompt.messages[-1].content
+    assert provider.params[0].max_tokens == 900
+    # bağlam bütçesi cevap payını da karşılıyor: istem + cevap ≤ num_ctx (tahmini)
+    used = sum(estimate_tokens(m.content) for m in prompt.messages)
+    assert used + 900 <= settings.num_ctx
+
+    # Aynı sohbette mod verilmezse ölçülmüş varsayılan şablon
+    run(service, ChatRequest(conversation.id, "Peki kimlere uygulanır?"))
+    assert repo.messages(conversation.id)[-1].prompt_version == "rag_chat@v1"
+
+
+def test_analysis_mode_keeps_base_model_and_general_chat(
+    settings: Settings, library: Library
+) -> None:
+    provider = FakeProvider(["Cevap"])
+    service, repo, _ = make_chat(settings, library, provider)
+    rag = repo.create(scope=[library.isg], model_id="bilge-9b")
+    meta = run(service, ChatRequest(rag.id, "Soru?", mode="analysis"))
+    assert any(isinstance(e, MetaEvent) and e.prompt_version == "rag_base@v1" for e in meta)
+    general = repo.create(scope=[])
+    meta = run(service, ChatRequest(general.id, "Merhaba", mode="analysis"))
+    assert any(isinstance(e, MetaEvent) and e.prompt_version == "general_chat@v1" for e in meta)

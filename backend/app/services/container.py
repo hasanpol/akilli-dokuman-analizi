@@ -19,11 +19,13 @@ from app.core.config import Settings
 from app.llm.manager import ModelManager, ModelStatus
 from app.rag.embedding import Embedder
 from app.rag.retrieval import build_retriever
+from app.services.analysis import AnalysisService
 from app.services.chat import ChatService, ModelProvider
 from app.services.ingestion import IngestionService, build_ingestion_service
 from app.services.jobs import IngestionQueue
 from app.services.search import SearchService
 from app.storage.db import create_db_engine, init_db, make_session_factory
+from app.storage.repositories.analyses import AnalysisRepository
 from app.storage.repositories.conversations import ConversationRepository
 from app.storage.repositories.jobs import JobRepository
 
@@ -48,6 +50,7 @@ class Services:
     conversations: ConversationRepository
     models: ModelControl
     chat: ChatService
+    analysis: AnalysisService
     search: SearchService
     jobs: IngestionQueue
 
@@ -86,12 +89,14 @@ def build_services(
     conversations = ConversationRepository(sessions)
     model_control: ModelControl = models if models is not None else ModelManager(settings)
     retriever = build_retriever(settings, ingestion.vectors, ingestion.embedder)
+    analysis = AnalysisService(settings, ingestion, AnalysisRepository(sessions), model_control)
     chat = ChatService(
         settings,
         conversations,
         retriever,
         model_control,
         index_version=lambda: ingestion.index_version,
+        analysis=analysis,
     )
     return Services(
         settings=settings,
@@ -101,6 +106,7 @@ def build_services(
         conversations=conversations,
         models=model_control,
         chat=chat,
+        analysis=analysis,
         search=SearchService.build(settings, ingestion.vectors, ingestion.embedder),
         jobs=IngestionQueue(ingestion, JobRepository(sessions)),
     )

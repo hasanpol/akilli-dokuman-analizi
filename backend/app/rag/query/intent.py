@@ -1,0 +1,43 @@
+"""Sohbette "dokümanın bütününe dair" istekleri tanıma (F10.6, PLAN K-33).
+
+"Bu dokümanı özetle", "rapor ne anlatıyor?", "belgenin ana fikri nedir?" gibi istekler en
+alakalı 4 parçayla cevaplanamaz; bunlar doküman analizine (bütün sayfalar) yönlendirilir.
+
+Kural bilerek dar tutuldu: normal bir soru yanlışlıkla analize giderse cevap gecikir ve
+kalite kapısı (63 + 10 soruluk setler) etkilenirdi. Yakalanan iki durum:
+  1. "özet" kökü: "özetle", "özetler misin", "kısa bir özet", "özetini çıkar" …
+  2. Bütüne dair bir kalıp ("ne anlatıyor", "ne hakkında", "ana fikri", "konusu ne",
+     "genel bakış", "analiz et/analizini yap", "değerlendir") + dokümanı işaret eden bir kelime
+     ("doküman", "belge", "dosya", "metin", "rapor", "sunum", "tablo", "kitap", "makale",
+     "pdf"…). "İşveren ne hakkında bilgi vermeli?", "Bu madde ne hakkında?" ve "risk
+     değerlendirmesi" (fiil değil, ad) yakalanmaz.
+Testi: `tests/unit/test_intent.py` değerlendirme setlerinin hiçbir sorusunu yakalamadığını
+doğrular.
+"""
+
+import re
+
+_SUMMARY = re.compile(r"\bözet", re.I)
+_WHOLE = re.compile(
+    r"(ne anlat|neyi anlat|ne hakkında|neden bahsed|ana fikr|ana konu|konusu ne|konusu nedir"
+    r"|genel (?:bir )?bakış|genel olarak ne|analiz et|analizini (?:yap|çıkar)|analiz eder"
+    r"|değerlendir(?:\b|ir mi|ebilir mi|in\b|iniz\b))",
+    re.I,
+)
+_DOCUMENT = re.compile(
+    r"\b(doküman|dokuman|belge|dosya|metin|rapor|sunum|slayt|tablo|kitap|makale|pdf|word"
+    r"|excel|yönetmelik|sözleşme|kanun|yazı)",
+    re.I,
+)
+
+
+def normalize(text: str) -> str:
+    return text.replace("I", "ı").replace("İ", "i").lower()
+
+
+def is_summary_request(question: str) -> bool:
+    """Soru dokümanın bütününe dair mi (özet, ana fikir, genel analiz)?"""
+    text = normalize(question)
+    if _SUMMARY.search(text):
+        return True
+    return bool(_WHOLE.search(text) and _DOCUMENT.search(text))

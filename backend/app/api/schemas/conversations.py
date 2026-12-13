@@ -1,7 +1,7 @@
 """Sohbet ve mesaj şemaları."""
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -95,6 +95,13 @@ class ConversationUpdate(BaseModel):
 class MessageCreate(BaseModel):
     content: str = Field(min_length=1, max_length=4000, description="Kullanıcının sorusu")
     model_id: str | None = Field(default=None, description="Verilmezse sohbetin modeli")
+    mode: Literal["strict", "analysis"] = Field(
+        default="strict",
+        description=(
+            "strict: yalnız kaynaktaki bilgi (ölçülmüş varsayılan) · analysis: kaynaklı cevap "
+            "ve ardından ayrı bir 'Değerlendirme' (yorum) bölümü (F10.5)"
+        ),
+    )
     temperature: float | None = Field(default=None, ge=0.0, le=2.0)
     scope: list[str] | None = Field(
         default=None, description="Verilirse sohbetin kapsamı bununla güncellenir"

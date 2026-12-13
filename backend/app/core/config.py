@@ -86,6 +86,9 @@ class Settings(BaseSettings):
     prompt_base: str = "rag_base@v1"
     prompt_general_chat: str = "general_chat@v1"
     prompt_general_base: str = "general_base@v1"
+    # F10.5 (K-33): "Yorumlu" cevap modu. Yalnız sohbet modellerinde; BİLGE (base) kendi
+    # şablonunda kalır. Varsayılan mod "strict" = prompt_chat (ölçülmüş rag_chat@v1).
+    prompt_analysis: str = "rag_analysis@v4"
     answer_max_tokens: int = 512  # cevap sınırı (token); bağlam bütçesindeki cevap payıyla aynı
     temperature: float = 0.0  # v1 varsayılanı
 

@@ -134,3 +134,23 @@ class Meta(Base):
 
     key: Mapped[str] = mapped_column(String(64), primary_key=True)
     value: Mapped[str] = mapped_column(Text)
+
+
+class DocumentAnalysis(Base):
+    """Bir dokümanın analiz raporu (F10.6): özet, ana konular, önemli bilgiler, değerlendirme.
+
+    Uzun dokümanın analizi dakikalar sürebildiği için sonuç saklanır (önbellek). Doküman ve
+    model başına bir satır; "yeniden oluştur" satırı günceller. Doküman silinince silinir.
+    """
+
+    __tablename__ = "document_analyses"
+
+    document_id: Mapped[str] = mapped_column(
+        String(16), ForeignKey("documents.id", ondelete="CASCADE"), primary_key=True
+    )
+    model_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    content: Mapped[str] = mapped_column(Text)
+    prompt_version: Mapped[str] = mapped_column(String(64), default="")
+    # süre, bölüm sayısı, sayfa sayısı, token sayıları
+    metrics: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utc_now)

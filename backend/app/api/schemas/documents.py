@@ -1,11 +1,13 @@
 """Doküman şemaları."""
 
 from datetime import datetime
+from typing import Any
 
 from pydantic import BaseModel, Field
 
 from app.rag.types import Page, StoredChunk
 from app.services.ingestion import unit_name
+from app.storage.repositories.analyses import AnalysisInfo
 from app.storage.repositories.documents import DocumentInfo
 
 
@@ -86,3 +88,30 @@ class FormatsOut(BaseModel):
     extensions: list[str] = Field(description="Kabul edilen uzantılar, ör. .pdf, .docx")
     ocr: bool = Field(description="OCR dil dosyaları kurulu mu (taranmış PDF ve görüntüler)")
     legacy: bool = Field(description="LibreOffice bulundu mu (.doc .ppt .xls .rtf .odt …)")
+
+
+class AnalysisOut(BaseModel):
+    """Dokümanın analiz raporu (F10.6): Markdown, dört başlık, sayfa atıfları (s. N)."""
+
+    document_id: str
+    model_id: str
+    content: str
+    prompt_version: str
+    created_at: datetime
+    metrics: dict[str, Any] = Field(description="süre (ms), sayfa ve bölüm sayısı")
+
+    @classmethod
+    def of(cls, info: AnalysisInfo) -> "AnalysisOut":
+        return cls(
+            document_id=info.document_id,
+            model_id=info.model_id,
+            content=info.content,
+            prompt_version=info.prompt_version,
+            created_at=info.created_at,
+            metrics=info.metrics,
+        )
+
+
+class AnalysisCreate(BaseModel):
+    model_id: str | None = Field(default=None, description="boş: varsayılan sohbet modeli")
+    force: bool = Field(default=False, description="saklı rapor olsa da yeniden oluştur")

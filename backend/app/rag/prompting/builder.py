@@ -3,6 +3,8 @@
 - chat ailesi: [sistem] + geçmiş (son soru-cevaplar) + [kullanıcı mesajı] (v1 ile aynı düzen).
 - base ailesi (BİLGE): tek düz metin; geçmiş eklenmez (few-shot biçimini bozar).
 Token bütçesi: num_ctx − cevap payı − şablon ve geçmişin tahmini boyu. Kalan kaynaklara ayrılır.
+Cevap payı en az 512 token; şablon daha uzun cevap istiyorsa (ör. rag_analysis, 900) o kadar
+(F10.5). Var olan şablonların sınırı ≤ 512 olduğu için onların bütçesi değişmedi.
 """
 
 from collections.abc import Sequence
@@ -51,7 +53,8 @@ def build_prompt(
     fixed = "".join(template.sections.values()) + question
     if use_history:
         fixed += "".join(m.content for m in history)
-    budget = num_ctx - ANSWER_RESERVE_TOKENS - estimate_tokens(fixed)
+    reserve = max(ANSWER_RESERVE_TOKENS, template.max_tokens or 0)
+    budget = num_ctx - reserve - estimate_tokens(fixed)
     sources_text, refs = build_sources(hits, template.sources_format, max(budget, 0))
 
     prompt: Prompt

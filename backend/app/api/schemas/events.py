@@ -5,6 +5,7 @@ türüyle aynıdır (frontend tek bir birleşik tiple ayrıştırabilsin).
 
 Sohbet:  status → meta → token… → done   (ya da error)
 Yükleme: progress… → done                (ya da failed)
+Analiz:  status… → token… → done          (ya da error)
 """
 
 from typing import Any, Literal
@@ -12,6 +13,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 from app.api.schemas.conversations import SourceOut
+from app.api.schemas.documents import AnalysisOut
 
 
 class StatusEventData(BaseModel):
@@ -53,5 +55,25 @@ CHAT_EVENT_MODELS: tuple[type[BaseModel], ...] = (
     MetaEventData,
     TokenEventData,
     DoneEventData,
+    ErrorEventData,
+)
+
+
+class AnalysisStatusData(BaseModel):
+    type: Literal["status"] = "status"
+    message: str = Field(description="ör. 'Sayfa 1–12 okunuyor (1 / 9)'")
+    ratio: float = Field(description="0–1 arası ilerleme")
+
+
+class AnalysisDoneData(BaseModel):
+    type: Literal["done"] = "done"
+    analysis: AnalysisOut
+    cached: bool = Field(description="saklı rapor döndü (model çalışmadı)")
+
+
+ANALYSIS_EVENT_MODELS: tuple[type[BaseModel], ...] = (
+    AnalysisStatusData,
+    TokenEventData,
+    AnalysisDoneData,
     ErrorEventData,
 )

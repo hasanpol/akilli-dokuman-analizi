@@ -6,19 +6,44 @@ GET /api/jobs/{id}/events akışından izlenir.
 """
 
 import mimetypes
+import threading
+from collections.abc import AsyncIterator, Iterator
 from typing import Annotated
 
 from fastapi import APIRouter, File, Response, UploadFile
 from fastapi.responses import FileResponse
 
 from app.api.deps import ServicesDep
+from app.api.openapi import event_stream_doc
 from app.api.schemas.common import ERROR_RESPONSES
-from app.api.schemas.documents import ChunkOut, DocumentOut, FormatsOut, PageOut
+from app.api.schemas.documents import (
+    AnalysisCreate,
+    AnalysisOut,
+    ChunkOut,
+    DocumentOut,
+    FormatsOut,
+    PageOut,
+)
+from app.api.schemas.events import (
+    ANALYSIS_EVENT_MODELS,
+    AnalysisDoneData,
+    AnalysisStatusData,
+    ErrorEventData,
+    TokenEventData,
+)
 from app.api.schemas.jobs import JobOut
+from app.api.sse import KEEPALIVE, EventStreamResponse, format_event, stream_from_thread
 from app.core.errors import AppError, FileTooLargeError, UnsupportedFileError
 from app.rag.ingestion.formats import SUPPORTED_EXTENSIONS, is_supported
 from app.rag.ingestion.formats.legacy import find_soffice
 from app.rag.ingestion.formats.ocr import OcrEngine
+from app.services.analysis import (
+    AnalysisDone,
+    AnalysisError,
+    AnalysisEvent,
+    AnalysisStatus,
+    AnalysisToken,
+)
 
 router = APIRouter(prefix="/documents", tags=["dokümanlar"], responses=ERROR_RESPONSES)
 
@@ -137,3 +162,58 @@ def get_document_original(document_id: str, services: ServicesDep) -> FileRespon
     path = services.ingestion.files.original_path(info.id, info.extension)
     media_type = mimetypes.guess_type(info.filename)[0] or "application/octet-stream"
     return FileResponse(path, media_type=media_type, filename=info.filename)
+
+
+# ---------------------------------------------------------------- analiz (F10.6)
+@router.get("/{document_id}/analysis", response_model=AnalysisOut | None)
+def get_analysis(document_id: str, services: ServicesDep) -> AnalysisOut | None:
+    """Saklı analiz raporu (son oluşturulan); yoksa null."""
+    info = services.analysis.get(document_id)
+    return AnalysisOut.of(info) if info is not None else None
+
+
+def analysis_event_data(
+    event: AnalysisEvent,
+) -> AnalysisStatusData | TokenEventData | AnalysisDoneData | ErrorEventData:
+    match event:
+        case AnalysisStatus():
+            return AnalysisStatusData(message=event.message, ratio=round(event.ratio, 3))
+        case AnalysisToken():
+            return TokenEventData(text=event.text)
+        case AnalysisDone():
+            return AnalysisDoneData(analysis=AnalysisOut.of(event.analysis), cached=event.cached)
+        case AnalysisError():
+            return ErrorEventData(code=event.code, message=event.message)
+
+
+@router.post(
+    "/{document_id}/analysis",
+    response_class=EventStreamResponse,
+    responses=event_stream_doc(
+        "Olay akışı: status… → token… → done (ya da error)", ANALYSIS_EVENT_MODELS
+    ),
+)
+def create_analysis(
+    document_id: str, body: AnalysisCreate, services: ServicesDep
+) -> EventStreamResponse:
+    """Dokümanın tamamını okuyup analiz raporu yazar (map-reduce) ve saklar.
+
+    Saklı rapor varsa ve `force` yoksa model çalışmaz, rapor hemen `done` ile döner. Uzun
+    dokümanda dakikalar sürebilir; ilerleme `status` olaylarıyla gelir. İstemci bağlantıyı
+    keserse üretim durur, yarım rapor saklanmaz.
+    """
+    services.ingestion.get(document_id)  # yoksa akış açılmadan 404
+    if body.model_id is not None:
+        services.models.spec(body.model_id)
+
+    def produce(cancel: threading.Event) -> Iterator[AnalysisEvent]:
+        try:
+            yield from services.analysis.analyze(document_id, body.model_id, body.force, cancel)
+        finally:
+            services.models.touch()
+
+    async def events() -> AsyncIterator[str]:
+        async for event in stream_from_thread(produce):
+            yield KEEPALIVE if event is None else format_event(analysis_event_data(event))
+
+    return EventStreamResponse(events())
