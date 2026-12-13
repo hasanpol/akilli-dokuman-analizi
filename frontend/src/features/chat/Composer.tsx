@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Surface } from "@/components/ui/Glass";
 import {
+  useJobs,
   useList,
   type DocumentInfo,
   type Job,
@@ -45,7 +46,7 @@ export function Composer({
   const submitting = useRef(false);
   const client = useQueryClient();
   const documents = useList<DocumentInfo>("documents");
-  const jobs = useList<Job>("jobs", 3000);
+  const jobs = useJobs();
   const target = conversationId ?? DRAFT;
   const pending = useAutoScope((s) => s.pending);
   // Buradan yüklenen dosyanın işi bitince doküman bu sohbetin kapsamına eklenir. Aynı dosya

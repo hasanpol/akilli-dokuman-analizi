@@ -27,6 +27,23 @@ export function useList<T>(name: string, interval?: number) {
     refetchInterval: interval,
   });
 }
+/** Süren iş varken bu aralıkla bakılır (ms); iş yokken hiç bakılmaz (F11.3). */
+export const ACTIVE_JOB_POLL_MS = 400;
+export function jobsActive(jobs: Job[] | undefined): boolean {
+  return !!jobs?.some((j) => j.status === "running" || j.status === "queued");
+}
+
+/** Yükleme işleri. Eskiden üç bileşen 1–3 sn aralıkla ayrı ayrı yokluyordu; biten doküman
+ * listeye bu gecikmeyle düşüyordu. Artık tek sorgu: süren iş varken 0,4 sn'de bir, yokken
+ * hiç (yükleme yapan bileşen yüklemeden sonra sorguyu kendisi tazeler). */
+export function useJobs() {
+  return useQuery({
+    queryKey: ["jobs"],
+    queryFn: ({ signal }) => request<Job[]>("/jobs", { signal }),
+    refetchInterval: (query) =>
+      jobsActive(query.state.data) ? ACTIVE_JOB_POLL_MS : false,
+  });
+}
 export function useModels() {
   return useList<Model>("models", 15000);
 }

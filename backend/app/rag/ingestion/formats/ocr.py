@@ -12,9 +12,14 @@ Hangi sayfa OCR'lanır? (`needs_ocr`)
 Metni düzgün olan sayfaya OCR yapılmaz: hem yavaştır hem de gerçek metinden daha kötü okur.
 """
 
+import atexit
 import logging
+import os
 import re
+import threading
 import unicodedata
+from collections.abc import Callable, Sequence
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -76,6 +81,70 @@ class OcrEngine:
         if best_text is not text:
             logger.info("OCR yön düzeltmesi uygulandı (%d doğal kelime)", best_words)
         return best_text
+
+
+# ---------------------------------------------------------------- paralel OCR (F11.3)
+# Tesseract tek çekirdek kullanır; PyMuPDF de iş parçacıkları arasında paylaşılamaz. Bu yüzden
+# çok sayfalı taramada sayfalar ayrı süreçlerde okunur. Süreç açmak Windows'ta ~1 sn sürdüğü
+# için havuz bir kez açılır ve uygulama boyunca yaşar; az sayfada havuz hiç kullanılmaz.
+PARALLEL_MIN_PAGES = 3
+_pool: ProcessPoolExecutor | None = None
+_pool_lock = threading.Lock()
+
+
+def ocr_workers() -> int:
+    """Çekirdeklerin yarısı (en az 1, en çok 4): arayüz ve Ollama'ya da yer kalsın."""
+    return max(1, min(4, (os.cpu_count() or 2) // 2))
+
+
+def _shared_pool() -> ProcessPoolExecutor:
+    global _pool
+    with _pool_lock:
+        if _pool is None:
+            _pool = ProcessPoolExecutor(max_workers=ocr_workers())
+            atexit.register(_pool.shutdown, wait=False, cancel_futures=True)
+        return _pool
+
+
+def _ping() -> int:
+    return os.getpid()
+
+
+def prewarm_pool() -> int:
+    """Havuzun süreçlerini önceden açar (açılış ısınmasında, F11.2). Soğuk havuzda 4 sayfalık
+    tarama 3,6 sn, sıcak havuzda 1,4 sn (F11.3 ölçümü). Dönen değer: açık süreç sayısı."""
+    pool = _shared_pool()
+    return len({f.result() for f in [pool.submit(_ping) for _ in range(ocr_workers() * 2)]})
+
+
+def _read_pdf_page(data: bytes, index: int, engine: "OcrEngine") -> str:
+    """Süreç havuzunda çalışır: PDF'i kendisi açar, tek sayfayı okur."""
+    with pymupdf.open(stream=data, filetype="pdf") as document:
+        return engine.read_page(document[index])
+
+
+def read_pdf_pages(
+    data: bytes,
+    indices: Sequence[int],
+    engine: "OcrEngine",
+    progress: Callable[[int, int], None],
+) -> dict[int, str]:
+    """Verilen sayfaları OCR'lar: {sayfa sırası: metin}. `progress(biten, toplam)` her sayfa
+    bitince çağrılır. Az sayfada (ya da tek çekirdekte) aynı süreçte sırayla okur."""
+    if len(indices) < PARALLEL_MIN_PAGES or ocr_workers() == 1:
+        out: dict[int, str] = {}
+        with pymupdf.open(stream=data, filetype="pdf") as document:
+            for done, i in enumerate(indices, start=1):
+                out[i] = engine.read_page(document[i])
+                progress(done, len(indices))
+        return out
+    pool = _shared_pool()
+    futures = {i: pool.submit(_read_pdf_page, data, i, engine) for i in indices}
+    out = {}
+    for done, i in enumerate(indices, start=1):
+        out[i] = futures[i].result()
+        progress(done, len(indices))
+    return out
 
 
 def letter_count(text: str) -> int:

@@ -19,7 +19,8 @@ const fake = vi.hoisted(() => ({
   request: vi.fn(),
 }));
 vi.mock("@/components/layout/sidebarData", () => ({
-  useList: (name: string) => ({ data: name === "jobs" ? fake.jobs : [] }),
+  useList: () => ({ data: [] }),
+  useJobs: () => ({ data: fake.jobs }),
 }));
 vi.mock("@/lib/api", () => ({ request: fake.request }));
 afterEach(() => {

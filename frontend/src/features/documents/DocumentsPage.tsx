@@ -3,9 +3,9 @@ import { ScanText, Trash2, UploadCloud } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  useJobs,
   useList,
   type DocumentInfo,
-  type Job,
 } from "@/components/layout/sidebarData";
 import { request } from "@/lib/api";
 import { ACCEPT, FORMAT_HINT, kindInfo, sizeText } from "@/lib/formats";
@@ -28,7 +28,7 @@ export function DocumentsPage() {
       }),
   });
   const docs = useList<DocumentInfo>("documents"),
-    jobs = useList<Job>("jobs", 1000);
+    jobs = useJobs();
   const client = useQueryClient();
   const [target, setTarget] = useState<DocumentInfo | null>(null);
   const [busy, setBusy] = useState(false),

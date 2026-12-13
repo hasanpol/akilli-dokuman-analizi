@@ -18,6 +18,7 @@ import {
 import { useDeleteDocument } from "./useDeleteDocument";
 import { notifyError } from "@/lib/notifyError";
 import {
+  useJobs,
   useList,
   type DocumentInfo,
   type Job,
@@ -36,7 +37,7 @@ export function Library({
 }) {
   const input = useRef<HTMLInputElement>(null);
   const docs = useList<DocumentInfo>("documents");
-  const jobs = useList<Job>("jobs", 3000);
+  const jobs = useJobs();
   const client = useQueryClient();
   const navigate = useNavigate();
   const [target, setTarget] = useState<DocumentInfo | null>(null);

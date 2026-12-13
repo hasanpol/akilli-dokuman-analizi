@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | 11: Hız ve doğruluk |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F11.3 Yükleme hattı: kabul ölçümü (H1, H2, H3) ve commit |
-| Son commit | `F11.2: açılışta ısınma ve embedding modelini bellekte tutma` |
+| Sıradaki adım | F11.4 Analiz hızı: num_ctx 8192 (K-38), analiz kalitesi ve H4 ölçümü |
+| Son commit | `F11.3: yükleme hattı (tekrar eden parça, paralel OCR, anlık iş durumu)` |
 | Engeller | – |
 | Son güncelleme | 2026-12-14 |
 
@@ -140,7 +140,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 ### Faz 11: Hız ve doğruluk
 - [x] ✅ F11.1 Plan, karar kaydı (K-35, K-36), ölçüm temeli (`eval/runners/speed.py`)
 - [x] ✅ F11.2 Isınma ve bellekte tutma
-- [ ] ⬜ F11.3 Yükleme hattı (embedding paketi, tekrar eden parça, paralel OCR, SSE iş durumu)
+- [x] ✅ F11.3 Yükleme hattı (embedding paketi, tekrar eden parça, paralel OCR, SSE iş durumu)
 - [ ] ⬜ F11.4 Analiz hızı
 - [ ] ⬜ F11.5 Önden analiz (arka plan kuyruğu)
 - [ ] ⬜ F11.6 Çok biçimli doğruluk seti + temel ölçüm
@@ -183,6 +183,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-14 · F11.3 Yükleme hattı: tekrar eden parça, paralel OCR, anlık iş durumu
+- **Tekrar eden parça:** `_embed_and_store` aynı metinli parçaları bir kez gömer, vektörü bütün kopyalarına dağıtır (parçalar ve sayfa bilgileri aynen saklanır). 112 sayfalık test dosyası 16,2 → **3,9 sn** (H1). Not: o dosya İSG × 4; tekrarsız 112 sayfada embedding hâlâ ~14 sn (Ollama ~47 parça/sn, K-36). Embedding paket boyu ve eşzamanlılığı F11.1 taramasına göre değiştirilmedi: hızı etkilemiyor.
+- **Paralel OCR:** `formats/ocr.py` paylaşılan bir süreç havuzu (çekirdek/2, en çok 4) kurar; 3+ taranmış sayfa havuzda, daha azı sırayla okunur. Havuz açılışta ısıtılır (`Services.warm_up`): soğuk havuz ~2,3 sn açılış maliyetiyle kazancı yiyordu (F11.1 denemesi). 4 sayfa tarama 4,2 → **1,86 sn** (H3), metin birebir aynı. İlerleme "OCR: sayfa X / Y".
+- **Arayüz iş durumu (sapma, K-37):** SSE yerine `useJobs()`: sürmekte olan iş varken 400 ms aralıkla yoklar, iş yokken hiç sormaz (önce 1–3 sn sabit aralık). Yazı kutusu, kütüphane ve Dokümanlar sayfası aynı kancayı kullanır. Word → "Hazır" **2,31 sn** (H2).
+- **Doğrulama:** `python -m eval.runners.speed --label f11_3_yukleme --parts ingest`; arama eşdeğerliği `f11_3_esdeger` R@k ve MRR `f10_pdf_yolu` ile aynı, `index_version` değişmedi. Yeni testler: paralel OCR metni aynı, aynı metinli parçalar bir kez gömülür, `useJobs` yoklama aralığı. `check.ps1` 8/8.
 
 ### 2026-12-14 · F11.2 Açılışta ısınma ve embedding modelini bellekte tutma
 - **Isınma:** `Services.start()` arka planda (`warm-up` iş parçacığı) önce embedding modeline bir sorgu gömdürür, sonra varsayılan sohbet modelini tek token ürettirerek belleğe yükler (`ModelManager.warm_up`; VRAM politikasına uyar, BİLGE ısıtılmaz). Isınma sürerken `/models` o modeli "loading / Isınıyor…" gösterir. Ollama kapalıysa sessizce vazgeçer. Ayar `ADA_WARMUP_ON_START` (testlerde kapalı).

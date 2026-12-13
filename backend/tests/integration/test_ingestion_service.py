@@ -149,3 +149,31 @@ def test_yogun_arama_kapsamla(
     scoped = retriever.retrieve(target.text, 4, [deneme.id])
     assert {h.chunk.document_id for h in scoped} == {deneme.id}
     assert sorted(service.vectors.document_ids()) == sorted([deneme.id, isg.id])
+
+
+def test_ayni_metinli_parcalar_bir_kez_gomulur(make_service: ServiceFactory) -> None:
+    """F11.3: tekrar eden parça (başlık, kopya bölüm) bir kez embedding'e gider, ama her
+    parça kendi sayfasıyla ve aynı vektörle saklanır."""
+    import pymupdf
+
+    document = pymupdf.open()
+    for number in range(1, 5):
+        page = document.new_page()
+        page.insert_text((72, 72), "Ortak alt bilgi: Bu belge gizlidir.")
+        if number % 2:
+            page.insert_text((72, 120), f"Sayfa {number} kendine özgü bir cümle içerir.")
+    service = make_service()
+    embedder = service.embedder
+    sent: list[str] = []
+    original = embedder.embed_documents
+
+    def spy(texts: list[str]) -> list[list[float]]:
+        sent.extend(texts)
+        return original(texts)
+
+    object.__setattr__(embedder, "embed_documents", spy)
+    info = service.ingest(document.tobytes(), "tekrar.pdf")
+    stored = service.vectors.get_document_chunks(info.id)
+    assert len(sent) == len(set(sent)) < len(stored)
+    assert sorted({c.page for c in stored}) == [1, 2, 3, 4]
+    assert service.vectors.count(info.id) == info.chunk_count == len(stored)

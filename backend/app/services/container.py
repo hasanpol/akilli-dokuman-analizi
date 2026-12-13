@@ -21,6 +21,7 @@ from app.core.config import Settings
 from app.core.errors import AppError
 from app.llm.manager import ModelManager, ModelStatus
 from app.rag.embedding import Embedder
+from app.rag.ingestion.formats.ocr import OcrEngine, prewarm_pool
 from app.rag.retrieval import build_retriever
 from app.services.analysis import AnalysisService
 from app.services.chat import ChatService, ModelProvider
@@ -81,6 +82,11 @@ class Services:
             logger.warning("Embedding ısınması yapılamadı: %s", exc.user_message)
             return
         self.models.warm_up(self.settings.default_model)
+        if OcrEngine(self.settings.tessdata_dir, self.settings.ocr_languages).available:
+            try:
+                logger.info("OCR havuzu hazır: %d süreç", prewarm_pool())
+            except Exception:  # havuz açılamazsa OCR sırayla çalışır
+                logger.exception("OCR havuzu açılamadı")
         logger.info("Isınma bitti: %.1f sn", time.perf_counter() - started)
 
     def close(self) -> None:

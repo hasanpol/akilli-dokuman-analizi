@@ -9,7 +9,7 @@ import pymupdf
 
 from app.core.errors import OcrUnavailableError, PdfEncryptedError, PdfUnreadableError
 from app.rag.ingestion.formats.base import Converted, ConvertOptions, ProgressCallback
-from app.rag.ingestion.formats.ocr import OcrEngine, needs_ocr
+from app.rag.ingestion.formats.ocr import OcrEngine, needs_ocr, read_pdf_pages
 from app.rag.types import Page
 
 
@@ -40,9 +40,17 @@ def convert_pdf(data: bytes, options: ConvertOptions, progress: ProgressCallback
         notes: list[str] = []
         done: list[int] = []
         if todo and ocr.available:
-            for step, i in enumerate(todo, start=1):
-                progress(step / (len(todo) + 1), f"OCR: sayfa {i + 1} ({step} / {len(todo)})")
-                texts[i] = ocr.read_page(document[i])
+            progress(0.0, f"OCR: {len(todo)} sayfa okunuyor")
+            read = read_pdf_pages(
+                data,
+                todo,
+                ocr,
+                lambda finished, total: progress(
+                    finished / (total + 1), f"OCR: sayfa {finished} / {total}"
+                ),
+            )
+            for i in todo:
+                texts[i] = read[i]
                 done.append(i + 1)
             notes.append(_ocr_note(len(done), document.page_count))
         elif todo:

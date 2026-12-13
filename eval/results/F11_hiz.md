@@ -111,6 +111,21 @@ Gerçek uygulama (`uvicorn`, geçici veri, port 8765) açıldı; 20 sn sonra 10 
 - Ollama `/api/ps`: embeddinggemma ve 3B son kullanımdan 30 dk sonra bellekten düşecek (önce embedding 5 dk'da düşüyordu). 6 dk sonra ikisi de bellekteydi; kalan ~0,5 sn (sıcak 0,45 sn'ye göre) ekran kartının boşta güç durumundan uyanması. Bu, uygulamanın denetiminde değil.
 - Isınma arka planda çalışıyor; sunucu 2,5 sn'de istek kabul ediyor, ısınma sürerken gelen soru modelin yüklenmesini bekler.
 
+## F11.3 Yükleme hattı (`f11_3_yukleme.json`, embedding sıcak, OCR havuzu ısınmış)
+
+| Doküman | Temel toplam | F11.3 toplam | Değişen | Hedef |
+|---|---|---|---|---|
+| `uzun_112_sayfa.pdf` (672 parça, 168'i tekil) | 16,23 sn | **3,90 sn** | tekrar eden parça bir kez gömülüyor | H1 ≤ 10 sn ✔ (iddialı ≤ 6 sn ✔) |
+| `isg_kanunu_6331.pdf` (28 sayfa) | 3,60 sn | 3,59 sn | tekrar yok, aynı | – |
+| `isg_10_sayfa.docx` | 1,70 sn | 1,56 sn | – | – |
+| `taranmis.pdf` (4 sayfa OCR) | 4,18 sn (OCR 3,56) | **1,86 sn** (OCR 1,37) | 4 süreçli OCR havuzu | H3 ≤ 2 sn ✔ |
+| Word → arayüzde "Hazır" (F11.2 koşusu) | 1,7 sn + 1–3 sn yoklama | **2,31 sn** | iş sürerken 400 ms yoklama (K-37) | H2 ≤ 3 sn ✔ |
+
+- **Dürüst not (H1):** 112 sayfalık test dosyası İSG kanununun 4 kez art arda eklenmiş hâli; kazancın tamamı tekrar eden parçalardan. Tekrarsız 112 sayfalık bir dokümanda embedding hâlâ saniyede ~47 parça (Ollama sınırı, F11.1): ~670 parça için ~14 sn. Bunu kısaltmanın ölçülmüş tek yolu llama.cpp embedding'iydi; kapıyı geçemedi (K-36). Gerçek dokümanlarda da tekrar eden parça (üst bilgi, alt bilgi, tekrar eden tablo başlıkları) bir kez gömülür.
+- Soğuk embedding yükü bu koşuda 1,79 sn (temel 4,64 sn; Ollama'nın dosya önbelleği sıcak). Uygulamada açılış ısınması (F11.2) bunu kullanıcıdan saklıyor.
+- **Arama değişmedi:** `f11_3_esdeger` R@1 0,70 · R@2 0,89 · R@4 0,95 · R@8 0,98 · MRR 0,818, `index_version` `76426b043e74`; `f10_pdf_yolu` ile birebir aynı. Aynı metnin vektörü aynı olduğu için tekrarları bir kez gömmek sonucu değiştirmez.
+- Paralel OCR'ın metni sırayla okunanla aynı (`test_taranmis_sayfalar_paralel_okunur_metin_ayni`). 3 sayfadan az taranmış sayfa süreç havuzuna gitmez (havuza gönderme maliyeti kazancı yer). Küçük resimler (logo, simge; < 120 bin piksel) zaten OCR'a girmiyordu (F10).
+
 ## F11.4 Sohbet kapısı: `num_ctx` 8192 (63 soru, hakem 8B)
 
 Bağlam boyu analiz için büyütülürken sohbet de aynı bağlamla çalışacağı için (model yeniden yüklenmesin diye) 63'lük setle kapıdan geçirildi.

@@ -169,15 +169,25 @@ class IngestionService:
         start: float = 0.0,
         unit: str = "sayfa",
     ) -> None:
-        total = len(chunks)
-        for first in range(0, total, self.batch_size):
-            batch = chunks[first : first + self.batch_size]
-            vectors = self.embedder.embed_documents([c.text for c in batch])
-            self.vectors.add(document_id, filename, batch, vectors)
+        # F11.3: aynı metinli parçalar (tekrarlanan başlık, alt bilgi, kopya bölüm) bir kez
+        # gömülür. Aynı metin her zaman aynı vektörü verir (F11.1: paket düzeni vektörü
+        # değiştirmiyor), yani sonuç tek tek gömmeyle birebir aynıdır.
+        unique: dict[str, int] = {}
+        for chunk in chunks:
+            unique.setdefault(chunk.text, len(unique))
+        texts = list(unique)
+        vectors: list[list[float]] = []
+        last_page = {text: 0 for text in texts}
+        for chunk in chunks:
+            last_page[chunk.text] = chunk.page
+        for first in range(0, len(texts), self.batch_size):
+            batch = texts[first : first + self.batch_size]
+            vectors.extend(self.embedder.embed_documents(batch))
             done = first + len(batch)
-            # Son %5 dosya kaydı ve tamamlanma için ayrılır.
-            ratio = start + (0.95 - start) * done / total
-            report(ratio, f"{unit} {batch[-1].page} / {page_count}")
+            # Son %5 vektör yazma, dosya kaydı ve tamamlanma için ayrılır.
+            ratio = start + (0.95 - start) * done / len(texts)
+            report(ratio, f"{unit} {last_page[batch[-1]]} / {page_count}")
+        self.vectors.add(document_id, filename, chunks, [vectors[unique[c.text]] for c in chunks])
 
     def _record_index_version(self) -> None:
         """Bütün dokümanlar güncel ayarlarla indekslendiyse kütüphane sürümünü yazar."""

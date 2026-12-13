@@ -140,6 +140,27 @@ def test_mixed_pdf_ocrs_only_scanned_pages() -> None:
     assert "1 / 2 sayfa" in result.notes[0]
 
 
+@needs_ocr
+def test_taranmis_sayfalar_paralel_okunur_metin_ayni(monkeypatch: pytest.MonkeyPatch) -> None:
+    """F11.3: 3+ taranmış sayfa süreç havuzunda okunur; sonuç sırayla okumayla birebir aynı."""
+    from app.rag.ingestion.formats import ocr as ocr_module
+
+    document = pymupdf.open()
+    for number in range(1, 4):
+        page = document.new_page()
+        picture = text_image([f"Sayfa {number} taranmış.", f"Tutar {number}00 TL."], (1654, 2339))
+        page.insert_image(page.rect, stream=image_bytes(picture))
+    data = document.tobytes()
+    monkeypatch.setattr(ocr_module, "PARALLEL_MIN_PAGES", 999)
+    serial = convert(data, "tarama.pdf", OCR)
+    monkeypatch.setattr(ocr_module, "PARALLEL_MIN_PAGES", 3)
+    monkeypatch.setattr(ocr_module, "ocr_workers", lambda: 2)
+    parallel = convert(data, "tarama.pdf", OCR)
+    assert parallel.ocr_pages == serial.ocr_pages == [1, 2, 3]
+    assert [p.text for p in parallel.pages] == [p.text for p in serial.pages]
+    assert "Tutar 300 TL" in parallel.pages[2].text
+
+
 # ---------------------------------------------------------------- görüntü
 def test_image_without_ocr_is_rejected() -> None:
     with pytest.raises(OcrUnavailableError):

@@ -43,6 +43,7 @@ import ollama
 from app.core.config import Settings
 from app.llm.base import GenerationParams, collect, messages
 from app.rag.ingestion import clean_pages, convert
+from app.rag.ingestion.formats.ocr import OcrEngine, prewarm_pool
 from app.services.analysis import (
     AnalysisDone,
     AnalysisError,
@@ -184,6 +185,9 @@ def measure_ingest() -> list[dict[str, Any]]:
         options = convert_options(services.settings)
         # Isınma: embedding modeli bellekte olsun (soğuk yükleme ayrıca ölçülür).
         ingestion.embedder.embed_documents(["ısınma"])
+        # Uygulama OCR süreç havuzunu açılışta ısıtır (F11.3); ölçüm de öyle başlar.
+        if OcrEngine(services.settings.tessdata_dir, services.settings.ocr_languages).available:
+            prewarm_pool()
         for doc in TEST_DOCUMENTS:
             data = doc.data()
             row: dict[str, Any] = {"document": doc.name, "note": doc.note, "bytes": len(data)}
