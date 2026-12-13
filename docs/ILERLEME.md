@@ -10,7 +10,7 @@
 | Aktif faz | – (v2 tamamlandı, `v2.0.0`) ✅ |
 | Sürmekte olan adım | – |
 | Sıradaki adım | Plan bitti. Sunum: `docs/Demo_Senaryosu.md`. Yeni iş gelirse önce PLAN'a yazılır |
-| Son commit | `K-28: commit atıfları temizlendi, GitHub hazırlığı` |
+| Son commit | `K-28: GitHub'a yükleme kaydı` |
 | Engeller | – |
 | Son güncelleme | 2026-12-13 |
 
@@ -153,6 +153,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Geçmiş:** 94 commit'in hepsinin yazarı ve işleyeni zaten Hasan Pöl'dü; 65 commit mesajında `Co-Authored-By` ve 2'sinde `Claude-Session` satırı vardı. Hasan'ın onayıyla bir kerelik `git filter-branch --msg-filter` ile yalnız bu satırlar silindi (AGENTS.md'deki "geçmiş yeniden yazılmaz" kuralına tek istisna, PLAN K-28). Öncesinde tam yedek: `backups/git-gecmis-yedek-20261212-174159.bundle` (`git bundle verify` geçti). Doğrulama: HEAD ağacı önce/sonra aynı (`a47c4f1`), 94/94 commit'in tarih ve konusu birebir, kalan atıf satırı 0, 12 etiket yeni commit'lere taşındı. Commit kimlikleri değişti; belgelerdeki üç eski kimlik güncellendi (`61c8609→ddb72b0`, `1b51536→fb1f506`, `6c35e89→37fbb8f`).
 - **İçerik:** günlük başlıklarından ve iki sonuç notundan ajan adı kaldırıldı (yerine kimse yazılmadı). `CLAUDE.md` git'ten çıkarıldı, `.gitignore`'a eklendi; makinede durur, ajan kuralları yine yüklenir. `docs/archive/v1/` salt okunur olduğu için değişmedi.
 - **Kural:** AGENTS.md'ye "commit mesajına AI atıf satırı eklenmez" eklendi.
+- **GitHub:** private depo `hasanpol/akilli-dokuman-analizi` açıldı; `main` ve 12 etiket yüklendi (`git ls-remote` ile doğrulandı, `main` = `da57c72`). Uzak depo: `origin`.
 
 ### 2026-12-12 · F9.6 `v2.0.0` ve Faz 9 kapanışı
 - **F9.5 kapandı:** Hasan iki elle provayı (K-26 erişilebilirlik turu ve T1–T8/S1–S8 dahil) kendi cihazında yaptı ve onayladı. `docs/Demo_Senaryosu.md` prova listesi işaretlendi. Provalarda çıkan üç bulgu aynı gün düzeltilmişti: PDF önizlemesi (IDM, blob adresi), arayüz cilası (K-27), görünmez sohbet menüsü ve cam balonlar. Temiz kurulum ve teknik prova ×2 daha önce ajan tarafından yapılmıştı.
