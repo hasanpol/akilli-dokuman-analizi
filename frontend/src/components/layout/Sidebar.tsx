@@ -190,9 +190,14 @@ export function Sidebar({ active }: { active?: string }) {
               options={(models.data ?? []).map((m) => ({
                 value: m.id,
                 label: (
-                  <span title={m.note}>
-                    <i className={"dot " + m.state} />
-                    {m.label} · {states[m.state]}
+                  <span
+                    title={[states[m.state], m.note]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  >
+                    <i className={"dot " + m.state} aria-hidden />
+                    {m.label}
+                    <span className="sr-only"> · {states[m.state]}</span>
                   </span>
                 ),
               }))}
