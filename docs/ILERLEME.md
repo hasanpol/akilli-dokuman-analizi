@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | 10: Çok biçimli doküman ve analiz 🔄 |
-| Sürmekte olan adım | F10.4 Kalite kapısı (PDF yolu değişmedi) + uç durumlar |
-| Sıradaki adım | F10.5 Yorumlu cevap modu |
-| Son commit | `F10.3: çok biçimli depolama, şema göçü, servis ve API` |
+| Sürmekte olan adım | F10.5 Yorumlu cevap modu (`rag_analysis@v1`) + ölçüm |
+| Sıradaki adım | F10.6 Doküman analizi servisi |
+| Son commit | `F10.4: kalite kapısı, metinli PDF yolu değişmedi` |
 | Engeller | – |
 | Son güncelleme | 2026-12-13 |
 
@@ -129,8 +129,8 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F10.1 Plan, karar kaydı (K-29–K-33), OCR kurulumu, bağımlılıklar
 - [x] ✅ F10.2 Biçim okuyucuları + önizleme PDF'i + OCR (`rag/ingestion/formats/`)
 - [x] ✅ F10.3 Depolama, şema göçü, servis ve API
-- [ ] 🔄 F10.4 Kalite kapısı (PDF yolu değişmedi) + uç durumlar
-- [ ] ⬜ F10.5 Yorumlu cevap modu (`rag_analysis@v1`) + ölçüm
+- [x] ✅ F10.4 Kalite kapısı (PDF yolu değişmedi) + uç durumlar
+- [ ] 🔄 F10.5 Yorumlu cevap modu (`rag_analysis@v1`) + ölçüm
 - [ ] ⬜ F10.6 Doküman analizi servisi + sohbette özet niyeti
 - [ ] ⬜ F10.7 Arayüz
 - [ ] ⬜ F10.8 Kapanış (`v2-faz10`, `v2.1.0`)
@@ -150,6 +150,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 | Devam soruları | 8/10 | arama düzeyi 10/10 (cevap düzeyi F3) | | 9/10 (arama, dense) |
 | İlk token 3B (sn) | – | | 0,47 (medyan, sıcak) | 0,50 |
 | 112 sayfa işleme (sn) | 19,9 | 14,4 (F1.7'de ölçüldü) | | 15,4 |
+| F10.4 (çok biçimli okuma sonrası) | – | R@1/R@4 0,70/0,95, MRR 0,818 (57/57 aynı) | | 112 sayfa 13,5 sn |
 
 ## AÇIK SORULAR
 
@@ -158,6 +159,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-13 · F10.4 Kalite kapısı: metinli PDF yolu değişmedi
+- **Arama (Q1, Q2):** `eval.runners.retrieval --label f10_pdf_yolu`, Ollama 0.40.22 (F8 ile aynı ortam, K-24). Kütüphane artık `formats.convert` üzerinden kuruluyor. `index_version` `76426b043e74` (aynı), 186 parça (aynı), R@1/2/4/6/8 = 0,70/0,89/0,95/0,96/0,98, MRR 0,818; **57/57 sorunun kanıt sırası F8 ile birebir aynı**.
+- **Q9:** 112 sayfalık PDF, gerçek embedder ve OCR açıkken 13,5 sn (F8: 15,4 sn, kapı ≤ 25). Okuma ve "taranmış mı" denetimi 0,16 sn.
+- Üretim ve istem değişmediği için Q3–Q8 yeniden koşulmadı (aynı parçalar, aynı istem). Uç durumlar F10.2–F10.3 testlerinde: bozuk/parolalı Office, boş dosya, ikili ".txt", yanlış uzantı (.docx içinde eski .doc), `;` ve Windows-1254 CSV, UTF-16, karışık PDF, 20.000 satır sınırı, OCR kapalıyken görüntü/tarama.
+- Belge: `eval/results/F10_kapi.md`.
 
 ### 2026-12-13 · F10.3 Depolama, şema göçü, servis ve API
 - **OCR modeli değişti (K-31 güncellendi):** gerçek 4 sayfalık taramada (`eval/datasets/edge_cases/taranmis.pdf`, ~100 dpi, 300 dpi'de okundu) `best` 11,0 sn / 946 kelime, `fast` 3,4 sn / 944 kelime (%99,2 aynı metin), 200 dpi'de ikisi de biraz daha kötü. **`tessdata_fast` seçildi**: 3,2 kat hızlı ve kayıp pratikte yok. 112 sayfalık bir tarama ~5 dk yerine ~1,5 dk sürer. `setup-ocr.ps1` fast 4.1.0'a ve yeni SHA-256'lara geçti, kurulum yeniden çalıştırılıp doğrulandı.
