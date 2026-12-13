@@ -17,7 +17,13 @@ import { notifyError } from "@/lib/notifyError";
 import { ConversationList } from "@/features/conversations/ConversationList";
 import { Library } from "@/features/documents/Library";
 import { request, json } from "@/lib/api";
-import { useList, useModels, states, type Conversation } from "./sidebarData";
+import {
+  shortName,
+  useList,
+  useModels,
+  states,
+  type Conversation,
+} from "./sidebarData";
 import logo from "@/assets/brand/cu_logo.webp";
 
 export function Sidebar({ active }: { active?: string }) {
@@ -191,13 +197,16 @@ export function Sidebar({ active }: { active?: string }) {
                 value: m.id,
                 label: (
                   <span
-                    title={[states[m.state], m.note]
+                    title={[m.label, states[m.state], m.note]
                       .filter(Boolean)
                       .join(" · ")}
                   >
-                    <i className={"dot " + m.state} aria-hidden />
-                    {m.label}
-                    <span className="sr-only"> · {states[m.state]}</span>
+                    <i
+                      className={"dot " + m.state}
+                      role="img"
+                      aria-label={states[m.state]}
+                    />
+                    {shortName(m.label)}
                   </span>
                 ),
               }))}

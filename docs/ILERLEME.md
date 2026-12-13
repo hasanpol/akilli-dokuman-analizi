@@ -165,7 +165,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 ### 2026-12-13 · F10.7 ek: sohbet karşılaması (kullanıcı isteği)
 - Boş sohbetteki örnek soru düğmeleri ("Embedding nedir?", "İşverenin yükümlülükleri neler?") ve yazı kutusundaki "Enter gönder · Shift+Enter yeni satır" ipucu kaldırıldı (`prefill` mekanizması da kullanılmadığı için silindi).
 - Laboratuvar arama kutusundaki "Ör. İşverenin yükümlülükleri neler?" örnek yazısı da kaldırıldı.
-- Kenar menüsündeki model listesinde "· Hazır / Yükleniyor / Kapalı / Kurulu değil" yazısı kaldırıldı; durum renkli noktadan anlaşılır, ipucunda (title) ve ekran okuyucuda (`.sr-only`) korunur.
+- Model seçim kutusunda yalnız modelin kısa adı görünür ("Ministral 3B · hızlı · Hazır" → "Ministral 3B"): açıklama ve durum ipucunda (title), durum renkli noktada (`role="img"`, ekran okuyucu için `aria-label`). Seçim kutusu seçeneğin bütün metnini gösterdiği için durum etiketi metinden tamamen çıkarıldı.
 - Karşılama çipi "Yerel modellerle, kaynaklı cevap" → **Akıllı Doküman Analizi**; yanında yeni cam marka işareti `components/ui/AnalysisMark.tsx` (yarı saydam belge, büyüteç, yavaş parıltı; hareket azaltmada durağan; 20 px, çip yüksekliği değişmez).
 - Sohbet başlığının altına her zaman görünen not: "Bu bir yapay zekâdır, hata yapabilir. Önemli bilgileri kaynaklarından kontrol et." (`role="note"`).
 - **Doğrulama:** `check.ps1` 8/8; işaret PyMuPDF ile resme çevrilip görsel olarak kontrol edildi.

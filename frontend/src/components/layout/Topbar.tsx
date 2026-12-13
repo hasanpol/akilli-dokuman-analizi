@@ -1,6 +1,12 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { usePreferences } from "@/app/preferences";
-import { states, useList, useModels, type Conversation } from "./sidebarData";
+import {
+  shortName,
+  states,
+  useList,
+  useModels,
+  type Conversation,
+} from "./sidebarData";
 import { useEffect, useRef, type RefObject } from "react";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { Surface } from "@/components/ui/Glass";
@@ -51,7 +57,7 @@ export function Topbar({
             title={model.label + " · " + states[model.state]}
           >
             <i className={"dot " + model.state} />
-            {model.label.split(" · ")[0]}
+            {shortName(model.label)}
           </span>
         )}
       </Surface>

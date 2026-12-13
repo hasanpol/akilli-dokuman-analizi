@@ -14,6 +14,12 @@ export const states = {
   missing: "Kurulu değil",
 };
 
+/** "Ministral 3B · hızlı" → "Ministral 3B": seçim kutusunda yalnız modelin adı görünür;
+ * açıklama ve durum ipucunda (title), durum ayrıca renkli noktada. */
+export function shortName(label: string) {
+  return label.split(" · ")[0];
+}
+
 export function useList<T>(name: string, interval?: number) {
   return useQuery({
     queryKey: [name],
