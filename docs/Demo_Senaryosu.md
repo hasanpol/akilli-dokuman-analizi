@@ -1,16 +1,16 @@
-# Demo senaryosu v2.1 (yaklaşık 8,5 dakika)
+# Demo senaryosu v2.2 (yaklaşık 8,5 dakika)
 
 Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıyor. Süreler yaklaşık. v1 senaryosu: `docs/archive/v1/Demo_Senaryosu.md`.
 
 ## Hazırlık (sunumdan önce, 5 dakika)
 
 - Ollama açık olsun (saat yanında lama simgesi). `ollama --version` çıktısını not et. Ollama'nın ayarlarında otomatik güncelleme seçeneği varsa demo gününe kadar kapat. Ollama kendini güncelleyince ölçüm sayıları az da olsa değişebilir (RESULTS, R14).
-- Masaüstündeki **Akıllı Doküman Analizi** kısayoluyla uygulamayı bir kez aç. 3B'ye bir soru sor ki model belleğe yüklensin. İlk soru birkaç saniye sürer, sonrakiler yarım saniye.
+- Masaüstündeki **Akıllı Doküman Analizi** kısayoluyla uygulamayı aç ve ~20 sn bekle: 3B ve embedding modeli açılışta kendiliğinden belleğe yüklenir (modeller ekranında "Isınıyor…"). Sonra ilk soru da yarım saniyede başlar.
 - Kütüphaneyi canlı yükleme gösterecek şekilde hazırla: iki dokümanı **Dokümanlar** sayfasından sil, ya da zaman kısaysa yüklü bırak ve 2. adımı anlatarak geç.
 - Internet Download Manager kuruluysa PDF önizlemesi yine çalışır (PDF tarayıcı içinden yüklenir). Yine de IDM'de Seçenekler → Dosya türleri → "Şu sitelerden otomatik indirme başlatma" listesine `127.0.0.1` eklemek güvenlidir.
 - Test PDF'leri: `eval\datasets\documents\deneme.pdf` ve `isg_kanunu_6331.pdf`. Masaüstüne kopyala.
 - Çok biçim için (7b): taranmış PDF `eval\datasets\edge_cases\taranmis.pdf`, kendi hazırladığın kısa bir Word (.docx) ve bir PowerPoint (.pptx). **Dokümanlar** sayfasında "OCR kurulu değil" uyarısı **olmamalı** (yoksa `scripts\setup-ocr.ps1`).
-- `isg_kanunu_6331.pdf`'in analizini sunumdan önce bir kez oluştur (Dokümanlar → Analiz → **Analizi oluştur**, 3B ile ~1–2 dk). Rapor saklanır; sunumda anında açılır.
+- `isg_kanunu_6331.pdf` (28 sayfa) yüklenince analizi arka planda kendiliğinden yazılır (~1 dk). Sunumdan önce Dokümanlar → Analiz sekmesinde raporun hazır olduğunu kontrol et; değilse **Analizi oluştur**.
 - Arkada açık dursun: `docs\RESULTS.md` (VS Code önizleme) ve rapor.
 - BİLGE gösterilecekse `.env`'deki yolların doğru olduğunu kontrol et. Kenar menüsünde BİLGE "kurulu değil" yazmamalı.
 - Model değiştirmek zaman alır: ekran kartına aynı anda tek model sığdığı için 3B'den 8B'ye ilk geçişte cevap ~20 sn sonra başlar (teknik provada ölçüldü). 6. adımı bu bekleme sırasında anlatacak şekilde planla.
@@ -62,9 +62,10 @@ Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıy
 - 63 soruluk test setinde doğru parça ilk 4 içinde: **0,95** (v1 ile aynı).
 - Cevap puanı (114 üzerinden): 3B **90**, 8B **98**, BİLGE **65**. v1: 91 ve 97. Puanları 8B model hakem olarak verdi; elle puanlamayla uyumu ölçüldü (κ 0,73).
 - İlk kelime: 3B **0,5 sn**, 8B **0,9 sn**, BİLGE **2 sn**.
-- 112 sayfalık PDF: v1 **19,9 sn** → v2 **13,5 sn** (çok biçimli okumayla da aynı arama sonuçları, 57/57 soru).
-- Yorumlu mod: "yok" sorularında 8B **6/6**, 3B **5/6**; atıfların **%98,8–100**'ü geçerli. 112 sayfanın analizi 3B ile ~5 dk, sonra anında.
-- 335 backend ve 36 arayüz testi.
+- 112 sayfalık PDF: v1 **19,9 sn** → v2.1 **13,5 sn** → v2.2 **3,9 sn** (tekrar eden sayfalar bir kez işleniyor). Açılıştan sonra ilk soru 9 sn → **0,7 sn**.
+- Yorumlu mod: "yok" sorularında 8B **6/6**, 3B **5/6**; atıfların **%98,8–100**'ü geçerli. 112 sayfanın analizi 3B ile ~5 dk'dan **2 dk**'ya indi; 30 sayfaya kadar olan dokümanlarda yüklemeden sonra kendiliğinden hazır.
+- Word, PowerPoint, Excel ve taranmış PDF için ayrı bir 35 soruluk set: 3B **59/62**, 8B **62/62**.
+- 368 backend ve 48 arayüz testi.
 
 ## 9. Kapanış (8:00–8:30)
 

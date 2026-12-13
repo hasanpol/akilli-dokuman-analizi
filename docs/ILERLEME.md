@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | 11: Hız ve doğruluk |
+| Aktif faz | 12: Arayüz ve jüri vitrini |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F11.8 Kapanış: check.ps1, walkthrough faz11, RESULTS/README, gates.ts H4/H5, v2-faz11 + v2.2.0 |
-| Son commit | `F11.7: doğruluk deneyleri (komşu parça, yapı 700/70, embedding adayları; kapı)` |
+| Sıradaki adım | F12.1 Uygulama içi kaynak paneli (dosyalar hazır; K-39 PLAN'a yazılacak) |
+| Son commit | `F11.8: Faz 11 kapanışı` |
 | Engeller | – |
 | Son güncelleme | 2026-12-14 |
 
@@ -29,7 +29,7 @@
 | 8 | Kalite, performans, erişilebilirlik | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz8` |
 | 9 | Geçiş, temizlik, teslim | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz9`, `v2.0.0` |
 | 10 | Çok biçimli doküman ve analiz | ✅ | 2026-12-13 | 2026-12-13 | `v2-faz10`, `v2.1.0` |
-| 11 | Hız ve doğruluk | 🔄 | 2026-12-14 | | |
+| 11 | Hız ve doğruluk | ✅ | 2026-12-14 | 2026-12-14 | `v2-faz11`, `v2.2.0` |
 | 12 | Arayüz ve jüri vitrini | ⬜ | | | |
 
 ## ADIMLAR
@@ -145,7 +145,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F11.5 Önden analiz (arka plan kuyruğu)
 - [x] ✅ F11.6 Çok biçimli doğruluk seti + temel ölçüm
 - [x] ✅ F11.7 Doğruluk deneyleri (kapılı)
-- [ ] ⬜ F11.8 Kapanış (`v2-faz11`, `v2.2.0`)
+- [x] ✅ F11.8 Kapanış (`v2-faz11`, `v2.2.0`)
 
 ### Faz 12: Arayüz ve jüri vitrini
 - [ ] ⬜ F12.1 Uygulama içi kaynak paneli
@@ -183,6 +183,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-14 · F11.8 Faz 11 kapanışı (`v2-faz11`, `v2.2.0`)
+- **Belgeler:** `docs/walkthrough/faz11.md` (ölçüm, ısınma, tekrar eden parça, paralel OCR, analiz hızı, önden analiz, çok biçimli set, kapı); `docs/RESULTS.md` "Faz 11 (v2.2)" tablosu ve sınırlılıklar; README özet tablosu; Demo senaryosu v2.2 (açılışta ısınma, analizin kendiliğinden hazır olması, yeni sayılar).
+- **Bayat regresyon testi:** `test_v1_parity` (yalnız `pytest -m ollama` ile koşar) R@1 0,72 bekliyordu; Ollama güncellemesinden beri v1'in kendisi de 0,70 veriyor (F8 bulgusu, R14). Beklenen değerler güncel ölçüme göre düzeltildi; `pytest -m ollama` 8/8.
+- **Hız hedefleri:** H1 3,9 sn ✔ · H2 2,31 sn ✔ · H3 1,86 sn ✔ · H4 122 sn ✔ · H5 kendiliğinden ✔ · H6 0,69 sn ✔ · H7 sıcak ilk token 0,46–0,50 sn ✔ · H8 1,02 sn (≤ 1 sn sınırında, GPU güç durumu). Doğruluk deneyleri kapıyı geçmedi, varsayılanlar değişmedi (K-40).
+- **Laboratuvar ölçüm panosu** (`gates.ts` H4/H5 değerleri) Faz 12 arayüz dosyalarıyla F12.6'da gelir.
+- **Doğrulama:** `check.ps1` 8/8 (ruff, format, mypy, pytest 358, eslint, tsc, vitest, vite build).
 
 ### 2026-12-14 · F11.7 Doğruluk deneyleri (kapılı): hiçbiri varsayılan olmadı (K-40)
 - **(a) Komşu parça genişletme:** `rag/retrieval/neighbors.py` `NeighborRetriever`. Bulunan her parçaya aynı sayfadaki önceki ve sonraki parça eklenir; örtüşme bir kez yazılır, sonuçlarda zaten olan parça tekrarlanmaz, sıra ve skor değişmez. `VectorStore.get_chunks()`, ayar `ADA_CONTEXT_NEIGHBORS` (varsayılan 0). 3B 63'lük sette 90 → 92, çok biçimli sette 59 → 60. Ama ilk token 457 → 802 ms (H7 ✘), devam soruları 9 → 6, 2 cevap durmadı → varsayılan değil, seçenek olarak kaldı.

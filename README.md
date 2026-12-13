@@ -39,8 +39,10 @@ Ayrıntılı mimari: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Ölçülen so
 | Cevap puanı, 3B (114 üzerinden) | 91 | 90 (±2 gürültü içinde) |
 | Cevap puanı, 8B | 97 | 98 |
 | Gerçekten dokümanda olmayan 6 soruda "yok" (3B / 8B) | 6/6 | 6/6 / 6/6 |
-| 112 sayfalık PDF'i işleme | 19,9 sn | 15,4 sn |
-| Otomatik test | yok | 249 Python + 25 arayüz testi, çekirdek kapsamı %97 |
+| 112 sayfalık PDF'i işleme | 19,9 sn | 3,9 sn (tekrar eden sayfalar bir kez işlenir) |
+| Açılıştan sonra ilk soru, ilk kelime | – | 0,69 sn |
+| 112 sayfanın doküman analizi (3B) | – | 122 sn; ≤ 30 sayfalık dokümanda yüklemeden sonra kendiliğinden hazır |
+| Otomatik test | yok | 368 Python + 48 arayüz testi, çekirdek kapsamı %97 (F8 ölçümü) |
 
 ## Gereksinimler
 

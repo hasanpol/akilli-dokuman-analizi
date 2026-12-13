@@ -17,3 +17,4 @@ Bütün resim için önce [../ARCHITECTURE.md](../ARCHITECTURE.md), sonra sıray
 | [faz8.md](faz8.md) | Test kapsamı, hata tatbikatı, performans, erişilebilirlik, regresyon |
 | [faz9.md](faz9.md) | Tek port, başlatıcı, yedekleme, v1'in emekliliği |
 | [faz10.md](faz10.md) | Her biçimi okuma (OCR, Word, PowerPoint, Excel), yorumlu mod, doküman analizi |
+| [faz11.md](faz11.md) | Hız ölçümü, ısınma, tekrar eden parça, paralel OCR, analiz hızı, önden analiz, çok biçimli set, kapılı deneyler |

@@ -3,6 +3,8 @@
 v1 ayarlarıyla (dense) arama, v1 ölçümünü birebir yeniden üretir.
 
 v1 (eval/results/v1/olcumler/baseline.csv): Recall@1/2/4/6/8 = 0,72 / 0,91 / 0,95 / 0,96 / 0,98.
+Ollama güncellemesinden sonra (R14) aynı ortamda v1 de 0,70 / 0,89 / 0,95 / 0,96 / 0,98 veriyor
+(`eval/results/f8_v1_ayni_ortam.md`); beklenen değerler F11.8'de bu ölçüme göre güncellendi.
 Bu test bozulursa arama hattında v1 davranışını değiştiren bir şey olmuş demektir.
 """
 
@@ -16,7 +18,7 @@ def test_v1_arama_sonuclari_aynen_uretilir() -> None:
     summary = run(parse_args(["--label", "parity-test", "--no-save", "--retriever", "dense"]))
     assert summary["parca_sayisi"] == 186
     assert [summary[f"recall@{k}"] for k in (1, 2, 4, 6, 8)] == [
-        "0,72", "0,91", "0,95", "0,96", "0,98",
+        "0,7", "0,89", "0,95", "0,96", "0,98",
     ]  # fmt: skip
     assert summary["bulunamayan@k"] == "2 43 57"
 
@@ -27,7 +29,7 @@ def test_v2_arama_yapilandirmasi() -> None:
     summary = run(parse_args(["--label", "v2-test", "--no-save", "--retriever", "hybrid"]))
     assert summary["arama"] == "hybrid(dense+bm25-stem5,n=10,rrf=60)"
     assert [summary[f"recall@{k}"] for k in (1, 2, 4, 6, 8)] == [
-        "0,72", "0,91", "0,96", "0,96", "1,0",
+        "0,7", "0,91", "0,96", "0,96", "1,0",
     ]  # fmt: skip
     assert summary["bulunamayan@k"] == "2 57"
 

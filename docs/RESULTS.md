@@ -60,9 +60,26 @@ Rota bölme sonrası başlangıç JS yaklaşık 267 kB gzip, bütün JS yaklaş�
 | Doküman analizi, 112 sayfa, 3B | 40 bölüm, 291 sn; ikinci açılış önbellekten 4 ms |
 | Varsayılan cevap modu | Değişmedi (`rag_chat@v1`); yorumlu mod isteğe bağlı |
 
+## Faz 11 (v2.2): hız ve doğruluk
+
+14 Aralık 2026. Ayrıntı: `eval/results/F11_hiz.md` ve `eval/results/F11_dogruluk.md`.
+
+| Ölçüt | Önce | Faz 11 |
+|---|---|---|
+| Açılıştan 20 sn sonra ilk soru, ilk token (H6) | 9,1 sn | **0,69 sn** (açılışta ısınma) |
+| Boşta kaldıktan sonra ilk token (H8) | 1,94 sn | 1,02 sn (embedding modeli 30 dk bellekte) |
+| 112 sayfa işleme (H1) | 16,2 sn | **3,9 sn** (tekrar eden parça bir kez gömülür; dosya İSG × 4, tekrarsız 112 sayfa ~14 sn) |
+| Word → arayüzde "Hazır" (H2) | 1–3 sn yoklama | **2,31 sn** |
+| 4 sayfa tarama, OCR (H3) | 4,2 sn | **1,86 sn** (paralel OCR) |
+| 112 sayfa analiz, 3B (H4) | 298 sn | **122 sn** (bağlam 8192, kısa notlar; atıfların %100'ü geçerli) |
+| ≤ 30 sayfalık doküman analizi (H5) | elle | **yüklemeden ~1 dk sonra kendiliğinden hazır**; arada sorulan sorunun ilk token'ı 0,70 sn |
+| Bağlam 8192 ile sohbet | 3B 90/114, 8B 98/114 | aynı; 3B'nin 63 cevabı birebir aynı, "yok" 6/6 |
+| Çok biçimli set (Word, PowerPoint, Excel, tarama; 35 soru) | – | 3B **59/62**, 8B **62/62**; arama R@4 1,00 |
+| Doğruluk deneyleri (komşu parça, yapı 700/70, `bge-m3`, `qwen3-embedding`) | – | hiçbiri kapıyı geçmedi, varsayılanlar değişmedi (K-40) |
+
 ## Sınırlılıklar
 
-Test soruları dokümanlar bilinerek ekip tarafından hazırlanmıştır. Hakem puanı insan puanı değildir; önceki kalibrasyonu `eval/results/F3_uretim.md` açıklar. Ekran okuyucu, bütün cam durumlarında kontrast, tam klavye turu ve gerçek cihazdaki akıcılık kullanıcı elle doğrulamalı; bu tur F9.5 demo provasında yapılır (K-26). Mutlak arama sayıları Ollama sürümüne ve CPU/GPU yürütmesine duyarlıdır (R14); karşılaştırmalar aynı ortamda yapılmalıdır. BİLGE Base modeli bir "yok" sorusunda (kıdem tazminatı) genel bilgiyle cevap veriyor. Yorumlu modda 3B, kaynakta anılan ama dili yazılmayan Chroma için "Python" diye tamamladı (8B doğru). OCR doğruluğu tarama kalitesine bağlıdır; el yazısı okunmaz. Analiz raporu modelin özetidir; birimi yazmayan tablolarda yorum yapabilir, atıflı sayfalar kontrol edilmelidir.
+Test soruları dokümanlar bilinerek ekip tarafından hazırlanmıştır. Hakem puanı insan puanı değildir; önceki kalibrasyonu `eval/results/F3_uretim.md` açıklar. Ekran okuyucu, bütün cam durumlarında kontrast, tam klavye turu ve gerçek cihazdaki akıcılık kullanıcı elle doğrulamalı; bu tur F9.5 demo provasında yapılır (K-26). Mutlak arama sayıları Ollama sürümüne ve CPU/GPU yürütmesine duyarlıdır (R14); karşılaştırmalar aynı ortamda yapılmalıdır. BİLGE Base modeli bir "yok" sorusunda (kıdem tazminatı) genel bilgiyle cevap veriyor. Yorumlu modda 3B, kaynakta anılan ama dili yazılmayan Chroma için "Python" diye tamamladı (8B doğru). OCR doğruluğu tarama kalitesine bağlıdır; el yazısı okunmaz. Analiz raporu modelin özetidir; birimi yazmayan tablolarda yorum yapabilir, atıflı sayfalar kontrol edilmelidir. Faz 11'in 112 sayfalık hız dosyası aynı kanunun dört kopyasıdır; tekrar eden parça kazancı gerçek dokümanlarda daha küçüktür. Çok biçimli set kurgusal ve kısa dokümanlardan oluşur; 63'lük setten kolaydır. 8B, kapsamda birden çok doküman varken bir "yok" sorusunu başka dokümandaki bilgiyle cevapladı.
 
 ## Rapor için: v1 → v2 yapısal karşılaştırma
 
