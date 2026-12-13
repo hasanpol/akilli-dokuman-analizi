@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | – (v2 tamamlandı, `v2.0.0`) ✅ |
-| Sürmekte olan adım | – |
-| Sıradaki adım | Plan bitti. Sunum: `docs/Demo_Senaryosu.md`. Yeni iş gelirse önce PLAN'a yazılır |
-| Son commit | `K-28: GitHub'a yükleme kaydı` |
+| Aktif faz | 10: Çok biçimli doküman ve analiz 🔄 |
+| Sürmekte olan adım | F10.2 Biçim okuyucuları + önizleme PDF'i + OCR |
+| Sıradaki adım | F10.3 Depolama, şema göçü, servis ve API |
+| Son commit | `K-28: geçmiş yedeği silindi, belgeler güncellendi` |
 | Engeller | – |
 | Son güncelleme | 2026-12-13 |
 
@@ -28,6 +28,7 @@
 | 7 | Dokümanlar ve Laboratuvar | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz7` |
 | 8 | Kalite, performans, erişilebilirlik | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz8` |
 | 9 | Geçiş, temizlik, teslim | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz9`, `v2.0.0` |
+| 10 | Çok biçimli doküman ve analiz | 🔄 | 2026-12-13 | | |
 
 ## ADIMLAR
 
@@ -124,6 +125,16 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F9.5 Temiz kurulum testi + demo provası ×2 (teknik prova ×2 ajan, elle prova ×2 Hasan; K-26 turu dahil)
 - [x] ✅ F9.6 `v2.0.0`
 
+### Faz 10: Çok biçimli doküman ve analiz
+- [x] ✅ F10.1 Plan, karar kaydı (K-29–K-33), OCR kurulumu, bağımlılıklar
+- [ ] 🔄 F10.2 Biçim okuyucuları + önizleme PDF'i + OCR (`rag/ingestion/formats/`)
+- [ ] ⬜ F10.3 Depolama, şema göçü, servis ve API
+- [ ] ⬜ F10.4 Kalite kapısı (PDF yolu değişmedi) + uç durumlar
+- [ ] ⬜ F10.5 Yorumlu cevap modu (`rag_analysis@v1`) + ölçüm
+- [ ] ⬜ F10.6 Doküman analizi servisi + sohbette özet niyeti
+- [ ] ⬜ F10.7 Arayüz
+- [ ] ⬜ F10.8 Kapanış (`v2-faz10`, `v2.1.0`)
+
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
 Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
@@ -147,6 +158,15 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-13 · F10.1 Faz 10 planı, OCR kurulumu, bağımlılıklar
+- **İstek (Hasan):** proje yalnız PDF okuyordu. "Akıllı doküman analizi" taranmış PDF, Word, PowerPoint ve güncel biçimlerin çoğunu ayırt etmeden okumalı; bilgiyi kaynağıyla vermeli ve yorumlayabilmeli. Eksik görülen her şey de eklenmeli.
+- **Plan:** PLAN §8'e Faz 10 (8 adım), §2 kapsam, §10'da B1/B2 kapandı, §11'e K-29–K-33 eklendi.
+- **Denemeler (kod yazmadan önce, scratchpad'de üretilen örneklerle):** MuPDF 1.28'in kendi Office okuyucusu DOCX'te tabloları hücre hücre düzleştirdi ve sayfa sonlarını yok saydı. PPTX'te 4 slaytı tek sayfaya yığdı, konuşmacı notlarını almadı. XLSX'te yalnız sayıları okuyup metin hücrelerini kaybetti. Bu yüzden yapı okuyucuları seçildi ve önizleme kendi HTML → PDF dizgimizle üretilecek (K-30). PyMuPDF Story'de sayfa sonu (`page-break-before`) ve blok → sayfa eşlemesi (`element_positions`) çalışıyor. WebP'yi MuPDF açamıyor (Pillow ile çevrilecek); GIF, TIFF ve BMP açılıyor.
+- **OCR (K-31):** PyMuPDF'in gömülü Tesseract'ı, `tur+eng`, 300 dpi. Taranmış Türkçe örnek (PDF, PNG, JPG) birebir doğru okundu, sayfa başına 0,3–0,7 sn. `fast` ve `best` aynı sonucu verdi; gerçek taramalarda daha doğru olduğu için `best` seçildi. Dil dosyası kullanıcı klasöründeyken "Failed loading language" hatası verdi (Tesseract Windows'ta "Hasan PÖL" yolunu açamıyor); `C:\AI\tessdata`'da çalıştı.
+- **Kurulum:** `scripts/setup-ocr.ps1` dosyaları sabit etiketten (tessdata_best 4.1.0) indiriyor ve SHA-256 ile doğruluyor. Tekrar çalıştırılınca yeniden indirmiyor, ASCII olmayan yolu reddediyor. Bir tuzak bulundu: PowerShell'in `-match` işleci büyük/küçük harf duyarsız çalıştığı için `[^\x00-\x7F]` deseni "K" harfini (Kelvin işaretiyle eşleşerek) ASCII dışı sayıyordu; `-cmatch` kullanıldı.
+- **Bağımlılıklar (K-32):** python-docx 1.2.0, python-pptx 1.0.2, openpyxl 3.1.5, pillow 13.0.0; bunlarla birlikte lxml, et_xmlfile ve xlsxwriter da geldi. `requirements.lock` güncellendi. Ayarlar: `tessdata_dir`, `ocr_languages`, `ocr_dpi`, `ocr_min_chars`, `libreoffice_path`, `table_max_rows`, `table_rows_per_page`; `.env.example` güncellendi. LibreOffice bu makinede kurulu değil; eski biçimler için isteğe bağlı.
+- Doğrulama: `check.ps1` 8/8 (ruff'ta bir uzun satır düzeltildikten sonra).
 
 ### 2026-12-13 · K-28 Commit atıfları ve GitHub hazırlığı
 - **İstek (Hasan):** proje GitHub'a private yüklenecek; yazar ve ortak yazar olarak yalnız Hasan görünecek, AI aracı adı geçmeyecek.

@@ -103,10 +103,33 @@ class Settings(BaseSettings):
     llama_server_start_timeout: float = 120.0  # sn; ölçülen hazır olma süresi ~6 sn
     bilge_idle_minutes: float = 15.0  # bu kadar kullanılmazsa llama-server kapatılır (VRAM)
 
+    # ---- Çok biçimli doküman ve OCR (F10, PLAN K-30, K-31) ----
+    tessdata_dir: Path | None = Field(
+        default=Path("C:/AI/tessdata"),
+        description=(
+            "OCR dil dosyaları (scripts/setup-ocr.ps1 kurar). Yol ASCII olmalı: Tesseract "
+            "Windows'ta Türkçe harfli klasörü açamıyor. Klasör yoksa OCR kapalıdır."
+        ),
+    )
+    ocr_languages: str = "tur+eng"
+    ocr_dpi: int = 300  # taranmış sayfa bu çözünürlükte okunur (300: metin için standart)
+    # PDF sayfasında bundan az harf varsa ve sayfada görüntü varsa sayfa taranmış sayılır
+    ocr_min_chars: int = 25
+    libreoffice_path: Path | None = Field(
+        default=None,
+        description=(
+            "soffice.exe; eski biçimler (.doc .ppt .xls .rtf .odt .odp .ods) için. "
+            "Boşsa Program Files altında aranır; bulunamazsa bu biçimler "
+            "ne yapılacağını söyleyen bir hatayla reddedilir."
+        ),
+    )
+    table_max_rows: int = 20000  # Excel/CSV: çalışma sayfası başına okunacak en fazla satır
+    table_rows_per_page: int = 40  # Excel/CSV önizlemesinde bir sayfadaki satır sayısı
+
     # ---- API (F4) ----
     # Geliştirmede Vite (5173) ayrı porttan çağırır; üretimde aynı port (CORS gerekmez).
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
-    max_upload_mb: int = 100  # tek PDF için üst sınır (112 sayfalık test PDF'i ~2 MB)
+    max_upload_mb: int = 100  # tek dosya için üst sınır (112 sayfalık test PDF'i ~2 MB)
     idle_check_seconds: float = 60.0  # BİLGE boşta mı, bu aralıkla bakılır
     # Üretim modu (F9.1): derlenmiş frontend varsa API ile aynı porttan sunulur.
     # Klasörde index.html yoksa yalnız API çalışır (geliştirme modu: Vite ayrı porttan).

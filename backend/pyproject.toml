@@ -10,7 +10,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ada-backend"
 version = "0.1.0"
-description = "Akıllı Doküman Analizi: Türkçe PDF'lere yerel LLM ile kaynak gösteren soru-cevap (backend)"
+description = "Akıllı Doküman Analizi: Türkçe dokümanlara yerel LLM ile kaynak gösteren soru-cevap ve analiz (backend)"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "fastapi>=0.115",                 # HTTP API, SSE akışı, OpenAPI
@@ -22,7 +22,11 @@ dependencies = [
     "chromadb>=1.0",                  # vektör veritabanı
     "ollama>=0.6",                    # ministral-3 ve embeddinggemma istemcisi
     "httpx>=0.28",                    # llama-server (BİLGE) istemcisi
-    "pymupdf>=1.25",                  # PDF okuma
+    "pymupdf>=1.25",                  # PDF okuma, önizleme PDF'i üretme, gömülü Tesseract ile OCR
+    "python-docx>=1.2",               # Word (.docx) okuma (F10, K-32)
+    "python-pptx>=1.0",               # PowerPoint (.pptx) okuma (F10, K-32)
+    "openpyxl>=3.1",                  # Excel (.xlsx) okuma (F10, K-32)
+    "pillow>=11",                     # görüntü dönüştürme: WebP vb. (F10, K-32)
     "langchain-text-splitters>=1.0",  # v1 ile birebir aynı parçalayıcı (LangChain'in yalnızca bu paketi)
 ]
 
@@ -62,7 +66,7 @@ packages = ["app", "eval"]
 [[tool.mypy.overrides]]
 # Tip bilgisi eksik ya da yarım olan üçüncü parti paketler: içlerine bakılmaz (Any sayılır).
 # Bunları kullanan kodun sınırında kendi tiplerimiz (Page, Chunk...) dönülür.
-module = ["pymupdf", "pymupdf.*", "fitz", "fitz.*"]
+module = ["pymupdf", "pymupdf.*", "fitz", "fitz.*", "pptx", "pptx.*", "openpyxl", "openpyxl.*"]
 ignore_missing_imports = true
 follow_imports = "skip"
 

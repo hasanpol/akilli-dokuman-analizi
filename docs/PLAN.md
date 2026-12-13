@@ -5,7 +5,7 @@
 | Belge | Ana proje planı. Tek doğruluk kaynağı: **ne** yapılacak, **nasıl** kabul edilecek |
 | İlerleme | [`docs/ILERLEME.md`](ILERLEME.md): **nerede** kaldık |
 | Ajan kuralları | [`AGENTS.md`](../AGENTS.md): kod ajanları nasıl çalışır |
-| Sürüm | 1.0 · 12 Aralık 2026 |
+| Sürüm | 1.1 · 13 Aralık 2026 (Faz 10 eklendi) |
 | Başlangıç noktası | `37fbb8f` (v1, Streamlit) → etiket `v1-streamlit` (F0.1'de) |
 
 ---
@@ -63,10 +63,12 @@ Sınırlılık (raporda yazılmalı): Test setleri ekip tarafından, dokümanlar
 - Üretim kodunu kullanan değerlendirme altyapısı ve kalite kapıları.
 - Kalıcılık (SQLite), v1 verisinin göçü, tek tıkla başlatma, belgeler.
 
+- **Faz 10 (K-29):** çok biçimli doküman (PDF, taranmış PDF ve görüntü OCR'ı, Word, PowerPoint, Excel, CSV, metin, HTML; eski Office biçimleri LibreOffice varsa) ve analiz (yorumlu cevap modu, sayfa atıflı doküman analizi).
+
 **Kapsam dışı** (gerekçeli; §10 Backlog'da aday olarak duruyor)
 - BİLGE'ye instruction fine-tuning: 6 GB VRAM'de 9B modelle pratik değil, "gelecek çalışma" olarak raporlanır.
-- OCR (taranmış PDF): v1'deki gibi açık bir uyarıyla karşılanır.
-- Çok kullanıcı, giriş sistemi, bulut dağıtımı, Word/Excel desteği, mobil uygulama (arayüz duyarlı/responsive olur).
+- ~~OCR (taranmış PDF)~~ ve ~~Word/Excel desteği~~: Faz 10'a alındı (K-29).
+- Çok kullanıcı, giriş sistemi, bulut dağıtımı, mobil uygulama (arayüz duyarlı/responsive olur).
 
 ---
 
@@ -534,7 +536,7 @@ Yeni bağımlılık gerekçesiyle §11'e yazılır. Python için `pyproject.toml
 
 ## 8. Fazlar
 
-Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). Toplam tahmin ≈ 17–19 oturum.
+Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). Toplam tahmin ≈ 17–19 oturum (Faz 10 ile ≈ 20–22).
 
 ### Faz 0: Zemin, araçlar ve teknik keşif (1 oturum)
 **Amaç:** v1'i dondurmak, repoyu temizlemek, araçları kurmak ve iki büyük riski (BİLGE'nin VRAM'e sığması, liquid-glass API'si) kod yazmadan önce ölçmek.
@@ -672,6 +674,39 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 | F9.5 | Temiz kurulum testi (geçici klasöre kopyala, README'ye göre kur) + demo provası ×2. Provada Hasan, F8.4'ten devreden elle erişilebilirlik turunu ve Q12 (T1–T8, S1–S8) kontrolünü yapar (K-26) | Hatasız; elle tur listesi işaretli |
 | F9.6 | `v2.0.0` etiketi, son ILERLEME | – |
 
+### Faz 10: Çok biçimli doküman ve analiz (2–3 oturum)
+**Amaç:** "Akıllı doküman analizi" adına yakışır biçimde, kullanıcının elindeki her yaygın dosyayı ayırt etmeden okumak (taranmış dahil) ve okuduğunu yalnız aktarmak değil, kaynağını göstererek yorumlamak ve bütün olarak analiz etmek. v2'nin ölçülmüş PDF davranışı değişmez (metinli PDF'in yolu ve `index_version` aynı kalır).
+
+**Mimari ilke (K-30): her doküman bir önizleme PDF'ine çevrilir.** Atıf birimi önizleme PDF'inin sayfasıdır; böylece kaynak bağlantısı (`#page=N`), önizleme, "Sayfayı aç" ve sayfa metinleri her biçimde aynı çalışır. Biçime göre:
+
+| Biçim | Okuma | Birim (= önizleme sayfası) | Önizleme |
+|---|---|---|---|
+| PDF (metinli) | PyMuPDF `get_text` (v2 ile birebir) | sayfa | dosyanın kendisi |
+| PDF (taranmış / karışık / bozuk kodlamalı sayfa) | Sayfa bazında OCR: metni çok az olan ya da okunamayan karakter oranı yüksek sayfa | sayfa | dosyanın kendisi |
+| Görüntü (PNG, JPG, TIFF çok sayfalı, BMP, GIF, WebP) | OCR (MuPDF'in gömülü Tesseract'ı, `tur+eng`, tessdata_best) | sayfa | görüntüden PDF |
+| DOCX | python-docx: başlık, paragraf, liste, tablo (başlıklı satır), üst/alt bilgi, dipnot değil | dizgi motorunun sayfası | HTML → PDF (PyMuPDF Story) |
+| PPTX | python-pptx: başlık, metin kutuları, tablo, grup şekilleri, konuşmacı notu; içindeki resimler OCR | slayt | slayt başına bir sayfa |
+| XLSX / CSV | openpyxl (formüllerin kayıtlı değeri) / csv (ayırıcı ve kodlama tespiti); satırlar başlıklarıyla ("Ay: Ocak · Tutar: 1000") | çalışma sayfası × satır grubu | tablo sayfaları |
+| TXT / MD | Kodlama tespiti (UTF-8, BOM'lu UTF-8/UTF-16, Windows-1254) | dizgi motorunun sayfası | metin sayfaları |
+| HTML / HTM | PyMuPDF HTML okuyucu | sayfa | HTML → PDF |
+| DOC, PPT, XLS, RTF, ODT, ODP, ODS | LibreOffice (kuruluysa, başsız) → yeni biçime çevrilip yukarıdaki yol; yoksa ne yapılacağını söyleyen mesaj | – | – |
+
+Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, arama ve istemler değişmez.
+
+| Adım | İş | Kabul |
+|---|---|---|
+| F10.1 | Plan, karar kaydı, kurulum: OCR dil dosyaları `scripts/setup-ocr.ps1` (→ `C:\AI\tessdata`, SHA-256 sabit; Tesseract Windows'ta ASCII olmayan yolu açamıyor), bağımlılıklar (python-docx, python-pptx, openpyxl, Pillow) sabit sürümle, `.env.example` (`ADA_TESSDATA_DIR`, `ADA_LIBREOFFICE_PATH`) | `pip install -e` temiz, OCR betiği dosyaları doğruluyor |
+| F10.2 | `rag/ingestion/formats/`: biçim tespiti (uzantı + içerik imzası), `convert()` → önizleme PDF'i + sayfalar + notlar; biçim başına okuyucu; HTML → PDF dizgi yardımcısı (blok → sayfa eşlemesi); OCR modülü | Her biçim için birim testi; taranmış örnekte Türkçe karakterler doğru |
+| F10.3 | Depolama ve servis: orijinal dosya + önizleme PDF'i + sayfa metinleri (`<id>.pages.json`, OCR yeniden yapılmasın); `documents` tablosuna `kind`, `ocr_pages`, `notes` (şema göçü v2, eski veritabanı bozulmaz); reindex saklanan sayfa metninden; API: kabul edilen biçimler, `/original` ucu, `DocumentOut` yeni alanlar, biçime göre hata mesajları, OCR ilerlemesi ("OCR: sayfa X / Y") | API testleri; eski (v2.0) veritabanıyla açılış testi |
+| F10.4 | Kalite kapısı: metinli PDF yolu değişmedi (`index_version` aynı, arama ölçümü R@4 aynı); uç durumlar (bozuk/parolalı Office, boş dosya, yanlış uzantı, CSV `;`, Windows-1254 metin, karışık PDF, dev tablo sınırı) | `eval/runners/retrieval.py` sonucu F8 ile aynı; uç testler yeşil |
+| F10.5 | Yorumlu cevap modu: `rag_analysis@v1` (önce kaynak numaralı "dokümana göre" cevap, sonra açıkça ayrılmış **Değerlendirme** bölümü; kaynakta yoksa yorum yapmaz). İstek alanı `mode: strict | analysis`; varsayılan `strict` (ölçülmüş `rag_chat@v1`) değişmez. BİLGE (base) analiz modunda kendi şablonunda kalır | 3B üretim ölçümü analiz şablonuyla: "yok" 6/6, atıf geçerliliği ≥ %95; sonuç `eval/results/` |
+| F10.6 | Doküman analizi: `services/analysis.py` (bölüm bölüm not çıkarma → birleştirme; özet, ana konular, önemli bilgiler (tarih, sayı, yükümlülük), değerlendirme; her maddede sayfa atfı); `document_analyses` tablosu (önbellek); SSE ucu; sohbette "özetle / ne anlatıyor" niyeti kapsamdaki dokümanların analizine yönlenir | Niyet kuralı değerlendirme setlerindeki (63 + 10) hiçbir soruyu yakalamıyor (kapı etkilenmez); 112 sayfalık PDF'in analizi tamamlanıyor, süre ölçülüp yazılıyor |
+| F10.7 | Arayüz: yükleme alanı ve seçici tüm biçimler; biçim rozeti ve simgesi; doküman ayrıntısında **Analiz** sekmesi (oluştur, ilerleme, yeniden oluştur, sayfa bağlantıları), OCR/not bilgisi, "Orijinali indir"; composer'da cevap modu anahtarı (Kaynağa sadık / Yorumlu); kaynaklarda biçime göre birim (slayt/sayfa); analiz cevaplarında "(s. N)" bağlantı | Vitest + tarayıcı duman turu (geçici veri, ajanın kendi sunucusu) |
+| F10.8 | Kapanış: `check.ps1`, `docs/walkthrough/faz10.md`, README/ARCHITECTURE/Demo güncel, `v2-faz10`, `v2.1.0` | Faz kabulü |
+
+**Faz kabul:** PDF, taranmış PDF, PNG/JPG, DOCX, PPTX, XLSX, CSV, TXT, MD ve HTML yüklenip soru sorulabiliyor ve kaynak bağlantısı doğru sayfayı/slaytı açıyor; doküman analizi sayfa atıflı üretiliyor; metinli PDF'te kalite kapıları (Q1–Q9) değişmedi.
+**Risk:** OCR süresi (sayfa başına ~0,5–2 sn; ilerleme gösterilir), uzun dokümanın analizi dakikalar sürebilir (önbelleğe alınır, ilerleme gösterilir), Office dosyasının önizlemesi orijinal düzenin birebir kopyası değildir (içerik aynıdır; orijinal indirilebilir).
+
 ---
 
 ## 9. Risk kaydı
@@ -699,8 +734,8 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 
 | # | İş | Not |
 |---|---|---|
-| B1 | OCR (taranmış PDF) | Tesseract ile internetsiz; hocanın dokümanları taranmışsa öne alınır |
-| B2 | DOCX/XLSX desteği | Loader'a yeni bir strateji olarak eklenir |
+| B1 | ~~OCR (taranmış PDF)~~ | Faz 10'a alındı (K-29) |
+| B2 | ~~DOCX/XLSX desteği~~ | Faz 10'a alındı (K-29) |
 | B3 | Yeniden sıralayıcı (bge-reranker-v2-m3) | VRAM ve süre maliyeti ölçülmeli |
 | B4 | bge-m3 embedding | Türkçede güçlü, ~1,2 GB |
 | B5 | 8B ile soruyu yeniden yazma | v1'de 8/10 ama yavaştı |
@@ -746,3 +781,8 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 | K-26 | 2026-12-12 | F8.4 ve Q12'nin elle kabul turu (fiziksel klavye, ekran okuyucu, cam üstü kontrast, %200 yakınlaştırma, mobil) F9.5 demo provasına taşınır. Faz 8 otomatik denetimle kapanır | Bu tur yalnız Hasan'ın cihazında yapılabilir; kullanıcı Faz 9'a geçilmesini istedi. Otomatik denetim tam (`docs/accessibility-faz8.md`) | Kullanıcı |
 | K-27 | 2026-12-12 | F9.5 provası sonrası arayüz cilası: composer altta, ikinci model seçici kaldırıldı (sidebar'daki tek kaynak), başlık/etiket baloncukları, butonlar, alanlar ve kartlar için uygulamaya ait CSS cam katmanı (`styles/glass.css`: backdrop-filter, parlama, yaylı hover/basma). WebGL cam yalnız büyük krom yüzeylerde kalır (G1/G2). Odak çerçevesi yerine görünür yumuşak yeşil parıltı | Kullanıcı isteği. Çok sayıda WebGL cam öğesi performansı düşürür (spike notu 7); CSS cam aynı görünümü bağlam açmadan verir ve WebGL yokken de çalışır (G4) | Kullanıcı |
 | K-28 | 2026-12-13 | GitHub'a private yükleme öncesi commit mesajlarındaki AI atıf satırları (`Co-Authored-By`, `Claude-Session`) bir kerelik `git filter-branch --msg-filter` ile silindi; bundan sonra hiçbir commit'e eklenmez. Kod ağacı, yazar, tarih ve etiketler korundu, commit kimlikleri değişti. `CLAUDE.md` git dışına alındı | Kullanıcı isteği: yazar ve ortak yazar olarak yalnız Hasan görünmeli. "Geçmiş yeniden yazılmaz" kuralına tek istisna; öncesinde tam yedek alındı, yükleme doğrulanınca silindi | Kullanıcı |
+| K-29 | 2026-12-13 | Faz 10 açıldı: çok biçimli doküman (OCR, Word, PowerPoint, Excel, CSV, metin, HTML; eski Office biçimleri LibreOffice ile) ve analiz (yorumlu cevap modu, doküman analizi). B1 ve B2 backlog'dan çıktı | Kullanıcı isteği: "akıllı doküman analizi" güncel dosyaların çoğunu ayırt etmeden okuyabilmeli, kaynağını gösterip yorumlayabilmeli | Kullanıcı |
+| K-30 | 2026-12-13 | Her biçim bir önizleme PDF'ine çevrilir; atıf birimi önizleme sayfasıdır. Office dosyaları MuPDF'in kendi Office okuyucusuyla değil yapı okuyucularıyla (python-docx, python-pptx, openpyxl) okunup HTML → PDF dizgisiyle (PyMuPDF Story) sayfalanır | Arayüzün kaynak gösterme düzeni (`#page=N`, önizleme, sayfa metni) değişmeden her biçimde çalışır. Deneme (13 Aralık): MuPDF 1.28 DOCX'te tabloları hücre hücre düzleştirip sayfa sonlarını yok saydı, PPTX'te bütün slaytları tek sayfaya yığdı, XLSX'te metin hücrelerini kaybetti | Deneme |
+| K-31 | 2026-12-13 | OCR: PyMuPDF'in gömülü Tesseract'ı + `tessdata_best` (`tur`, `eng`), yalnız dil dosyaları `C:\AI\tessdata`'ya indirilir (`scripts/setup-ocr.ps1`). PDF'te OCR sayfa bazındadır ve yalnız metni olmayan/okunamayan sayfada çalışır | Ek program kurulumu yok, internetsiz. Deneme: Türkçe taranmış örnekte birebir doğru, sayfa başına 0,3–0,7 sn. Tesseract Windows'ta ASCII olmayan yolu ("Hasan PÖL") açamıyor; bu yüzden kullanıcı klasörü değil `C:\AI` | Deneme |
+| K-32 | 2026-12-13 | Yeni bağımlılıklar: python-docx (Word), python-pptx (PowerPoint), openpyxl (Excel), Pillow (WebP vb. görüntü dönüştürme; python-pptx zaten getiriyor). Hepsi MIT/HPND, saf Python ya da tekerlekli, internetsiz çalışır | Biçimlerin yapısını (başlık, tablo, slayt, not, çalışma sayfası) kaybetmeden okumanın standart yolu | Teknik lider |
+| K-33 | 2026-12-13 | Yorum ve analiz ayrı bir mod ve ayrı bir istemdir (`rag_analysis@v1`); varsayılan cevap modu ölçülmüş `rag_chat@v1` olarak kalır. Doküman analizi bölüm bölüm not çıkarıp birleştirir ve önbelleğe alınır | K-08: ölçülmüş varsayılan değişmez. Özet tipi sorular k=4 parçayla cevaplanamaz; bütün dokümanı okuyan ayrı bir yol gerekir | Teknik lider |
