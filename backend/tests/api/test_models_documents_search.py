@@ -63,6 +63,19 @@ def test_sayfalar_parcalar_ve_pdf_dosyasi(api: ApiEnv, library: Library, deneme_
     assert pdf.content == deneme_pdf
 
 
+def test_ilk_sayfa_kucuk_resmi(api: ApiEnv, library: Library) -> None:
+    """F12.5: doküman kartının küçük resmi PNG; bir kez üretilir, silmeyle birlikte gider."""
+    first = api.client.get(f"/api/documents/{library.deneme}/thumbnail")
+    assert first.status_code == 200
+    assert first.headers["content-type"] == "image/png"
+    assert first.content[:8] == b"\x89PNG\r\n\x1a\n"
+    assert "max-age" in first.headers["cache-control"]
+    again = api.client.get(f"/api/documents/{library.deneme}/thumbnail")
+    assert again.content == first.content
+    assert api.client.delete(f"/api/documents/{library.deneme}").status_code == 204
+    assert api.client.get(f"/api/documents/{library.deneme}/thumbnail").status_code == 404
+
+
 def test_dokuman_silme_kapsamdan_da_cikarir(api: ApiEnv, library: Library) -> None:
     conversation = api.client.post(
         "/api/conversations", json={"scope": [library.deneme, library.isg]}
@@ -74,7 +87,7 @@ def test_dokuman_silme_kapsamdan_da_cikarir(api: ApiEnv, library: Library) -> No
 
 
 def test_olmayan_dokuman_404(api: ApiEnv) -> None:
-    for path in ("", "/pages", "/chunks", "/file"):
+    for path in ("", "/pages", "/chunks", "/file", "/thumbnail"):
         response = api.client.get(f"/api/documents/0123456789abcdef{path}")
         assert response.status_code == 404, path
         assert response.json()["code"] == "DOCUMENT_NOT_FOUND"

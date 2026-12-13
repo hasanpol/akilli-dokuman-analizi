@@ -8,6 +8,7 @@ import { notifyError } from "@/lib/notifyError";
 import type { components } from "@/types/api.gen";
 import { kindInfo, sizeText } from "@/lib/formats";
 import { AnalysisPanel } from "./AnalysisPanel";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 type Schema = components["schemas"];
 
 export function Highlight({ text, query }: { text: string; query: string }) {
@@ -21,14 +22,26 @@ export function Highlight({ text, query }: { text: string; query: string }) {
     </>
   );
 }
+/** Önden analiz sırada ya da sürüyor mu (F11.5)? */
+export function prefetching(state: string | undefined): boolean {
+  return state === "queued" || state === "running";
+}
+
 export function DocumentDetail({ id }: { id: string }) {
   const [params, setParams] = useSearchParams();
-  const tab = params.get("tab") ?? "preview";
+  // Geniş ekranda bölünmüş görünüm (F12.5): solda önizleme hep açık, sağda Analiz / Metin /
+  // Parçalar. Dar ekranda önizleme de bir sekmedir.
+  const wide = useMediaQuery("(min-width: 1100px)");
+  const requested = params.get("tab") ?? (wide ? "analysis" : "preview");
+  const tab = wide && requested === "preview" ? "analysis" : requested;
   const [query, setQuery] = useState("");
   const root = "/documents/" + encodeURIComponent(id);
   const doc = useQuery({
     queryKey: ["document", id],
     queryFn: ({ signal }) => request<Schema["DocumentOut"]>(root, { signal }),
+    // Analiz arka planda hazırlanıyorsa (F11.5) durum birkaç saniyede bir yenilenir.
+    refetchInterval: (query) =>
+      prefetching(query.state.data?.analysis_state) ? 3000 : false,
   });
   const unit = doc.data?.unit ?? "sayfa";
   const Unit = unit.charAt(0).toLocaleUpperCase("tr") + unit.slice(1);
@@ -41,7 +54,7 @@ export function DocumentDetail({ id }: { id: string }) {
   // PDF blob: adresinden gösterilir; indirme yöneticisi eklentileri araya giremez (lib/pdf.ts).
   const pdf = useQuery({
     queryKey: ["pdf", id],
-    enabled: tab === "preview",
+    enabled: wide || tab === "preview",
     staleTime: Infinity,
     queryFn: () => pdfObjectUrl(id),
   });
@@ -56,6 +69,9 @@ export function DocumentDetail({ id }: { id: string }) {
     Math.max(1, Number(params.get("page")) || 1),
   );
   const error = doc.error ?? pages.error ?? chunks.error;
+  // Sayfaya git: geniş ekranda soldaki önizleme o sayfaya geçer, sekme yerinde kalır.
+  const showPage = (n: number) =>
+    setParams({ tab: wide ? tab : "preview", page: String(n) });
   const rows =
     tab === "text"
       ? pages.data?.map((p) => ({
@@ -70,8 +86,23 @@ export function DocumentDetail({ id }: { id: string }) {
           text: c.text,
           count: c.char_count,
         }));
+  const preview = doc.data && (
+    <>
+      {pdf.isPending && <p role="status">PDF yükleniyor…</p>}
+      {pdf.isError && <p role="alert">PDF açılamadı: {pdf.error.message}</p>}
+      {pdf.data && (
+        <div className="pdf-frame glass-panel">
+          <iframe
+            key={page}
+            title={doc.data.filename}
+            src={pdf.data + "#page=" + page}
+          />
+        </div>
+      )}
+    </>
+  );
   return (
-    <section className="document-page">
+    <section className="document-page" data-split={wide || undefined}>
       <header className="page-head">
         <Link
           to="/documents"
@@ -120,7 +151,7 @@ export function DocumentDetail({ id }: { id: string }) {
           aria-label="Belge görünümü"
         >
           {[
-            ["preview", "Önizleme"],
+            ...(wide ? [] : [["preview", "Önizleme"]]),
             ["analysis", "Analiz"],
             ["text", "Metin"],
             ["chunks", "Parçalar"],
@@ -145,7 +176,7 @@ export function DocumentDetail({ id }: { id: string }) {
             onChange={(e) => setParams({ tab, page: e.target.value })}
           />
         </label>
-        {tab === "preview" && doc.data && (
+        {(wide || tab === "preview") && doc.data && (
           <a
             className="glass-btn glass-btn--sm"
             href={"/api" + root + "/file#page=" + page}
@@ -157,73 +188,63 @@ export function DocumentDetail({ id }: { id: string }) {
           </a>
         )}
       </div>
-      {tab === "preview" && doc.data && (
-        <>
-          {pdf.isPending && <p role="status">PDF yükleniyor…</p>}
-          {pdf.isError && (
-            <p role="alert">PDF açılamadı: {pdf.error.message}</p>
-          )}
-          {pdf.data && (
-            <div className="pdf-frame glass-panel">
-              <iframe
-                key={page}
-                title={doc.data.filename}
-                src={pdf.data + "#page=" + page}
-              />
-            </div>
-          )}
-        </>
-      )}
-      {tab === "analysis" && (
-        <AnalysisPanel
-          documentId={id}
-          onPage={(n) => setParams({ tab: "preview", page: String(n) })}
-        />
-      )}
-      {(tab === "text" || tab === "chunks") && (
-        <>
-          <label className="inline-field search-field">
-            <Search size={16} aria-hidden />
-            <input
-              className="glass-field"
-              type="search"
-              aria-label="Metinde ara"
-              placeholder="Metinde ara"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
+      <div className="detail-split">
+        {(wide || tab === "preview") && (
+          <div className="detail-preview">{preview}</div>
+        )}
+        <div className="detail-content">
+          {tab === "analysis" && (
+            <AnalysisPanel
+              documentId={id}
+              prefetching={prefetching(doc.data?.analysis_state)}
+              filename={doc.data?.filename}
+              onPage={showPage}
             />
-          </label>
-          {(pages.isFetching || chunks.isFetching) && (
-            <p role="status">Metin yükleniyor…</p>
           )}
-          {rows
-            ?.filter((row) =>
-              row.text
-                .toLocaleLowerCase("tr")
-                .includes(query.toLocaleLowerCase("tr")),
-            )
-            .map((row) => (
-              <article className="text-page glass-panel" key={row.key}>
-                <header>
-                  <h2>
-                    {Unit} {row.page} · {row.count} karakter
-                  </h2>
-                  <button
-                    className="glass-btn glass-btn--sm"
-                    onClick={() =>
-                      setParams({ tab: "preview", page: String(row.page) })
-                    }
-                  >
-                    {unit === "slayt" ? "Slaytı aç" : "Sayfayı aç"}
-                  </button>
-                </header>
-                <pre>
-                  <Highlight text={row.text} query={query} />
-                </pre>
-              </article>
-            ))}
-        </>
-      )}
+          {(tab === "text" || tab === "chunks") && (
+            <>
+              <label className="inline-field search-field">
+                <Search size={16} aria-hidden />
+                <input
+                  className="glass-field"
+                  type="search"
+                  aria-label="Metinde ara"
+                  placeholder="Metinde ara"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </label>
+              {(pages.isFetching || chunks.isFetching) && (
+                <p role="status">Metin yükleniyor…</p>
+              )}
+              {rows
+                ?.filter((row) =>
+                  row.text
+                    .toLocaleLowerCase("tr")
+                    .includes(query.toLocaleLowerCase("tr")),
+                )
+                .map((row) => (
+                  <article className="text-page glass-panel" key={row.key}>
+                    <header>
+                      <h2>
+                        {Unit} {row.page} · {row.count} karakter
+                      </h2>
+                      <button
+                        className="glass-btn glass-btn--sm"
+                        onClick={() => showPage(row.page)}
+                      >
+                        {unit === "slayt" ? "Slaytı aç" : "Sayfayı aç"}
+                      </button>
+                    </header>
+                    <pre>
+                      <Highlight text={row.text} query={query} />
+                    </pre>
+                  </article>
+                ))}
+            </>
+          )}
+        </div>
+      </div>
     </section>
   );
 }

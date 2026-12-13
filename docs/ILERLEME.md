@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | 12: Arayüz ve jüri vitrini |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F12.5 Dokümanlar ızgarası ve bölünmüş ayrıntı (küçük resim uç noktası, api.gen yenile) |
-| Son commit | `F12.3–F12.4: kapsam tek yerde, boş sohbet, öneri kartları, adım adım durum` |
+| Sıradaki adım | F12.6 Laboratuvar alt sekmeleri ve ölçüm panosu |
+| Son commit | `F12.5: dokümanlar ızgarası ve bölünmüş ayrıntı` |
 | Engeller | – |
 | Son güncelleme | 2026-12-14 |
 
@@ -152,7 +152,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F12.2 Kaynak kartları, kanıt şeridi, atıf parlaması
 - [x] ✅ F12.3 Kapsam tek yerde
 - [x] ✅ F12.4 Boş sohbet, öneri kartları, her yere bırakma, adım adım durum
-- [ ] ⬜ F12.5 Dokümanlar ızgarası ve bölünmüş ayrıntı
+- [x] ✅ F12.5 Dokümanlar ızgarası ve bölünmüş ayrıntı
 - [ ] ⬜ F12.6 Laboratuvar alt sekmeleri ve ölçüm panosu
 - [ ] ⬜ F12.7 Cila
 - [ ] ⬜ F12.8 Kapanış (`v2-faz12`, `v2.3.0`)
@@ -184,10 +184,17 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 
 ## GÜNLÜK (en yeni en üstte)
 
+### 2026-12-14 · F12.5 Dokümanlar ızgarası ve bölünmüş ayrıntı
+- **Küçük resim:** `GET /api/documents/{id}/thumbnail`, ilk sayfanın 320 px PNG'si (`FileStore.thumbnail()`, PyMuPDF; ilk istekte `<id>.thumb.png` olarak saklanır, `Cache-Control` bir gün). `api.gen.ts` uygulamanın şemasından yenilendi (yalnız bu uç nokta eklendi).
+- **Izgara:** `DocumentCard.tsx`: küçük resim, tür ve sayfa sayısı, "Analiz hazır" ya da "Analiz hazırlanıyor…" rozeti (F11.5 `analysis_state`), "Sohbete başla" (dokümanı kapsama alıp sohbete geçer). Dokümanlar sayfası listeden kart ızgarasına geçti.
+- **Bölünmüş ayrıntı:** geniş ekranda (`useMediaQuery`, ≥ 1100 px) solda önizleme, sağda Analiz · Metin · Parçalar sekmeleri; bir atfa tıklamak soldaki önizlemeyi o sayfaya götürür. Dar ekranda eski sekme düzeni.
+- **Analiz paneli:** rapor başlıklarına göre bölüm kartlarına ayrılır (`splitSections`), "Raporu indir" (Markdown). Önden analiz sürerken "arka planda hazırlanıyor" bildirimi ve durum yenilemesi (F11.5'in arayüz kısmı).
+- **Doğrulama:** `DocumentCard.test.tsx`, AnalysisPanel ve DocumentDetail testleri, backend `test_ilk_sayfa_kucuk_resmi` ve 404 listesi. Hazırlanan anlık görüntüde eslint, tsc, vitest 64, vite build (ilk JS gzip 270 / 300 KB), pytest 359, ruff, mypy. **Duman turu (HTTP):** uygulama geçici veriyle 8767 portunda açıldı. Word yüklendi; küçük resim 200, `image/png`, 39 KB; görüntü elle bakıldı (sayfa doğru çiziliyor). Bilinmeyen doküman 404, `/documents` ve `/documents/<id>` arayüzü 200. Süreç PID ile kapatıldı. Tarayıcıda görsel tur kullanıcıya bırakıldı (F12.8 Demo provası).
+
 ### 2026-12-14 · F12.3–F12.4 Kapsam tek yerde; boş sohbet, öneri kartları, her yere bırakma, adım adım durum
 - **Tek commit, iki adım:** `Composer.tsx` ve `ChatPage.tsx` iki adımın (kapsam çipleri, bırakma, boş sohbet) değişikliklerini birlikte taşıyor. Aynı dosyalardaki F12.7 parçaları da burada: tek uyarı bileşeni `components/ui/Banner.tsx` (ChatPage'deki bütün durum ve hata satırları), cevap modunun segmentli kontrolü (`role="radiogroup"`), kullanıcı mesajı balonu (CSS "Cila" bölümü).
 - **F12.3 kapsam tek yerde:** kenar menüsündeki kütüphane artık bir gezinme listesi: onay kutusu yok, satır dokümanın ayrıntısını açar, menüde "Bu dokümanla sohbet et". Kapsam yalnız yazı kutusunun üstündeki çiplerle seçilir: her seçili doküman bir çip (× ile çıkar), hiçbiri seçili değilse "Genel sohbet: bütün kütüphane", "Doküman seç/ekle" açılır listesi. `Sidebar` kapsam mantığını bıraktı.
-- **F12.4 boş sohbet:** `EmptyChat.tsx`: dosya bırakma alanı, son dokümanlardan hızlı seçim, kapsama göre değişen öneri kartları (tıklayınca soru sorulur). Dosya pencerenin herhangi bir yerine bırakılabilir (`drop-overlay`). `useChatStream` artık adımı da bildirir (`stage`: aranıyor → N parça bulundu → yazıyor) ve `StreamSteps` bunu gösterir.
+- **F12.4 boş sohbet:** `EmptyChat.tsx`: dosya bırakma alanı, son dokümanlardan hızlı seçim, kapsam seçiliyken şablon öneri kartları (tıklayınca soru sorulur). Dosya pencerenin herhangi bir yerine bırakılabilir (`drop-overlay`). `useChatStream` artık adımı da bildirir (`stage`: aranıyor → N parça bulundu → yazıyor) ve `StreamSteps` bunu gösterir.
 - **Doğrulama:** `Library.test.tsx`, `EmptyChat.test.tsx`, Composer testleri (çipler, segmentli mod). Hazırlanan anlık görüntüde eslint, tsc, vitest 59, vite build; ilk JS gzip 270 / 300 KB.
 
 ### 2026-12-14 · F12.1–F12.2 Uygulama içi kaynak paneli; kaynak kartları, kanıt şeridi, atıf parlaması

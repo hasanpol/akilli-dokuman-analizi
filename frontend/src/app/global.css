@@ -1834,6 +1834,129 @@ button.doc-pick strong {
   display: none;
 }
 
+/* ---- Doküman kartları (F12.5) ---- */
+.document-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.document-card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  height: 100%;
+  padding: 12px;
+}
+.document-card__thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 170px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+}
+.document-card__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.analysis-badge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  color: #fff;
+  background: rgba(9, 27, 19, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.analysis-badge[data-state="ready"] {
+  background: rgba(1, 105, 44, 0.9);
+  border-color: var(--brand-300);
+}
+.document-card__body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.document-card__body p {
+  margin: 0;
+  font-size: 0.78rem;
+}
+.document-card__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.document-card__name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.document-card__actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ---- Doküman ayrıntısı bölünmüş görünüm (F12.5) ---- */
+.document-page[data-split="true"] {
+  max-width: 1500px;
+}
+.detail-split {
+  display: grid;
+  gap: 16px;
+}
+.document-page[data-split="true"] .detail-split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+}
+.document-page[data-split="true"] .detail-preview {
+  position: sticky;
+  top: 0;
+}
+.document-page[data-split="true"] .pdf-frame iframe {
+  height: calc(100dvh - 220px);
+}
+.detail-content {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.analysis-actions {
+  display: flex;
+  gap: 8px;
+}
+.analysis-sections {
+  display: grid;
+  gap: 12px;
+}
+.analysis-section {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.analysis-section h3 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  color: var(--brand-200);
+}
+
 /* ---- Cila (F12.7): tek uyarı bileşeni, segmentli kontrol, mesaj balonları ---- */
 .banner {
   display: flex;

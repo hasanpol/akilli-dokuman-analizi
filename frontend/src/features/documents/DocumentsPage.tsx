@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ScanText, Trash2, UploadCloud } from "lucide-react";
-import { Link } from "react-router-dom";
+import { UploadCloud } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   useJobs,
@@ -8,7 +8,9 @@ import {
   type DocumentInfo,
 } from "@/components/layout/sidebarData";
 import { request } from "@/lib/api";
-import { ACCEPT, FORMAT_HINT, kindInfo, sizeText } from "@/lib/formats";
+import { ACCEPT, FORMAT_HINT } from "@/lib/formats";
+import { useChatDraft } from "@/features/chat/draft";
+import { DocumentCard } from "./DocumentCard";
 import type { components } from "@/types/api.gen";
 import {
   Dialog,
@@ -30,6 +32,7 @@ export function DocumentsPage() {
   const docs = useList<DocumentInfo>("documents"),
     jobs = useJobs();
   const client = useQueryClient();
+  const navigate = useNavigate();
   const [target, setTarget] = useState<DocumentInfo | null>(null);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -174,40 +177,22 @@ export function DocumentsPage() {
       {docs.isPending && <p role="status">Belgeler yükleniyor…</p>}
       {docs.error && <p role="alert">{docs.error.message}</p>}
       {docs.data?.length === 0 && <p>Henüz doküman yüklenmedi.</p>}
-      {docs.data?.map((d) => {
-        const Icon = kindInfo(d.kind).icon;
-        return (
-          <article
-            className="document-row glass-panel glass-panel--hover"
-            key={d.id}
-          >
-            <div className="document-info">
-              <Link to={"/documents/" + d.id}>
-                <Icon size={18} aria-hidden />
-                {d.filename}
-              </Link>
-              <p className="muted">
-                {kindInfo(d.kind).label} · {sizeText(d)} · {d.chunk_count} parça
-                · {d.stale ? "İndeks güncellemesi gerekli" : "Hazır"}
-                {d.ocr_pages > 0 && (
-                  <ScanText
-                    size={14}
-                    aria-label="Metin tanıma ile okundu"
-                    className="inline-icon"
-                  />
-                )}
-              </p>
-            </div>
-            <button
-              className="glass-btn glass-btn--sm glass-btn--danger"
-              aria-label={d.filename + " dokümanını sil"}
-              onClick={() => setTarget(d)}
-            >
-              <Trash2 size={15} aria-hidden /> Sil
-            </button>
-          </article>
-        );
-      })}
+      {!!docs.data?.length && (
+        <ul className="document-grid">
+          {docs.data.map((d) => (
+            <li key={d.id}>
+              <DocumentCard
+                doc={d}
+                onChat={() => {
+                  useChatDraft.getState().setScope([d.id]);
+                  navigate("/chat");
+                }}
+                onDelete={() => setTarget(d)}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
       <Dialog
         open={!!target}
         onOpenChange={(open) => {

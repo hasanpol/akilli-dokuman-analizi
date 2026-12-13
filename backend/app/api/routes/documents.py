@@ -160,6 +160,22 @@ def get_document_file(document_id: str, services: ServicesDep) -> FileResponse:
 
 
 @router.get(
+    "/{document_id}/thumbnail",
+    response_class=FileResponse,
+    responses={200: {"content": {"image/png": {}}, "description": "İlk sayfanın küçük resmi"}},
+)
+def get_document_thumbnail(document_id: str, services: ServicesDep) -> FileResponse:
+    """Doküman kartı için ilk sayfanın küçük resmi (F12.5). Tarayıcı bir gün saklayabilir:
+    kimlik içeriğin parmak izi olduğundan resim değişmez."""
+    info = services.ingestion.get(document_id)
+    return FileResponse(
+        services.ingestion.files.thumbnail(info.id),
+        media_type="image/png",
+        headers={"Cache-Control": "private, max-age=86400"},
+    )
+
+
+@router.get(
     "/{document_id}/original",
     response_class=FileResponse,
     responses={200: {"content": {"application/octet-stream": {}}, "description": "Orijinal"}},

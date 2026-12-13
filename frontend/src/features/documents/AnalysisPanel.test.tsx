@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { AnalysisPanel } from "./AnalysisPanel";
+import { AnalysisPanel, splitSections } from "./AnalysisPanel";
 import { streamAnalysis } from "@/lib/sse";
 import { request } from "@/lib/api";
 
@@ -21,10 +21,10 @@ const analysis = {
   created_at: "2026-12-13T10:00:00Z",
   metrics: { duration_ms: 4200 },
 };
-function setup(onPage = vi.fn()) {
+function setup(onPage = vi.fn(), prefetching = false) {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <AnalysisPanel documentId="d" onPage={onPage} />
+      <AnalysisPanel documentId="d" onPage={onPage} prefetching={prefetching} />
     </QueryClientProvider>,
   );
   return onPage;
@@ -83,4 +83,19 @@ it("hata olayını gösterir", async () => {
   expect((await screen.findByRole("alert")).textContent).toContain(
     "Model cevap vermedi.",
   );
+});
+
+it("arka planda hazırlanan analizi bildirir (F11.5)", async () => {
+  vi.mocked(request).mockResolvedValue(null);
+  setup(vi.fn(), true);
+  expect(await screen.findByText(/arka planda hazırlanıyor/)).toBeTruthy();
+  expect(screen.queryByText(/Dokümanın tamamı okunur/)).toBeNull();
+});
+
+it("rapor başlıklarına göre bölüm kartlarına ayrılır (F12.5)", () => {
+  const parts = splitSections(
+    "Giriş\n## Özet\nKısa (s. 1).\n## **Ana konular**\n- Madde (s. 2)\n",
+  );
+  expect(parts.map((p) => p.title)).toEqual(["", "Özet", "Ana konular"]);
+  expect(parts[2].body).toContain("Madde (s. 2)");
 });

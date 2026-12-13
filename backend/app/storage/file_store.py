@@ -4,6 +4,7 @@
     <parmak_izi>.original.docx   PDF olmayan dosyanın orijinali ("Orijinali indir")
     <parmak_izi>.pages.json      sayfa metinleri (OCR bir kez yapılır; yeniden indeksleme ve
                                  "Metin" sekmesi bu dosyayı okur)
+    <parmak_izi>.thumb.png       ilk sayfanın küçük resmi (F12.5; ilk istendiğinde üretilir)
 
 v2.0'da yüklenen dokümanlarda yalnız <parmak_izi>.pdf vardır; sayfa metni gerektiğinde PDF'ten
 okunur (geriye uyumlu).
@@ -15,11 +16,14 @@ import json
 import re
 from pathlib import Path
 
+import pymupdf
+
 from app.core.errors import DocumentNotFoundError
 from app.rag.types import Page
 
 _VALID_ID = re.compile(r"[0-9a-f]{16}")
 _VALID_EXTENSION = re.compile(r"\.[a-z0-9]{1,9}")
+THUMBNAIL_WIDTH = 320  # piksel; kart ızgarasında ~160 px genişlik, yüksek DPI ekran için 2 katı
 
 
 class FileStore:
@@ -83,6 +87,23 @@ class FileStore:
             return None
         payload = json.loads(target.read_text(encoding="utf-8"))
         return [Page(number=int(p["number"]), text=str(p["text"])) for p in payload]
+
+    # ------------------------------------------------------------ küçük resim
+    def thumbnail(self, document_id: str) -> Path:
+        """Önizleme PDF'inin ilk sayfasının PNG küçük resmi. İlk istendiğinde üretilir ve
+        saklanır; doküman kimliği içeriğin parmak izi olduğu için resim eskimez."""
+        target = self.root / f"{document_id}.thumb.png"
+        if target.exists():
+            return target
+        source = self.path(document_id)
+        if not source.exists():
+            raise DocumentNotFoundError(detail=str(source))
+        with pymupdf.open(source) as pdf:
+            page = pdf[0]
+            zoom = THUMBNAIL_WIDTH / max(page.rect.width, 1)
+            pixmap = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False)
+            pixmap.save(target)
+        return target
 
     # ------------------------------------------------------------ silme
     def delete(self, document_id: str) -> None:
