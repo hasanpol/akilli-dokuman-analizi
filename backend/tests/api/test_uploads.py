@@ -154,3 +154,15 @@ def test_kapanista_yarim_kalan_is_acilista_basarisiz_sayilir(
     assert body["status"] == "failed"
     assert body["error_code"] == "JOB_INTERRUPTED"
     assert body["finished_at"] is not None
+
+
+def test_dokuman_silinince_yukleme_kayitlari_da_gider(api: ApiEnv, deneme_pdf: bytes) -> None:
+    job = api.client.post("/api/documents", files=[_pdf("deneme.pdf", deneme_pdf)]).json()[0]
+    done = _wait_all(api, [job["id"]])[0]
+    copy = api.client.post("/api/documents", files=[_pdf("kopya.pdf", deneme_pdf)]).json()[0]
+    _wait_all(api, [copy["id"]])  # aynı dosya: DOCUMENT_EXISTS ile başarısız, aynı doküman kimliği
+    assert len(api.client.get("/api/jobs").json()) == 2
+
+    assert api.client.delete(f"/api/documents/{done['document_id']}").status_code == 204
+    assert api.client.get("/api/jobs").json() == []
+    assert api.client.get(f"/api/jobs/{job['id']}").json()["code"] == "JOB_NOT_FOUND"

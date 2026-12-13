@@ -1,7 +1,21 @@
 import { strings } from "@/lib/strings";
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { FilePlus2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Ellipsis, FilePlus2, FileSearch, Trash2 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogClose,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "@/components/ui/Menu";
+import { useDeleteDocument } from "./useDeleteDocument";
 import { notifyError } from "@/lib/notifyError";
 import {
   useList,
@@ -24,6 +38,9 @@ export function Library({
   const docs = useList<DocumentInfo>("documents");
   const jobs = useList<Job>("jobs", 3000);
   const client = useQueryClient();
+  const navigate = useNavigate();
+  const [target, setTarget] = useState<DocumentInfo | null>(null);
+  const removal = useDeleteDocument();
   const finished = jobs.data
     ?.filter((j) => j.status === "done")
     .map((j) => j.id)
@@ -47,33 +64,54 @@ export function Library({
       {docs.error && <p role="alert">{docs.error.message}</p>}
       {docs.data?.length === 0 && <p className="quiet">{strings.noPdfs}</p>}
       {docs.data?.map((d) => (
-        <label key={d.id} className="doc-row">
-          <input
-            type="checkbox"
-            disabled={disabled}
-            checked={scope.includes(d.id)}
-            onChange={(e) =>
-              onScope(
-                e.target.checked
-                  ? [...scope, d.id]
-                  : scope.filter((id) => id !== d.id),
-              )
-            }
-          />
-          <span>
-            <strong title={d.filename}>{d.filename}</strong>
-            <small>
-              {kindInfo(d.kind).label} · {sizeText(d)} ·{" "}
-              {d.stale
-                ? strings.stale
-                : d.status === "ready"
-                  ? strings.ready
-                  : d.status === "processing"
-                    ? strings.processing
-                    : strings.notReady}
-            </small>
-          </span>
-        </label>
+        <div key={d.id} className="doc-row">
+          <label className="doc-pick">
+            <input
+              type="checkbox"
+              disabled={disabled}
+              checked={scope.includes(d.id)}
+              onChange={(e) =>
+                onScope(
+                  e.target.checked
+                    ? [...scope, d.id]
+                    : scope.filter((id) => id !== d.id),
+                )
+              }
+            />
+            <span>
+              <strong title={d.filename}>{d.filename}</strong>
+              <small>
+                {kindInfo(d.kind).label} · {sizeText(d)} ·{" "}
+                {d.stale
+                  ? strings.stale
+                  : d.status === "ready"
+                    ? strings.ready
+                    : d.status === "processing"
+                      ? strings.processing
+                      : strings.notReady}
+              </small>
+            </span>
+          </label>
+          {/* Satır işlemleri: sohbet satırındaki ⋯ menüsünün aynısı (asChild yok, bkz.
+              ConversationList). Silmek için Dokümanlar sayfasına gitmek gerekmez. */}
+          <Menu>
+            <MenuTrigger
+              className="row-menu"
+              aria-label={d.filename + " işlemleri"}
+            >
+              <Ellipsis aria-hidden />
+            </MenuTrigger>
+            <MenuContent align="end">
+              <MenuItem onSelect={() => navigate("/documents/" + d.id)}>
+                <FileSearch aria-hidden /> {strings.openDocument}
+              </MenuItem>
+              <MenuSeparator />
+              <MenuItem destructive onSelect={() => setTarget(d)}>
+                <Trash2 aria-hidden /> {strings.removeDocument}
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+        </div>
       ))}
       {jobs.error && <p role="alert">{jobs.error.message}</p>}
       {jobs.data
@@ -126,6 +164,37 @@ export function Library({
       >
         <FilePlus2 size={16} /> {strings.uploadPdf}
       </button>
+      <Dialog
+        open={!!target}
+        onOpenChange={(open) => {
+          if (!open) setTarget(null);
+        }}
+      >
+        <DialogContent>
+          <DialogTitle>{strings.confirmDocumentDelete}</DialogTitle>
+          <DialogDescription>
+            {target?.filename} kütüphaneden ve sohbet kapsamlarından
+            kaldırılacak.
+          </DialogDescription>
+          <div className="actions">
+            <DialogClose type="button">{strings.cancel}</DialogClose>
+            <DialogClose
+              type="button"
+              variant="destructive"
+              disabled={removal.isPending}
+              onClick={() => {
+                if (target)
+                  removal.mutate(target.id, {
+                    onSuccess: () => setTarget(null),
+                    onError: notifyError,
+                  });
+              }}
+            >
+              {strings.remove}
+            </DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

@@ -73,11 +73,6 @@ export function ChatPage({
         <MessagesSquare size={16} aria-hidden />
         <span>{detail.data?.title ?? "Sohbet"}</span>
       </h1>
-      <p className="ai-disclaimer" role="note">
-        <Info size={13} aria-hidden />
-        Bu bir yapay zekâdır, hata yapabilir. Önemli bilgileri kaynaklarından
-        kontrol et.
-      </p>
       {detail.isLoading && <p role="status">Sohbet yükleniyor…</p>}
       {detail.error && <p role="alert">{detail.error.message}</p>}
       {models.error && (
@@ -102,15 +97,18 @@ export function ChatPage({
       )}
       {!messages.length && !detail.isLoading && (
         <div className="chat-empty">
-          <span className="glass-pill brand-pill">
-            <AnalysisMark /> Akıllı Doküman Analizi
-          </span>
-          <h2>Dokümanların hakkında ne öğrenmek istersin?</h2>
-          <p>
-            Doküman ekle (PDF, Word, PowerPoint, Excel, görüntü…), kapsamını seç
-            ve bir soru yaz. “Bu dokümanı özetle” dersen dokümanın tamamı
-            okunur.
-          </p>
+          {/* Cam küre içinde analiz işareti: yavaşça süzülür, çevresinde yeşil bir hale
+              nefes alır (hareket azaltmada durağan). Yalnız CSS; WebGL cam kullanılmaz. */}
+          <div className="hero-orb" aria-hidden>
+            <span className="hero-orb__halo" />
+            <span className="hero-orb__glass">
+              <AnalysisMark size={46} />
+            </span>
+          </div>
+          <h2 className="hero-title">
+            Dokümanların hakkında{" "}
+            <span className="hero-title__accent">ne öğrenmek istersin?</span>
+          </h2>
         </div>
       )}
       {messages.map((message, index) => (
@@ -166,34 +164,43 @@ export function ChatPage({
           ↓ En sona git
         </button>
       )}
-      <Composer
-        busy={stream.busy}
-        scope={scope}
-        model={model}
-        stop={stream.stop}
-        onScope={(ids) => {
-          if (id) void update({ scope: ids });
-          else draft.setScope(ids);
-        }}
-        send={async (text) => {
-          if (id) {
-            scroll.bottom();
-            return stream.send(text, model, scope);
-          } else {
-            try {
-              const c = await request<Conversation>(
-                "/conversations",
-                json("POST", { scope, model_id: model }),
-              );
-              sessionStorage.setItem("ada-first-" + c.id, text);
-              await client.invalidateQueries({ queryKey: ["conversations"] });
-              navigate("/chat/" + c.id);
-            } catch (e) {
-              throw e;
+      {/* Uyarı yazı kutusunun hemen üstünde ve onunla birlikte ekranın altına yapışık:
+          sohbet uzasa da her zaman görünür. */}
+      <div className="composer-dock">
+        <p className="ai-disclaimer" role="note">
+          <Info size={13} aria-hidden />
+          Bu bir yapay zekâdır, hata yapabilir. Önemli bilgileri kaynaklarından
+          kontrol et.
+        </p>
+        <Composer
+          busy={stream.busy}
+          scope={scope}
+          model={model}
+          stop={stream.stop}
+          onScope={(ids) => {
+            if (id) void update({ scope: ids });
+            else draft.setScope(ids);
+          }}
+          send={async (text) => {
+            if (id) {
+              scroll.bottom();
+              return stream.send(text, model, scope);
+            } else {
+              try {
+                const c = await request<Conversation>(
+                  "/conversations",
+                  json("POST", { scope, model_id: model }),
+                );
+                sessionStorage.setItem("ada-first-" + c.id, text);
+                await client.invalidateQueries({ queryKey: ["conversations"] });
+                navigate("/chat/" + c.id);
+              } catch (e) {
+                throw e;
+              }
             }
-          }
-        }}
-      />
+          }}
+        />
+      </div>
     </section>
   );
 }

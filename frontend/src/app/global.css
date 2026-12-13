@@ -293,8 +293,18 @@ footer {
 }
 .doc-row {
   margin-bottom: 6px;
+  padding-right: 4px;
   border-color: rgba(220, 243, 226, 0.1);
   background: var(--glass-sheen), rgba(201, 245, 216, 0.04);
+}
+/* Satırın tıklanabilir kısmı (onay kutusu + ad); ⋯ menüsü etiketin dışında durur,
+ * menüye tıklamak kapsamı değiştirmez. */
+.doc-pick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   cursor: pointer;
 }
 .conversation-row:hover,
@@ -320,7 +330,9 @@ footer {
 }
 /* ⋯ tetikleyicisi vendor'un cam düğmesidir; satıra sığacak küçük bir daireye indirilir.
  * Bu kurallar katmansızdır, Tailwind'in boyut sınıflarını ezer. */
-.conversation-row .row-menu {
+.conversation-row .row-menu,
+.doc-row .row-menu {
+  flex: none;
   width: 30px;
   min-width: 30px;
   height: 30px;
@@ -336,23 +348,30 @@ footer {
     background-color var(--normal) var(--ease-soft),
     color var(--normal);
 }
-.conversation-row .row-menu svg {
+.conversation-row .row-menu svg,
+.doc-row .row-menu svg {
   width: 17px;
   height: 17px;
 }
 .conversation-row:hover .row-menu,
 .conversation-row:focus-within .row-menu,
 .conversation-row[data-current="true"] .row-menu,
-.conversation-row .row-menu[aria-expanded="true"] {
+.conversation-row .row-menu[aria-expanded="true"],
+.doc-row:hover .row-menu,
+.doc-row:focus-within .row-menu,
+.doc-row .row-menu[aria-expanded="true"] {
   opacity: 1;
 }
 .conversation-row .row-menu:hover,
-.conversation-row .row-menu[aria-expanded="true"] {
+.conversation-row .row-menu[aria-expanded="true"],
+.doc-row .row-menu:hover,
+.doc-row .row-menu[aria-expanded="true"] {
   background: rgba(255, 255, 255, 0.1);
   color: var(--ink);
 }
 @media (hover: none) {
-  .conversation-row .row-menu {
+  .conversation-row .row-menu,
+  .doc-row .row-menu {
     opacity: 1;
   }
 }
@@ -754,24 +773,131 @@ footer {
   margin-block: auto;
   display: grid;
   justify-items: center;
-  gap: 10px;
-  padding: 24px 0;
+  gap: 26px;
+  padding: 24px 0 32px;
   text-align: center;
 }
-.chat-empty h2 {
-  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
+/* Cam küre: liquid-glass dilinde (üstte beyaz yansıma, kenarda ince ışık, içte marka yeşili).
+ * WebGL değil, CSS: karşılama her açılışta çizilir, ek GPU bağlamı istemez. */
+.hero-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
 }
-.chat-empty p {
-  color: var(--muted);
+.hero-orb__halo {
+  position: absolute;
+  inset: -22px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(83, 189, 123, 0.42),
+    rgba(83, 189, 123, 0.12) 55%,
+    transparent
+  );
+  filter: blur(6px);
+  animation: orb-breathe 5.2s ease-in-out infinite;
 }
-/* Marka çipi: cam işaret + ad. İşaret çipin yüksekliğini büyütmesin diye 20 px. */
-.brand-pill {
-  gap: 8px;
-  padding: 5px 14px 5px 8px;
-  font-weight: 600;
-  letter-spacing: -0.005em;
+.hero-orb__glass {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1px solid rgba(220, 243, 226, 0.28);
+  background:
+    radial-gradient(
+      120% 80% at 30% 12%,
+      rgba(255, 255, 255, 0.34),
+      rgba(255, 255, 255, 0.06) 42%,
+      transparent 60%
+    ),
+    radial-gradient(
+      90% 90% at 50% 100%,
+      rgba(83, 189, 123, 0.45),
+      transparent 70%
+    ),
+    rgba(16, 48, 31, 0.55);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -10px 22px rgba(1, 105, 44, 0.35),
+    0 14px 34px rgba(0, 0, 0, 0.32),
+    0 0 46px -6px rgba(83, 189, 123, 0.55);
+  animation: orb-float 6s ease-in-out infinite;
+}
+.hero-orb .analysis-mark {
+  filter: drop-shadow(0 2px 6px rgba(83, 189, 123, 0.55));
+}
+/* İki satır: "Dokümanların hakkında" / vurgulu "ne öğrenmek istersin?" */
+.hero-title {
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  color: var(--ink);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+/* Vurgu: marka yeşillerinden beyaza akan, çok yavaş kayan bir ışık (yazıyı okutur, yormaz). */
+.hero-title__accent {
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+  padding-bottom: 0.08em;
+  background: linear-gradient(
+    100deg,
+    var(--brand-300) 0%,
+    var(--brand-100) 30%,
+    #ffffff 45%,
+    var(--brand-200) 60%,
+    var(--brand-400) 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 18px rgba(83, 189, 123, 0.35));
+  animation: title-sheen 9s ease-in-out infinite alternate;
+}
+@keyframes orb-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes orb-breathe {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+@keyframes title-sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-orb__halo,
+  .hero-orb__glass,
+  .hero-title__accent {
+    animation: none;
+  }
 }
 .analysis-mark {
   flex: none;
@@ -802,14 +928,34 @@ footer {
   }
 }
 
-/* Yapay zekâ uyarısı: başlığın hemen altında, sessiz ama her zaman görünür. */
+/* Yazı kutusu ve üstündeki uyarı birlikte ekranın altına yapışır. Konum yuvada; composer'ın
+ * kendisi taşınmaz (WebGL cam yüzeyin yerini ölçer, transform kullanılmaz). */
+.composer-dock {
+  position: sticky;
+  bottom: 12px;
+  margin-top: auto;
+  z-index: var(--z-compose);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.composer-dock > .composer {
+  justify-self: stretch;
+}
+/* Yapay zekâ uyarısı: yazı kutusunun hemen üstünde, küçük bir cam şerit. Mesajların üstünden
+ * kayarken de okunsun diye arkası buzlu. */
 .ai-disclaimer {
-  align-self: center;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: -16px;
-  font-size: 0.78rem;
+  max-width: 100%;
+  padding: 4px 12px;
+  border: 1px solid rgba(220, 243, 226, 0.12);
+  border-radius: 999px;
+  background: rgba(14, 32, 24, 0.5);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  font-size: 0.75rem;
   color: var(--muted);
   text-align: center;
 }
@@ -821,10 +967,7 @@ footer {
 /* ---- Composer: WebGL cam yüzey; imleç ve odakta yumuşak tepki ----
  * transform kullanılmaz: WebGL cam, yüzeyin konumunu ölçerek çizer. */
 .composer {
-  position: sticky;
-  bottom: 12px;
-  margin-top: auto;
-  z-index: var(--z-compose);
+  position: relative;
   padding: 14px 16px 12px;
   border: 1px solid var(--glass-edge);
   background: rgba(14, 32, 24, 0.66);
@@ -919,7 +1062,7 @@ footer {
 }
 .to-bottom {
   position: sticky;
-  bottom: 180px;
+  bottom: 214px;
   align-self: center;
   z-index: 31;
 }

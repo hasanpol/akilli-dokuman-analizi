@@ -10,7 +10,7 @@
 | Aktif faz | – (Faz 10 bitti) |
 | Sürmekte olan adım | – |
 | Sıradaki adım | – (yeni faz kullanıcının kararıyla) |
-| Son commit | `F10.8: Faz 10 kapanışı, belgeler ve walkthrough` |
+| Son commit | `F10.7 ek: karşılama, uyarı yeri ve kenardan doküman silme` |
 | Engeller | – |
 | Son güncelleme | 2026-12-13 |
 
@@ -161,6 +161,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-13 · F10.7 ek: karşılama, uyarı yeri ve kenardan doküman silme (kullanıcı isteği)
+- Yapay zekâ uyarısı başlığın altından **yazı kutusunun hemen üstüne** taşındı: ikisi birlikte `composer-dock` içinde ekranın altına yapışık (sohbet uzasa da görünür), uyarı arkası buzlu küçük bir cam şerit. "En sona git" düğmesi yeni yüksekliğe göre kaydırıldı.
+- Karşılamadan "Akıllı Doküman Analizi" çipi (sol üstte zaten var) ve alttaki açıklama paragrafı kaldırıldı. Başlık iki satırlı büyük bir başlık oldu: "Dokümanların hakkında" / marka yeşillerinden beyaza çok yavaş kayan ışıklı "ne öğrenmek istersin?". Üstünde CSS cam küre içinde analiz işareti (yavaş süzülme, nefes alan yeşil hale; hareket azaltmada durağan; WebGL değil).
+- Kenar kütüphanesinde her dokümanın yanında ⋯ menüsü (sohbet satırındakiyle aynı bileşen): **Ayrıntıları aç**, **Dokümanı sil** (onay penceresiyle). Satır, onay kutusu + ad (`.doc-pick` etiketi) ve menü olarak ayrıldı; menüye tıklamak kapsamı değiştirmez. Silme kenar çubuğu ve Dokümanlar sayfasında ortak `useDeleteDocument` kancasıyla yapılır: taslak sohbetin kapsamından da çıkar, ayrıntı sayfası açıksa listeye dönülür.
+- **Hata düzeltmesi:** silinen dokümanın "Hazır" yükleme kartı Dokümanlar sayfasında kalıyordu. Sunucu artık doküman silinince ona ait bitmiş işleri de siler (`JobRepository.delete_finished_for_document`, süren işe dokunmaz); sayfa bitmiş iş kartını hiç göstermez (doküman zaten listede). Başarısız işler "Tekrar dene" için kalır.
+- **Doğrulama:** `check.ps1` 8/8 (pytest 336, yeni `test_dokuman_silinince_yukleme_kayitlari_da_gider`). Kendi sunucum (8765, geçici veri) + headless Chrome: karşılama ve Dokümanlar ekran görüntüleri; CDP ile ⋯ → Dokümanı sil → Sil tıklandı, sonra `/api/documents` 0, `/api/jobs` 0. Sunucu PID ile kapatıldı, geçici veri silindi.
 
 ### 2026-12-13 · F10.7 ek: sohbet karşılaması (kullanıcı isteği)
 - Boş sohbetteki örnek soru düğmeleri ("Embedding nedir?", "İşverenin yükümlülükleri neler?") ve yazı kutusundaki "Enter gönder · Shift+Enter yeni satır" ipucu kaldırıldı (`prefill` mekanizması da kullanılmadığı için silindi).

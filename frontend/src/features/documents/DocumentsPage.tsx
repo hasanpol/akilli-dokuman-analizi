@@ -16,6 +16,7 @@ import {
   DialogTitle,
   DialogClose,
 } from "@/components/ui/Menu";
+import { useDeleteDocument } from "./useDeleteDocument";
 
 export function DocumentsPage() {
   const formats = useQuery({
@@ -63,22 +64,18 @@ export function DocumentsPage() {
       setBusy(false);
     }
   }
-  async function remove() {
+  const removal = useDeleteDocument();
+  function remove() {
     if (!target) return;
-    setBusy(true);
     setError("");
-    try {
-      await request("/documents/" + encodeURIComponent(target.id), {
-        method: "DELETE",
-      });
-      setTarget(null);
-      await client.invalidateQueries();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
+    removal.mutate(target.id, {
+      onSuccess: () => setTarget(null),
+      onError: (e) => setError(e.message),
+    });
   }
+  // Bitmiş iş kartı gösterilmez: doküman ya aşağıdaki listede ya da silinmiş. Sürenler
+  // ilerlemeyi, başarısızlar hatayı ve "Tekrar dene"yi göstermek için kalır.
+  const visibleJobs = jobs.data?.filter((j) => j.status !== "done");
   return (
     <section className="document-page">
       <header className="page-head">
@@ -149,7 +146,7 @@ export function DocumentsPage() {
           Yüklemeyi tekrar dene
         </button>
       )}
-      {jobs.data?.map((j) => (
+      {visibleJobs?.map((j) => (
         <div className="job-progress glass-panel" key={j.id}>
           <strong>{j.filename}</strong>
           <p className="muted">{j.message}</p>
@@ -227,8 +224,8 @@ export function DocumentsPage() {
             <DialogClose>Vazgeç</DialogClose>
             <button
               className="glass-btn glass-btn--sm glass-btn--danger"
-              disabled={busy}
-              onClick={() => void remove()}
+              disabled={removal.isPending}
+              onClick={remove}
             >
               Sil
             </button>

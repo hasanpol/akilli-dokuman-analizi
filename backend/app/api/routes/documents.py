@@ -115,9 +115,11 @@ def get_document(document_id: str, services: ServicesDep) -> DocumentOut:
 
 @router.delete("/{document_id}", status_code=204)
 def delete_document(document_id: str, services: ServicesDep) -> Response:
-    """Vektörleri, dosyaları ve kaydı siler; doküman sohbet kapsamlarından da çıkar."""
+    """Vektörleri, dosyaları ve kaydı siler; doküman sohbet kapsamlarından ve yükleme
+    geçmişinden de çıkar."""
     services.ingestion.delete(document_id)
     services.conversations.remove_document_from_scopes(document_id)
+    services.jobs.jobs.delete_finished_for_document(document_id)
     return Response(status_code=204)
 
 

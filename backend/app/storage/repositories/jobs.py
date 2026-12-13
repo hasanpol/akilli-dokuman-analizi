@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import CursorResult, delete, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.errors import JobNotFoundError
@@ -85,6 +85,16 @@ class JobRepository:
                 setattr(row, name, value)
             if fields.get("status") in FINISHED:
                 row.finished_at = utc_now()
+
+    def delete_finished_for_document(self, document_id: str) -> int:
+        """Doküman silinince ona ait bitmiş işler de gider: "Hazır" kartı silinen dokümanı
+        anmasın. Süren işlere dokunulmaz (işçi onları kendisi bitirir)."""
+        query = delete(IngestionJob).where(
+            IngestionJob.document_id == document_id, IngestionJob.status.in_(FINISHED)
+        )
+        with self._sessions() as session, session.begin():
+            result: CursorResult[Any] = session.execute(query)  # type: ignore[assignment]
+            return result.rowcount
 
     def fail_unfinished(self, message: str, error_code: str) -> int:
         """Açılışta: önceki çalışmadan sırada ya da yarıda kalmış işleri başarısız sayar."""
