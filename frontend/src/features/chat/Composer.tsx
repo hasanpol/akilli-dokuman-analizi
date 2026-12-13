@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowUp,
@@ -26,7 +26,6 @@ export function Composer({
   scope,
   model,
   onScope,
-  prefill,
 }: {
   busy: boolean;
   send: (text: string) => Promise<void | boolean>;
@@ -34,8 +33,6 @@ export function Composer({
   scope: string[];
   model: string;
   onScope: (ids: string[]) => void;
-  /** Örnek soru çipine basılınca kutuya yazılacak metin. */
-  prefill?: { text: string; at: number };
 }) {
   const [text, setText] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -52,11 +49,6 @@ export function Composer({
     el.style.height = "auto";
     el.style.height = el.scrollHeight + "px";
   }, [text]);
-  useEffect(() => {
-    if (!prefill) return;
-    setText(prefill.text);
-    area.current?.focus();
-  }, [prefill]);
   async function upload(files: File[]) {
     if (!files.length) return;
     setUploading(true);
@@ -175,9 +167,6 @@ export function Composer({
             </details>
           </div>
           <div className="tools-group">
-            <span className="composer-hint" aria-hidden>
-              Enter gönder · Shift+Enter yeni satır
-            </span>
             {busy ? (
               <button
                 type="button"

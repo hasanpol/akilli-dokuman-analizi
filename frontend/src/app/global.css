@@ -766,12 +766,56 @@ footer {
 .chat-empty p {
   color: var(--muted);
 }
-.suggestions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 10px;
+/* Marka çipi: cam işaret + ad. İşaret çipin yüksekliğini büyütmesin diye 20 px. */
+.brand-pill {
+  gap: 8px;
+  padding: 5px 14px 5px 8px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.analysis-mark {
+  flex: none;
+  display: block;
+  filter: drop-shadow(0 1px 3px rgba(83, 189, 123, 0.35));
+}
+.analysis-mark__spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mark-spark 3.6s ease-in-out infinite;
+}
+@keyframes mark-spark {
+  0%,
+  70%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .analysis-mark__spark {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+
+/* Yapay zekâ uyarısı: başlığın hemen altında, sessiz ama her zaman görünür. */
+.ai-disclaimer {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: -16px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: center;
+}
+.ai-disclaimer svg {
+  flex: none;
+  opacity: 0.8;
 }
 
 /* ---- Composer: WebGL cam yüzey; imleç ve odakta yumuşak tepki ----
@@ -843,10 +887,6 @@ footer {
 }
 .message-actions {
   margin-top: 12px;
-}
-.composer-hint {
-  font-size: 0.72rem;
-  color: var(--muted);
 }
 .composer-status {
   display: grid;

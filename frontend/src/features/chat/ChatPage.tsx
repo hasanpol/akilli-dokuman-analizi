@@ -2,8 +2,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { request, json } from "@/lib/api";
 import type { ConversationDetail } from "./types";
 import { MessageView } from "./MessageView";
-import { useEffect, useState, type RefObject } from "react";
-import { Copy, MessagesSquare, RefreshCw, Sparkles } from "lucide-react";
+import { useEffect, type RefObject } from "react";
+import { Copy, Info, MessagesSquare, RefreshCw } from "lucide-react";
+import { AnalysisMark } from "@/components/ui/AnalysisMark";
 import { useNavigate } from "react-router-dom";
 import { Composer } from "./Composer";
 import { usePreferences } from "@/app/preferences";
@@ -16,8 +17,6 @@ import {
 import { useChatStream } from "./useChatStream";
 import { useChatScroll } from "./useChatScroll";
 import { notifyError } from "@/lib/notifyError";
-
-const EXAMPLES = ["Embedding nedir?", "İşverenin yükümlülükleri neler?"];
 
 export function ChatPage({
   id,
@@ -37,7 +36,6 @@ export function ChatPage({
   const scope = current?.scope ?? draft.scope,
     model = current?.model_id ?? prefs.model;
   const models = useModels();
-  const [prefill, setPrefill] = useState<{ text: string; at: number }>();
   const selected = models.data?.find((m) => m.id === model);
   async function update(body: object) {
     try {
@@ -75,6 +73,11 @@ export function ChatPage({
         <MessagesSquare size={16} aria-hidden />
         <span>{detail.data?.title ?? "Sohbet"}</span>
       </h1>
+      <p className="ai-disclaimer" role="note">
+        <Info size={13} aria-hidden />
+        Bu bir yapay zekâdır, hata yapabilir. Önemli bilgileri kaynaklarından
+        kontrol et.
+      </p>
       {detail.isLoading && <p role="status">Sohbet yükleniyor…</p>}
       {detail.error && <p role="alert">{detail.error.message}</p>}
       {models.error && (
@@ -99,8 +102,8 @@ export function ChatPage({
       )}
       {!messages.length && !detail.isLoading && (
         <div className="chat-empty">
-          <span className="glass-pill">
-            <Sparkles size={14} aria-hidden /> Yerel modellerle, kaynaklı cevap
+          <span className="glass-pill brand-pill">
+            <AnalysisMark /> Akıllı Doküman Analizi
           </span>
           <h2>Dokümanların hakkında ne öğrenmek istersin?</h2>
           <p>
@@ -108,18 +111,6 @@ export function ChatPage({
             ve bir soru yaz. “Bu dokümanı özetle” dersen dokümanın tamamı
             okunur.
           </p>
-          <div className="suggestions" aria-label="Örnek sorular">
-            {EXAMPLES.map((q) => (
-              <button
-                key={q}
-                type="button"
-                className="glass-btn glass-btn--sm glass-btn--ghost"
-                onClick={() => setPrefill({ text: q, at: Date.now() })}
-              >
-                {q}
-              </button>
-            ))}
-          </div>
         </div>
       )}
       {messages.map((message, index) => (
@@ -184,7 +175,6 @@ export function ChatPage({
           if (id) void update({ scope: ids });
           else draft.setScope(ids);
         }}
-        prefill={prefill}
         send={async (text) => {
           if (id) {
             scroll.bottom();
