@@ -10,13 +10,23 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Composer } from "./Composer";
 import { usePreferences } from "@/app/preferences";
+import { DRAFT, useAutoScope } from "./autoScope";
 
 vi.mock("@/components/ui/Glass", () => ({ Surface: "div" }));
 vi.mock("@/lib/notifyError", () => ({ notifyError: vi.fn() }));
-vi.mock("@/components/layout/sidebarData", () => ({
-  useList: () => ({ data: [] }),
+const fake = vi.hoisted(() => ({
+  jobs: [] as Record<string, unknown>[],
+  request: vi.fn(),
 }));
-afterEach(cleanup);
+vi.mock("@/components/layout/sidebarData", () => ({
+  useList: (name: string) => ({ data: name === "jobs" ? fake.jobs : [] }),
+}));
+vi.mock("@/lib/api", () => ({ request: fake.request }));
+afterEach(() => {
+  cleanup();
+  fake.jobs = [];
+  useAutoScope.setState({ pending: [] });
+});
 function setup(busy = false) {
   const send = vi.fn().mockResolvedValue(undefined),
     stop = vi.fn();
@@ -100,4 +110,73 @@ it("cevap modu düğmesi tercihi değiştirir; genel sohbette kapalıdır", () =
       .getByRole("button", { name: /Yorumlu/ })
       .getAttribute("aria-pressed"),
   ).toBe("true");
+});
+
+it("yazı kutusundan yüklenen dosya bitince bu sohbete seçilir", async () => {
+  fake.request.mockResolvedValue([{ id: "j1" }, { id: "j2" }]);
+  const onScope = vi.fn();
+  const { container } = render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Composer
+        busy={false}
+        send={vi.fn()}
+        stop={vi.fn()}
+        scope={["eski"]}
+        model="ministral-3b"
+        onScope={onScope}
+      />
+    </QueryClientProvider>,
+  );
+  const picker = container.querySelector<HTMLInputElement>("input[type=file]")!;
+  fireEvent.change(picker, {
+    target: { files: [new File(["a"], "a.docx"), new File(["b"], "b.pdf")] },
+  });
+  await waitFor(() =>
+    expect(useAutoScope.getState().pending).toEqual([
+      { job: "j1", target: DRAFT },
+      { job: "j2", target: DRAFT },
+    ]),
+  );
+  expect(onScope).not.toHaveBeenCalled(); // işlenmeden seçilmez
+});
+
+it("biten işin dokümanı kapsama eklenir; aynı dosya zaten varsa o seçilir", () => {
+  useAutoScope.setState({
+    pending: [
+      { job: "j1", target: "sohbet-1" },
+      { job: "j2", target: "sohbet-1" },
+      { job: "j3", target: "sohbet-1" },
+      { job: "j4", target: "baska-sohbet" },
+    ],
+  });
+  fake.jobs = [
+    { id: "j1", status: "done", document_id: "d1", error_code: "" },
+    {
+      id: "j2",
+      status: "failed",
+      document_id: "d2",
+      error_code: "DOCUMENT_EXISTS",
+    },
+    { id: "j3", status: "running", document_id: "d3", error_code: "" },
+    { id: "j4", status: "done", document_id: "d4", error_code: "" },
+  ];
+  const onScope = vi.fn();
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Composer
+        busy={false}
+        send={vi.fn()}
+        stop={vi.fn()}
+        scope={["eski"]}
+        model="ministral-3b"
+        onScope={onScope}
+        conversationId="sohbet-1"
+      />
+    </QueryClientProvider>,
+  );
+  expect(onScope).toHaveBeenCalledExactlyOnceWith(["eski", "d1", "d2"]);
+  expect(useAutoScope.getState().pending).toEqual([
+    { job: "j3", target: "sohbet-1" },
+    { job: "j4", target: "baska-sohbet" },
+  ]);
 });

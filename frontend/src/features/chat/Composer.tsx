@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowUp,
@@ -17,6 +17,7 @@ import { request } from "@/lib/api";
 import { notifyError } from "@/lib/notifyError";
 import { ACCEPT } from "@/lib/formats";
 import { usePreferences } from "@/app/preferences";
+import { DRAFT, useAutoScope } from "./autoScope";
 
 /** Sohbetin altındaki yazı kutusu. Model seçimi kenar menüsündedir (K-27). */
 export function Composer({
@@ -26,6 +27,7 @@ export function Composer({
   scope,
   model,
   onScope,
+  conversationId,
 }: {
   busy: boolean;
   send: (text: string) => Promise<void | boolean>;
@@ -33,6 +35,8 @@ export function Composer({
   scope: string[];
   model: string;
   onScope: (ids: string[]) => void;
+  /** Açık sohbet; yoksa henüz oluşmamış (taslak) sohbet. Otomatik seçimin hedefi. */
+  conversationId?: string;
 }) {
   const [text, setText] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -42,6 +46,26 @@ export function Composer({
   const client = useQueryClient();
   const documents = useList<DocumentInfo>("documents");
   const jobs = useList<Job>("jobs", 3000);
+  const target = conversationId ?? DRAFT;
+  const pending = useAutoScope((s) => s.pending);
+  // Buradan yüklenen dosyanın işi bitince doküman bu sohbetin kapsamına eklenir. Aynı dosya
+  // zaten kütüphanedeyse (DOCUMENT_EXISTS) var olan doküman seçilir.
+  useEffect(() => {
+    const mine = pending.filter((p) => p.target === target);
+    if (!mine.length || !jobs.data) return;
+    const finished = jobs.data.filter(
+      (j) =>
+        mine.some((p) => p.job === j.id) &&
+        (j.status === "done" || j.status === "failed"),
+    );
+    if (!finished.length) return;
+    useAutoScope.getState().remove(finished.map((j) => j.id));
+    const add = finished
+      .filter((j) => j.status === "done" || j.error_code === "DOCUMENT_EXISTS")
+      .map((j) => j.document_id)
+      .filter((id): id is string => !!id && !scope.includes(id));
+    if (add.length) onScope([...scope, ...new Set(add)]);
+  }, [jobs.data, pending, target, scope, onScope]);
   // Kutu, yazı uzadıkça büyür (CSS'teki max-height'a kadar).
   useLayoutEffect(() => {
     const el = area.current;
@@ -55,7 +79,14 @@ export function Composer({
     try {
       const body = new FormData();
       files.forEach((f) => body.append("files", f));
-      await request("/documents", { method: "POST", body });
+      const submitted = await request<Job[]>("/documents", {
+        method: "POST",
+        body,
+      });
+      useAutoScope.getState().add(
+        submitted.map((j) => j.id),
+        target,
+      );
       await client.invalidateQueries({ queryKey: ["jobs"] });
     } catch (e) {
       notifyError(e as Error);

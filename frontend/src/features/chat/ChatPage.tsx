@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { Composer } from "./Composer";
 import { usePreferences } from "@/app/preferences";
 import { useChatDraft } from "./draft";
+import { DRAFT, useAutoScope } from "./autoScope";
 import {
   useList,
   useModels,
@@ -176,6 +177,7 @@ export function ChatPage({
           busy={stream.busy}
           scope={scope}
           model={model}
+          conversationId={id}
           stop={stream.stop}
           onScope={(ids) => {
             if (id) void update({ scope: ids });
@@ -191,6 +193,8 @@ export function ChatPage({
                   "/conversations",
                   json("POST", { scope, model_id: model }),
                 );
+                // İşlenmesi süren, yazı kutusundan eklenmiş dosyalar yeni sohbete seçilsin.
+                useAutoScope.getState().retarget(DRAFT, c.id);
                 sessionStorage.setItem("ada-first-" + c.id, text);
                 await client.invalidateQueries({ queryKey: ["conversations"] });
                 navigate("/chat/" + c.id);

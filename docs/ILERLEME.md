@@ -10,7 +10,7 @@
 | Aktif faz | – (Faz 10 bitti) |
 | Sürmekte olan adım | – |
 | Sıradaki adım | – (yeni faz kullanıcının kararıyla) |
-| Son commit | `F10.7 ek: karşılama, uyarı yeri ve kenardan doküman silme` |
+| Son commit | `F10.7 ek: çitli cevap düz yazı, yazı kutusundan yüklenen dosya seçili` |
 | Engeller | – |
 | Son güncelleme | 2026-12-13 |
 
@@ -161,6 +161,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-13 · F10.7 ek: kod kutusu gibi görünen cevap ve yazı kutusundan yüklenen dosyanın seçilmesi (kullanıcı isteği)
+- **Hata:** Word dokümanına sorulan özet sorusunda 8B raporu bütünüyle bir ```` ```markdown ```` çitine sardı; arayüz cevabı tek renkli, kaydırmalı bir kod kutusu olarak çizdi. Word okuyucu modele Markdown vermiyor; biçimden bağımsız, modelin ara sıra yaptığı bir şey. Kullanıcının sohbeti silinmişti, ham cevap görülemedi; görüntü bu çitle birebir uyuşuyor.
+- **Düzeltme (yalnız görüntü, istem/RAG değişmedi → kapı gerekmez):** `lib/answerText.ts` `unwrapAnswer`: `markdown`/`md` dilli çiti (akışta kapanışı gelmemişken de), cevabın ilk satırındaki içi Markdown olan dilsiz çiti ve bütün satırlardaki ortak girintiyi kaldırır; cevabın içindeki gerçek kod blokları kalır. Sohbet mesajı (`MessageView`) ve doküman Analiz sekmesi (`AnalysisPanel`) çizmeden önce bunu kullanır.
+- **Otomatik seçim:** yazı kutusundaki "Dosya ekle" (ya da yazı kutusuna sürükle-bırak) ile yüklenen dosya, işlenmesi bitince o sohbetin kapsamına eklenir; aynı dosya zaten varsa (DOCUMENT_EXISTS) var olan doküman seçilir. Kenar kütüphanesinden yüklenen dosya seçilmez. `features/chat/autoScope.ts` (zustand) iş kimliği + hedef sohbet ("draft" ya da sohbet kimliği) tutar; iş bitmeden soru gönderilip sohbet oluşursa hedef yeni sohbete taşınır.
+- **Doğrulama:** `check.ps1` 8/8, vitest 46 (yeni: `answerText` 7, Composer otomatik seçim 2, MessageView çitli cevap 1). Kendi sunucum (8765, geçici veri) + headless Chrome (CDP `DOM.setFileInputFiles`): yazı kutusundan `deneme.pdf` → kenar çubuğunda seçili, yazı kutusunda "1 doküman içinde"; kenardan `kenar.txt` → seçili değil. Sunucu PID ile kapatıldı, geçici veri silindi.
 
 ### 2026-12-13 · F10.7 ek: karşılama, uyarı yeri ve kenardan doküman silme (kullanıcı isteği)
 - Yapay zekâ uyarısı başlığın altından **yazı kutusunun hemen üstüne** taşındı: ikisi birlikte `composer-dock` içinde ekranın altına yapışık (sohbet uzasa da görünür), uyarı arkası buzlu küçük bir cam şerit. "En sona git" düğmesi yeni yüksekliğe göre kaydırıldı.

@@ -65,3 +65,24 @@ it("doküman analizinde (s. N) o dokümanın sayfasına bağlanır", () => {
   expect(html).toContain("/api/documents/isg/file#page=7");
   expect(html).toContain("Analiz edilen dokümanlar");
 });
+
+it("kod çitine sarılmış cevap terminal kutusu değil, düz yazı olarak çizilir", () => {
+  const message: ChatMessage = {
+    id: 3,
+    role: "assistant",
+    content:
+      "```markdown\n# **Kondanser Rehberi**\n\n## Özet\nKondanser buharı yoğuşturur (s. 1).\n```",
+    status: "answered",
+    model_id: "ministral-8b",
+    prompt_version: "doc_report@v1",
+    search_query: "",
+    metrics: {},
+    created_at: "",
+    sources: [],
+  };
+  const html = renderToStaticMarkup(<MessageView message={message} />);
+  expect(html).not.toContain("<pre");
+  expect(html).not.toContain("<code");
+  expect(html).toContain("<h1><strong>Kondanser Rehberi</strong></h1>");
+  expect(html).toContain("<h2>Özet</h2>");
+});

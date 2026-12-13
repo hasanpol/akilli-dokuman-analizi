@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Markdown from "react-markdown";
+import { unwrapAnswer } from "@/lib/answerText";
 import remarkGfm from "remark-gfm";
 import { RefreshCw, Sparkles, Square } from "lucide-react";
 import { request } from "@/lib/api";
@@ -130,7 +131,7 @@ export function AnalysisPanel({
   }
 
   const analysis = saved.data;
-  const content = running ? text : (analysis?.content ?? "");
+  const content = unwrapAnswer(running ? text : (analysis?.content ?? ""));
   const metrics = analysis?.metrics ?? {};
   const wrap = (children: ReactNode) => pageLinks(children, onPage);
   return (

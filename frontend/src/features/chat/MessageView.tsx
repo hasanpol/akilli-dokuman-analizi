@@ -6,6 +6,7 @@ import {
   type ReactElement,
 } from "react";
 import Markdown from "react-markdown";
+import { unwrapAnswer } from "@/lib/answerText";
 import remarkGfm from "remark-gfm";
 import type { ChatMessage, Source } from "./types";
 import { SourcesPanel } from "./SourcesPanel";
@@ -105,7 +106,8 @@ export function MessageView({
   streaming?: boolean;
   children?: ReactNode;
 }) {
-  const content = useSmoothText(message.content, streaming);
+  // Model cevabı bir kod çitine sarmışsa (```markdown) düz yazı olarak çizilsin.
+  const content = unwrapAnswer(useSmoothText(message.content, streaming));
   // Tek dokümanın analizinde "(s. N)" o dokümanın sayfasına bağlanır.
   const pageDoc =
     message.prompt_version?.startsWith("doc_report") &&
