@@ -522,6 +522,76 @@ def measure_app(idle_minutes: float, port: int = 8765) -> dict[str, Any]:
     return result
 
 
+def measure_prefetch(port: int = 8766) -> dict[str, Any]:
+    """F11.5 önden analiz, gerçek uygulamayla: İSG (28 sayfa) yüklenir; analiz arka planda
+    başlayınca bir soru sorulur (sohbet analizi durdurmalı, ilk token sıcak değerden en çok
+    0,3 sn kötü olmalı); sonra analizin kendiliğinden "hazır" olması beklenir (H5).
+    Karşılaştırma için analiz bittikten sonra sıcak bir soru daha sorulur."""
+    import subprocess
+
+    settings = Settings()
+    unload_all(settings)
+    base = f"http://127.0.0.1:{port}"
+    result: dict[str, Any] = {}
+    with tempfile.TemporaryDirectory(prefix="ada-pre-", ignore_cleanup_errors=True) as tmp:
+        env = dict(os.environ, ADA_DATA_DIR=str(Path(tmp) / "data"), PYTHONIOENCODING="utf-8")
+        backend = Path(__file__).resolve().parents[2] / "backend"
+        server = subprocess.Popen(
+            [sys.executable, "-m", "uvicorn", "--factory", "app.main:create_app",
+             "--port", str(port), "--log-level", "warning"],
+            cwd=backend, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )  # fmt: skip
+        try:
+            started = time.perf_counter()
+            while True:
+                try:
+                    _http("GET", base + "/api/health")
+                    break
+                except OSError:
+                    time.sleep(0.2)
+            time.sleep(max(0.0, 20 - (time.perf_counter() - started)))  # ısınma bitsin
+            name = "isg_kanunu_6331.pdf"
+            upload = time.perf_counter()
+            job = _http(
+                "POST", base + "/api/documents", files=(name, (DOCUMENTS_DIR / name).read_bytes())
+            )[0]["id"]
+            while (state := _http("GET", f"{base}/api/jobs/{job}"))["status"] not in (
+                "done",
+                "failed",
+            ):
+                time.sleep(0.2)
+            document = state["document_id"]
+            result["upload_to_ready_s"] = seconds(upload)
+
+            def analysis_state() -> str:
+                return str(_http("GET", f"{base}/api/documents/{document}")["analysis_state"])
+
+            while analysis_state() != "running":
+                time.sleep(0.2)
+            result["analysis_started_after_upload_s"] = seconds(upload)
+            time.sleep(2.0)  # bir bölüm notunun ortası
+            conversation = _http("POST", base + "/api/conversations", {"scope": [document]})["id"]
+            ttft, total = _first_token(base, conversation, CHAT_QUESTIONS[0])
+            result["during_prefetch"] = {"ttft_s": ttft, "total_s": total}
+            print(f"  analiz sürerken soru: ilk token {ttft:.2f} sn", flush=True)
+            while (current := analysis_state()) != "ready":
+                if current == "none":
+                    raise RuntimeError("önden analiz yapılmadı")
+                time.sleep(0.5)
+            result["analysis_ready_after_upload_s"] = seconds(upload)
+            ttft, total = _first_token(base, conversation, CHAT_QUESTIONS[1])
+            result["warm_after"] = {"ttft_s": ttft, "total_s": total}
+            print(
+                f"  yüklemeden {result['analysis_ready_after_upload_s']:.0f} sn sonra analiz "
+                f"hazır · sıcak soru ilk token {ttft:.2f} sn",
+                flush=True,
+            )
+        finally:
+            server.terminate()
+            server.wait(10)
+    return result
+
+
 # ---------------------------------------------------------------- giriş
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -555,6 +625,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     if "app" in parts:
         print("Uygulama (açılış, yükleme, ilk soru):")
         out["app"] = measure_app(args.idle_minutes)
+    if "prefetch" in parts:
+        print("Önden analiz (gerçek uygulama):")
+        out["prefetch"] = measure_prefetch()
     SPEED_DIR.mkdir(parents=True, exist_ok=True)
     path = SPEED_DIR / f"{args.label}.json"
     path.write_text(json.dumps(out, ensure_ascii=False, indent=1, default=str), encoding="utf-8")

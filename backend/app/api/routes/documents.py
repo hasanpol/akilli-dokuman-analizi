@@ -52,7 +52,8 @@ router = APIRouter(prefix="/documents", tags=["dokümanlar"], responses=ERROR_RE
 def list_documents(services: ServicesDep) -> list[DocumentOut]:
     """Kütüphanedeki hazır dokümanlar, en yeni en üstte."""
     current = services.ingestion.index_version
-    return [DocumentOut.of(d, current) for d in services.ingestion.list_documents()]
+    state = services.prefetch.state
+    return [DocumentOut.of(d, current, state(d.id)) for d in services.ingestion.list_documents()]
 
 
 @router.get("/formats", response_model=FormatsOut)
@@ -110,13 +111,18 @@ async def upload_documents(
 
 @router.get("/{document_id}", response_model=DocumentOut)
 def get_document(document_id: str, services: ServicesDep) -> DocumentOut:
-    return DocumentOut.of(services.ingestion.get(document_id), services.ingestion.index_version)
+    return DocumentOut.of(
+        services.ingestion.get(document_id),
+        services.ingestion.index_version,
+        services.prefetch.state(document_id),
+    )
 
 
 @router.delete("/{document_id}", status_code=204)
 def delete_document(document_id: str, services: ServicesDep) -> Response:
     """Vektörleri, dosyaları ve kaydı siler; doküman sohbet kapsamlarından ve yükleme
     geçmişinden de çıkar."""
+    services.prefetch.forget(document_id)
     services.ingestion.delete(document_id)
     services.conversations.remove_document_from_scopes(document_id)
     services.jobs.jobs.delete_finished_for_document(document_id)
@@ -210,7 +216,8 @@ def create_analysis(
 
     def produce(cancel: threading.Event) -> Iterator[AnalysisEvent]:
         try:
-            yield from services.analysis.analyze(document_id, body.model_id, body.force, cancel)
+            with services.prefetch.interactive():  # önden analiz beklesin (F11.5)
+                yield from services.analysis.analyze(document_id, body.model_id, body.force, cancel)
         finally:
             services.models.touch()
 

@@ -125,7 +125,8 @@ export interface paths {
         post?: never;
         /**
          * Delete Document
-         * @description Vektörleri, dosyaları ve kaydı siler; doküman sohbet kapsamlarından da çıkar.
+         * @description Vektörleri, dosyaları ve kaydı siler; doküman sohbet kapsamlarından ve yükleme
+         *     geçmişinden de çıkar.
          */
         delete: operations["delete_document"];
         options?: never;
@@ -621,6 +622,12 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Analysis State
+             * @description Doküman analizi: none · queued (sırada) · running · ready (F11.5)
+             * @default none
+             */
+            analysis_state: string;
         };
         /**
          * ErrorOut

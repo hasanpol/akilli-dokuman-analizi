@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | 11: Hız ve doğruluk |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F11.5 Önden analiz: speed --parts prefetch ölçümü (H5, analiz sürerken ilk token) |
-| Son commit | `F11.4: analiz hızı (bağlam 8192, kısa not şablonu)` |
+| Sıradaki adım | F11.6 Çok biçimli doğruluk seti: generation/retrieval --set cok_bicim (3B, 8B) |
+| Son commit | `F11.5: önden analiz (arka plan kuyruğu, sohbet önce gelir)` |
 | Engeller | – |
 | Son güncelleme | 2026-12-14 |
 
@@ -142,7 +142,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F11.2 Isınma ve bellekte tutma
 - [x] ✅ F11.3 Yükleme hattı (embedding paketi, tekrar eden parça, paralel OCR, SSE iş durumu)
 - [x] ✅ F11.4 Analiz hızı
-- [ ] ⬜ F11.5 Önden analiz (arka plan kuyruğu)
+- [x] ✅ F11.5 Önden analiz (arka plan kuyruğu)
 - [ ] ⬜ F11.6 Çok biçimli doğruluk seti + temel ölçüm
 - [ ] ⬜ F11.7 Doğruluk deneyleri (kapılı)
 - [ ] ⬜ F11.8 Kapanış (`v2-faz11`, `v2.2.0`)
@@ -183,6 +183,14 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-14 · F11.5 Önden analiz (arka plan kuyruğu)
+- **`services/prefetch.py` (`AnalysisPrefetcher`):** yükleme bitince (`IngestionQueue.on_ready`) ≤ 30 sayfalık doküman analiz sırasına girer ve tek bir arka plan iş parçacığında yazılır. Açılışta raporu olmayan kısa dokümanlar yeniden sıraya girer. Ayarlar `ADA_ANALYSIS_PREFETCH`, `ADA_ANALYSIS_PREFETCH_MAX_PAGES`; testlerde kapalı.
+- **Sohbet önce gelir:** soru ve kullanıcının başlattığı analiz `prefetch.interactive()` içinde çalışır. Süren önden analizin akışı iptal edilir, kullanıcı işi bitip 3 sn sessizlik olunca sürer. `AnalysisService` bölüm notlarını bellekte tutar (doküman, model, şablon, bölüm metni); kesilen analiz bitmiş bölümleri yeniden üretmez. Rapor başka bir sohbet modeliyle yazıldıysa o da gösterilir.
+- **BİLGE etkinse çalışmaz.** Doküman silinince sıradan çıkar.
+- **API:** `DocumentOut.analysis_state` (none · queued · running · ready); `api.gen.ts` yenilendi. Arayüzdeki gösterim ("Analiz hazır" ve "hazırlanıyor…" rozetleri, Analiz sekmesinin bildirimi) Dokümanlar ekranıyla aynı dosyalarda olduğu için F12.5 commit'iyle gelir.
+- **Ölçüm (`speed --parts prefetch`, gerçek uygulama):** yüklemeden 4,1 sn sonra analiz kendiliğinden başladı, **57,7 sn** sonra hazır (H5 ✔). Analiz sürerken sorulan sorunun ilk token'ı **0,70 sn**, analizden sonra sıcak 0,73 sn (ölçüt ≤ H7 + 0,3 ✔). `eval/results/F11_hiz.md`.
+- **Doğrulama:** `tests/integration/test_prefetch.py` (kısa doküman kendiliğinden analiz edilir, ayar kapalıyken çalışmaz, kullanıcı işi durdurur ve biten bölümler yeniden üretilmez, BİLGE etkinken bekler, silinen doküman sıradan çıkar), analiz servisi ve API testleri; hazırlanan anlık görüntüde pytest, ruff, mypy.
 
 ### 2026-12-14 · F11.4 Analiz hızı: bağlam 8192 ve kısa not şablonu
 - **Bağlam (K-38):** Ollama `num_ctx` 4096 → **8192**. Analizde bölüm sayısı yarıya iner (112 s.: 40 → 17, 28 s.: 10 → 5). Sohbet kapısı geçti: 3B 90/114 (63 cevabın 63'ü 4096 ile aynı), 8B 98/114, "yok" ikisinde de 6/6. 8B'nin GPU payı değişmedi (3,6 GB); KV önbelleği RAM'de +0,58 GB.

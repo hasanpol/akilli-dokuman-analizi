@@ -41,6 +41,7 @@ logger = logging.getLogger(__name__)
 
 REPORT_TEMPLATE = "doc_report@v1"
 MAX_CONDENSE_ROUNDS = 3
+MAX_REMEMBERED_NOTES = 2000  # bellekteki bölüm notu sınırı (~birkaç MB)
 
 
 class ModelProvider(Protocol):
@@ -175,6 +176,11 @@ class AnalysisService:
         self.analyses = analyses
         self.models = models
         self.clock = clock
+        # F11.5: bölüm notları bellekte saklanır (doküman, model, şablon, bölüm metni → not).
+        # Önden analiz kullanıcı işi yüzünden yarıda kalırsa ya da kullanıcı aynı dokümanın
+        # analizini açarsa biten bölümler yeniden üretilmez. Sıcaklık 0: not aynı çıkardı.
+        self._notes: dict[tuple[str, str, str, str], str] = {}
+        self._notes_lock = threading.Lock()
 
     def model_for(self, model_id: str | None) -> str:
         """Analizde kullanılacak model: istenen sohbet modeli, değilse varsayılan."""
@@ -201,7 +207,9 @@ class AnalysisService:
         info = self.ingestion.get(document_id)
         model = self.model_for(model_id)
         if not force:
-            cached = self.analyses.get(document_id, model)
+            # Önce istenen modelin raporu; yoksa başka bir sohbet modeliyle (ör. önden analiz,
+            # F11.5) yazılmış rapor. Kullanıcı isterse "Yeniden oluştur" ile kendi modelini seçer.
+            cached = self.analyses.get(document_id, model) or self.analyses.get(document_id)
             if cached is not None:
                 yield AnalysisDone(cached, cached=True)
                 return
@@ -232,10 +240,21 @@ class AnalysisService:
                         0.85 * (i - 1) / len(sections),
                     )
                     header = f"'{info.filename}' dokümanının {span}. sayfaları"
-                    text = self._complete(provider, notes_template, header, section.text, cancel)
-                    if cancel.is_set():
-                        return
-                    notes.append(clean_notes(text))
+                    key = (document_id, model, notes_template.key, section.text)
+                    with self._notes_lock:
+                        remembered = None if force else self._notes.get(key)
+                    if remembered is None:
+                        text = self._complete(
+                            provider, notes_template, header, section.text, cancel
+                        )
+                        if cancel.is_set():
+                            return
+                        remembered = clean_notes(text)
+                        with self._notes_lock:
+                            if len(self._notes) >= MAX_REMEMBERED_NOTES:
+                                self._notes.clear()
+                            self._notes[key] = remembered
+                    notes.append(remembered)
                 content = "\n".join(n for n in notes if n)
                 for _round in range(MAX_CONDENSE_ROUNDS):
                     if len(content) <= report_budget:

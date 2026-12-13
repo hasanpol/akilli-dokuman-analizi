@@ -32,6 +32,7 @@ def isolated_data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterat
     monkeypatch.setenv("ADA_LIBREOFFICE_PATH", str(tmp_path / "libreoffice-yok" / "soffice.exe"))
     # Açılış ısınması (F11.2) testlerde kapalı: gerçek Ollama'ya dokunmasın.
     monkeypatch.setenv("ADA_WARMUP_ON_START", "false")
+    monkeypatch.setenv("ADA_ANALYSIS_PREFETCH", "false")  # önden analiz de (F11.5)
     get_settings.cache_clear()
     yield data_dir
     get_settings.cache_clear()

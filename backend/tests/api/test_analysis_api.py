@@ -6,6 +6,8 @@ from api_support import ApiEnv, Library, parse_sse
 def test_analiz_akisi_ve_onbellek(api: ApiEnv, library: Library) -> None:
     url = f"/api/documents/{library.deneme}/analysis"
     assert api.client.get(url).json() is None
+    document_url = f"/api/documents/{library.deneme}"
+    assert api.client.get(document_url).json()["analysis_state"] == "none"
 
     response = api.client.post(url, json={})
     assert response.status_code == 200
@@ -22,6 +24,7 @@ def test_analiz_akisi_ve_onbellek(api: ApiEnv, library: Library) -> None:
 
     saved = api.client.get(url).json()
     assert saved["content"] == done["analysis"]["content"]
+    assert api.client.get(document_url).json()["analysis_state"] == "ready"  # F11.5
 
     # İkinci istek saklı raporu döner; force yeniden üretir
     again = parse_sse(api.client.post(url, json={}).text)

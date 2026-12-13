@@ -1,0 +1,26 @@
+{
+ "label": "f11_5_onden",
+ "environment": {
+  "date": "2026-12-14 01:38",
+  "git": "9ff64ca-degisik",
+  "ollama": "0.40.22",
+  "OLLAMA_NUM_PARALLEL (bu süreçte)": "ayarsız",
+  "embedding_model": "embeddinggemma",
+  "ingest_batch_size": 32,
+  "num_ctx": 8192,
+  "cpu_count": 20
+ },
+ "prefetch": {
+  "upload_to_ready_s": 4.132,
+  "analysis_started_after_upload_s": 4.149,
+  "during_prefetch": {
+   "ttft_s": 0.705,
+   "total_s": 2.048
+  },
+  "analysis_ready_after_upload_s": 57.704,
+  "warm_after": {
+   "ttft_s": 0.731,
+   "total_s": 1.918
+  }
+ }
+}

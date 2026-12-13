@@ -148,6 +148,9 @@ class Settings(BaseSettings):
     # F11.2: açılışta embedding modeli ve varsayılan sohbet modeli arka planda belleğe
     # yüklenir; ilk soru model yüklemesini beklemez. Testlerde kapalıdır.
     warmup_on_start: bool = True
+    # F11.5: kısa dokümanların analizi yüklemeden sonra arka planda kendiliğinden hazırlanır.
+    analysis_prefetch: bool = True
+    analysis_prefetch_max_pages: int = 30
     # F11.4: doküman analizinin bölüm notu şablonu (doc_notes@v1 ya da kısa doc_notes@v2).
     analysis_notes_template: str = "doc_notes@v2"
     # Üretim modu (F9.1): derlenmiş frontend varsa API ile aynı porttan sunulur.

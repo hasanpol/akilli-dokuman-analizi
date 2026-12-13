@@ -169,7 +169,8 @@ def send_message(
 
     def produce(cancel: threading.Event) -> Iterator[ChatEvent]:
         try:
-            yield from services.chat.ask(request, cancel)
+            with services.prefetch.interactive():  # soru önden analizi bekletir (F11.5)
+                yield from services.chat.ask(request, cancel)
         except AppError as exc:  # akış başladıktan sonra: hata olayı
             yield ErrorOut(exc.code, exc.user_message)
         finally:

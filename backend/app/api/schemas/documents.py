@@ -29,9 +29,15 @@ class DocumentOut(BaseModel):
     index_version: str
     stale: bool = Field(description="Eski ayarlarla indekslenmiş; reindex gerekir")
     created_at: datetime
+    analysis_state: str = Field(
+        default="none",
+        description="Doküman analizi: none · queued (sırada) · running · ready (F11.5)",
+    )
 
     @classmethod
-    def of(cls, info: DocumentInfo, current_index: str) -> "DocumentOut":
+    def of(
+        cls, info: DocumentInfo, current_index: str, analysis_state: str = "none"
+    ) -> "DocumentOut":
         return cls(
             id=info.id,
             filename=info.filename,
@@ -48,6 +54,7 @@ class DocumentOut(BaseModel):
             index_version=info.index_version,
             stale=info.index_version != current_index,
             created_at=info.created_at,
+            analysis_state=analysis_state,
         )
 
 

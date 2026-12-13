@@ -164,3 +164,19 @@ Bağlam boyu analiz için büyütülürken sohbet de aynı bağlamla çalışaca
 - **Bölümlerin eşzamanlı üretimi yapılmadı:** 8B, bağlam 8192'de toplam 6,8 GB, GPU'da 3,6 GB (geri kalanı RAM'de); paralel üretim `OLLAMA_NUM_PARALLEL` ister, bu kullanıcının Ollama kurulumunu değiştirir ve 6 GB VRAM'de her yuva KV önbelleğini büyütür. Gerekli de olmadı: H4 tek yuvayla geçti.
 - **Bölüm notlarının arayüze akışı yapılmadı:** analiz zaten "Bölüm i / n" ilerlemesini anlık bildiriyor; notların kendisini göstermek Faz 12'nin analiz ekranına (F12.5) bırakıldı, orada da gerek görülmedi (rapor akışla geliyor).
 - 8B VRAM: bağlam 4096'da 6,2 GB toplam / 3,6 GB GPU, 8192'de 6,8 GB / 3,6 GB GPU. GPU payı değişmedi; fark RAM'de.
+
+## F11.5 Önden analiz (`f11_5_onden.json`, gerçek uygulama, 3B)
+
+`python -m eval.runners.speed --label f11_5_onden --parts prefetch`: uygulama geçici veri klasörüyle 8766 portunda açılır, ısınma bitince İSG (28 sayfa) yüklenir; analiz arka planda başlayınca bir soru sorulur, sonra analizin kendiliğinden "hazır" olması beklenir.
+
+| Ölçüt | Sonuç | Hedef |
+|---|---|---|
+| Yükleme → "Hazır" | 4,13 sn | – |
+| Yükleme → önden analiz başladı | 4,15 sn | kendiliğinden |
+| Analiz sürerken sorulan soru, ilk token | **0,70 sn** | ≤ H7 + 0,3 sn (0,73 + 0,3) ✔ |
+| Yükleme → analiz hazır (soru araya girdiği hâlde) | **57,7 sn** | H5: kendiliğinden hazır ✔ |
+| Analiz bittikten sonra sıcak soru, ilk token | 0,73 sn | – |
+
+- Soru gelince önden analizin model akışı iptal edilir (`interactive()`), bu yüzden soru beklemez: ilk token sıcak değerle aynı.
+- Kesilen analiz, kullanıcı işi bitip 3 sn sessizlik olunca kaldığı yerden sürer: bitmiş bölüm notları bellekte durur, yeniden üretilmez. 28 sayfanın analizi tek başına 51 sn (F11.4); sorunun araya girmesi ~7 sn ekledi.
+- BİLGE etkinse önden analiz çalışmaz (3B'yi yüklemek BİLGE'yi GPU'dan atardı). 30 sayfadan uzun dokümanlar sıraya girmez (`ADA_ANALYSIS_PREFETCH_MAX_PAGES`).

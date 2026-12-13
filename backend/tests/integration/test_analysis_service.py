@@ -117,6 +117,12 @@ def test_short_document_single_report_then_cached(settings: Settings, library: L
     list(service.analyze(short, force=True))
     assert len(provider.prompts) == 2
 
+    # F11.5: başka sohbet modeliyle (ör. önden analiz 3B) yazılmış rapor kullanılır
+    other = list(service.analyze(short, "ministral-8b"))
+    assert len(other) == 1 and isinstance(other[0], AnalysisDone) and other[0].cached
+    assert other[0].analysis.model_id == "ministral-3b"
+    assert len(provider.prompts) == 2
+
 
 def test_long_document_map_reduce(settings: Settings, library: Library) -> None:
     provider = FakeProvider(["- Not bir (s. 2)\n", "- Not iki (s. 3)"])

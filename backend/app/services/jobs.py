@@ -15,6 +15,7 @@ kullanıcı dosyayı yeniden yükler.
 import logging
 import queue
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from app.core.errors import AppError
@@ -36,9 +37,16 @@ class _Task:
 
 
 class IngestionQueue:
-    def __init__(self, ingestion: IngestionService, jobs: JobRepository) -> None:
+    def __init__(
+        self,
+        ingestion: IngestionService,
+        jobs: JobRepository,
+        on_ready: Callable[[str], object] | None = None,
+    ) -> None:
         self.ingestion = ingestion
         self.jobs = jobs
+        # Doküman hazır olunca çağrılır (F11.5: önden analizi sıraya koyar).
+        self.on_ready = on_ready
         self._tasks: queue.Queue[_Task | None] = queue.Queue()
         self._worker: threading.Thread | None = None
 
@@ -106,3 +114,8 @@ class IngestionQueue:
             self.jobs.update(
                 task.job_id, status="done", progress=1.0, message="Hazır", document_id=info.id
             )
+            if self.on_ready is not None:
+                try:
+                    self.on_ready(info.id)
+                except Exception:
+                    logger.exception("Yükleme sonrası iş başarısız: %s", info.id)

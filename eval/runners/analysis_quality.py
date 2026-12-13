@@ -108,6 +108,7 @@ def run_one(name: str, num_ctx: int, notes: str = "doc_notes@v1") -> dict[str, A
             num_ctx=num_ctx,
             analysis_notes_template=notes,
             warmup_on_start=False,
+            analysis_prefetch=False,
         )
         services = build_services(settings)
         try:
@@ -143,7 +144,7 @@ def run_one(name: str, num_ctx: int, notes: str = "doc_notes@v1") -> dict[str, A
 def judge(name: str, a: str, b: str) -> str:
     settings = Settings()
     services = build_services(
-        settings.model_copy(update={"warmup_on_start": False})
+        settings.model_copy(update={"warmup_on_start": False, "analysis_prefetch": False})
     )
     try:
         provider = services.models.ensure_ready("ministral-8b")

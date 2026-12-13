@@ -27,6 +27,7 @@ from app.services.analysis import AnalysisService
 from app.services.chat import ChatService, ModelProvider
 from app.services.ingestion import IngestionService, build_ingestion_service
 from app.services.jobs import IngestionQueue
+from app.services.prefetch import AnalysisPrefetcher
 from app.services.search import SearchService
 from app.storage.db import create_db_engine, init_db, make_session_factory
 from app.storage.repositories.analyses import AnalysisRepository
@@ -58,6 +59,7 @@ class Services:
     analysis: AnalysisService
     search: SearchService
     jobs: IngestionQueue
+    prefetch: AnalysisPrefetcher
 
     def start(self) -> None:
         """Açılış işleri: yarım kalan dokümanları temizle, yükleme kuyruğunu başlat."""
@@ -69,6 +71,7 @@ class Services:
                 "Kütüphane eski ayarlarla indekslenmiş. Çalıştır: python -m app.cli reindex"
             )
         self.jobs.start()
+        self.prefetch.start()
         if self.settings.warmup_on_start:
             threading.Thread(target=self.warm_up, name="warm-up", daemon=True).start()
 
@@ -92,6 +95,7 @@ class Services:
     def close(self) -> None:
         """Kapanış: kendi başlattığımız llama-server'ı durdur, veritabanı bağlantılarını bırak."""
         try:
+            self.prefetch.stop()
             self.jobs.stop()
             self.models.shutdown()
         finally:
@@ -122,6 +126,7 @@ def build_services(
         index_version=lambda: ingestion.index_version,
         analysis=analysis,
     )
+    prefetch = AnalysisPrefetcher(settings, ingestion, analysis, model_control)
     return Services(
         settings=settings,
         engine=engine,
@@ -132,5 +137,6 @@ def build_services(
         chat=chat,
         analysis=analysis,
         search=SearchService.build(settings, ingestion.vectors, ingestion.embedder),
-        jobs=IngestionQueue(ingestion, JobRepository(sessions)),
+        jobs=IngestionQueue(ingestion, JobRepository(sessions), on_ready=prefetch.schedule),
+        prefetch=prefetch,
     )
