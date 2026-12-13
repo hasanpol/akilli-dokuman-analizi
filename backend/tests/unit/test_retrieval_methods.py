@@ -59,6 +59,9 @@ class FakeStore:
     def get_embeddings(self, chunk_ids: Sequence[str]) -> dict[str, list[float]]:
         return {cid: self.vectors[cid] for cid in chunk_ids}
 
+    def get_chunks(self, chunk_ids: Sequence[str]) -> dict[str, StoredChunk]:
+        return {c.chunk_id: c for c in CORPUS if c.chunk_id in chunk_ids}
+
     def query(
         self, embedding: Sequence[float], k: int, document_ids: Sequence[str] | None = None
     ) -> list[Match]:

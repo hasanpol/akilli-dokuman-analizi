@@ -119,6 +119,18 @@ class VectorStore:
         ]
         return sorted(chunks, key=lambda c: (c.document_id, c.chunk_index))
 
+    def get_chunks(self, chunk_ids: Sequence[str]) -> dict[str, StoredChunk]:
+        """Parça kimliği → parça (komşu parça genişletmesi için); olmayan kimlik atlanır."""
+        if not chunk_ids:
+            return {}
+        result = self._collection.get(ids=list(chunk_ids), include=["documents", "metadatas"])
+        return {
+            cid: _to_stored(cid, text, meta)
+            for cid, text, meta in zip(
+                result["ids"], result["documents"] or [], result["metadatas"] or [], strict=True
+            )
+        }
+
     def get_embeddings(self, chunk_ids: Sequence[str]) -> dict[str, list[float]]:
         """Parça kimliği → saklanan vektör (MMR'nin parçalar arası benzerlik hesabı için)."""
         if not chunk_ids:

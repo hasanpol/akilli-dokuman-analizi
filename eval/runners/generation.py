@@ -109,6 +109,16 @@ def _ask(service: ChatService, request: ChatRequest) -> tuple[str, MetaEvent, Do
     raise RuntimeError("Akış DoneOut olmadan bitti")
 
 
+EXPERIMENT_OPTIONS = {
+    "context_neighbors": "context_neighbors",
+    "chunker": "chunker",
+    "chunk_size": "chunk_size",
+    "overlap": "chunk_overlap",
+    "embedding_model": "embedding_model",
+    "query_prefix": "embed_query_prefix",
+}
+
+
 def run(args: argparse.Namespace) -> None:
     items, documents = qa_set(args.set)
     if args.limit:
@@ -124,6 +134,10 @@ def run(args: argparse.Namespace) -> None:
         overrides["embedding_server_url"] = args.embedding_url
     if args.num_ctx:
         overrides["num_ctx"] = args.num_ctx
+    # F11.7 deneyleri: komşu parça, parçalayıcı, embedding modeli
+    for option, field in EXPERIMENT_OPTIONS.items():
+        if getattr(args, option) is not None:
+            overrides[field] = getattr(args, option)
     rows: list[list[Any]] = []
     started = time.perf_counter()
     with temporary_library(overrides, documents) as (ingestion, settings):
@@ -410,6 +424,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p_run.add_argument("--embedding-backend", default="", help="ollama | llamacpp (F11)")
     p_run.add_argument("--embedding-url", default="", help="llama-server embedding adresi")
     p_run.add_argument("--num-ctx", type=int, default=0, help="bağlam boyu (0: ayardaki)")
+    p_run.add_argument("--context-neighbors", type=int, help="komşu parça sayısı (F11.7a)")
+    p_run.add_argument("--chunker", choices=["recursive", "sentence", "structure"])
+    p_run.add_argument("--chunk-size", type=int)
+    p_run.add_argument("--overlap", type=int)
+    p_run.add_argument("--embedding-model", help="ör. bge-m3 (F11.7c)")
+    p_run.add_argument("--query-prefix", help="embedding sorgu öneki (F11.7c)")
     p_judge = commands.add_parser("judge", help="8B hakem puanı")
     p_judge.add_argument("--labels", nargs="+", required=True)
     p_judge.add_argument("--force", action="store_true", help="var olan hakem puanını yenile")

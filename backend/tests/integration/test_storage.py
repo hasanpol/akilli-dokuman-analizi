@@ -135,6 +135,16 @@ def test_parcalar_pdf_sirasiyla_doner(settings: Settings) -> None:
     assert [c.chunk_index for c in store.get_document_chunks(DOC_A)] == list(range(1, 13))
 
 
+def test_kimlikle_parca_getirme(settings: Settings) -> None:
+    """Komşu parça genişletmesi (F11.7a) parçaları kimlikle ister; olmayan kimlik atlanır."""
+    store = VectorStore(settings.chroma_dir)
+    store.add(DOC_A, "a.pdf", _chunks(3), [[1.0, 0.0]] * 3)
+    found = store.get_chunks([f"{DOC_A}_2", f"{DOC_A}_9"])
+    assert list(found) == [f"{DOC_A}_2"]
+    assert (found[f"{DOC_A}_2"].text, found[f"{DOC_A}_2"].chunk_index) == ("parça 2", 2)
+    assert store.get_chunks([]) == {}
+
+
 def test_vektor_deposu_kalici(settings: Settings) -> None:
     VectorStore(settings.chroma_dir).add(DOC_A, "a.pdf", _chunks(3), [[1.0, 0.0]] * 3)
     reopened = VectorStore(settings.chroma_dir)  # uygulama kapanıp açılmış gibi

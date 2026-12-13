@@ -83,6 +83,8 @@ class Settings(BaseSettings):
     rrf_k: int = 60  # RRF sabiti: 1 / (rrf_k + sıra)
     bm25_stem: int = 5  # BM25: kelimeyi ilk N harfine kırp (Türkçe ekler için); 0 = kırpma
     mmr_lambda: float = 0.7  # MMR: 1 = yalnız alaka, 0 = yalnız çeşitlilik
+    # Komşu parça (F11.7a, K-40): bulunan parçaya aynı sayfadaki ±N parçayı ekle; 0 = kapalı.
+    context_neighbors: int = 0
     # Ollama bağlamı (K-38, F11.4): 8192 ile analiz bölümleri yarıya iner (112 s.: 298 → 122 sn),
     # sohbet kapısı geçti (3B 90/114, 63 cevabın 63'ü aynı). BİLGE: llama_server_ctx.
     num_ctx: int = 8192

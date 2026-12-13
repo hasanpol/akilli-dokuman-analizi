@@ -64,6 +64,7 @@ SETTING_OPTIONS = {
     "followup": "followup_rule",
     "embedding_backend": "embedding_backend",
     "embedding_url": "embedding_server_url",
+    "embedding_model": "embedding_model",
 }
 
 
@@ -210,6 +211,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--embedding-backend", dest="embedding_backend", choices=["ollama", "llamacpp"]
     )
     parser.add_argument("--embedding-url", dest="embedding_url", help="llama-server adresi")
+    parser.add_argument("--embedding-model", dest="embedding_model", help="ör. bge-m3 (F11.7c)")
     parser.add_argument("--set", default="63", choices=sorted(QA_SETS), help="ölçüm seti")
     parser.add_argument("--k", type=int, help="kategori kırılımı için k (varsayılan top_k)")
     parser.add_argument("--compare", help="soru soru karşılaştırılacak v1 koşusu (CSV)")

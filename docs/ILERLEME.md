@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | 11: Hız ve doğruluk |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F11.7 Doğruluk deneyleri: (c) qwen3 üretim kapısı ve yükleme süresi bekleniyor; (a), (b) kapıdan geçmedi |
-| Son commit | `F11.6: çok biçimli doğruluk seti ve temel ölçüm` |
+| Sıradaki adım | F11.8 Kapanış: check.ps1, walkthrough faz11, RESULTS/README, gates.ts H4/H5, v2-faz11 + v2.2.0 |
+| Son commit | `F11.7: doğruluk deneyleri (komşu parça, yapı 700/70, embedding adayları; kapı)` |
 | Engeller | – |
 | Son güncelleme | 2026-12-14 |
 
@@ -144,7 +144,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F11.4 Analiz hızı
 - [x] ✅ F11.5 Önden analiz (arka plan kuyruğu)
 - [x] ✅ F11.6 Çok biçimli doğruluk seti + temel ölçüm
-- [ ] ⬜ F11.7 Doğruluk deneyleri (kapılı)
+- [x] ✅ F11.7 Doğruluk deneyleri (kapılı)
 - [ ] ⬜ F11.8 Kapanış (`v2-faz11`, `v2.2.0`)
 
 ### Faz 12: Arayüz ve jüri vitrini
@@ -183,6 +183,14 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-14 · F11.7 Doğruluk deneyleri (kapılı): hiçbiri varsayılan olmadı (K-40)
+- **(a) Komşu parça genişletme:** `rag/retrieval/neighbors.py` `NeighborRetriever`. Bulunan her parçaya aynı sayfadaki önceki ve sonraki parça eklenir; örtüşme bir kez yazılır, sonuçlarda zaten olan parça tekrarlanmaz, sıra ve skor değişmez. `VectorStore.get_chunks()`, ayar `ADA_CONTEXT_NEIGHBORS` (varsayılan 0). 3B 63'lük sette 90 → 92, çok biçimli sette 59 → 60. Ama ilk token 457 → 802 ms (H7 ✘), devam soruları 9 → 6, 2 cevap durmadı → varsayılan değil, seçenek olarak kaldı.
+- **(b) structure 700/70:** arama R@1 0,70 → 0,79, R@4 0,95 (eşit), R@2 0,89 → 0,84. 3B 63'lük sette 90 → **86**, yanlış "yok" 4 → 8 (✘). Çok biçimli sette 62/62.
+- **(c) Embedding adayları** (`ollama pull bge-m3`, `qwen3-embedding:0.6b`): `bge-m3` R@4 0,93 (✘, R@1 0,77). `qwen3` talimatsız R@4 0,91 (✘). `qwen3` + sorgu talimatı R@4 0,95, 3B 93/114, ama "yok" 5/6 (✘), yanlış "yok" 7/57, ilk token +137 ms. Yükleme süresi üç modelde aynı sınıfta (112 s. 4,4–5,0 sn).
+- **(d) Yeniden sıralayıcı yapılmadı:** H7'ye kalan pay ~140 ms, Ollama'da yeniden sıralayıcı yok (PyTorch bağımlılığı ve VRAM paylaşımı gerekir). R@8 0,98: hataların çoğu üretimde.
+- **Betikler:** `generation run` için `--context-neighbors`, `--chunker`, `--chunk-size`, `--overlap`, `--embedding-model`, `--query-prefix`; `retrieval` için `--embedding-model`. Ayrıntı `eval/results/F11_dogruluk.md`, karar PLAN K-40.
+- **Doğrulama:** komşu parça birim testleri (örtüşme, sayfa sınırı, tekrar yok, fabrika), `get_chunks` depolama testi; hazırlanan anlık görüntüde pytest, ruff, mypy.
 
 ### 2026-12-14 · F11.6 Çok biçimli doğruluk seti ve temel ölçüm
 - **Set:** `eval/runners/multiformat.py build` dört kurgusal doküman üretir: Word yönetmelik, 7 slaytlık PowerPoint, iki sayfalı Excel ve metin katmanı olmayan taranmış PDF. `test_seti_cok_bicim.csv` 35 soru: 31 cevaplı (basit 8, sayı 18, çoklu 5) ve 4 "yok". `multiformat check`: bütün kanıtlar uygulamanın okuduğu metinde birebir geçiyor (taranmış PDF'te OCR çıktısında).
