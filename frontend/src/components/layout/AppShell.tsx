@@ -6,15 +6,30 @@ import { Topbar } from "./Topbar";
 import type { Page } from "@/app/pages";
 import { strings } from "@/lib/strings";
 import { Notifications } from "@/components/ui/Controls";
-const ChatPage = lazy(() => import("@/features/chat/ChatPage").then((m) => ({ default: m.ChatPage })));
-const DocumentsPage = lazy(() => import("@/features/documents/DocumentsPage").then((m) => ({ default: m.DocumentsPage })));
-const DocumentDetail = lazy(() => import("@/features/documents/DocumentDetail").then((m) => ({ default: m.DocumentDetail })));
-const LabPage = lazy(() => import("@/features/lab/LabPage").then((m) => ({ default: m.LabPage })));
+import { SourceViewer } from "@/features/sources/SourceViewer";
+import { useSourceViewer } from "@/features/sources/viewerStore";
+const ChatPage = lazy(() =>
+  import("@/features/chat/ChatPage").then((m) => ({ default: m.ChatPage })),
+);
+const DocumentsPage = lazy(() =>
+  import("@/features/documents/DocumentsPage").then((m) => ({
+    default: m.DocumentsPage,
+  })),
+);
+const DocumentDetail = lazy(() =>
+  import("@/features/documents/DocumentDetail").then((m) => ({
+    default: m.DocumentDetail,
+  })),
+);
+const LabPage = lazy(() =>
+  import("@/features/lab/LabPage").then((m) => ({ default: m.LabPage })),
+);
 
 export function AppShell({ page }: { page: Page }) {
   const { pathname } = useLocation();
   const { id } = useParams();
   const rail = usePreferences((p) => p.rail);
+  const viewing = useSourceViewer((s) => s.sources.length > 0);
   const positions = useRef(new Map<string, number>());
   const scrollRef = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -23,8 +38,14 @@ export function AppShell({ page }: { page: Page }) {
   }, [pathname]);
 
   return (
-    <div className="shell" data-rail={rail}>
-      <a className="skip-link" href="#main-content" onClick={() => scrollRef.current?.focus()}>Ana içeriğe geç</a>
+    <div className="shell" data-rail={rail} data-viewer={viewing || undefined}>
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={() => scrollRef.current?.focus()}
+      >
+        Ana içeriğe geç
+      </a>
       <Sidebar active={page.value === "/chat" ? id : undefined} />
       <div className="workspace">
         <Topbar page={page} route={pathname} scrollRef={scrollRef} />
@@ -39,22 +60,29 @@ export function AppShell({ page }: { page: Page }) {
           aria-label={page.label}
           tabIndex={-1}
         >
-          <Suspense fallback={<div role="status"><h1>{page.label}</h1>Sayfa yükleniyor…</div>}>
-          {page.value === "/chat" ? (
-            <ChatPage key={id ?? "new"} id={id} scrollRef={scrollRef} />
-          ) : page.value === "/documents" ? (
-            id ? (
-              <DocumentDetail key={id} id={id} />
+          <Suspense
+            fallback={
+              <div role="status">
+                <h1>{page.label}</h1>Sayfa yükleniyor…
+              </div>
+            }
+          >
+            {page.value === "/chat" ? (
+              <ChatPage key={id ?? "new"} id={id} scrollRef={scrollRef} />
+            ) : page.value === "/documents" ? (
+              id ? (
+                <DocumentDetail key={id} id={id} />
+              ) : (
+                <DocumentsPage />
+              )
             ) : (
-              <DocumentsPage />
-            )
-          ) : (
-            <LabPage />
-          )}
+              <LabPage />
+            )}
           </Suspense>
         </main>
         <footer>{strings.credit}</footer>
       </div>
+      <SourceViewer />
       <Notifications />
     </div>
   );

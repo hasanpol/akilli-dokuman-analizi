@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | 12: Arayüz ve jüri vitrini |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F12.1 Uygulama içi kaynak paneli (dosyalar hazır; K-39 PLAN'a yazılacak) |
-| Son commit | `F11.8: Faz 11 kapanışı` |
+| Sıradaki adım | F12.3–F12.4 Kapsam tek yerde; boş sohbet, öneri kartları, bırakma, adım adım durum |
+| Son commit | `F12.1–F12.2: kaynak paneli, kaynak kartları, kanıt şeridi, atıf parlaması` |
 | Engeller | – |
 | Son güncelleme | 2026-12-14 |
 
@@ -30,7 +30,7 @@
 | 9 | Geçiş, temizlik, teslim | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz9`, `v2.0.0` |
 | 10 | Çok biçimli doküman ve analiz | ✅ | 2026-12-13 | 2026-12-13 | `v2-faz10`, `v2.1.0` |
 | 11 | Hız ve doğruluk | ✅ | 2026-12-14 | 2026-12-14 | `v2-faz11`, `v2.2.0` |
-| 12 | Arayüz ve jüri vitrini | ⬜ | | | |
+| 12 | Arayüz ve jüri vitrini | 🔄 | 2026-12-14 | | |
 
 ## ADIMLAR
 
@@ -148,8 +148,8 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F11.8 Kapanış (`v2-faz11`, `v2.2.0`)
 
 ### Faz 12: Arayüz ve jüri vitrini
-- [ ] ⬜ F12.1 Uygulama içi kaynak paneli
-- [ ] ⬜ F12.2 Kaynak kartları, kanıt şeridi, atıf parlaması
+- [x] ✅ F12.1 Uygulama içi kaynak paneli
+- [x] ✅ F12.2 Kaynak kartları, kanıt şeridi, atıf parlaması
 - [ ] ⬜ F12.3 Kapsam tek yerde
 - [ ] ⬜ F12.4 Boş sohbet, öneri kartları, her yere bırakma, adım adım durum
 - [ ] ⬜ F12.5 Dokümanlar ızgarası ve bölünmüş ayrıntı
@@ -183,6 +183,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-14 · F12.1–F12.2 Uygulama içi kaynak paneli; kaynak kartları, kanıt şeridi, atıf parlaması
+- **Tek commit, iki adım:** `SourcesPanel.tsx` ve `MessageView.tsx` iki adımın değişikliklerini birlikte taşıyor (panel açma ve kartlar aynı bileşende); ayrı commit ara durumda derlenmeyen bir dosya bırakırdı.
+- **F12.1 kaynak paneli:** `features/sources/viewerStore.ts` (zustand: açık kaynaklar, seçili sıra, `viewerLinkHandler`) ve `SourceViewer.tsx`. Bir `[n]` atfına ya da kaynak kartına tıklayınca sağda bir panel açılır: üstte alıntılanan parça, altta PDF'in o sayfası (`iframe`, `blob:…#page=N`). Kaynaklar arasında ←/→ ile ya da düğmelerle geçilir, Esc kapatır, "Yeni sekmede aç" eski davranışı korur. Kabuk `data-viewer` ile genişliği paylaştırır. Karar K-39: pdf.js eklenmedi (tarayıcının görüntüleyicisi yeterli, ilk JS bütçesi).
+- **F12.2 kartlar ve şerit:** cevabın altında kanıt şeridi (model · N kaynak · ilk token · toplam süre) ve varsayılan açık kaynak kartları (doküman türü simgesi, sayfa, alıntı, skor çubuğu); ham ayrıntı "Arama ayrıntısı"nda. Atıf ile kart birbirini vurgular (`GlowContext`); Markdown bileşenleri `useMemo` ile sabitlendi, vurgulama sırasında odak kaybolmuyor.
+- **Doğrulama:** `SourceViewer.test.tsx` (açma, geçiş, Esc, bağlantı yakalayıcı), `MessageView.test.tsx` (kartlar, şerit, parlama). Hazırlanan anlık görüntüde eslint, tsc, vitest 53, vite build; ilk JS gzip 270 / 300 KB.
 
 ### 2026-12-14 · F11.8 Faz 11 kapanışı (`v2-faz11`, `v2.2.0`)
 - **Belgeler:** `docs/walkthrough/faz11.md` (ölçüm, ısınma, tekrar eden parça, paralel OCR, analiz hızı, önden analiz, çok biçimli set, kapı); `docs/RESULTS.md` "Faz 11 (v2.2)" tablosu ve sınırlılıklar; README özet tablosu; Demo senaryosu v2.2 (açılışta ısınma, analizin kendiliğinden hazır olması, yeni sayılar).
