@@ -164,6 +164,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 
 ### 2026-12-13 · F10.7 ek: sohbet karşılaması (kullanıcı isteği)
 - Boş sohbetteki örnek soru düğmeleri ("Embedding nedir?", "İşverenin yükümlülükleri neler?") ve yazı kutusundaki "Enter gönder · Shift+Enter yeni satır" ipucu kaldırıldı (`prefill` mekanizması da kullanılmadığı için silindi).
+- Laboratuvar arama kutusundaki "Ör. İşverenin yükümlülükleri neler?" örnek yazısı da kaldırıldı.
 - Karşılama çipi "Yerel modellerle, kaynaklı cevap" → **Akıllı Doküman Analizi**; yanında yeni cam marka işareti `components/ui/AnalysisMark.tsx` (yarı saydam belge, büyüteç, yavaş parıltı; hareket azaltmada durağan; 20 px, çip yüksekliği değişmez).
 - Sohbet başlığının altına her zaman görünen not: "Bu bir yapay zekâdır, hata yapabilir. Önemli bilgileri kaynaklarından kontrol et." (`role="note"`).
 - **Doğrulama:** `check.ps1` 8/8; işaret PyMuPDF ile resme çevrilip görsel olarak kontrol edildi.

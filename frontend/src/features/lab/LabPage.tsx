@@ -55,7 +55,6 @@ export function LabPage() {
               className="glass-field"
               required
               maxLength={2000}
-              placeholder="Ör. İşverenin yükümlülükleri neler?"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
