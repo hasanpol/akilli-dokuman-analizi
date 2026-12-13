@@ -5,7 +5,7 @@
 | Belge | Ana proje planı. Tek doğruluk kaynağı: **ne** yapılacak, **nasıl** kabul edilecek |
 | İlerleme | [`docs/ILERLEME.md`](ILERLEME.md): **nerede** kaldık |
 | Ajan kuralları | [`AGENTS.md`](../AGENTS.md): kod ajanları nasıl çalışır |
-| Sürüm | 1.1 · 13 Aralık 2026 (Faz 10 eklendi) |
+| Sürüm | 1.2 · 14 Aralık 2026 (Faz 11 hız ve doğruluk, Faz 12 arayüz eklendi) |
 | Başlangıç noktası | `37fbb8f` (v1, Streamlit) → etiket `v1-streamlit` (F0.1'de) |
 
 ---
@@ -707,6 +707,62 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 **Faz kabul:** PDF, taranmış PDF, PNG/JPG, DOCX, PPTX, XLSX, CSV, TXT, MD ve HTML yüklenip soru sorulabiliyor ve kaynak bağlantısı doğru sayfayı/slaytı açıyor; doküman analizi sayfa atıflı üretiliyor; metinli PDF'te kalite kapıları (Q1–Q9) değişmedi.
 **Risk:** OCR süresi (sayfa başına ~0,5–2 sn; ilerleme gösterilir), uzun dokümanın analizi dakikalar sürebilir (önbelleğe alınır, ilerleme gösterilir), Office dosyasının önizlemesi orijinal düzenin birebir kopyası değildir (içerik aynıdır; orijinal indirilebilir).
 
+### Faz 11: Hız ve doğruluk (2–3 oturum)
+**Amaç:** Doküman bırakıldığı andan cevabın geldiği ana kadar akıcı bir kullanım. Kullanıcı yükleme, analiz ve cevap süresinden şikâyetçi (K-35). Cevapların doğruluğu da ölçülerek artırılır. Kural yine "önce ölç" (K-08): her hızlandırma ölçümle başlar ve ölçümle kabul edilir. Arama, parçalama ya da istem değişikliği §5.4 kapısından geçmeden varsayılan olmaz.
+
+**Teşhis (Faz 8–10 ölçümlerinden):**
+- **Yükleme:** 112 sayfalık PDF 13,5 sn sürüyor. Okuma bunun yalnız 0,16 sn'si; Word, PowerPoint ve metin dosyalarında okuma 0,1 sn'nin altında. Sürenin neredeyse tamamı embedding (672 parça, 32'lik paketler, tek istek hattı). Taranmış sayfada ve Word/PowerPoint içindeki resimlerde OCR sayfa başına 0,25–2,5 sn sürüyor ve tek çekirdekte sırayla çalışıyor. Arayüz iş durumunu 1–3 sn aralıkla yokluyor, biten doküman listeye bu gecikmeyle düşüyor.
+- **Analiz:** 112 sayfa 40 bölümde 291 sn (3B). Bölümler sırayla işleniyor; her bölüm ~7 sn ve bunun çoğu not üretimi (en çok 380 token). Bölüm bütçesi 4096 token'lık bağlama göre küçük. Analiz yalnız kullanıcı isteyince başlıyor, "özetle" sorusu da bu yüzden dakikalarca bekletiyor.
+- **Cevap:** Model sıcakken ilk token 0,50 sn, bu iyi. Yavaşlık soğuk başlangıçta: açılıştan sonraki ilk soruda 3B'nin yüklenmesi ~6,6 sn, 8B ~11,6 sn. Embedding modeli Ollama'nın varsayılan 5 dk `keep_alive`'ı dolunca bellekten düşüyor ve bir sonraki soruda yeniden yükleniyor. Açılışta ısınma yok.
+- **Doğruluk:** R@4 0,95 ama R@1 0,70. 3B 90/114 puan alıyor: kayıp çoğunlukla aramada değil, modelin aldığı bağlamda ve üretimde. 500 karakterlik parça, cevabın sınırına denk gelen bilgiyi kesiyor. Test seti yalnız PDF; Word, PowerPoint, Excel ve taranmış dokümanda doğruluk hiç ölçülmedi.
+
+**Hedefler** (kapı: en az bu; hedef: ulaşılmak istenen):
+
+| # | Ölçüt | Şu an | Kapı | Hedef |
+|---|---|---|---|---|
+| H1 | 112 sayfalık PDF işleme | 13,5 sn | ≤ 10 sn | ≤ 6 sn |
+| H2 | ~10 sayfalık Word: bırakmadan arayüzde "Hazır"a | F11.1 ölçer | ≤ 3 sn | ≤ 2 sn |
+| H3 | 4 sayfalık taranmış PDF (OCR) | ~3,4 sn | ≤ 2 sn | – |
+| H4 | 112 sayfanın doküman analizi (3B) | 291 sn | ≤ 150 sn | ≤ 90 sn |
+| H5 | ≤ 30 sayfalık dokümanda analiz | elle başlatılıyor | yüklemeden sonra kendiliğinden hazır | – |
+| H6 | Uygulama açıldıktan 20 sn sonra sorulan ilk soru, ilk token | ~6,6 sn | ≤ 2 sn | ≤ 1 sn |
+| H7 | Sıcak ilk token (3B, medyan) | 0,50 sn | ≤ 0,6 sn (gerilemez) | ≤ 0,5 sn |
+| H8 | 15 dk boşta kaldıktan sonra ilk token | F11.1 ölçer | ≤ 1 sn | – |
+| D1 | Üretim puanı 3B / 8B (114) | 90 / 98 | gerilemez (§5.4) | ≥ 96 / ≥ 102 |
+| D2 | Recall@1 / @4 | 0,70 / 0,95 | @4 −0,01'den fazla düşmez | ≥ 0,78 / ≥ 0,96 |
+| D3 | "Yok" soruları · yanlış "yok" (3B) | 6/6 · 4 | 6/6 · ≤ 4 | 6/6 · ≤ 2 |
+| D4 | Çok biçimli set (Word, PowerPoint, Excel, taranmış) | yok | F11.6 temeli | temel + 10 puan |
+
+| Adım | İş | Kabul |
+|---|---|---|
+| F11.1 | Plan, karar kaydı, ölçüm temeli: `eval/runners/speed.py`. Yükleme aşama aşama (okuma/OCR, parçalama, embedding, yazma), embedding paket ve eşzamanlılık taraması, sohbet ilk token'ı (soğuk, sıcak, boşta), analiz (bölüm sayısı, bölüm süresi, rapor süresi). Ortam kaydı: Ollama sürümü, GPU, `OLLAMA_NUM_PARALLEL` | H1–H8'in "şu an" sütunu ölçümle dolu; `eval/results/F11_hiz.md` darboğazı sayıyla gösteriyor |
+| F11.2 | Isınma ve bellekte tutma: açılışta arka planda embedding modeli ve varsayılan sohbet modeli ısıtılır (VRAM politikasına uyar, BİLGE'ye dokunmaz). Embedding modeline uygulama açık kaldıkça `keep_alive`. `/models` "ısınıyor" durumunu bildirir | H6, H8; H7 gerilemedi |
+| F11.3 | Yükleme hattı: embedding paket boyu ve eşzamanlılık F11.1 taramasıyla seçilir; aynı metinli parçalar bir kez gömülür; OCR birden çok çekirdekte (süreç havuzu); küçük resimler (logo, simge) OCR'a girmez; arayüz iş durumunu yoklama yerine SSE akışından alır, biten doküman anında listede görünür | H1, H2, H3; `index_version` aynı; R@k aynı (vektörler değişmedi) |
+| F11.4 | Analiz hızı: daha az ve daha büyük bölüm (bağlam bütçesi ölçülerek), kısa not şablonu `doc_notes@v2`, Ollama paralel üretim destekliyorsa bölümler eşzamanlı (VRAM ölçülür; Ollama ortam değişkeni değişecekse kullanıcı onayı alınır), bölüm notları akışla arayüze | H4. Analiz kalitesi v1'den geri değil: sayfa atıflarının ≥ %95'i geçerli, bütün bölümler raporda temsil ediliyor, 8B hakem karşılaştırmasında v1'den kötü değil |
+| F11.5 | Önden analiz: yükleme bitince ≤ 30 sayfalık dokümanın analizi arka plan kuyruğunda kendiliğinden başlar. Sohbet isteği gelince analiz durur ve sonra saklanan bölüm notlarından kaldığı yerden devam eder. BİLGE etkinse çalışmaz. Ayar `ADA_ANALYSIS_PREFETCH`; `DocumentOut.analysis_state` (yok / sırada / sürüyor / hazır) | H5; arka plan analizi sürerken sohbetin ilk token'ı ≤ H7 + 0,3 sn |
+| F11.6 | Doğruluk ölçüm setinin genişletilmesi: Word, PowerPoint, Excel ve taranmış PDF için ~30 soru ve 4 "yok" sorusu (§10 B9'un ön hazırlığı). 3B ve 8B ile temel ölçüm | Set ve temel sonuç `eval/results/F11_dogruluk.md` |
+| F11.7 | Doğruluk deneyleri, tek değişkenli ve kapılı: (a) komşu parça genişletme (arama değişmez, bulunan parçanın aynı sayfadaki öncesi ve sonrası modele gider); (b) yapı parçalayıcı 700/70 (B10) üretim puanı; (c) embedding adayları `bge-m3`, `qwen3-embedding:0.6b` (Ollama üzerinden; arama ve yükleme süresi birlikte ölçülür); (d) yeniden sıralayıcı (B3), yalnız (a)–(c) yetmezse ve ek süre ≤ 300 ms ise | Kapıyı geçen varsayılan olur ve §11'e yazılır, geçmeyen raporlanır; H1 ve H7 bozulmaz |
+| F11.8 | Kapanış: `check.ps1`, `docs/walkthrough/faz11.md`, RESULTS/README/Demo güncel, `v2-faz11`, `v2.2.0` | Faz kabulü |
+
+**Faz kabul:** H1–H8 kapıları geçti. D1–D3 gerilemedi. Varsayılanı değişen her şey §11'de ölçümüyle yazılı.
+**Risk:** Daha iyi embedding modeli daha yavaş olabilir (D2 ile H1 çatışır: ikisi birlikte raporlanır, karar ölçümle verilir). Ollama paralel üretimi VRAM'i zorlar (6 GB). Ollama kendini güncellerse sayılar oynar (R14: her ölçümde sürüm kaydı).
+
+### Faz 12: Arayüz ve jüri vitrini (2 oturum)
+**Amaç:** Ürünün en güçlü yanı olan "kaynak gösterme" ekranda saklanmasın, öne çıksın. Jüri iç işleyişi ve ölçümleri tek tıkla görsün. Faz 11'in verdiği yeni bilgiler (analiz durumu, süreler, anlık iş durumu) arayüzde kullanılır.
+
+| Adım | İş | Kabul |
+|---|---|---|
+| F12.1 | Kaynak paneli: atıfa tıklanınca uygulamadan çıkılmaz. Sağdan kayan bölünmüş görünümde PDF doğru sayfada açılır, kullanılan parça üstte alıntı kutusunda durur, `[1] [2] [3]` arasında geçilir, `Esc` kapatır. Parçanın sayfa üstünde vurgulanması pdf.js gerektirir; bağımlılık kararı ve gerekçesi §11'e yazılır | Vitest; atıf → panel → doğru sayfa; yeni sekme açılmıyor |
+| F12.2 | Kaynak kartları cevabın altında varsayılan olarak görünür (biçim simgesi, dosya, sayfa, iki satır alıntı, skor çubuğu). Kanıt şeridi: model · kaynak sayısı · ilk token · toplam süre (`metrics`). Metindeki `[n]` ile n. kart karşılıklı parlar | Vitest; hareket azaltmada parlama yok |
+| F12.3 | Kapsam tek yerde: yazı kutusunun üstünde kaldırılabilir doküman çipleri. Kenar kütüphanesi seçim değil gezinme listesi olur, satır menüsünde "Bu dokümanla sohbet et". Kapsam boşken ne olduğu açık yazılır | Kapsam seçimi yalnız bir yerde; mevcut testler uyarlanmış |
+| F12.4 | Boş sohbet: doküman yoksa büyük bırakma alanı; varsa şablon öneri kartları ("Bu dokümanı özetle", "Önemli tarihler ve yükümlülükler"…). Pencerenin her yerine dosya bırakılabilir. Akış durumu adım adım: Aranıyor → N parça bulundu → Yazıyor | Vitest; öneriler istem değişikliği içermez (kapı gerekmez) |
+| F12.5 | Dokümanlar: kart ızgarası, ilk sayfa küçük resmi (backend'de tek uç), "Analiz hazır" rozeti (F11.5), birincil eylem "Sohbete başla". Ayrıntı sayfası bölünmüş: solda önizleme, sağda Analiz / Metin / Parçalar. Analiz bölüm kartları hâlinde; "Raporu indir" | Vitest + tarayıcı duman turu |
+| F12.6 | Laboratuvar: alt sekmeler (Arama denemesi · İstem · Ölçümler). Yöntemler yan yana sütunlarda, skor çubuklu, aynı parça aynı renkte. Ölçümler panosu: kalite kapıları (Q1–Q12, H1–H8) kartları ve deneylerin Recall@k grafiği | Vitest; ilk JS bütçesi (300 KB gzip) korunur |
+| F12.7 | Cila: segmentli cevap modu kontrolü, tek `Banner` bileşeni, kullanıcı mesajı sağda balon ve asistan cevabı geniş okuma yüzeyinde, `Ctrl+K` komut paleti, Laboratuvar'da tutarlı cam `Select` | Vitest, eslint, erişilebilirlik denetimi |
+| F12.8 | Kapanış: `check.ps1`, `docs/walkthrough/faz12.md`, Demo senaryosu, `v2-faz12`, `v2.3.0` | Faz kabulü |
+
+**Faz kabul:** Kaynak uygulama içinde açılıyor. Kapsam tek yerden yönetiliyor. Laboratuvar ölçümleri gösteriyor. §6.3, §6.4 ve §6.8 ölçütleri bozulmadı.
+
 ---
 
 ## 9. Risk kaydı
@@ -736,14 +792,14 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 |---|---|---|
 | B1 | ~~OCR (taranmış PDF)~~ | Faz 10'a alındı (K-29) |
 | B2 | ~~DOCX/XLSX desteği~~ | Faz 10'a alındı (K-29) |
-| B3 | Yeniden sıralayıcı (bge-reranker-v2-m3) | VRAM ve süre maliyeti ölçülmeli |
-| B4 | bge-m3 embedding | Türkçede güçlü, ~1,2 GB |
+| B3 | Yeniden sıralayıcı (bge-reranker-v2-m3) | VRAM ve süre maliyeti ölçülmeli; F11.7 (d) adayı |
+| B4 | bge-m3 embedding | Türkçede güçlü, ~1,2 GB; F11.7 (c) adayı |
 | B5 | 8B ile soruyu yeniden yazma | v1'de 8/10 ama yavaştı |
 | B6 | BİLGE instruction tuning (LoRA) | 6 GB'ta pratik değil, gelecek çalışma |
 | B7 | Masaüstü sarmalayıcı (Tauri/pywebview) | Tarayıcısız görünüm |
 | B8 | Çok kullanıcı / giriş | – |
 | B9 | **Hocanın dokümanları gelince:** yeni test seti + değerlendirme | Tetiklemeli iş; herhangi bir fazdan sonra araya alınabilir |
-| B10 | Yapı farkındalıklı parçalama (`structure`, 700/70): F2.5'te R@1 0,79, MRR 0,849 ama R@2 0,84 (taban 0,91). Üretim puanına etkisi Faz 3 ölçüm altyapısıyla ölçülebilir | `eval/results/F2_deneyler.md` |
+| B10 | Yapı farkındalıklı parçalama (`structure`, 700/70): F2.5'te R@1 0,79, MRR 0,849 ama R@2 0,84 (taban 0,91). Üretim puanına etkisi Faz 3 ölçüm altyapısıyla ölçülebilir | `eval/results/F2_deneyler.md`; F11.7 (b) adayı |
 | B11 | pymupdf4llm (başlık/tablo korumalı okuma) | Test dokümanlarında tablo yok; B9 ile birlikte değerlendirilir |
 | B12 | `rag_chat@v2d` (kurallar kullanıcı mesajında + numaralı kaynak + atıf): 3B 98–99/114, yanlış "yok" 1–2, atıf 55/55; ama gerçek "yok" 4–5/6 (Q6 6/6 değil). "Yok" kuralı güçlendirilip yeniden ölçülecek | F3.7, `eval/results/F3_uretim.md` |
 
@@ -787,3 +843,5 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 | K-32 | 2026-12-13 | Yeni bağımlılıklar: python-docx (Word), python-pptx (PowerPoint), openpyxl (Excel), Pillow (WebP vb. görüntü dönüştürme; python-pptx zaten getiriyor). Hepsi MIT/HPND, saf Python ya da tekerlekli, internetsiz çalışır | Biçimlerin yapısını (başlık, tablo, slayt, not, çalışma sayfası) kaybetmeden okumanın standart yolu | Teknik lider |
 | K-33 | 2026-12-13 | Yorum ve analiz ayrı bir mod ve ayrı bir istemdir (`rag_analysis@v1`); varsayılan cevap modu ölçülmüş `rag_chat@v1` olarak kalır. Doküman analizi bölüm bölüm not çıkarıp birleştirir ve önbelleğe alınır | K-08: ölçülmüş varsayılan değişmez. Özet tipi sorular k=4 parçayla cevaplanamaz; bütün dokümanı okuyan ayrı bir yol gerekir | Teknik lider |
 | K-34 | 2026-12-13 | Yorumlu mod şablonu `rag_analysis@v4`. F10.5 kapısı 8B'de geçti ("yok" 6/6, atıf %100); 3B'de "yok" 5/6 kabul edildi, arayüz yorumlu modda 8B'yi önerir | 3B'nin tek hatası (soru 60), ölçülmüş atıflı şablon v2d'nin de geçemediği soru; mod isteğe bağlı ve varsayılan değişmiyor. v1/v2 iskeleti cevaba kopyalandığı için bırakıldı (`eval/results/F10_kapi.md`) | Teknik lider |
+| K-35 | 2026-12-14 | Faz 11 "Hız ve doğruluk", Faz 12 "Arayüz ve jüri vitrini" açıldı. Önce Faz 11 yapılır; arayüz önerileri bu yüzden 11 değil 12 numarayı aldı | Kullanıcının asıl şikâyeti yavaşlık (yükleme, analiz, cevap). Jüri önünde 5 dakikalık analiz cilayla kapatılamaz. Faz 12 ekranları Faz 11'in yeni bilgilerini (analiz durumu, süreler, anlık iş durumu) kullanıyor; arayüz önce yapılsaydı yeniden yapılırdı. Doğruluk deneyleri kapı ölçümü istediği için uzun sürer, erken başlamalı | Kullanıcı + teknik lider |
+| K-36 | 2026-12-14 | Embedding Ollama'da (`embeddinggemma`) kalır. llama.cpp `--embedding` yolu (`ADA_EMBEDDING_BACKEND=llamacpp`) kodda seçenek olarak durur, varsayılan değildir | F11.1: llama.cpp 5 kat hızlı (672 parça 14,3 → 2,9 sn) ama modelin tam hâli Ollama'nın eksik katmanlı hâlinden farklı vektör veriyor. Dense R@4 0,93 (kapı ✘); hibritle R@4 0,95 ama 3B 87/114, "yok" 4/6 (kapı ✘). `eval/results/F11_hiz.md` | Ölçüm |

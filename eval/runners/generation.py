@@ -109,6 +109,12 @@ def run(args: argparse.Namespace) -> None:
     overrides: dict[str, Any] = {"prompt_chat" if family == "chat" else "prompt_base": args.prompt}
     if args.retriever:
         overrides["retriever"] = args.retriever
+    if args.embedding_backend:
+        overrides["embedding_backend"] = args.embedding_backend
+    if args.embedding_url:
+        overrides["embedding_server_url"] = args.embedding_url
+    if args.num_ctx:
+        overrides["num_ctx"] = args.num_ctx
     rows: list[list[Any]] = []
     started = time.perf_counter()
     with temporary_library(overrides) as (ingestion, settings):
@@ -391,6 +397,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p_run.add_argument("--prompt", required=True, help="ör. rag_chat@v2a, rag_base@v1")
     p_run.add_argument("--retriever", default="", help="arama yöntemi (boş: ayardaki, hybrid)")
     p_run.add_argument("--limit", type=int, default=0, help="yalnız ilk n soru (deneme için)")
+    p_run.add_argument("--embedding-backend", default="", help="ollama | llamacpp (F11)")
+    p_run.add_argument("--embedding-url", default="", help="llama-server embedding adresi")
+    p_run.add_argument("--num-ctx", type=int, default=0, help="bağlam boyu (0: ayardaki)")
     p_judge = commands.add_parser("judge", help="8B hakem puanı")
     p_judge.add_argument("--labels", nargs="+", required=True)
     p_judge.add_argument("--force", action="store_true", help="var olan hakem puanını yenile")

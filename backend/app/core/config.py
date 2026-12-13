@@ -55,6 +55,12 @@ class Settings(BaseSettings):
         default=None,
         description="None: Ollama karar verir (GPU). 0: CPU'da çalıştır (F0.6, V4 kararı).",
     )
+    # F11: embedding arka ucu. "ollama" (v1–v2.1) ya da "llamacpp" (aynı model, llama-server
+    # --embedding; paketleri gerçekten paralel işler). llamacpp'de vektörler farklıdır
+    # (Ollama dosyasında modelin son iki katmanı yok), seçim arama ölçümüyle yapılır.
+    embedding_backend: str = "ollama"
+    embedding_server_url: str = "http://127.0.0.1:8082"
+    embedding_workers: int = 8  # llamacpp: aynı anda gönderilen paket (sunucu -np ile aynı)
     embed_query_prefix: str = ""
     embed_document_prefix: str = ""
     vector_distance: str = Field(

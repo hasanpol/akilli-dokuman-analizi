@@ -17,6 +17,7 @@ import ollama
 
 from app.core.config import Settings
 from app.core.errors import map_ollama_error
+from app.rag.embedding.base import Embedder
 
 
 class OllamaEmbedder:
@@ -72,8 +73,20 @@ class OllamaEmbedder:
         return self._embed([self.query_prefix + text])[0]
 
 
-def build_embedder(settings: Settings) -> OllamaEmbedder:
+def build_embedder(settings: Settings) -> Embedder:
     """Ayarlardan embedder kurar (uygulamanın tek giriş noktası)."""
+    if settings.embedding_backend == "llamacpp":
+        from app.rag.embedding.llamacpp import LlamaCppEmbedder
+
+        return LlamaCppEmbedder(
+            settings.embedding_server_url,
+            batch_size=settings.ingest_batch_size,
+            workers=settings.embedding_workers,
+            query_prefix=settings.embed_query_prefix,
+            document_prefix=settings.embed_document_prefix,
+        )
+    if settings.embedding_backend != "ollama":
+        raise ValueError(f"Bilinmeyen embedding arka ucu: {settings.embedding_backend!r}")
     return OllamaEmbedder(
         settings.embedding_model,
         settings.ollama_host,

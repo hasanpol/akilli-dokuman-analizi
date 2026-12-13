@@ -1,0 +1,75 @@
+{
+ "label": "f11_temel_ingest",
+ "environment": {
+  "date": "2026-12-14 00:18",
+  "git": "e505bf6-degisik",
+  "ollama": "0.40.22",
+  "OLLAMA_NUM_PARALLEL (bu süreçte)": "ayarsız",
+  "embedding_model": "embeddinggemma",
+  "ingest_batch_size": 32,
+  "num_ctx": 4096,
+  "cpu_count": 20
+ },
+ "ingest": [
+  {
+   "document": "uzun_112_sayfa.pdf",
+   "note": "Q9 dosyası",
+   "bytes": 1181083,
+   "convert_s": 0.158,
+   "pages": 112,
+   "ocr_pages": 0,
+   "chunk_s": 0.003,
+   "chunks": 672,
+   "unique_chunks": 168,
+   "embed_s": 13.418,
+   "store_s": 0.344,
+   "ingest_total_s": 16.232
+  },
+  {
+   "document": "isg_kanunu_6331.pdf",
+   "note": "28 sayfa",
+   "bytes": 324505,
+   "convert_s": 0.041,
+   "pages": 28,
+   "ocr_pages": 0,
+   "chunk_s": 0.001,
+   "chunks": 168,
+   "unique_chunks": 168,
+   "embed_s": 3.189,
+   "store_s": 0.097,
+   "ingest_total_s": 3.595
+  },
+  {
+   "document": "isg_10_sayfa.docx",
+   "note": "İSG'nin ilk 10 sayfası, Word",
+   "bytes": 45904,
+   "convert_s": 0.027,
+   "pages": 10,
+   "ocr_pages": 0,
+   "chunk_s": 0.002,
+   "chunks": 66,
+   "unique_chunks": 66,
+   "embed_s": 1.296,
+   "store_s": 0.077,
+   "ingest_total_s": 1.696
+  },
+  {
+   "document": "taranmis.pdf",
+   "note": "4 sayfa tarama, OCR",
+   "bytes": 471494,
+   "convert_s": 3.555,
+   "pages": 4,
+   "ocr_pages": 4,
+   "chunk_s": 0.0,
+   "chunks": 17,
+   "unique_chunks": 17,
+   "embed_s": 0.749,
+   "store_s": 0.061,
+   "ingest_total_s": 4.181
+  },
+  {
+   "document": "(soğuk embedding yükü)",
+   "embed_s": 4.638
+  }
+ ]
+}

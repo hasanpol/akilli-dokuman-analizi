@@ -211,6 +211,17 @@ class ModelStartError(AppError):
     )
 
 
+class EmbeddingUnavailableError(AppError):
+    """llama.cpp embedding sunucusu (F11) yanıt vermedi."""
+
+    code = "EMBEDDING_UNAVAILABLE"
+    http_status = 503
+    default_message = (
+        "Metni vektöre çeviren sunucu yanıt vermedi. Uygulamayı kapatıp yeniden aç; "
+        "sürerse ayrıntı data/logs/embedding-server.log dosyasında."
+    )
+
+
 class ModelUnavailableError(AppError):
     """Seçilen model bu bilgisayarda kullanılamıyor (dosya ya da Ollama modeli yok)."""
 

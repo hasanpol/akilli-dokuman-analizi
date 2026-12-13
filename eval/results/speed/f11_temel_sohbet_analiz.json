@@ -1,0 +1,115 @@
+{
+ "label": "f11_temel_sohbet_analiz",
+ "environment": {
+  "date": "2026-12-14 00:41",
+  "git": "e505bf6-degisik",
+  "ollama": "0.40.22",
+  "OLLAMA_NUM_PARALLEL (bu süreçte)": "ayarsız",
+  "embedding_model": "embeddinggemma",
+  "ingest_batch_size": 32,
+  "num_ctx": 4096,
+  "cpu_count": 20
+ },
+ "chat": {
+  "cold": {
+   "ttft_s": 9.106,
+   "total_s": 10.444,
+   "retrieval_ms": 4467.4,
+   "llm_ttft_ms": 4401.435500010848,
+   "completion_tokens": 97,
+   "tokens_per_s": 16.9,
+   "loaded_after": [
+    {
+     "model": "ministral-3:3b",
+     "vram_mb": 2792
+    },
+    {
+     "model": "embeddinggemma:latest",
+     "vram_mb": 654
+    }
+   ]
+  },
+  "idle_embedder": {
+   "ttft_s": 1.943,
+   "total_s": 3.383,
+   "retrieval_ms": 1529.3,
+   "llm_ttft_ms": 216.94979998574127,
+   "completion_tokens": 106,
+   "tokens_per_s": 64.1
+  },
+  "warm": [
+   {
+    "ttft_s": 0.248,
+    "total_s": 1.782,
+    "retrieval_ms": 37.6,
+    "llm_ttft_ms": 42.753999994602054,
+    "completion_tokens": 112,
+    "tokens_per_s": 71.1
+   },
+   {
+    "ttft_s": 0.428,
+    "total_s": 0.765,
+    "retrieval_ms": 72.2,
+    "llm_ttft_ms": 191.3090000016382,
+    "completion_tokens": 25,
+    "tokens_per_s": 47.6
+   },
+   {
+    "ttft_s": 0.446,
+    "total_s": 3.305,
+    "retrieval_ms": 69.9,
+    "llm_ttft_ms": 200.9663999924669,
+    "completion_tokens": 208,
+    "tokens_per_s": 68.1
+   },
+   {
+    "ttft_s": 0.454,
+    "total_s": 1.359,
+    "retrieval_ms": 72.6,
+    "llm_ttft_ms": 198.95969999197405,
+    "completion_tokens": 67,
+    "tokens_per_s": 60.9
+   },
+   {
+    "ttft_s": 0.535,
+    "total_s": 1.479,
+    "retrieval_ms": 71.6,
+    "llm_ttft_ms": 222.91219999897294,
+    "completion_tokens": 70,
+    "tokens_per_s": 60.2
+   }
+  ],
+  "warm_summary": {
+   "ttft_median_s": 0.446,
+   "total_median_s": 1.479,
+   "tokens_per_s_median": 60.9,
+   "retrieval_ms_median": 71.6
+  }
+ },
+ "analysis": [
+  {
+   "document": "isg_kanunu_6331.pdf",
+   "pages": 28,
+   "sections": 10,
+   "total_s": 94.083,
+   "section_mean_s": 6.12,
+   "section_max_s": 6.79,
+   "report_s": 20.48,
+   "condense_s": 12.23,
+   "report_tokens": 1388,
+   "content_chars": 2316
+  },
+  {
+   "document": "uzun_112_sayfa.pdf",
+   "pages": 112,
+   "sections": 40,
+   "total_s": 298.019,
+   "section_mean_s": 6.19,
+   "section_max_s": 7.01,
+   "report_s": 23.83,
+   "condense_s": 26.49,
+   "report_tokens": 1551,
+   "content_chars": 4281
+  }
+ ]
+}

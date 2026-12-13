@@ -7,12 +7,12 @@
 
 | | |
 |---|---|
-| Aktif faz | – (Faz 10 bitti) |
-| Sürmekte olan adım | – |
-| Sıradaki adım | – (yeni faz kullanıcının kararıyla) |
+| Aktif faz | 11: Hız ve doğruluk |
+| Sürmekte olan adım | 🔄 F11.2 Isınma ve bellekte tutma |
+| Sıradaki adım | F11.2 kabul ölçümü (H6, H8), sonra F11.3 |
 | Son commit | `F10.7 ek: çitli cevap düz yazı, yazı kutusundan yüklenen dosya seçili` |
 | Engeller | – |
-| Son güncelleme | 2026-12-13 |
+| Son güncelleme | 2026-12-14 |
 
 ## FAZ ÖZETİ
 
@@ -29,6 +29,8 @@
 | 8 | Kalite, performans, erişilebilirlik | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz8` |
 | 9 | Geçiş, temizlik, teslim | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz9`, `v2.0.0` |
 | 10 | Çok biçimli doküman ve analiz | ✅ | 2026-12-13 | 2026-12-13 | `v2-faz10`, `v2.1.0` |
+| 11 | Hız ve doğruluk | 🔄 | 2026-12-14 | | |
+| 12 | Arayüz ve jüri vitrini | ⬜ | | | |
 
 ## ADIMLAR
 
@@ -135,6 +137,26 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F10.7 Arayüz
 - [x] ✅ F10.8 Kapanış (`v2-faz10`, `v2.1.0`)
 
+### Faz 11: Hız ve doğruluk
+- [x] ✅ F11.1 Plan, karar kaydı (K-35, K-36), ölçüm temeli (`eval/runners/speed.py`)
+- [ ] 🔄 F11.2 Isınma ve bellekte tutma
+- [ ] ⬜ F11.3 Yükleme hattı (embedding paketi, tekrar eden parça, paralel OCR, SSE iş durumu)
+- [ ] ⬜ F11.4 Analiz hızı
+- [ ] ⬜ F11.5 Önden analiz (arka plan kuyruğu)
+- [ ] ⬜ F11.6 Çok biçimli doğruluk seti + temel ölçüm
+- [ ] ⬜ F11.7 Doğruluk deneyleri (kapılı)
+- [ ] ⬜ F11.8 Kapanış (`v2-faz11`, `v2.2.0`)
+
+### Faz 12: Arayüz ve jüri vitrini
+- [ ] ⬜ F12.1 Uygulama içi kaynak paneli
+- [ ] ⬜ F12.2 Kaynak kartları, kanıt şeridi, atıf parlaması
+- [ ] ⬜ F12.3 Kapsam tek yerde
+- [ ] ⬜ F12.4 Boş sohbet, öneri kartları, her yere bırakma, adım adım durum
+- [ ] ⬜ F12.5 Dokümanlar ızgarası ve bölünmüş ayrıntı
+- [ ] ⬜ F12.6 Laboratuvar alt sekmeleri ve ölçüm panosu
+- [ ] ⬜ F12.7 Cila
+- [ ] ⬜ F12.8 Kapanış (`v2-faz12`, `v2.3.0`)
+
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
 Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
@@ -161,6 +183,15 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-14 · F11.1 Faz 11–12 planı ve hız ölçümünün temeli
+- **Plan:** kullanıcı yavaşlıktan (yükleme, analiz, cevap) şikâyetçi ve doğruluk artışı istiyor. PLAN'a Faz 11 "Hız ve doğruluk" (hedef tablosu H1–H8, D1–D4) ve Faz 12 "Arayüz ve jüri vitrini" (önceki arayüz tavsiyeleri) yazıldı. Önce Faz 11 (K-35). Kullanıcı gece boyunca iki fazın da sırayla bitirilmesini istedi.
+- **Ölçüm betiği:** `eval/runners/speed.py` (yükleme aşama aşama, embedding paket × eşzamanlılık taraması, sohbet soğuk/boşta/sıcak, analiz bölüm süreleri). Sonuçlar ve yorum: `eval/results/F11_hiz.md`, ham JSON `eval/results/speed/`.
+- **Temel sayılar:** 112 sayfa yükleme 16,2 sn (embedding 13,4 sn, okuma 0,16 sn); soğuk embedding yükü 4,6 sn; ilk soru (soğuk) ilk token 9,1 sn; embedding düşmüşken 1,9 sn; sıcak 0,45 sn; analiz 28 sayfa 94 sn, 112 sayfa 298 sn (40 bölüm × 6,2 sn); 4 sayfa tarama OCR 3,6 sn.
+- **Embedding teşhisi:** Ollama paketleri tek tek işliyor; paket boyu ve eşzamanlılık hızı değiştirmiyor (~47 parça/sn, vektörler birebir aynı). Aynı model llama.cpp `--embedding` ile 5 kat hızlı (2,9 sn / 672 parça), ama Ollama'nın dosyasında modelin son iki katmanı yok; tam modelin vektörleri farklı. Arama kapısı: dense R@4 0,93 ✘; hibritle R@4 0,95 ama 3B üretim 87/114 ve "yok" 4/6 ✘. **K-36:** embedding Ollama'da kalır, llama.cpp yolu kodda seçenek (`ADA_EMBEDDING_BACKEND`, `rag/embedding/llamacpp.py`, testli). Model dosyası `C:\AI\embeddinggemma` (unsloth BF16, SHA-256 `95a1f284…`).
+- **Analiz teşhisi:** paralel istek %12 (değmez); `num_ctx` 8192 bölümleri yarıya indiriyor (VRAM +420 MB) → F11.4'te sohbet kapısıyla denenecek.
+- Ölçüm araçlarına `--embedding-backend/--embedding-url` (arama ve üretim) ve `--num-ctx` (üretim) eklendi. `report` komutu `generation_summary.csv`'yi yalnız verilen etiketlerle yeniden yazıyor; dosya her seferinde geri alındı, sonuçlar `runs/` ve bu belgede.
+- **Doğrulama:** ölçümler yukarıda; yeni birim testleri `test_embedding_llamacpp.py` 5/5.
 
 ### 2026-12-13 · F10.7 ek: kod kutusu gibi görünen cevap ve yazı kutusundan yüklenen dosyanın seçilmesi (kullanıcı isteği)
 - **Hata:** Word dokümanına sorulan özet sorusunda 8B raporu bütünüyle bir ```` ```markdown ```` çitine sardı; arayüz cevabı tek renkli, kaydırmalı bir kod kutusu olarak çizdi. Word okuyucu modele Markdown vermiyor; biçimden bağımsız, modelin ara sıra yaptığı bir şey. Kullanıcının sohbeti silinmişti, ham cevap görülemedi; görüntü bu çitle birebir uyuşuyor.

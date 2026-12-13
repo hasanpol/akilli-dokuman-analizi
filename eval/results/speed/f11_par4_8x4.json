@@ -1,0 +1,23 @@
+{
+ "label": "f11_par4_8x4",
+ "environment": {
+  "date": "2026-12-14 00:31",
+  "git": "e505bf6-degisik",
+  "ollama": "0.40.22",
+  "OLLAMA_NUM_PARALLEL (bu süreçte)": "ayarsız",
+  "embedding_model": "embeddinggemma",
+  "ingest_batch_size": 32,
+  "num_ctx": 4096,
+  "cpu_count": 20
+ },
+ "embed": [
+  {
+   "batch": 8,
+   "workers": 4,
+   "chunks": 672,
+   "seconds": 12.05,
+   "chunks_per_s": 55.8,
+   "max_abs_diff_vs_32x1": 0.0
+  }
+ ]
+}

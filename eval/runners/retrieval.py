@@ -61,6 +61,8 @@ SETTING_OPTIONS = {
     "stem": "bm25_stem",
     "mmr_lambda": "mmr_lambda",
     "followup": "followup_rule",
+    "embedding_backend": "embedding_backend",
+    "embedding_url": "embedding_server_url",
 }
 
 
@@ -203,6 +205,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--stem", type=int, help="BM25 kök uzunluğu (0 = kırpma)")
     parser.add_argument("--mmr-lambda", type=float, dest="mmr_lambda")
     parser.add_argument("--followup", choices=sorted(RULES), help="devam sorusu kuralı")
+    parser.add_argument(
+        "--embedding-backend", dest="embedding_backend", choices=["ollama", "llamacpp"]
+    )
+    parser.add_argument("--embedding-url", dest="embedding_url", help="llama-server adresi")
     parser.add_argument("--k", type=int, help="kategori kırılımı için k (varsayılan top_k)")
     parser.add_argument("--compare", help="soru soru karşılaştırılacak v1 koşusu (CSV)")
     parser.add_argument("--no-save", action="store_true", help="sonuçları dosyaya yazma")
