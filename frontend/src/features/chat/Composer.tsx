@@ -1,6 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowUp, Layers, Paperclip, Square } from "lucide-react";
+import {
+  ArrowUp,
+  Layers,
+  MessageSquareQuote,
+  Paperclip,
+  Square,
+} from "lucide-react";
 import { Surface } from "@/components/ui/Glass";
 import {
   useList,
@@ -9,6 +15,8 @@ import {
 } from "@/components/layout/sidebarData";
 import { request } from "@/lib/api";
 import { notifyError } from "@/lib/notifyError";
+import { ACCEPT } from "@/lib/formats";
+import { usePreferences } from "@/app/preferences";
 
 /** Sohbetin altındaki yazı kutusu. Model seçimi kenar menüsündedir (K-27). */
 export function Composer({
@@ -119,7 +127,7 @@ export function Composer({
               hidden
               ref={input}
               type="file"
-              accept=".pdf,application/pdf"
+              accept={ACCEPT}
               multiple
               onChange={(e) => {
                 void upload(Array.from(e.target.files ?? []));
@@ -132,8 +140,9 @@ export function Composer({
               disabled={uploading}
               onClick={() => input.current?.click()}
             >
-              <Paperclip size={15} aria-hidden /> PDF ekle
+              <Paperclip size={15} aria-hidden /> Dosya ekle
             </button>
+            <ModeToggle disabled={busy || !scope.length} />
             <details className="scope-toggle">
               <summary className="glass-btn glass-btn--sm glass-btn--ghost">
                 <Layers size={15} aria-hidden />
@@ -201,7 +210,7 @@ export function Composer({
                 </a>
               </p>
             )}
-            {uploading && <p role="status">PDF yükleniyor…</p>}
+            {uploading && <p role="status">Dosya yükleniyor…</p>}
             {running?.map((j) => (
               <div key={j.id} role="status">
                 {j.filename} · {j.message}
@@ -217,5 +226,30 @@ export function Composer({
         )}
       </form>
     </Surface>
+  );
+}
+
+/** Cevap modu (F10.5): "Kaynağa sadık" yalnız kaynaktaki bilgiyi verir; "Yorumlu" aynı
+ * kaynaklı cevabın altına ayrı bir "Değerlendirme" bölümü ekler. Genel sohbette anlamı yok. */
+function ModeToggle({ disabled }: { disabled: boolean }) {
+  const mode = usePreferences((s) => s.mode);
+  const setMode = usePreferences((s) => s.setMode);
+  const analysis = mode === "analysis";
+  return (
+    <button
+      type="button"
+      className="glass-btn glass-btn--sm glass-btn--ghost"
+      aria-pressed={analysis}
+      disabled={disabled}
+      title={
+        analysis
+          ? "Yorumlu: kaynaklı cevap ve altında değerlendirme (en güvenilir sonuç 8B ile)"
+          : "Kaynağa sadık: yalnız dokümandaki bilgi"
+      }
+      onClick={() => setMode(analysis ? "strict" : "analysis")}
+    >
+      <MessageSquareQuote size={15} aria-hidden />
+      {analysis ? "Yorumlu" : "Kaynağa sadık"}
+    </button>
   );
 }

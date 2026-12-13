@@ -103,7 +103,11 @@ export function ChatPage({
             <Sparkles size={14} aria-hidden /> Yerel modellerle, kaynaklı cevap
           </span>
           <h2>Dokümanların hakkında ne öğrenmek istersin?</h2>
-          <p>PDF ekle, kapsamını seç ve bir soru yaz.</p>
+          <p>
+            Doküman ekle (PDF, Word, PowerPoint, Excel, görüntü…), kapsamını seç
+            ve bir soru yaz. “Bu dokümanı özetle” dersen dokümanın tamamı
+            okunur.
+          </p>
           <div className="suggestions" aria-label="Örnek sorular">
             {EXAMPLES.map((q) => (
               <button

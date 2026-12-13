@@ -103,3 +103,41 @@ export async function* sendMessage(
     "Cevap tamamlanmadan bağlantı kesildi.",
   );
 }
+
+export type AnalysisEvent = Schemas[
+  | "AnalysisStatusData"
+  | "TokenEventData"
+  | "AnalysisDoneData"
+  | "ErrorEventData"];
+
+/** Doküman analizi akışı (F10.6): status… → token… → done (ya da error). */
+export async function* streamAnalysis(
+  documentId: string,
+  body: Schemas["AnalysisCreate"],
+  signal: AbortSignal,
+): AsyncGenerator<AnalysisEvent> {
+  const response = await fetchApi(
+    "/documents/" + encodeURIComponent(documentId) + "/analysis",
+    {
+      ...json("POST", body),
+      signal,
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "text/event-stream",
+      },
+    },
+  );
+  if (
+    !response.body ||
+    !response.headers.get("Content-Type")?.startsWith("text/event-stream")
+  )
+    throw invalid();
+  for await (const event of readEvents(response.body)) {
+    yield event as unknown as AnalysisEvent;
+    if (event.type === "done" || event.type === "error") return;
+  }
+  throw new ApiError(
+    "STREAM_INTERRUPTED",
+    "Analiz tamamlanmadan bağlantı kesildi.",
+  );
+}

@@ -56,7 +56,7 @@ it("POST akışına durdurma sinyalini geçirir, yarım cevabı bildirir", async
   vi.stubGlobal("fetch", fetch);
   const { signal } = new AbortController();
   await expect(
-    collect(sendMessage("a/b", { content: "Soru" }, signal)),
+    collect(sendMessage("a/b", { content: "Soru", mode: "strict" }, signal)),
   ).rejects.toMatchObject({ code: "STREAM_INTERRUPTED" });
   expect(fetch).toHaveBeenCalledWith(
     "/api/conversations/a%2Fb/messages",
@@ -68,7 +68,9 @@ it("iptal edilen isteğin AbortError sonucunu ağ hatasına çevirmez", async ()
   controller.abort();
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(controller.signal.reason));
   await expect(
-    collect(sendMessage("a", { content: "Soru" }, controller.signal)),
+    collect(
+      sendMessage("a", { content: "Soru", mode: "strict" }, controller.signal),
+    ),
   ).rejects.toMatchObject({ name: "AbortError" });
 });
 it("terminal hata olayından sonra akışı sonlandırır", async () => {
@@ -87,7 +89,11 @@ it("terminal hata olayından sonra akışı sonlandırır", async () => {
   );
   expect(
     await collect(
-      sendMessage("a", { content: "Soru" }, new AbortController().signal),
+      sendMessage(
+        "a",
+        { content: "Soru", mode: "strict" },
+        new AbortController().signal,
+      ),
     ),
   ).toHaveLength(1);
 });

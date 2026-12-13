@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Composer } from "./Composer";
+import { usePreferences } from "@/app/preferences";
 
 vi.mock("@/components/ui/Glass", () => ({ Surface: "div" }));
 vi.mock("@/lib/notifyError", () => ({ notifyError: vi.fn() }));
@@ -59,4 +60,44 @@ it("backend kapalıysa yazılmış soruyu kaybetmez", async () => {
   fireEvent.keyDown(input, { key: "Enter" });
   await waitFor(() => expect(send).toHaveBeenCalledOnce());
   expect((input as HTMLTextAreaElement).value).toBe("Kaybolmasın");
+});
+
+it("cevap modu düğmesi tercihi değiştirir; genel sohbette kapalıdır", () => {
+  usePreferences.setState({ mode: "strict" });
+  const { rerender } = render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Composer
+        busy={false}
+        send={vi.fn()}
+        stop={vi.fn()}
+        scope={[]}
+        model="ministral-3b"
+        onScope={vi.fn()}
+      />
+    </QueryClientProvider>,
+  );
+  expect(
+    (screen.getByRole("button", { name: /Kaynağa sadık/ }) as HTMLButtonElement)
+      .disabled,
+  ).toBe(true);
+  rerender(
+    <QueryClientProvider client={new QueryClient()}>
+      <Composer
+        busy={false}
+        send={vi.fn()}
+        stop={vi.fn()}
+        scope={["doc"]}
+        model="ministral-3b"
+        onScope={vi.fn()}
+      />
+    </QueryClientProvider>,
+  );
+  const toggle = screen.getByRole("button", { name: /Kaynağa sadık/ });
+  fireEvent.click(toggle);
+  expect(usePreferences.getState().mode).toBe("analysis");
+  expect(
+    screen
+      .getByRole("button", { name: /Yorumlu/ })
+      .getAttribute("aria-pressed"),
+  ).toBe("true");
 });

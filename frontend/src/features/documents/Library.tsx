@@ -9,6 +9,7 @@ import {
   type Job,
 } from "@/components/layout/sidebarData";
 import { request } from "@/lib/api";
+import { ACCEPT, kindInfo, sizeText } from "@/lib/formats";
 
 export function Library({
   scope,
@@ -62,7 +63,7 @@ export function Library({
           <span>
             <strong title={d.filename}>{d.filename}</strong>
             <small>
-              {d.page_count} sayfa · {d.chunk_count} parça ·{" "}
+              {kindInfo(d.kind).label} · {sizeText(d)} ·{" "}
               {d.stale
                 ? strings.stale
                 : d.status === "ready"
@@ -110,7 +111,7 @@ export function Library({
         ref={input}
         hidden
         type="file"
-        accept="application/pdf,.pdf"
+        accept={ACCEPT}
         multiple
         onChange={(e) => {
           const files = Array.from(e.target.files ?? []);

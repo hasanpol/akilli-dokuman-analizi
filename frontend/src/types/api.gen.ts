@@ -80,12 +80,32 @@ export interface paths {
         put?: never;
         /**
          * Upload Documents
-         * @description PDF'leri sıraya koyar; her dosya için bir iş döner (sıra = gönderim sırası).
+         * @description Dokümanları sıraya koyar; her dosya için bir iş döner (sıra = gönderim sırası).
          *
-         *     Bir dosya geçersizse (PDF değil, çok büyük) o dosyanın işi hemen başarısız döner;
-         *     diğer dosyalar yine işlenir.
+         *     Bir dosya geçersizse (desteklenmeyen biçim, çok büyük) o dosyanın işi hemen başarısız
+         *     döner; diğer dosyalar yine işlenir.
          */
         post: operations["upload_documents"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/formats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Formats
+         * @description Yüklenebilen uzantılar; OCR ve LibreOffice kurulu mu (arayüz uyarı göstersin diye).
+         */
+        get: operations["get_formats"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -105,7 +125,7 @@ export interface paths {
         post?: never;
         /**
          * Delete Document
-         * @description Vektörleri, PDF kopyasını ve kaydı siler; doküman sohbet kapsamlarından da çıkar.
+         * @description Vektörleri, dosyaları ve kaydı siler; doküman sohbet kapsamlarından da çıkar.
          */
         delete: operations["delete_document"];
         options?: never;
@@ -122,7 +142,7 @@ export interface paths {
         };
         /**
          * Get Document Pages
-         * @description Sayfa sayfa ham metin (PDF'te göründüğü gibi).
+         * @description Sayfa sayfa ham metin (PDF'te göründüğü gibi; taranmış sayfada OCR metni).
          */
         get: operations["get_document_pages"];
         put?: never;
@@ -162,11 +182,60 @@ export interface paths {
         };
         /**
          * Get Document File
-         * @description PDF'in kendisi (tarayıcının görüntüleyicisi için; `#page=N` ile sayfa açılır).
+         * @description Önizleme PDF'i (tarayıcının görüntüleyicisi için; `#page=N` ile sayfa/slayt açılır).
+         *     PDF yüklendiyse dosyanın kendisi; diğer biçimlerde uygulamanın ürettiği önizleme.
          */
         get: operations["get_document_file"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/{document_id}/original": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Document Original
+         * @description Yüklenen dosyanın kendisi (ör. .docx), indirme olarak.
+         */
+        get: operations["get_document_original"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/{document_id}/analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Analysis
+         * @description Saklı analiz raporu (son oluşturulan); yoksa null.
+         */
+        get: operations["get_analysis"];
+        put?: never;
+        /**
+         * Create Analysis
+         * @description Dokümanın tamamını okuyup analiz raporu yazar (map-reduce) ve saklar.
+         *
+         *     Saklı rapor varsa ve `force` yoksa model çalışmaz, rapor hemen `done` ile döner. Uzun
+         *     dokümanda dakikalar sürebilir; ilerleme `status` olaylarıyla gelir. İstemci bağlantıyı
+         *     keserse üretim durur, yarım rapor saklanmaz.
+         */
+        post: operations["create_analysis"];
         delete?: never;
         options?: never;
         head?: never;
@@ -362,11 +431,51 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnalysisCreate */
+        AnalysisCreate: {
+            /**
+             * Model Id
+             * @description boş: varsayılan sohbet modeli
+             */
+            model_id?: string | null;
+            /**
+             * Force
+             * @description saklı rapor olsa da yeniden oluştur
+             * @default false
+             */
+            force: boolean;
+        };
+        /**
+         * AnalysisOut
+         * @description Dokümanın analiz raporu (F10.6): Markdown, dört başlık, sayfa atıfları (s. N).
+         */
+        AnalysisOut: {
+            /** Document Id */
+            document_id: string;
+            /** Model Id */
+            model_id: string;
+            /** Content */
+            content: string;
+            /** Prompt Version */
+            prompt_version: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Metrics
+             * @description süre (ms), sayfa ve bölüm sayısı
+             */
+            metrics: {
+                [key: string]: unknown;
+            };
+        };
         /** Body_upload_documents */
         Body_upload_documents: {
             /**
              * Files
-             * @description Bir ya da daha fazla PDF
+             * @description Bir ya da daha fazla doküman (PDF, Word, PowerPoint, Excel, …)
              */
             files: string[];
         };
@@ -467,6 +576,31 @@ export interface components {
             filename: string;
             /** Size Bytes */
             size_bytes: number;
+            /**
+             * Kind
+             * @description Biçim: pdf, image, docx, pptx, xlsx, csv, text, markdown, html (F10)
+             */
+            kind: string;
+            /**
+             * Extension
+             * @description Orijinal dosyanın uzantısı, ör. .docx
+             */
+            extension: string;
+            /**
+             * Unit
+             * @description Atıf biriminin adı: 'slayt' (PowerPoint) ya da 'sayfa'
+             */
+            unit: string;
+            /**
+             * Ocr Pages
+             * @description OCR ile okunan sayfa sayısı
+             */
+            ocr_pages: number;
+            /**
+             * Notes
+             * @description Kullanıcıya gösterilecek kısa bilgiler
+             */
+            notes: string[];
             /** Page Count */
             page_count: number;
             /** Chunk Count */
@@ -509,6 +643,27 @@ export interface components {
              * @default
              */
             detail: string;
+        };
+        /**
+         * FormatsOut
+         * @description Yüklenebilen biçimler ve isteğe bağlı bileşenlerin durumu (F10).
+         */
+        FormatsOut: {
+            /**
+             * Extensions
+             * @description Kabul edilen uzantılar, ör. .pdf, .docx
+             */
+            extensions: string[];
+            /**
+             * Ocr
+             * @description OCR dil dosyaları kurulu mu (taranmış PDF ve görüntüler)
+             */
+            ocr: boolean;
+            /**
+             * Legacy
+             * @description LibreOffice bulundu mu (.doc .ppt .xls .rtf .odt …)
+             */
+            legacy: boolean;
         };
         /** HealthOut */
         HealthOut: {
@@ -591,6 +746,13 @@ export interface components {
              * @description Verilmezse sohbetin modeli
              */
             model_id?: string | null;
+            /**
+             * Mode
+             * @description strict: yalnız kaynaktaki bilgi (ölçülmüş varsayılan) · analysis: kaynaklı cevap ve ardından ayrı bir 'Değerlendirme' (yorum) bölümü (F10.5)
+             * @default strict
+             * @enum {string}
+             */
+            mode: "strict" | "analysis";
             /** Temperature */
             temperature?: number | null;
             /**
@@ -807,6 +969,40 @@ export interface components {
             score: number | null;
             /** Text */
             text: string;
+        };
+        /** AnalysisDoneData */
+        AnalysisDoneData: {
+            /**
+             * Type
+             * @default done
+             * @constant
+             */
+            type: "done";
+            analysis: components["schemas"]["AnalysisOut"];
+            /**
+             * Cached
+             * @description saklı rapor döndü (model çalışmadı)
+             */
+            cached: boolean;
+        };
+        /** AnalysisStatusData */
+        AnalysisStatusData: {
+            /**
+             * Type
+             * @default status
+             * @constant
+             */
+            type: "status";
+            /**
+             * Message
+             * @description ör. 'Sayfa 1–12 okunuyor (1 / 9)'
+             */
+            message: string;
+            /**
+             * Ratio
+             * @description 0–1 arası ilerleme
+             */
+            ratio: number;
         };
         /** DoneEventData */
         DoneEventData: {
@@ -1087,6 +1283,35 @@ export interface operations {
             };
         };
     };
+    get_formats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormatsOut"];
+                };
+            };
+            /** @description Hata (kod + Türkçe mesaj) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     get_document: {
         parameters: {
             query?: never;
@@ -1236,6 +1461,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    get_document_original: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Orijinal */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                };
+            };
+            /** @description Hata (kod + Türkçe mesaj) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    get_analysis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisOut"] | null;
+                };
+            };
+            /** @description Hata (kod + Türkçe mesaj) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    create_analysis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalysisCreate"];
+            };
+        };
+        responses: {
+            /** @description Olay akışı: status… → token… → done (ya da error) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string & (components["schemas"]["AnalysisStatusData"] | components["schemas"]["TokenEventData"] | components["schemas"]["AnalysisDoneData"] | components["schemas"]["ErrorEventData"]);
+                };
+            };
+            /** @description Hata (kod + Türkçe mesaj) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["ErrorOut"];
                 };
             };
         };

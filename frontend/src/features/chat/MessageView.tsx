@@ -14,42 +14,73 @@ import { notifyError } from "@/lib/notifyError";
 import { Sparkles, UserRound } from "lucide-react";
 import { useSmoothText } from "./useSmoothText";
 
-function citations(children: ReactNode, sources: Source[]): ReactNode {
+// Doküman analizinde atıf sayfa numarasıdır: "(s. 12)", "(s. 3, 5)", "(s. 4–6)" (F10.6).
+const PAGE_CITATION = /^\(s\. ?(\d+)(?:\s*[,–-]\s*\d+)*\)$/;
+
+function citations(
+  children: ReactNode,
+  sources: Source[],
+  pageDoc?: Source,
+): ReactNode {
   return Children.map(children, (child) => {
     if (typeof child === "string")
-      return child.split(/(\[\d+\])/g).map((part, i) => {
-        const match = /^\[(\d+)\]$/.exec(part);
-        const source = match && sources.find((s) => s.n === Number(match[1]));
-        return source ? (
-          <a
-            key={i}
-            className="citation"
-            href={
-              "/api/documents/" +
-              encodeURIComponent(source.document_id) +
-              "/file#page=" +
-              source.page
-            }
-            target="_blank"
-            rel="noreferrer"
-            onClick={pdfLinkHandler(
-              source.document_id,
-              source.page,
-              notifyError,
-            )}
-            aria-label={source.filename + ", sayfa " + source.page}
-          >
-            {part}
-            <span role="tooltip">
-              {source.filename} · s. {source.page}
-              <br />
-              {source.text}
-            </span>
-          </a>
-        ) : (
-          part
-        );
-      });
+      return child
+        .split(/(\[\d+\]|\(s\. ?\d+(?:\s*[,–-]\s*\d+)*\))/g)
+        .map((part, i) => {
+          const pageMatch = pageDoc && PAGE_CITATION.exec(part);
+          if (pageDoc && pageMatch) {
+            const page = Number(pageMatch[1]);
+            return (
+              <a
+                key={i}
+                className="citation"
+                href={
+                  "/api/documents/" +
+                  encodeURIComponent(pageDoc.document_id) +
+                  "/file#page=" +
+                  page
+                }
+                target="_blank"
+                rel="noreferrer"
+                onClick={pdfLinkHandler(pageDoc.document_id, page, notifyError)}
+                aria-label={pageDoc.filename + ", sayfa " + page}
+              >
+                {part}
+              </a>
+            );
+          }
+          const match = /^\[(\d+)\]$/.exec(part);
+          const source = match && sources.find((s) => s.n === Number(match[1]));
+          return source ? (
+            <a
+              key={i}
+              className="citation"
+              href={
+                "/api/documents/" +
+                encodeURIComponent(source.document_id) +
+                "/file#page=" +
+                source.page
+              }
+              target="_blank"
+              rel="noreferrer"
+              onClick={pdfLinkHandler(
+                source.document_id,
+                source.page,
+                notifyError,
+              )}
+              aria-label={source.filename + ", sayfa " + source.page}
+            >
+              {part}
+              <span role="tooltip">
+                {source.filename} · s. {source.page}
+                <br />
+                {source.text}
+              </span>
+            </a>
+          ) : (
+            part
+          );
+        });
     if (
       isValidElement(child) &&
       !["a", "code", "pre"].includes(String(child.type))
@@ -58,7 +89,7 @@ function citations(children: ReactNode, sources: Source[]): ReactNode {
       return cloneElement(
         element,
         {},
-        citations(element.props.children, sources),
+        citations(element.props.children, sources, pageDoc),
       );
     }
     return child;
@@ -75,6 +106,14 @@ export function MessageView({
   children?: ReactNode;
 }) {
   const content = useSmoothText(message.content, streaming);
+  // Tek dokümanın analizinde "(s. N)" o dokümanın sayfasına bağlanır.
+  const pageDoc =
+    message.prompt_version?.startsWith("doc_report") &&
+    message.sources.length === 1
+      ? message.sources[0]
+      : undefined;
+  const cite = (children: ReactNode) =>
+    citations(children, message.sources, pageDoc);
   return (
     <article
       className={"message glass-panel message-" + message.role}
@@ -122,13 +161,9 @@ export function MessageView({
           remarkPlugins={[remarkGfm]}
           skipHtml
           components={{
-            p: ({ children }) => <p>{citations(children, message.sources)}</p>,
-            li: ({ children }) => (
-              <li>{citations(children, message.sources)}</li>
-            ),
-            td: ({ children }) => (
-              <td>{citations(children, message.sources)}</td>
-            ),
+            p: ({ children }) => <p>{cite(children)}</p>,
+            li: ({ children }) => <li>{cite(children)}</li>,
+            td: ({ children }) => <td>{cite(children)}</td>,
             a: ({ children, href }) => (
               <a href={href} target="_blank" rel="noreferrer">
                 {children}

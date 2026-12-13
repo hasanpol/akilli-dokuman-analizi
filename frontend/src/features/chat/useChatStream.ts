@@ -52,6 +52,7 @@ export function useChatStream(id?: string) {
           model_id: model,
           scope,
           temperature: usePreferences.getState().temperature,
+          mode: usePreferences.getState().mode,
         },
         abort.signal,
       )) {

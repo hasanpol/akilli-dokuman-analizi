@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ExternalLink, Search } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, Info, Search } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { request } from "@/lib/api";
 import { pdfLinkHandler, pdfObjectUrl } from "@/lib/pdf";
 import { notifyError } from "@/lib/notifyError";
 import type { components } from "@/types/api.gen";
+import { kindInfo, sizeText } from "@/lib/formats";
+import { AnalysisPanel } from "./AnalysisPanel";
 type Schema = components["schemas"];
 
 export function Highlight({ text, query }: { text: string; query: string }) {
@@ -28,6 +30,8 @@ export function DocumentDetail({ id }: { id: string }) {
     queryKey: ["document", id],
     queryFn: ({ signal }) => request<Schema["DocumentOut"]>(root, { signal }),
   });
+  const unit = doc.data?.unit ?? "sayfa";
+  const Unit = unit.charAt(0).toLocaleUpperCase("tr") + unit.slice(1);
   const pages = useQuery({
     queryKey: ["pages", id],
     enabled: tab === "text",
@@ -77,11 +81,36 @@ export function DocumentDetail({ id }: { id: string }) {
         </Link>
         {doc.data && (
           <p>
-            {doc.data.page_count} sayfa · {doc.data.chunk_count} parça
+            {kindInfo(doc.data.kind).label} · {sizeText(doc.data)} ·{" "}
+            {doc.data.chunk_count} parça
           </p>
         )}
       </header>
       <h1>{doc.data?.filename ?? "Dokümanlar"}</h1>
+      {doc.data && (doc.data.kind !== "pdf" || doc.data.notes.length > 0) && (
+        <div className="document-notes glass-panel">
+          {doc.data.kind !== "pdf" && (
+            <p>
+              <Info size={14} aria-hidden /> Önizleme, dosyadan üretilmiş bir
+              PDF’tir; atıflardaki {unit} numaraları bu önizlemeye göredir.{" "}
+              <a
+                href={"/api" + root + "/original"}
+                download
+                className="glass-btn glass-btn--sm glass-btn--ghost"
+              >
+                <Download size={14} aria-hidden /> Orijinali indir
+              </a>
+            </p>
+          )}
+          {doc.data.notes.length > 0 && (
+            <ul>
+              {doc.data.notes.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       {error && <p role="alert">{error.message}</p>}
       {doc.isPending && <p role="status">Belge yükleniyor…</p>}
       <div className="detail-toolbar">
@@ -92,6 +121,7 @@ export function DocumentDetail({ id }: { id: string }) {
         >
           {[
             ["preview", "Önizleme"],
+            ["analysis", "Analiz"],
             ["text", "Metin"],
             ["chunks", "Parçalar"],
           ].map(([value, label]) => (
@@ -105,7 +135,7 @@ export function DocumentDetail({ id }: { id: string }) {
           ))}
         </div>
         <label className="inline-field">
-          <span className="glass-pill">Sayfa</span>
+          <span className="glass-pill">{Unit}</span>
           <input
             className="glass-field"
             type="number"
@@ -123,7 +153,7 @@ export function DocumentDetail({ id }: { id: string }) {
             rel="noreferrer"
             onClick={pdfLinkHandler(id, page, notifyError)}
           >
-            <ExternalLink size={15} aria-hidden /> PDF’i ayrı sekmede aç
+            <ExternalLink size={15} aria-hidden /> Ayrı sekmede aç
           </a>
         )}
       </div>
@@ -144,7 +174,13 @@ export function DocumentDetail({ id }: { id: string }) {
           )}
         </>
       )}
-      {tab !== "preview" && (
+      {tab === "analysis" && (
+        <AnalysisPanel
+          documentId={id}
+          onPage={(n) => setParams({ tab: "preview", page: String(n) })}
+        />
+      )}
+      {(tab === "text" || tab === "chunks") && (
         <>
           <label className="inline-field search-field">
             <Search size={16} aria-hidden />
@@ -170,7 +206,7 @@ export function DocumentDetail({ id }: { id: string }) {
               <article className="text-page glass-panel" key={row.key}>
                 <header>
                   <h2>
-                    Sayfa {row.page} · {row.count} karakter
+                    {Unit} {row.page} · {row.count} karakter
                   </h2>
                   <button
                     className="glass-btn glass-btn--sm"
@@ -178,7 +214,7 @@ export function DocumentDetail({ id }: { id: string }) {
                       setParams({ tab: "preview", page: String(row.page) })
                     }
                   >
-                    Sayfayı aç
+                    {unit === "slayt" ? "Slaytı aç" : "Sayfayı aç"}
                   </button>
                 </header>
                 <pre>

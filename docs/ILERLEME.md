@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | 10: Çok biçimli doküman ve analiz 🔄 |
-| Sürmekte olan adım | F10.7 Arayüz (kod ve vitest bitti; tarayıcıda deneme kaldı) |
-| Sıradaki adım | F10.8 Kapanış (walkthrough, belgeler, `v2-faz10`, `v2.1.0`) |
-| Son commit | `F10.5–F10.6: yorumlu cevap modu (v4) ve doküman analizi` |
+| Sürmekte olan adım | F10.8 Kapanış |
+| Sıradaki adım | – (Faz 10 bitince kullanıcı karar verir) |
+| Son commit | `F10.7: arayüz, biçimler, analiz sekmesi ve cevap modu` |
 | Engeller | – |
 | Son güncelleme | 2026-12-13 |
 
@@ -132,8 +132,8 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F10.4 Kalite kapısı (PDF yolu değişmedi) + uç durumlar
 - [x] ✅ F10.5 Yorumlu cevap modu (`rag_analysis@v4`, K-34) + ölçüm
 - [x] ✅ F10.6 Doküman analizi servisi + sohbette özet niyeti
-- [ ] 🔄 F10.7 Arayüz
-- [ ] ⬜ F10.8 Kapanış (`v2-faz10`, `v2.1.0`)
+- [x] ✅ F10.7 Arayüz
+- [ ] 🔄 F10.8 Kapanış (`v2-faz10`, `v2.1.0`)
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
@@ -161,6 +161,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-13 · F10.7 Arayüz
+- `api.gen.ts` yeniden üretildi (openapi-typescript, Türkçe karakterli yol okunamadığı için şema ASCII bir yoldan verildi).
+- `lib/formats.ts`: dosya seçme süzgeci (sunucunun 26 uzantısıyla aynı), biçim etiketi ve simgesi, "N sayfa / N slayt · M sayfa OCR". Dokümanlar sayfası, kenar kütüphane ve yazı kutusu bütün biçimleri kabul eder; metinler "PDF" yerine "doküman/dosya". OCR kurulu değilse Dokümanlar sayfası `setup-ocr.ps1`'i gösteren uyarı verir (`GET /documents/formats`).
+- Doküman ayrıntısı: **Analiz** sekmesi (`AnalysisPanel`: akışla ilerleme çubuğu ve rapor, Durdur, Yeniden oluştur, (s. N) → önizlemede o sayfa; kalın/italik içinde de), PDF dışı biçimde "önizleme üretilmiş PDF'tir" notu + **Orijinali indir**, okuma notları (OCR, satır sınırı…), slaytta "Slayt" birimi.
+- Sohbet: yazı kutusunda **Kaynağa sadık / Yorumlu** düğmesi (tercih saklanır, genel sohbette kapalı, yorumlu modda 8B önerisi); istek `mode` gönderir. Doküman analizi cevabında (s. N) atıfları dokümanın sayfasına bağlanır, kaynak paneli "Analiz edilen dokümanlar" gösterir.
+- **Doğrulama:** vitest 36/36 (yeni: AnalysisPanel 3, MessageView sayfa atfı, Composer mod düğmesi), eslint, tsc, build (ilk JS 268 KB gzip / 300). Tarayıcı aracı bu oturumda yoktu; yerine kendi sunucum (8765, geçici veri, gerçek 3B ve OCR) üzerinde uçtan uca HTTP denemesi: docx ve pptx yüklendi (2 sayfa / 2 slayt), orijinal indirildi, docx analizi 11,6 sn, ikinci istek önbellekten, "Bu belgeyi özetler misin?" → `doc_report@v1`, yorumlu modda atıflı cevap + Değerlendirme, olmayan bilgiye iki modda da "yok". Derlenmiş arayüzde yeni ekranların metinleri var. Sunucu PID ile kapatıldı, geçici veri silindi.
 
 ### 2026-12-13 · F10.5–F10.6 Yorumlu cevap modu ve doküman analizi
 - **Sapma:** iki adım tek commit'te. Sohbet servisindeki mod alanı (F10.5) ile özet yönlendirmesi (F10.6) aynı dosyada ve birbirine bağlı; ayrı commit'te ilki ikincisiz derlenmezdi.
