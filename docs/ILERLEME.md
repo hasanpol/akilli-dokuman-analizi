@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | 11: Hız ve doğruluk |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F11.4 Analiz hızı: num_ctx 8192 (K-38), analiz kalitesi ve H4 ölçümü |
-| Son commit | `F11.3: yükleme hattı (tekrar eden parça, paralel OCR, anlık iş durumu)` |
+| Sıradaki adım | F11.5 Önden analiz: speed --parts prefetch ölçümü (H5, analiz sürerken ilk token) |
+| Son commit | `F11.4: analiz hızı (bağlam 8192, kısa not şablonu)` |
 | Engeller | – |
 | Son güncelleme | 2026-12-14 |
 
@@ -141,7 +141,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F11.1 Plan, karar kaydı (K-35, K-36), ölçüm temeli (`eval/runners/speed.py`)
 - [x] ✅ F11.2 Isınma ve bellekte tutma
 - [x] ✅ F11.3 Yükleme hattı (embedding paketi, tekrar eden parça, paralel OCR, SSE iş durumu)
-- [ ] ⬜ F11.4 Analiz hızı
+- [x] ✅ F11.4 Analiz hızı
 - [ ] ⬜ F11.5 Önden analiz (arka plan kuyruğu)
 - [ ] ⬜ F11.6 Çok biçimli doğruluk seti + temel ölçüm
 - [ ] ⬜ F11.7 Doğruluk deneyleri (kapılı)
@@ -183,6 +183,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-14 · F11.4 Analiz hızı: bağlam 8192 ve kısa not şablonu
+- **Bağlam (K-38):** Ollama `num_ctx` 4096 → **8192**. Analizde bölüm sayısı yarıya iner (112 s.: 40 → 17, 28 s.: 10 → 5). Sohbet kapısı geçti: 3B 90/114 (63 cevabın 63'ü 4096 ile aynı), 8B 98/114, "yok" ikisinde de 6/6. 8B'nin GPU payı değişmedi (3,6 GB); KV önbelleği RAM'de +0,58 GB.
+- **Kısa not şablonu `doc_notes@v2`:** en çok 260 token, 3–6 madde, madde başına ≤ 20 kelime. Ayar `analysis_notes_template` (varsayılan v2). v1 notlarıyla 8192'de 112 sayfanın raporu yoğunlaştırma yüzünden 10 atıfa düşüyordu; v2 ile yoğunlaştırma gerekmiyor.
+- **Ölçüm (`eval/runners/analysis_quality.py`, yeni):** geçici kütüphanede analiz, atıf geçerliliği/desteği, bölüm kapsamı, 8B hakem karşılaştırması. 112 sayfa 297,8 → **122,3 sn** (H4 ≤ 150 ✔), 28 sayfa 94 → 51 sn; atıfların %100'ü geçerli (16/16 → 34/34, 30/30 → 53/53), kapsam 0,225 → 0,425, hakem ESIT. Puanlayıcıdaki "(s. N)" cümle bölme hatası düzeltildi, eski koşular `--rescore` ile yeniden puanlandı.
+- **Sapma:** bölümlerin eşzamanlı üretimi (`OLLAMA_NUM_PARALLEL` kullanıcının Ollama kurulumunu değiştirirdi, VRAM dar) ve notların arayüze akışı yapılmadı; H4 tek yuvayla geçti. Ayrıntı `eval/results/F11_hiz.md`.
+- **Doğrulama:** hazırlanan anlık görüntüde pytest, ruff, mypy.
 
 ### 2026-12-14 · F11.3 Yükleme hattı: tekrar eden parça, paralel OCR, anlık iş durumu
 - **Tekrar eden parça:** `_embed_and_store` aynı metinli parçaları bir kez gömer, vektörü bütün kopyalarına dağıtır (parçalar ve sayfa bilgileri aynen saklanır). 112 sayfalık test dosyası 16,2 → **3,9 sn** (H1). Not: o dosya İSG × 4; tekrarsız 112 sayfada embedding hâlâ ~14 sn (Ollama ~47 parça/sn, K-36). Embedding paket boyu ve eşzamanlılığı F11.1 taramasına göre değiştirilmedi: hızı etkilemiyor.

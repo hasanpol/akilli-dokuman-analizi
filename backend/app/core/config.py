@@ -83,7 +83,9 @@ class Settings(BaseSettings):
     rrf_k: int = 60  # RRF sabiti: 1 / (rrf_k + sıra)
     bm25_stem: int = 5  # BM25: kelimeyi ilk N harfine kırp (Türkçe ekler için); 0 = kırpma
     mmr_lambda: float = 0.7  # MMR: 1 = yalnız alaka, 0 = yalnız çeşitlilik
-    num_ctx: int = 4096
+    # Ollama bağlamı (K-38, F11.4): 8192 ile analiz bölümleri yarıya iner (112 s.: 298 → 122 sn),
+    # sohbet kapısı geçti (3B 90/114, 63 cevabın 63'ü aynı). BİLGE: llama_server_ctx.
+    num_ctx: int = 8192
     history_turns: int = 3
     followup_rule: str = Field(
         default="v1",
@@ -146,6 +148,8 @@ class Settings(BaseSettings):
     # F11.2: açılışta embedding modeli ve varsayılan sohbet modeli arka planda belleğe
     # yüklenir; ilk soru model yüklemesini beklemez. Testlerde kapalıdır.
     warmup_on_start: bool = True
+    # F11.4: doküman analizinin bölüm notu şablonu (doc_notes@v1 ya da kısa doc_notes@v2).
+    analysis_notes_template: str = "doc_notes@v2"
     # Üretim modu (F9.1): derlenmiş frontend varsa API ile aynı porttan sunulur.
     # Klasörde index.html yoksa yalnız API çalışır (geliştirme modu: Vite ayrı porttan).
     frontend_dist: Path | None = Field(

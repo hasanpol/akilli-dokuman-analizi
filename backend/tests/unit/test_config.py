@@ -42,7 +42,7 @@ def test_v1_varsayilanlari_korunur() -> None:
         500,
         50,
         4,
-        4096,
+        8192,  # K-38 (F11.4): v1 4096 kullanıyordu
         3,
     )
     assert s.embedding_model == "embeddinggemma"

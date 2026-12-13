@@ -3,9 +3,10 @@
 Neden ayrı bir yol? Sohbetteki arama en alakalı 4 parçayı getirir; "bu dokümanı özetle" gibi
 bütüne dair bir soru 4 parçayla cevaplanamaz. Analiz bütün sayfaları okur:
 
-  1. Sayfalar, model bağlamına (4096 token) sığacak bölümlere ayrılır; her sayfanın başına
-     "[Sayfa N]" yazılır. Kısa doküman tek bölümdür ve doğrudan 3. adıma geçer.
-  2. Her bölümden önemli bilgiler sayfa atıflı maddeler olarak çıkarılır (`doc_notes@v1`).
+  1. Sayfalar, model bağlamına (num_ctx, varsayılan 8192 token) sığacak bölümlere ayrılır;
+     her sayfanın başına "[Sayfa N]" yazılır. Kısa doküman tek bölümdür ve doğrudan 3. adıma geçer.
+  2. Her bölümden önemli bilgiler sayfa atıflı kısa maddeler olarak çıkarılır
+     (`doc_notes@v2`, F11.4; ayar `analysis_notes_template`).
      Notlar da bağlama sığmazsa notlar aynı yolla bir tur daha yoğunlaştırılır.
   3. Notlardan rapor yazılır (`doc_report@v1`): Özet · Ana konular · Önemli bilgiler ·
      Değerlendirme. Rapor yazılırken token token akar (arayüz canlı gösterir).
@@ -38,7 +39,6 @@ from app.storage.repositories.analyses import AnalysisInfo, AnalysisRepository
 
 logger = logging.getLogger(__name__)
 
-NOTES_TEMPLATE = "doc_notes@v1"
 REPORT_TEMPLATE = "doc_report@v1"
 MAX_CONDENSE_ROUNDS = 3
 
@@ -210,7 +210,7 @@ class AnalysisService:
             yield AnalysisStatus("Model hazırlanıyor", 0.0)
             provider = self.models.ensure_ready(model)
             pages = self.ingestion.get_pages(document_id)
-            notes_template = get_template(NOTES_TEMPLATE)
+            notes_template = get_template(self.settings.analysis_notes_template)
             report_template = get_template(REPORT_TEMPLATE)
             num_ctx = self.settings.num_ctx
             report_budget = content_budget(report_template, num_ctx)

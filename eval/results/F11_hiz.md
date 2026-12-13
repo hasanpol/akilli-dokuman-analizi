@@ -139,4 +139,28 @@ Bağlam boyu analiz için büyütülürken sohbet de aynı bağlamla çalışaca
 
 - 3B'nin 63 cevabının 63'ü 4096 ile bayt bayt aynı: sohbet istemi 4096'ya zaten sığıyordu, bağlam boyu cevabı değiştirmiyor.
 - 8B'de puan, kategori kırılımı ve "yok" sayıları birebir aynı; ilk token +49 ms (ölçüm gürültüsü sınırında).
-- Kapı (§5.4) iki modelde de geçti → K-37: `num_ctx` varsayılanı 8192.
+- Kapı (§5.4) iki modelde de geçti → K-38: `num_ctx` varsayılanı 8192.
+
+## F11.4 Analiz hızı ve kalitesi (`analysis_quality/`, 3B, hakem 8B)
+
+Ölçüm `python -m eval.runners.analysis_quality`: her doküman geçici bir kütüphaneye yüklenir, analiz baştan üretilir (önbellek yok), rapor şu açılardan puanlanır:
+
+- **geçerli atıf:** rapordaki `(s. N)` atıflarının dokümanda var olan sayfayı göstermesi;
+- **destekli:** atıflı cümlenin içerik kelimelerinin o sayfada geçmesi;
+- **kapsam:** 4096'lık bölümlemeye göre bölümlerden kaçının raporda atıf aldığı (112 sayfalık dosya İSG × 4 olduğu için "katlanmış" kapsam İSG'nin 28 sayfasına indirgenir).
+
+| Koşu | Doküman | Süre | Bölüm | Geçerli atıf | Destekli | Kapsam |
+|---|---|---|---|---|---|---|
+| `f11_4_analiz` 4096 + notlar v1 (bugünkü) | İSG 28 s. | 94 sn | 10 | 16/16 | 16 | 0,2 |
+| `f11_4_analiz` 8192 + notlar v1 | İSG 28 s. | 61 sn | 5 | 29/29 | 27 | 0,8 |
+| `f11_4_analiz_notlar_v2` 8192 + notlar v2 | İSG 28 s. | **51 sn** | 5 | **34/34** | 34 | 0,6 |
+| `f11_4_analiz` 4096 + notlar v1 (bugünkü) | 112 s. | 297,8 sn | 40 | 30/30 | 30 | 0,225 |
+| `f11_4_analiz` 8192 + notlar v1 | 112 s. | 163,2 sn | 17 | 10/10 | 10 | 0,1 |
+| `f11_4_analiz_notlar_v2` 8192 + notlar v2 | 112 s. | **122,3 sn** | 17 | **53/53** | 53 | **0,425** |
+
+- **Karar (K-38):** `num_ctx` 8192 ve not şablonu `doc_notes@v2` varsayılan. 112 sayfa 298 → 122 sn (H4 ≤ 150 sn ✔), 28 sayfa 94 → 51 sn.
+- `doc_notes@v2` (en çok 260 token, 3–6 madde, madde başına ≤ 20 kelime): notlar kısa olduğu için yoğunlaştırma turu gerekmiyor ve rapor istemine daha çok bölüm sığıyor. v1 notlarıyla 8192'de 112 sayfanın raporu yalnız 10 atıf ve 0,1 kapsamla kalmıştı (uzun notlar yoğunlaştırılırken atıflar düşüyordu); v2 ile 53 atıf, kapsam 0,425.
+- Atıf geçerliliği her koşuda %100 (ölçüt ≥ %95 ✔). 8B hakem her karşılaştırmada ESIT/ESIT: kalite bugünkünden kötü değil.
+- **Bölümlerin eşzamanlı üretimi yapılmadı:** 8B, bağlam 8192'de toplam 6,8 GB, GPU'da 3,6 GB (geri kalanı RAM'de); paralel üretim `OLLAMA_NUM_PARALLEL` ister, bu kullanıcının Ollama kurulumunu değiştirir ve 6 GB VRAM'de her yuva KV önbelleğini büyütür. Gerekli de olmadı: H4 tek yuvayla geçti.
+- **Bölüm notlarının arayüze akışı yapılmadı:** analiz zaten "Bölüm i / n" ilerlemesini anlık bildiriyor; notların kendisini göstermek Faz 12'nin analiz ekranına (F12.5) bırakıldı, orada da gerek görülmedi (rapor akışla geliyor).
+- 8B VRAM: bağlam 4096'da 6,2 GB toplam / 3,6 GB GPU, 8192'de 6,8 GB / 3,6 GB GPU. GPU payı değişmedi; fark RAM'de.
