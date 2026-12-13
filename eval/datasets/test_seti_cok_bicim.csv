@@ -1,0 +1,36 @@
+﻿no;dokuman;kategori;onceki_sorular;soru;beklenen_cevap;kanit
+W1;personel_yonetmeligi.docx;basit;;Yeni çalışanlar için deneme süresi ne kadardır?;İki ay.;Yeni çalışanlar için deneme süresi iki aydır.
+W2;personel_yonetmeligi.docx;sayi;;Çekirdek çalışma saatleri hangi saatler arasındadır?;10.00 ile 16.00 arası.;Çekirdek çalışma saatleri 10.00 ile 16.00 arasıdır
+W3;personel_yonetmeligi.docx;sayi;;Uzaktan çalışma haftada en fazla kaç gün yapılabilir?;En fazla iki gün.;Uzaktan çalışma haftada en fazla iki gün yapılabilir.
+W4;personel_yonetmeligi.docx;coklu;;Fazla çalışma ücreti nasıl ödenir ve yıllık fazla çalışma süresinin üst sınırı nedir?;"Normal saat ücretinin yüzde elli fazlasıyla ödenir; yılda 270 saati geçemez.";Fazla çalışma ücreti, normal saat ücretinin yüzde elli fazlasıyla ödenir.|Bir çalışanın yıllık fazla çalışma süresi 270 saati geçemez.
+W5;personel_yonetmeligi.docx;sayi;;Yedi yıllık kıdemi olan bir çalışan yılda kaç gün ücretli izin kullanır?;20 gün.;Kıdem: 5 yıldan 15 yıla kadar · Yıllık izin: 20 gün
+W6;personel_yonetmeligi.docx;basit;;Babalık izni kaç gündür?;On iş günü.;Babalık izni on iş günüdür.
+W7;personel_yonetmeligi.docx;sayi;;Çalışanlara günlük ne kadar yemek kartı yüklemesi yapılır?;Günlük 450 TL.;Çalışanlara günlük 450 TL tutarında yemek kartı yüklemesi yapılır.
+W8;personel_yonetmeligi.docx;sayi;;Kişi başı yıllık eğitim bütçesi ne kadardır?;12.000 TL.;Her çalışan için yıllık eğitim bütçesi kişi başı 12.000 TL olarak belirlenmiştir.
+W9;personel_yonetmeligi.docx;coklu;;Disiplin kurulu kaç üyeden oluşur ve kurula kim başkanlık eder?;"Beş üyeden oluşur; insan kaynakları müdürü başkanlık eder.";Disiplin kurulu beş üyeden oluşur ve insan kaynakları müdürü kurula başkanlık eder.
+W10;personel_yonetmeligi.docx;yok;;Şirketin personel servisi hangi güzergâhlarda çalışıyor?;Dokümanda bu bilgi yok.;
+P1;sulama_projesi.pptx;sayi;;Damla projesinin ekibi kaç kişiden oluşuyor?;Altı kişi: iki yazılımcı, iki ziraat mühendisi, bir elektronik mühendisi ve bir proje yöneticisi.;Proje ekibi altı kişiden oluşuyor
+P2;sulama_projesi.pptx;sayi;;Projenin su tasarrufu hedefi nedir?;Yüzde 35.;Su tasarrufu hedefi yüzde 35
+P3;sulama_projesi.pptx;coklu;;Pilot uygulama nerede ve ne büyüklükte bir alanda yapılacak?;Ceyhan'da, 40 dekarlık bir pamuk tarlasında.;Pilot uygulama Ceyhan'da 40 dekarlık bir pamuk tarlasında yapılacak
+P4;sulama_projesi.pptx;sayi;;Projenin toplam bütçesi ne kadar?;2.160.000 TL.;Kalem: Toplam · Tutar: 2.160.000 TL
+P5;sulama_projesi.pptx;sayi;;Yazılım geliştirme için ne kadar bütçe ayrıldı?;840.000 TL.;Kalem: Yazılım geliştirme · Tutar: 840.000 TL
+P6;sulama_projesi.pptx;sayi;;Üçüncü çeyrekte kaç sensör kurulması planlanıyor?;120 sensör.;3. çeyrek 120
+P7;sulama_projesi.pptx;basit;;Nem sensörleri ne sıklıkla ölçüm gönderiyor?;Her 15 dakikada bir.;Tarlaya yerleştirilen nem sensörleri her 15 dakikada bir ölçüm gönderir
+P8;sulama_projesi.pptx;basit;;Kırsaldaki zayıf mobil bağlantı riskine karşı ne yapılacak?;LoRa ağ geçidi kullanılacak.;"Kırsalda mobil bağlantı zayıf olabilir; LoRa ağ geçidi kullanılacak"
+P9;sulama_projesi.pptx;yok;;Projenin yurt dışındaki ortakları kimlerdir?;Dokümanda bu bilgi yok.;
+E1;satis_raporu.xlsx;sayi;;Mart ayında İzmir bölgesinde kaç dizüstü bilgisayar satıldı?;43 adet.;Ay: Mart · Bölge: İzmir · Ürün: Dizüstü · Adet: 43 · Tutar (TL): 1333000
+E2;satis_raporu.xlsx;sayi;;Mayıs ayında Adana'daki dizüstü satışlarının tutarı ne kadar?;1.426.000 TL.;Ay: Mayıs · Bölge: Adana · Ürün: Dizüstü · Adet: 46 · Tutar (TL): 1426000
+E3;satis_raporu.xlsx;sayi;;Ocak ayında Ankara'da kaç tablet satıldı?;45 adet.;Ay: Ocak · Bölge: Ankara · Ürün: Tablet · Adet: 45 · Tutar (TL): 562500
+E4;satis_raporu.xlsx;basit;;İzmir bölgesinin satış sorumlusu kimdir?;Murat Kaya.;Bölge: İzmir · Bölge sorumlusu: Murat Kaya
+E5;satis_raporu.xlsx;sayi;;Ankara satış ekibinin yıllık hedefi ne kadar?;11.000.000 TL.;Bölge: Ankara · Bölge sorumlusu: Elif Durmaz · Ekip büyüklüğü: 5 · Yıllık hedef (TL): 11000000
+E6;satis_raporu.xlsx;coklu;;Adana bölgesinin sorumlusu kim ve ekibi kaç kişi?;"Selin Akbaş; ekip 4 kişi.";Bölge: Adana · Bölge sorumlusu: Selin Akbaş · Ekip büyüklüğü: 4
+E7;satis_raporu.xlsx;sayi;;Haziran ayında İzmir'deki tablet satışlarının tutarı ne kadar?;500.000 TL.;Ay: Haziran · Bölge: İzmir · Ürün: Tablet · Adet: 40 · Tutar (TL): 500000
+E8;satis_raporu.xlsx;yok;;Temmuz ayında Adana'da kaç dizüstü bilgisayar satıldı?;Dokümanda bu bilgi yok (tablo Haziran'da bitiyor).;
+S1;taranmis_genelge.pdf;sayi;;Yangın tatbikatı ne zaman yapılacak?;18 Mart 2027 Perşembe, saat 14.30'da.;Yerleşkemizde yıllık yangın tatbikatı 18 Mart 2027 Perşembe günü saat 14.30'da yapılacaktır.
+S2;taranmis_genelge.pdf;basit;;Alarm çaldığında personel nerede toplanmalı?;B otoparkındaki toplanma alanında.;B otoparkındaki toplanma alanına gider.
+S3;taranmis_genelge.pdf;sayi;;Binanın boşaltılması için hedef süre nedir?;Dört dakika.;Binanın tamamen boşaltılması için hedef süre dört dakikadır.
+S4;taranmis_genelge.pdf;basit;;Tatbikat sırasında asansör kullanılabilir mi?;Hayır, asansör kullanılmaz.;Asansör kullanılmaz.
+S5;taranmis_genelge.pdf;sayi;;Yangın söndürücüler ne sıklıkla kontrol edilir?;Altı ayda bir.;Yangın söndürücüler altı ayda bir kontrol edilir.
+S6;taranmis_genelge.pdf;coklu;;Tatbikat sonrası değerlendirme toplantısı ne zaman ve nerede yapılacak?;20 Mart 2027 saat 10.00'da, konferans salonunda.;20 Mart 2027 saat 10.00'da konferans salonunda yapılacaktır.
+S7;taranmis_genelge.pdf;basit;;Kat sorumlularının görevi nedir?;Katlarında kimsenin kalmadığını kontrol edip tahliye listesini imzalamak.;Kat sorumluları, katlarında kimsenin kalmadığını kontrol ederek tahliye listesini imzalar.
+S8;taranmis_genelge.pdf;yok;;Tatbikat için ayrılan bütçe ne kadardır?;Dokümanda bu bilgi yok.;

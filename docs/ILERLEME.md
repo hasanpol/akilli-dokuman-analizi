@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | 11: Hız ve doğruluk |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F11.6 Çok biçimli doğruluk seti: generation/retrieval --set cok_bicim (3B, 8B) |
-| Son commit | `F11.5: önden analiz (arka plan kuyruğu, sohbet önce gelir)` |
+| Sıradaki adım | F11.7 Doğruluk deneyleri: (c) qwen3 üretim kapısı ve yükleme süresi bekleniyor; (a), (b) kapıdan geçmedi |
+| Son commit | `F11.6: çok biçimli doğruluk seti ve temel ölçüm` |
 | Engeller | – |
 | Son güncelleme | 2026-12-14 |
 
@@ -143,7 +143,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F11.3 Yükleme hattı (embedding paketi, tekrar eden parça, paralel OCR, SSE iş durumu)
 - [x] ✅ F11.4 Analiz hızı
 - [x] ✅ F11.5 Önden analiz (arka plan kuyruğu)
-- [ ] ⬜ F11.6 Çok biçimli doğruluk seti + temel ölçüm
+- [x] ✅ F11.6 Çok biçimli doğruluk seti + temel ölçüm
 - [ ] ⬜ F11.7 Doğruluk deneyleri (kapılı)
 - [ ] ⬜ F11.8 Kapanış (`v2-faz11`, `v2.2.0`)
 
@@ -183,6 +183,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-14 · F11.6 Çok biçimli doğruluk seti ve temel ölçüm
+- **Set:** `eval/runners/multiformat.py build` dört kurgusal doküman üretir: Word yönetmelik, 7 slaytlık PowerPoint, iki sayfalı Excel ve metin katmanı olmayan taranmış PDF. `test_seti_cok_bicim.csv` 35 soru: 31 cevaplı (basit 8, sayı 18, çoklu 5) ve 4 "yok". `multiformat check`: bütün kanıtlar uygulamanın okuduğu metinde birebir geçiyor (taranmış PDF'te OCR çıktısında).
+- **Betikler:** `eval/common.py` `QA_SETS` ve `qa_set()`; `generation run` ve `retrieval` için `--set 63 | cok_bicim`.
+- **Temel sonuç:** arama R@1 0,90 · R@4 1,00 · MRR 0,944. 3B **59/62**, "yok" 4/4, yanlış "yok" 0/31; 8B **62/62**, "yok" 3/4. Excel'in 18 sayı sorusu iki modelde de tam. 3B'nin hataları Word'de (babalık izni 5 gün dedi). 8B, taranmış genelgede olmayan bütçeyi başka dokümandan verdi (doküman karıştırma). `eval/results/F11_dogruluk.md`.
+- **Not:** 8B koşusu ilk denemede Ollama'nın CUDA başlatma hatasıyla düştü (aynı anda embedding modeli indiriliyordu); yeniden koşuldu.
+- **Doğrulama:** hazırlanan anlık görüntüde pytest, ruff, mypy.
 
 ### 2026-12-14 · F11.5 Önden analiz (arka plan kuyruğu)
 - **`services/prefetch.py` (`AnalysisPrefetcher`):** yükleme bitince (`IngestionQueue.on_ready`) ≤ 30 sayfalık doküman analiz sırasına girer ve tek bir arka plan iş parçacığında yazılır. Açılışta raporu olmayan kısa dokümanlar yeniden sıraya girer. Ayarlar `ADA_ANALYSIS_PREFETCH`, `ADA_ANALYSIS_PREFETCH_MAX_PAGES`; testlerde kapalı.

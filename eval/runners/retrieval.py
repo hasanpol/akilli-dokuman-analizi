@@ -25,12 +25,13 @@ from typing import Any
 from app.rag.query import RULES, build_search_query
 from app.rag.retrieval import build_retriever
 from eval.common import (
+    QA_SETS,
     RUNS_DIR,
     QaItem,
     append_experiment,
     comma,
     git_revision,
-    load_qa_set,
+    qa_set,
     read_csv,
     temporary_library,
     write_csv,
@@ -77,10 +78,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         for option, field in SETTING_OPTIONS.items()
         if getattr(args, option) is not None
     }
-    items = load_qa_set()
+    items, documents = qa_set(args.set)
     max_k = max(K_VALUES)
     started = time.perf_counter()
-    with temporary_library(overrides) as (service, settings):
+    with temporary_library(overrides, documents) as (service, settings):
         k = args.k or settings.top_k
         chunk_count = service.vectors.count()
         retriever = build_retriever(settings, service.vectors, service.embedder)
@@ -209,6 +210,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--embedding-backend", dest="embedding_backend", choices=["ollama", "llamacpp"]
     )
     parser.add_argument("--embedding-url", dest="embedding_url", help="llama-server adresi")
+    parser.add_argument("--set", default="63", choices=sorted(QA_SETS), help="ölçüm seti")
     parser.add_argument("--k", type=int, help="kategori kırılımı için k (varsayılan top_k)")
     parser.add_argument("--compare", help="soru soru karşılaştırılacak v1 koşusu (CSV)")
     parser.add_argument("--no-save", action="store_true", help="sonuçları dosyaya yazma")

@@ -26,6 +26,18 @@ EXPERIMENTS_FILE = RESULTS_DIR / "experiments.csv"
 
 # v1 ölçümündeki iki doküman, v1 ile aynı sırada eklenir.
 DEFAULT_DOCUMENTS = ("deneme.pdf", "isg_kanunu_6331.pdf")
+# F11.6: Word, PowerPoint, Excel ve taranmış PDF (eval/runners/multiformat.py üretir).
+MULTIFORMAT_DOCUMENTS = (
+    "personel_yonetmeligi.docx",
+    "sulama_projesi.pptx",
+    "satis_raporu.xlsx",
+    "taranmis_genelge.pdf",
+)
+# Ölçüm setleri: ad → (soru dosyası, kütüphaneye eklenecek dokümanlar)
+QA_SETS = {
+    "63": ("test_seti_63.csv", DEFAULT_DOCUMENTS),
+    "cok_bicim": ("test_seti_cok_bicim.csv", MULTIFORMAT_DOCUMENTS),
+}
 
 
 @dataclass(frozen=True)
@@ -65,6 +77,12 @@ def load_qa_set(path: Path = DATASETS_DIR / "test_seti_63.csv") -> list[QaItem]:
             )
         )
     return items
+
+
+def qa_set(name: str = "63") -> tuple[list["QaItem"], tuple[str, ...]]:
+    """Adı verilen ölçüm setinin soruları ve dokümanları."""
+    filename, documents = QA_SETS[name]
+    return load_qa_set(DATASETS_DIR / filename), documents
 
 
 @contextmanager

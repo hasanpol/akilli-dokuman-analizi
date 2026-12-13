@@ -38,16 +38,25 @@ from app.llm.manager import ModelManager
 from app.llm.ollama_provider import OllamaProvider
 from app.rag.generation import is_not_found
 from app.rag.retrieval import build_retriever
-from app.services.chat import ChatRequest, ChatService, DoneOut, ErrorOut, MetaEvent, TokenOut
+from app.services.chat import (
+    ChatRequest,
+    ChatService,
+    DoneOut,
+    ErrorOut,
+    MetaEvent,
+    TokenOut,
+)
 from app.storage.db import create_db_engine, make_session_factory
 from app.storage.repositories.conversations import ConversationRepository
 from eval.common import (
+    QA_SETS,
     RESULTS_DIR,
     RUNS_DIR,
     QaItem,
     comma,
     git_revision,
     load_qa_set,
+    qa_set,
     read_csv,
     temporary_library,
     write_csv,
@@ -101,7 +110,7 @@ def _ask(service: ChatService, request: ChatRequest) -> tuple[str, MetaEvent, Do
 
 
 def run(args: argparse.Namespace) -> None:
-    items = load_qa_set()
+    items, documents = qa_set(args.set)
     if args.limit:
         items = items[: args.limit]
     probe = Settings()
@@ -117,7 +126,7 @@ def run(args: argparse.Namespace) -> None:
         overrides["num_ctx"] = args.num_ctx
     rows: list[list[Any]] = []
     started = time.perf_counter()
-    with temporary_library(overrides) as (ingestion, settings):
+    with temporary_library(overrides, documents) as (ingestion, settings):
         repo = ConversationRepository(make_session_factory(create_db_engine(settings.db_path)))
         retriever = build_retriever(settings, ingestion.vectors, ingestion.embedder)
         manager = ModelManager(settings)
@@ -396,6 +405,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p_run.add_argument("--model", required=True, help="ministral-3b | ministral-8b | bilge-9b")
     p_run.add_argument("--prompt", required=True, help="ör. rag_chat@v2a, rag_base@v1")
     p_run.add_argument("--retriever", default="", help="arama yöntemi (boş: ayardaki, hybrid)")
+    p_run.add_argument("--set", default="63", choices=sorted(QA_SETS), help="ölçüm seti")
     p_run.add_argument("--limit", type=int, default=0, help="yalnız ilk n soru (deneme için)")
     p_run.add_argument("--embedding-backend", default="", help="ollama | llamacpp (F11)")
     p_run.add_argument("--embedding-url", default="", help="llama-server embedding adresi")
