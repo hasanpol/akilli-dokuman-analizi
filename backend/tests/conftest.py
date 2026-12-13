@@ -26,6 +26,10 @@ def isolated_data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterat
     # Testler derlenmiş frontend'in varlığına bağlı olmasın (F9.1): varsayılan yalnız API.
     # Üretim modunu sınayan testler `settings.frontend_dist`'i kendileri verir.
     monkeypatch.setenv("ADA_FRONTEND_DIST", str(tmp_path / "frontend-dist-yok"))
+    # OCR varsayılan olarak kapalı (F10.3): sonuç makinede dil dosyası olup olmamasına bağlı
+    # olmasın. OCR'ı sınayan testler `tessdata_dir`'i kendileri verir (doc_samples.OCR_TESSDATA).
+    monkeypatch.setenv("ADA_TESSDATA_DIR", str(tmp_path / "tessdata-yok"))
+    monkeypatch.setenv("ADA_LIBREOFFICE_PATH", str(tmp_path / "libreoffice-yok" / "soffice.exe"))
     get_settings.cache_clear()
     yield data_dir
     get_settings.cache_clear()

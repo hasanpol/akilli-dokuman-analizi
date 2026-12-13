@@ -2,8 +2,9 @@
 # Kullanım (proje kökünde):  powershell -ExecutionPolicy Bypass -File scripts\setup-ocr.ps1
 #
 # Taranmış PDF ve görüntülerdeki yazı, PyMuPDF'in içinde gelen Tesseract ile okunur (OCR).
-# Ayrı bir program kurmak gerekmez; yalnızca dil dosyaları (Türkçe + İngilizce, ~22 MB) gerekir.
-# Dosyalar sabit bir sürümden (tessdata_best 4.1.0) indirilir ve SHA-256 ile doğrulanır.
+# Ayrı bir program kurmak gerekmez; yalnızca dil dosyaları (Türkçe + İngilizce, ~9 MB) gerekir.
+# Dosyalar sabit bir sürümden (tessdata_fast 4.1.0) indirilir ve SHA-256 ile doğrulanır.
+# Neden fast: gerçek taramada best ile aynı kalite (944/946 kelime), 3,2 kat hızlı (F10.3).
 #
 # Klasör neden C:\AI\tessdata: Tesseract Windows'ta adında Türkçe harf (ör. "Ö") olan
 # klasörleri açamıyor. Kullanıcı klasörü bu yüzden kullanılmaz; yol ASCII olmalıdır.
@@ -14,8 +15,8 @@ param([string]$Target = "C:\AI\tessdata")
 $ErrorActionPreference = "Stop"
 $Version = "4.1.0"
 $Files = [ordered]@{
-    "tur.traineddata" = "e0c3338dc17503dc7d335a507c9ae01b2b46cfd07561171e1e1ac55d85e8e438"
-    "eng.traineddata" = "8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba"
+    "tur.traineddata" = "7393381111e1152420fc4092cb44eef4237580d21b92bf30d7d221aad192c6b7"
+    "eng.traineddata" = "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
 }
 
 if ($Target -cmatch '[^\x00-\x7F]') {
@@ -32,7 +33,7 @@ foreach ($name in $Files.Keys) {
         Write-Host "  $name zaten kurulu (doğrulandı)" -ForegroundColor Green
         continue
     }
-    $url = "https://github.com/tesseract-ocr/tessdata_best/raw/$Version/$name"
+    $url = "https://github.com/tesseract-ocr/tessdata_fast/raw/$Version/$name"
     Write-Host "  $name indiriliyor…"
     Invoke-WebRequest -Uri $url -OutFile $path -UseBasicParsing
     $actual = (Get-FileHash $path -Algorithm SHA256).Hash.ToLower()

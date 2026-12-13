@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | 10: Çok biçimli doküman ve analiz 🔄 |
-| Sürmekte olan adım | F10.3 Depolama, şema göçü, servis ve API |
-| Sıradaki adım | F10.4 Kalite kapısı + uç durumlar |
-| Son commit | `F10.2: biçim okuyucuları, önizleme PDF'i ve OCR` |
+| Sürmekte olan adım | F10.4 Kalite kapısı (PDF yolu değişmedi) + uç durumlar |
+| Sıradaki adım | F10.5 Yorumlu cevap modu |
+| Son commit | `F10.3: çok biçimli depolama, şema göçü, servis ve API` |
 | Engeller | – |
 | Son güncelleme | 2026-12-13 |
 
@@ -128,8 +128,8 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 ### Faz 10: Çok biçimli doküman ve analiz
 - [x] ✅ F10.1 Plan, karar kaydı (K-29–K-33), OCR kurulumu, bağımlılıklar
 - [x] ✅ F10.2 Biçim okuyucuları + önizleme PDF'i + OCR (`rag/ingestion/formats/`)
-- [ ] 🔄 F10.3 Depolama, şema göçü, servis ve API
-- [ ] ⬜ F10.4 Kalite kapısı (PDF yolu değişmedi) + uç durumlar
+- [x] ✅ F10.3 Depolama, şema göçü, servis ve API
+- [ ] 🔄 F10.4 Kalite kapısı (PDF yolu değişmedi) + uç durumlar
 - [ ] ⬜ F10.5 Yorumlu cevap modu (`rag_analysis@v1`) + ölçüm
 - [ ] ⬜ F10.6 Doküman analizi servisi + sohbette özet niyeti
 - [ ] ⬜ F10.7 Arayüz
@@ -158,6 +158,16 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-13 · F10.3 Depolama, şema göçü, servis ve API
+- **OCR modeli değişti (K-31 güncellendi):** gerçek 4 sayfalık taramada (`eval/datasets/edge_cases/taranmis.pdf`, ~100 dpi, 300 dpi'de okundu) `best` 11,0 sn / 946 kelime, `fast` 3,4 sn / 944 kelime (%99,2 aynı metin), 200 dpi'de ikisi de biraz daha kötü. **`tessdata_fast` seçildi**: 3,2 kat hızlı ve kayıp pratikte yok. 112 sayfalık bir tarama ~5 dk yerine ~1,5 dk sürer. `setup-ocr.ps1` fast 4.1.0'a ve yeni SHA-256'lara geçti, kurulum yeniden çalıştırılıp doğrulandı.
+- **Dosya deposu:** `<id>.pdf` (önizleme; PDF'te dosyanın kendisi), `<id>.original.<uzantı>` (PDF değilse), `<id>.pages.json` (sayfa metinleri; OCR bir kez yapılıyor, "Metin" sekmesi ve reindex bunu okuyor). F10 öncesi dokümanda `.pages.json` yok; metin eskisi gibi PDF'ten okunuyor. Silme `<id>.*` dosyalarının hepsini götürüyor.
+- **Şema 2:** `documents` tablosuna `kind`, `extension`, `ocr_pages`, `notes` eklendi. `create_all` var olan tabloya sütun eklemediği için `init_db`'ye `_add_missing_columns` yazıldı: eksik sütunu varsayılanıyla ekliyor, hiçbir şeyi silmiyor. Test: v2.0 şemasında elle kurulan veritabanı iki kez açıldı; eski satır `pdf/.pdf/0/[]` değerleriyle okundu.
+- **Servis:** `ingest` artık `formats.convert` kullanıyor. İlerleme çubuğunun ilk %30'u okuma/OCR'a (yalnız okuyucu ilerleme bildirirse), gerisi embedding'e ayrıldı. Mesajlar "OCR: sayfa 3 (3 / 4)", "slayt 2 / 5" biçiminde. Metinli PDF'in parçaları ve sayfa metni v2.0 ile birebir aynı (test: `load_pdf` eşitliği, önizleme = dosyanın kendisi, orijinal ayrıca saklanmıyor).
+- **API:** yükleme uzantıyı `is_supported` ile denetliyor; `DocumentOut`'a `kind`, `extension`, `unit` (slayt/sayfa), `ocr_pages`, `notes` eklendi. Yeni uçlar: `GET /api/documents/formats` (uzantılar, OCR ve LibreOffice kurulu mu) ve `GET /api/documents/{id}/original` (indirme). `PDF_NO_TEXT` mesajı güncellendi: artık "metni seçilebilen PDF yükle" demiyor, çünkü taranmış PDF okunabiliyor.
+- **Testler:** OCR testlerde varsayılan olarak kapalı (`ADA_TESSDATA_DIR` geçici, var olmayan klasör), böylece sonuç makineye bağlı değil; OCR testleri açıkça açıyor. Taranmış uç durum testinin beklentisi `PDF_NO_TEXT` → `OCR_UNAVAILABLE` oldu (OCR kapalıyken). Çoklu yükleme testindeki "desteklenmeyen dosya" örneği `.txt`'ten `.zip`'e geçti. Örnek belge üreticileri `tests/doc_samples.py`'ye taşındı. Yeni: `tests/integration/test_multiformat.py` (9), `tests/api/test_formats_api.py` (4). Gerçek taranmış PDF, OCR açıkken 4 sayfa OCR'la yükleniyor.
+- **Not:** VS Code'un Python eklentisinin oluşturduğu `.vscode/settings.json` F10.2 commit'ine yanlışlıkla girmişti. Bu commit'te git takibinden çıkarıldı; dosya diskte duruyor.
+- Doğrulama: `check.ps1` **8/8**.
 
 ### 2026-12-13 · F10.2 Biçim okuyucuları, önizleme PDF'i, OCR
 - **Yeni paket `backend/app/rag/ingestion/formats/`:** `convert(veri, dosya_adı)` → önizleme PDF'i + sayfa metinleri + notlar. Biçim uzantıdan anlaşılıyor ve içeriğin ilk baytlarıyla doğrulanıyor. Uzantısı `.docx` olan eski Word dosyası eski biçim yoluna gidiyor; OLE içinde "EncryptedPackage" geçen dosya parolalı sayılıyor; uzantısız `%PDF-` dosyası PDF olarak okunuyor.

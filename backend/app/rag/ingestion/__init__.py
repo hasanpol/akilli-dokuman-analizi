@@ -8,7 +8,7 @@ F10: `formats.convert` her biçimi (PDF, taranmış, Word, PowerPoint, Excel, me
 from app.rag.ingestion.chunker import Chunker, RecursiveChunker
 from app.rag.ingestion.cleaner import clean_pages
 from app.rag.ingestion.fingerprint import fingerprint
-from app.rag.ingestion.formats import SUPPORTED_EXTENSIONS, ConvertOptions, Converted, convert
+from app.rag.ingestion.formats import SUPPORTED_EXTENSIONS, Converted, ConvertOptions, convert
 from app.rag.ingestion.loader import load_pdf
 
 __all__ = [

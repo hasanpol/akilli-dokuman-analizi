@@ -41,13 +41,19 @@ class UtcDateTime(TypeDecorator[datetime]):
 
 
 class Document(Base):
-    """Kütüphanedeki bir PDF. Kimlik = parmak izi (SHA-256'nın ilk 16 karakteri)."""
+    """Kütüphanedeki bir doküman. Kimlik = parmak izi (SHA-256'nın ilk 16 karakteri)."""
 
     __tablename__ = "documents"
 
     id: Mapped[str] = mapped_column(String(16), primary_key=True)
     filename: Mapped[str] = mapped_column(String(255))
     size_bytes: Mapped[int] = mapped_column(Integer)
+    # F10.3 (şema 2): biçim, orijinal uzantı, OCR'lanan sayfa sayısı, kullanıcıya notlar.
+    # pdf | image | docx | pptx | xlsx | csv | text | markdown | html
+    kind: Mapped[str] = mapped_column(String(16), default="pdf", server_default="pdf")
+    extension: Mapped[str] = mapped_column(String(16), default=".pdf", server_default=".pdf")
+    ocr_pages: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    notes: Mapped[list[str]] = mapped_column(JSON, default=list, server_default="[]")
     page_count: Mapped[int] = mapped_column(Integer, default=0)
     chunk_count: Mapped[int] = mapped_column(Integer, default=0)
     char_count: Mapped[int] = mapped_column(Integer, default=0)
@@ -58,7 +64,7 @@ class Document(Base):
 
 
 class IngestionJob(Base):
-    """Bir PDF'in işlenme işi (yükleme ilerlemesi için)."""
+    """Bir dokümanın işlenme işi (yükleme ilerlemesi için)."""
 
     __tablename__ = "ingestion_jobs"
 

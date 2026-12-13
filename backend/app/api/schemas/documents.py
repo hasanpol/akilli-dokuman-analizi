@@ -5,6 +5,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 from app.rag.types import Page, StoredChunk
+from app.services.ingestion import unit_name
 from app.storage.repositories.documents import DocumentInfo
 
 
@@ -12,6 +13,13 @@ class DocumentOut(BaseModel):
     id: str = Field(description="Parmak izi (SHA-256'nın ilk 16 karakteri)")
     filename: str
     size_bytes: int
+    kind: str = Field(
+        description="Biçim: pdf, image, docx, pptx, xlsx, csv, text, markdown, html (F10)"
+    )
+    extension: str = Field(description="Orijinal dosyanın uzantısı, ör. .docx")
+    unit: str = Field(description="Atıf biriminin adı: 'slayt' (PowerPoint) ya da 'sayfa'")
+    ocr_pages: int = Field(description="OCR ile okunan sayfa sayısı")
+    notes: list[str] = Field(description="Kullanıcıya gösterilecek kısa bilgiler")
     page_count: int
     chunk_count: int
     char_count: int
@@ -26,6 +34,11 @@ class DocumentOut(BaseModel):
             id=info.id,
             filename=info.filename,
             size_bytes=info.size_bytes,
+            kind=info.kind,
+            extension=info.extension,
+            unit=unit_name(info.kind),
+            ocr_pages=info.ocr_pages,
+            notes=list(info.notes),
             page_count=info.page_count,
             chunk_count=info.chunk_count,
             char_count=info.char_count,
@@ -65,3 +78,11 @@ class ChunkOut(BaseModel):
             text=chunk.text,
             char_count=len(chunk.text),
         )
+
+
+class FormatsOut(BaseModel):
+    """Yüklenebilen biçimler ve isteğe bağlı bileşenlerin durumu (F10)."""
+
+    extensions: list[str] = Field(description="Kabul edilen uzantılar, ör. .pdf, .docx")
+    ocr: bool = Field(description="OCR dil dosyaları kurulu mu (taranmış PDF ve görüntüler)")
+    legacy: bool = Field(description="LibreOffice bulundu mu (.doc .ppt .xls .rtf .odt …)")

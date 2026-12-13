@@ -59,7 +59,7 @@ def test_coklu_yukleme_sirali_islenir_ve_ilerleme_dogru(
     files = [
         _pdf("deneme.pdf", deneme_pdf),
         _pdf("bozuk.pdf", (edge_case_dir / "bozuk.pdf").read_bytes()),
-        ("files", ("notlar.txt", b"duz metin", "text/plain")),
+        ("files", ("arsiv.zip", b"PK\x03\x04", "application/zip")),
         _pdf("sifreli.pdf", (edge_case_dir / "sifreli.pdf").read_bytes()),
         _pdf("isg_kanunu_6331.pdf", isg_pdf),
     ]
@@ -69,11 +69,11 @@ def test_coklu_yukleme_sirali_islenir_ve_ilerleme_dogru(
     assert [j["filename"] for j in submitted] == [
         "deneme.pdf",
         "bozuk.pdf",
-        "notlar.txt",
+        "arsiv.zip",
         "sifreli.pdf",
         "isg_kanunu_6331.pdf",
     ]
-    assert submitted[2]["status"] == "failed"  # PDF olmayan dosya kuyruğa girmez
+    assert submitted[2]["status"] == "failed"  # desteklenmeyen dosya kuyruğa girmez
     assert submitted[2]["error_code"] == "UNSUPPORTED_FILE"
 
     # Son işin ilerleme akışı: değerler artan sırada, sonunda done + doküman bilgisi.
@@ -94,7 +94,7 @@ def test_coklu_yukleme_sirali_islenir_ve_ilerleme_dogru(
     assert "parolalı" in jobs[3]["message"]
     assert order == ["deneme.pdf", "bozuk.pdf", "sifreli.pdf", "isg_kanunu_6331.pdf"]
     assert running["max"] == 1  # tek işçi
-    finished = [j["finished_at"] for j in jobs if j["filename"] != "notlar.txt"]
+    finished = [j["finished_at"] for j in jobs if j["filename"] != "arsiv.zip"]
     assert finished == sorted(finished)
 
     listed = api.client.get("/api/documents").json()

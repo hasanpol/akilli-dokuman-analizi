@@ -24,7 +24,7 @@ from app.core.logging import configure_logging
     [
         (PdfUnreadableError, "PDF_UNREADABLE", 422, "bozuk"),
         (PdfEncryptedError, "PDF_ENCRYPTED", 422, "parolalı"),
-        (PdfNoTextError, "PDF_NO_TEXT", 422, "Taranmış"),
+        (PdfNoTextError, "PDF_NO_TEXT", 422, "OCR"),
         (DocumentExistsError, "DOCUMENT_EXISTS", 409, "zaten kütüphanede"),
         (OllamaUnavailableError, "OLLAMA_UNAVAILABLE", 503, "Ollama çalışmıyor"),
         (ProviderError, "PROVIDER_ERROR", 502, "Quit Ollama"),

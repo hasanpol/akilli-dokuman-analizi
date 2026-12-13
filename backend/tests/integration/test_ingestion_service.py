@@ -8,8 +8,8 @@ import pytest
 from app.core.errors import (
     DocumentExistsError,
     DocumentNotFoundError,
+    OcrUnavailableError,
     OllamaUnavailableError,
-    PdfNoTextError,
 )
 from app.rag.ingestion import fingerprint
 from app.rag.retrieval import DenseRetriever
@@ -76,8 +76,8 @@ def test_dosya_kaydi_coker_yarim_kalmaz(
 
 
 def test_metinsiz_pdf_iz_birakmaz(make_service: ServiceFactory, edge_case_dir: Path) -> None:
-    service = make_service()
-    with pytest.raises(PdfNoTextError):
+    service = make_service()  # OCR kapalı (conftest): taranmış PDF okunamaz
+    with pytest.raises(OcrUnavailableError):
         service.ingest((edge_case_dir / "taranmis.pdf").read_bytes(), "taranmis.pdf")
     assert service.documents.list() == []
 

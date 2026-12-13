@@ -1,4 +1,4 @@
-"""Arka plan yükleme kuyruğu (F4.3): PDF'ler sırayla, tek işçiyle işlenir.
+"""Arka plan yükleme kuyruğu (F4.3): dokümanlar sırayla, tek işçiyle işlenir.
 
 Neden kuyruk? 112 sayfalık bir PDF ~15 sn sürer. HTTP isteği bu kadar beklemesin: yükleme
 ucu dosyayı alır, bir "iş" açar ve hemen döner (202). İşçi iş parçacığı işleri geldiği
@@ -84,7 +84,7 @@ class IngestionQueue:
             self._process(task)
 
     def _process(self, task: _Task) -> None:
-        self.jobs.update(task.job_id, status="running", message="PDF okunuyor")
+        self.jobs.update(task.job_id, status="running", message="Dosya okunuyor")
 
         def progress(ratio: float, message: str) -> None:
             self.jobs.update(task.job_id, progress=round(ratio, 4), message=message)

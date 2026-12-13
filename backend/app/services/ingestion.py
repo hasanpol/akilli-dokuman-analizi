@@ -1,12 +1,14 @@
-"""Doküman yükleme servisi (F1.6).
+"""Doküman yükleme servisi (F1.6, F10.3).
 
-Bir PDF'in yolculuğu:
+Bir dokümanın yolculuğu:
   1. Parmak izi → zaten varsa `DocumentExistsError` (aynı dosya iki kez eklenmez).
-  2. Oku → temizle → parçala. Buraya kadar hiçbir şey kaydedilmez; bozuk, şifreli ya da
-     metinsiz PDF iz bırakmadan reddedilir.
+  2. Oku (F10: her biçim `formats.convert` ile önizleme PDF'i + sayfa metinlerine çevrilir,
+     taranmış sayfalar OCR'lanır) → temizle → parçala. Buraya kadar hiçbir şey kaydedilmez;
+     bozuk, şifreli ya da metinsiz dosya iz bırakmadan reddedilir.
   3. Veritabanına "processing" satırı açılır. Parçalar paket paket vektöre çevrilip
      Chroma'ya yazılır; her paketten sonra ilerleme bildirilir ("sayfa X / Y").
-  4. PDF dosyası saklanır, satır "ready" olur, `index_version` yazılır.
+  4. Önizleme PDF'i, (PDF değilse) orijinal dosya ve sayfa metinleri saklanır; satır "ready"
+     olur, biçim bilgisi ve `index_version` yazılır.
   5. 3. ve 4. adımda herhangi bir hata olursa (Ollama kapandı, disk doldu, iptal...) o ana
      kadar yazılan her şey geri alınır: yarım doküman kalmaz (PLAN A5, Q9).
 
@@ -17,14 +19,28 @@ v1 farkı: v1'de 672 parça tek istekte gönderiliyordu ve 112 sayfalık PDF Oll
 import hashlib
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import Settings
-from app.core.errors import DocumentExistsError, DocumentNotFoundError, PdfNoTextError
+from app.core.errors import (
+    DocumentExistsError,
+    DocumentNoTextError,
+    DocumentNotFoundError,
+    PdfNoTextError,
+)
 from app.rag.embedding import Embedder, build_embedder
-from app.rag.ingestion import Chunker, RecursiveChunker, clean_pages, fingerprint, load_pdf
+from app.rag.ingestion import (
+    Chunker,
+    ConvertOptions,
+    RecursiveChunker,
+    clean_pages,
+    convert,
+    fingerprint,
+    load_pdf,
+)
+from app.rag.ingestion.formats import extension_of
 from app.rag.types import Chunk, Page, StoredChunk
 from app.storage.db import create_db_engine, init_db, make_session_factory
 from app.storage.file_store import FileStore
@@ -37,6 +53,13 @@ logger = logging.getLogger(__name__)
 ProgressCallback = Callable[[float, str], None]
 
 INDEX_VERSION_KEY = "index_version"
+# Okuma (OCR dahil) ilerleme çubuğunun ilk %30'unu, embedding gerisini kullanır.
+CONVERT_SHARE = 0.3
+
+
+def unit_name(kind: str) -> str:
+    """Atıf biriminin adı: slaytta "slayt", diğer biçimlerde "sayfa"."""
+    return "slayt" if kind == "pptx" else "sayfa"
 
 
 def compute_index_version(chunker_name: str, embedder_name: str, clean_mode: str) -> str:
@@ -63,6 +86,7 @@ class IngestionService:
     chunker: Chunker
     clean_mode: str = "none"
     batch_size: int = 32
+    convert_options: ConvertOptions = field(default_factory=ConvertOptions)
 
     @property
     def index_version(self) -> str:
@@ -81,16 +105,35 @@ class IngestionService:
             # Önceki bir deneme yarıda kalmış (ör. uygulama kapandı): artıkları temizle.
             self._remove_everything(document_id)
 
-        report(0.0, "PDF okunuyor")
-        pages = clean_pages(load_pdf(data), self.clean_mode)
+        report(0.0, "Dosya okunuyor")
+        converting: list[float] = []
+
+        def convert_progress(ratio: float, message: str) -> None:
+            converting.append(ratio)
+            report(CONVERT_SHARE * ratio, message)
+
+        converted = convert(data, filename, self.convert_options, convert_progress)
+        extension = extension_of(filename) or ".pdf"
+        pages = clean_pages(converted.pages, self.clean_mode)
         chunks = self.chunker.split(pages)
         if not chunks:
-            raise PdfNoTextError(detail=f"{filename}: {len(pages)} sayfa, 0 parça")
+            detail = f"{filename}: {len(pages)} sayfa, 0 parça"
+            raise PdfNoTextError(detail) if converted.kind == "pdf" else DocumentNoTextError(detail)
 
         self.documents.create(document_id, filename, len(data))
         try:
-            self._embed_and_store(document_id, filename, chunks, len(pages), report)
-            self.files.save(document_id, data)
+            self._embed_and_store(
+                document_id,
+                filename,
+                chunks,
+                len(pages),
+                report,
+                start=CONVERT_SHARE if converting else 0.0,
+                unit=unit_name(converted.kind),
+            )
+            self.files.save(document_id, converted.pdf)
+            self.files.save_original(document_id, extension, data)
+            self.files.save_pages(document_id, converted.pages)
             self.documents.update(
                 document_id,
                 status="ready",
@@ -98,6 +141,10 @@ class IngestionService:
                 chunk_count=len(chunks),
                 char_count=sum(c.char_count for c in chunks),
                 index_version=self.index_version,
+                kind=converted.kind,
+                extension=extension,
+                ocr_pages=len(converted.ocr_pages),
+                notes=list(converted.notes),
             )
             self._record_index_version()
         except BaseException:
@@ -119,15 +166,18 @@ class IngestionService:
         chunks: list[Chunk],
         page_count: int,
         report: ProgressCallback,
+        start: float = 0.0,
+        unit: str = "sayfa",
     ) -> None:
         total = len(chunks)
-        for start in range(0, total, self.batch_size):
-            batch = chunks[start : start + self.batch_size]
+        for first in range(0, total, self.batch_size):
+            batch = chunks[first : first + self.batch_size]
             vectors = self.embedder.embed_documents([c.text for c in batch])
             self.vectors.add(document_id, filename, batch, vectors)
-            done = start + len(batch)
+            done = first + len(batch)
             # Son %5 dosya kaydı ve tamamlanma için ayrılır.
-            report(0.95 * done / total, f"sayfa {batch[-1].page} / {page_count}")
+            ratio = start + (0.95 - start) * done / total
+            report(ratio, f"{unit} {batch[-1].page} / {page_count}")
 
     def _record_index_version(self) -> None:
         """Bütün dokümanlar güncel ayarlarla indekslendiyse kütüphane sürümünü yazar."""
@@ -176,9 +226,14 @@ class IngestionService:
         return self.vectors.get_document_chunks(document_id)
 
     def get_pages(self, document_id: str) -> list[Page]:
-        """PDF'in sayfa metinleri (temizlenmemiş, PDF'te göründüğü gibi; v1 ile aynı)."""
+        """Sayfa metinleri (temizlenmemiş; OCR'lı sayfalarda OCR metni). F10 öncesi yüklenen
+        dokümanda saklanan metin yoktur, PDF'ten okunur (v1 ile aynı)."""
         self.get(document_id)
-        return load_pdf(self.files.read(document_id))
+        return self._raw_pages(document_id)
+
+    def _raw_pages(self, document_id: str) -> list[Page]:
+        stored = self.files.read_pages(document_id)
+        return stored if stored is not None else load_pdf(self.files.read(document_id))
 
     def stale_documents(self) -> list[DocumentInfo]:
         """Şu anki parçalama/embedding ayarlarından farklı ayarlarla indekslenmiş dokümanlar."""
@@ -201,7 +256,7 @@ class IngestionService:
         stale = sorted(self.stale_documents(), key=lambda d: d.created_at)  # yükleme sırası
         for number, doc in enumerate(stale, start=1):
             report((number - 1) / len(stale), f"{doc.filename} ({number} / {len(stale)})")
-            pages = clean_pages(load_pdf(self.files.read(doc.id)), self.clean_mode)
+            pages = clean_pages(self._raw_pages(doc.id), self.clean_mode)
             chunks = self.chunker.split(pages)
             if not chunks:
                 raise PdfNoTextError(detail=f"{doc.filename}: yeni ayarlarla 0 parça")
@@ -260,4 +315,17 @@ def build_ingestion_service(
         chunker=RecursiveChunker(settings.chunk_size, settings.chunk_overlap, settings.chunker),
         clean_mode=settings.clean_mode,
         batch_size=settings.ingest_batch_size,
+        convert_options=convert_options(settings),
+    )
+
+
+def convert_options(settings: Settings) -> ConvertOptions:
+    return ConvertOptions(
+        tessdata_dir=settings.tessdata_dir,
+        ocr_languages=settings.ocr_languages,
+        ocr_dpi=settings.ocr_dpi,
+        ocr_min_chars=settings.ocr_min_chars,
+        libreoffice_path=settings.libreoffice_path,
+        table_max_rows=settings.table_max_rows,
+        table_rows_per_page=settings.table_rows_per_page,
     )

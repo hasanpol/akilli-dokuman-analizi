@@ -25,6 +25,10 @@ class DocumentInfo:
     status: str
     index_version: str
     created_at: datetime
+    kind: str = "pdf"  # F10.3: pdf | image | docx | pptx | xlsx | csv | text | markdown | html
+    extension: str = ".pdf"
+    ocr_pages: int = 0
+    notes: tuple[str, ...] = ()
 
 
 def _to_info(row: Document) -> DocumentInfo:
@@ -38,6 +42,10 @@ def _to_info(row: Document) -> DocumentInfo:
         status=row.status,
         index_version=row.index_version,
         created_at=row.created_at,
+        kind=row.kind or "pdf",
+        extension=row.extension or ".pdf",
+        ocr_pages=row.ocr_pages or 0,
+        notes=tuple(row.notes or ()),
     )
 
 

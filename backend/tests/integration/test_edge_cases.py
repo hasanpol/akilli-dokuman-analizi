@@ -14,9 +14,9 @@ import pytest
 from app.core.config import Settings
 from app.core.errors import (
     AppError,
+    OcrUnavailableError,
     OllamaUnavailableError,
     PdfEncryptedError,
-    PdfNoTextError,
     PdfUnreadableError,
 )
 from app.rag.embedding import OllamaEmbedder
@@ -30,7 +30,8 @@ ServiceFactory = Callable[..., IngestionService]
     [
         ("bozuk.pdf", PdfUnreadableError, "PDF_UNREADABLE"),
         ("sifreli.pdf", PdfEncryptedError, "PDF_ENCRYPTED"),
-        ("taranmis.pdf", PdfNoTextError, "PDF_NO_TEXT"),
+        # F10.3: taranmış PDF artık OCR'lanıyor; OCR kurulu değilse kurulumu söyleyen hata.
+        ("taranmis.pdf", OcrUnavailableError, "OCR_UNAVAILABLE"),
     ],
 )
 def test_sorunlu_pdf_dogru_kodla_reddedilir(

@@ -48,8 +48,8 @@ class PdfNoTextError(AppError):
     code = "PDF_NO_TEXT"
     http_status = 422
     default_message = (
-        "Okunabilir metin bulunamadı. Taranmış (resim) PDF olabilir; "
-        "metni seçilebilen bir PDF yükle."
+        "Okunabilir metin bulunamadı. PDF boş olabilir ya da taranmış sayfalar OCR ile de "
+        "okunamadı (tarama çok düşük çözünürlüklü olabilir)."
     )
 
 
