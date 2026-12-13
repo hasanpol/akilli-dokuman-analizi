@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | 10: Çok biçimli doküman ve analiz 🔄 |
-| Sürmekte olan adım | F10.2 Biçim okuyucuları + önizleme PDF'i + OCR |
-| Sıradaki adım | F10.3 Depolama, şema göçü, servis ve API |
-| Son commit | `K-28: geçmiş yedeği silindi, belgeler güncellendi` |
+| Sürmekte olan adım | F10.3 Depolama, şema göçü, servis ve API |
+| Sıradaki adım | F10.4 Kalite kapısı + uç durumlar |
+| Son commit | `F10.2: biçim okuyucuları, önizleme PDF'i ve OCR` |
 | Engeller | – |
 | Son güncelleme | 2026-12-13 |
 
@@ -127,8 +127,8 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 
 ### Faz 10: Çok biçimli doküman ve analiz
 - [x] ✅ F10.1 Plan, karar kaydı (K-29–K-33), OCR kurulumu, bağımlılıklar
-- [ ] 🔄 F10.2 Biçim okuyucuları + önizleme PDF'i + OCR (`rag/ingestion/formats/`)
-- [ ] ⬜ F10.3 Depolama, şema göçü, servis ve API
+- [x] ✅ F10.2 Biçim okuyucuları + önizleme PDF'i + OCR (`rag/ingestion/formats/`)
+- [ ] 🔄 F10.3 Depolama, şema göçü, servis ve API
 - [ ] ⬜ F10.4 Kalite kapısı (PDF yolu değişmedi) + uç durumlar
 - [ ] ⬜ F10.5 Yorumlu cevap modu (`rag_analysis@v1`) + ölçüm
 - [ ] ⬜ F10.6 Doküman analizi servisi + sohbette özet niyeti
@@ -158,6 +158,15 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-13 · F10.2 Biçim okuyucuları, önizleme PDF'i, OCR
+- **Yeni paket `backend/app/rag/ingestion/formats/`:** `convert(veri, dosya_adı)` → önizleme PDF'i + sayfa metinleri + notlar. Biçim uzantıdan anlaşılıyor ve içeriğin ilk baytlarıyla doğrulanıyor. Uzantısı `.docx` olan eski Word dosyası eski biçim yoluna gidiyor; OLE içinde "EncryptedPackage" geçen dosya parolalı sayılıyor; uzantısız `%PDF-` dosyası PDF olarak okunuyor.
+- **Okuyucular:** `pdf` (metinli sayfa `load_pdf` ile birebir aynı; yalnız taranmış ya da kodlaması bozuk sayfa OCR'lanıyor), `image` (EXIF yönü, çok sayfalı TIFF, WebP, çözünürlük ayarı), `word` (başlık, madde, tablo, birleştirilmiş hücre, metin kutusu, sayfa sonu, resim OCR'ı), `slides` (slayt başına sayfa, okuma sırası, grup, tablo, grafik verisi, resim OCR'ı, konuşmacı notu, gizli slayt), `sheets` (XLSX/CSV, başlıklı satırlar, tarih/yüzde/mantıksal değer, 40 satırlık sayfalar, 20.000 satır sınırı, `;` ve Windows-1254), `text` (TXT, Markdown, HTML; UTF-8/BOM/UTF-16/Windows-1254 tespiti, ikili dosyayı reddetme), `legacy` (LibreOffice ile .doc/.ppt/.xls/.rtf/.odt/.odp/.ods; ayrı geçici profil, 180 sn sınır).
+- **Önizleme (`render.py`):** Story ile HTML → A4 dizgisi. Her blok ve her tablo satırı kimlik alıyor; `element_positions` her birinin düştüğü sayfayı bildiriyor. Sayfa metni = o sayfaya düşen blokların arama metni. Test, 150 satırlık bir tablonun her satırının önizlemede aynı sayfada göründüğünü doğruluyor. Slayt ve tablo sayfaları `insert_htmlbox` ile tek sayfaya sığdırılıyor (gerekirse küçültülerek).
+- **OCR yön düzeltmesi:** yan ya da ters taranmış sayfada Tesseract anlamsız harf yığını okuyordu. Okunan metin doğal kelimelere benzemiyorsa (büyük/küçük harf düzeni ve ünlü harf ölçütü) görüntü 90/180/270° döndürülüp yeniden okunuyor ve en çok kelime çıkaran yön seçiliyor. Düz sayfada ek maliyet yok. **İki hata bulundu ve düzeltildi:** (1) sayfayı `set_rotation` ile döndürmek OCR metnini kırpıyordu; döndürme artık piksel haritasına uygulanıyor. (2) Oran ölçütü 2 kelimelik bir parçaya tam metinden daha yüksek puan verebiliyordu; yönler arasında artık kelime sayısıyla seçiliyor.
+- **Ölçümler (bu makinede):** OCR sayfa başına 0,25–0,4 sn (yön düzeltmesi gerekirse 1,3–2,5 sn). 20.000 satır × 5 sütunluk Excel 5,6 sn'de 500 önizleme sayfası. Word/PowerPoint/metin < 0,1 sn.
+- **Yeni hatalar:** `DOCUMENT_UNREADABLE`, `DOCUMENT_ENCRYPTED`, `DOCUMENT_NO_TEXT`, `OCR_UNAVAILABLE` (kurulum komutunu söylüyor), `LEGACY_FORMAT` (iki yolu söylüyor: yeni biçimle kaydet ya da LibreOffice kur). PDF'in eski kodları (`PDF_*`) aynen duruyor.
+- Doğrulama: `tests/unit/test_formats.py` 34 test (OCR testleri dil dosyası yoksa atlanır); bütün test seti 283 geçti; ruff ve mypy temiz.
 
 ### 2026-12-13 · F10.1 Faz 10 planı, OCR kurulumu, bağımlılıklar
 - **İstek (Hasan):** proje yalnız PDF okuyordu. "Akıllı doküman analizi" taranmış PDF, Word, PowerPoint ve güncel biçimlerin çoğunu ayırt etmeden okumalı; bilgiyi kaynağıyla vermeli ve yorumlayabilmeli. Eksik görülen her şey de eklenmeli.

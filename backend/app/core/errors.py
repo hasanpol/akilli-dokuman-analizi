@@ -74,7 +74,63 @@ class ConversationNotFoundError(AppError):
 class UnsupportedFileError(AppError):
     code = "UNSUPPORTED_FILE"
     http_status = 415
-    default_message = "Yalnızca PDF dosyası yüklenebilir."
+    default_message = (
+        "Bu dosya biçimi desteklenmiyor. Desteklenenler: PDF, Word (.docx), "
+        "PowerPoint (.pptx), Excel (.xlsx), CSV, metin (.txt, .md), HTML ve görüntüler "
+        "(PNG, JPG, TIFF, BMP, GIF, WebP). LibreOffice kuruluysa .doc, .ppt, .xls, .rtf, "
+        ".odt, .odp ve .ods da açılır."
+    )
+
+
+# ---------------- Çok biçimli doküman hataları (F10) ----------------
+
+
+class DocumentUnreadableError(AppError):
+    code = "DOCUMENT_UNREADABLE"
+    http_status = 422
+    default_message = (
+        "Bu dosya açılamadı. Dosya bozuk olabilir ya da uzantısı içeriğiyle uyuşmuyor. "
+        "Dosyayı kendi programında açıp yeniden kaydetmeyi dene."
+    )
+
+
+class DocumentEncryptedError(AppError):
+    code = "DOCUMENT_ENCRYPTED"
+    http_status = 422
+    default_message = (
+        "Bu dosya parolalı. Programında açıp parolasız bir kopyasını kaydet, onu yükle."
+    )
+
+
+class DocumentNoTextError(AppError):
+    code = "DOCUMENT_NO_TEXT"
+    http_status = 422
+    default_message = "Bu dosyada okunabilir metin bulunamadı. Dosya boş olabilir."
+
+
+class OcrUnavailableError(AppError):
+    code = "OCR_UNAVAILABLE"
+    http_status = 422
+    default_message = (
+        "Bu dosyadaki yazı resim olarak duruyor; okumak için OCR gerekiyor ama OCR dil dosyaları "
+        "kurulu değil. Proje klasöründe şunu bir kez çalıştır, sonra dosyayı yeniden yükle: "
+        "powershell -ExecutionPolicy Bypass -File scripts\\setup-ocr.ps1"
+    )
+
+
+class LegacyFormatError(AppError):
+    code = "LEGACY_FORMAT"
+    http_status = 422
+
+    def __init__(self, extension: str, modern: str, detail: str = "") -> None:
+        super().__init__(
+            detail=detail,
+            user_message=(
+                f"Eski biçimdeki dosyalar ({extension}) için LibreOffice gerekiyor ve bu "
+                f"bilgisayarda bulunamadı. Dosyayı kendi programında açıp '{modern}' olarak "
+                "kaydet ve onu yükle; ya da LibreOffice'i kur."
+            ),
+        )
 
 
 class FileTooLargeError(AppError):
