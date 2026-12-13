@@ -1957,6 +1957,128 @@ button.doc-pick strong {
   color: var(--brand-200);
 }
 
+/* ---- Laboratuvar: yöntem sütunları ve ölçüm panosu (F12.6) ---- */
+.method-hit {
+  border-left: 3px solid transparent;
+  padding-left: 8px;
+}
+.method-hit summary {
+  cursor: pointer;
+}
+.score-bar {
+  display: block;
+  height: 3px;
+  margin: 4px 0 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.score-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--brand-400);
+}
+.metrics-panel {
+  display: grid;
+  gap: 16px;
+}
+.gate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.gate-card {
+  display: grid;
+  gap: 3px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.gate-card[data-state="pass"] {
+  border-color: rgba(10, 172, 35, 0.45);
+}
+.gate-card[data-state="near"] {
+  border-color: rgba(245, 204, 131, 0.55);
+}
+.gate-card__id {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.gate-card__title {
+  font-size: 0.82rem;
+}
+.gate-card__value {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.gate-card__target {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.gate-card__source {
+  color: var(--muted);
+  font-size: 0.68rem;
+  opacity: 0.8;
+}
+.recall-chart {
+  margin: 0;
+}
+.recall-chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.recall-legend {
+  display: inline-flex;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.recall-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+.recall-chart svg {
+  width: 100%;
+  height: auto;
+  font-size: 11px;
+}
+.recall-grid {
+  stroke: rgba(255, 255, 255, 0.08);
+}
+.recall-tick {
+  fill: var(--muted);
+  text-anchor: middle;
+}
+.recall-label {
+  fill: var(--ink);
+  text-anchor: end;
+}
+.recall-value {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.recall-hit {
+  fill: transparent;
+}
+.recall-row[data-hover="true"] .recall-hit {
+  fill: rgba(255, 255, 255, 0.05);
+}
+
 /* ---- Cila (F12.7): tek uyarı bileşeni, segmentli kontrol, mesaj balonları ---- */
 .banner {
   display: flex;

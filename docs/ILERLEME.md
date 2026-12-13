@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | 12: Arayüz ve jüri vitrini |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F12.6 Laboratuvar alt sekmeleri ve ölçüm panosu |
-| Son commit | `F12.5: dokümanlar ızgarası ve bölünmüş ayrıntı` |
+| Sıradaki adım | F12.7 Cila: komut paleti (Ctrl+K) |
+| Son commit | `F12.6: laboratuvar alt sekmeleri ve ölçüm panosu` |
 | Engeller | – |
 | Son güncelleme | 2026-12-14 |
 
@@ -153,7 +153,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F12.3 Kapsam tek yerde
 - [x] ✅ F12.4 Boş sohbet, öneri kartları, her yere bırakma, adım adım durum
 - [x] ✅ F12.5 Dokümanlar ızgarası ve bölünmüş ayrıntı
-- [ ] ⬜ F12.6 Laboratuvar alt sekmeleri ve ölçüm panosu
+- [x] ✅ F12.6 Laboratuvar alt sekmeleri ve ölçüm panosu
 - [ ] ⬜ F12.7 Cila
 - [ ] ⬜ F12.8 Kapanış (`v2-faz12`, `v2.3.0`)
 
@@ -183,6 +183,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-14 · F12.6 Laboratuvar alt sekmeleri ve ölçüm panosu
+- **Alt sekmeler:** Laboratuvar artık Arama denemesi · İstem · Ölçümler. Arama denemesinde yöntemler yan yana sütunlarda, her sonuç skor çubuklu; birden çok yöntemin bulduğu aynı parça aynı renkle işaretlenir (`sharedChunkColors`). Yöntem seçimi cam `Select` bileşeniyle.
+- **Ölçümler panosu** (`MetricsPanel.tsx`): kalite kapıları Q1–Q12 ve hız hedefleri H1–H8 kart olarak (`gates.ts`; durum: geçti · sınırda · bilgi). H4 122 sn, H5 ~58 sn Faz 11 sonuçlarıyla güncel; H8 1,02 sn "sınırda". Deney kayıtlarından (`/lab/experiments`) Recall@1 ve Recall@4 SVG grafiği: deney başına yatay gruplu çubuklar, tek eksen (0–1), üstüne gelince değerler; renkler koyu yüzeyde doğrulayıcıdan geçti (#338ced, #0aac23), lejant var, tablo görünümü "Deney sonuçları".
+- **Doğrulama:** `MetricsPanel.test.tsx` (deney noktaları, kapı kartları). Hazırlanan anlık görüntüde eslint, tsc, vitest 66, vite build; **ilk JS gzip 270 / 300 KB** (bütçe korundu), tüm JS 365 / 400 KB.
 
 ### 2026-12-14 · F12.5 Dokümanlar ızgarası ve bölünmüş ayrıntı
 - **Küçük resim:** `GET /api/documents/{id}/thumbnail`, ilk sayfanın 320 px PNG'si (`FileStore.thumbnail()`, PyMuPDF; ilk istekte `<id>.thumb.png` olarak saklanır, `Cache-Control` bir gün). `api.gen.ts` uygulamanın şemasından yenilendi (yalnız bu uç nokta eklendi).
