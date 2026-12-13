@@ -25,9 +25,9 @@ Arama: 63 soruluk setin cevaplanabilir 57 sorusu, 186 parça, dense, k=4, v1 dev
 
 ## Arama farkı
 
-**Kök neden (F8.5, Claude):** Ollama 12 Aralık 07:18'de kendiliğinden 0.40.21 → 0.40.22 güncellendi. F2 ölçümü güncellemeden önce, F8 ölçümü sonra yapıldı. v1'in kendi `Kod/olcum.py` fonksiyonları bugünkü ortamda, bellekteki Chroma ile çalıştırıldı: R@1/2/4/6/8 = 0,70 / 0,89 / 0,95 / 0,96 / 0,98 ve 57 sorunun 57'sinde kanıt sırası `f8_dense` ile aynı. Yani v2 v1'in gerisinde değil; sayılar ortamla birlikte oynuyor. Ayrıntı ve betik: `eval/results/f8_v1_ayni_ortam.md`; deney satırı `f8_v1_kod_ayni_ortam`. Karar: PLAN K-24. Önlem: demo öncesi Ollama otomatik güncellemesi kapatılır (R14).
+**Kök neden (F8.5):** Ollama 12 Aralık 07:18'de kendiliğinden 0.40.21 → 0.40.22 güncellendi. F2 ölçümü güncellemeden önce, F8 ölçümü sonra yapıldı. v1'in kendi `Kod/olcum.py` fonksiyonları bugünkü ortamda, bellekteki Chroma ile çalıştırıldı: R@1/2/4/6/8 = 0,70 / 0,89 / 0,95 / 0,96 / 0,98 ve 57 sorunun 57'sinde kanıt sırası `f8_dense` ile aynı. Yani v2 v1'in gerisinde değil; sayılar ortamla birlikte oynuyor. Ayrıntı ve betik: `eval/results/f8_v1_ayni_ortam.md`; deney satırı `f8_v1_kod_ayni_ortam`. Karar: PLAN K-24. Önlem: demo öncesi Ollama otomatik güncellemesi kapatılır (R14).
 
-İlk inceleme (Codex): `eval/results/runs/f8_dense.csv` ile F2 eşdeğerlik koşusu karşılaştırıldı: soru 1'de kanıt sırası 1→2, soru 9'da 2→3. Diğer kanıt sıraları aynı. Soru 1'de sayfa 1 ve 27'nin yakın skorları yer değiştirdi. Bunun nedeni henüz kanıtlanmadı; modele, arama ayarına ya da eşiklere bu sonucu gizlemek için müdahale edilmedi. @4'te bulunamayan sorular yine 2, 43, 57.
+İlk inceleme: `eval/results/runs/f8_dense.csv` ile F2 eşdeğerlik koşusu karşılaştırıldı: soru 1'de kanıt sırası 1→2, soru 9'da 2→3. Diğer kanıt sıraları aynı. Soru 1'de sayfa 1 ve 27'nin yakın skorları yer değiştirdi. Bunun nedeni henüz kanıtlanmadı; modele, arama ayarına ya da eşiklere bu sonucu gizlemek için müdahale edilmedi. @4'te bulunamayan sorular yine 2, 43, 57.
 
 Komut: `backend/.venv/Scripts/python.exe -m eval.runners.retrieval --label f8_dense --retriever dense`. Koşu 59,3 sn; aynı ayarlı `f8_dense_repeat` 8,3 sn ve aynı sonuçlar. Fark yeniden üretildi; ayrıntılar `experiments.csv` içinde.
 

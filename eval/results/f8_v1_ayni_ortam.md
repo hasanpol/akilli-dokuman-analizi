@@ -1,6 +1,6 @@
 # F8.5 · Q2 teşhisi: v1 kodu bugünkü ortamda
 
-12 Aralık 2026, Claude.
+12 Aralık 2026.
 
 ## Soru
 

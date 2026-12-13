@@ -1,6 +1,6 @@
 # AGENTS.md: AI ajanları için çalışma kuralları
 
-Bu dosya Claude Code, Codex ve diğer kod ajanları içindir. Her oturumun başında okunur.
+Bu dosya projede çalışan kod ajanları içindir. Her oturumun başında okunur.
 
 ## Proje
 **Akıllı Doküman Analizi:** Türkçe PDF'lere yerel dil modelleriyle, kaynak gösteren soru-cevap. Modeller: Ollama'da `ministral-3:3b` / `ministral-3:8b`, llama.cpp'de BİLGE 9B Base. Çukurova Üniversitesi bitirme projesi (Hasan PÖL). Şu an v1'den (Streamlit) v2'ye (FastAPI + React + liquid-glass) **yeniden yazım** sürüyor.
@@ -26,7 +26,7 @@ Bu dosya Claude Code, Codex ve diğer kod ajanları içindir. Her oturumun baş�
 2. **Uygula:** PLAN'daki adım tanımına ve ilgili tasarım bölümlerine göre.
 3. **Doğrula:** Adımın kabul ölçütünü ve F0.5'ten sonra `scripts\check.ps1`'i çalıştır. Kanıtı (komut, sayı) not al.
 4. **Kaydet:** ILERLEME'de kutuyu `[x]` yap ve durumu ✅ yap. GÜNLÜK'e kayıt ekle: ne yapıldı, doğrulama kanıtı, karar ya da sapma. "ŞU AN" bölümünü güncelle.
-5. **Commit:** `F<faz>.<adım>: <Türkçe kısa özet>`, ör. `F1.3: parçalayıcı ve v1 eşdeğerlik testi`. ILERLEME değişikliği aynı commit'e girer. Faz sonunda `git tag v2-faz<N>`.
+5. **Commit:** `F<faz>.<adım>: <Türkçe kısa özet>`, ör. `F1.3: parçalayıcı ve v1 eşdeğerlik testi`. ILERLEME değişikliği aynı commit'e girer. Faz sonunda `git tag v2-faz<N>`. Commit mesajına AI atıf satırı (`Co-Authored-By`, `Claude-Session`, "Generated with" vb.) **eklenmez**; yazar yalnız Hasan'dır (K-28).
 
 **Yarıda kalırsa** (token ya da bağlam biterse): mevcut işi `F<x>.<y> [yarım]: …` diye commit'le, ILERLEME'ye tam olarak neyin kaldığını yaz.
 
@@ -40,7 +40,7 @@ Bu dosya Claude Code, Codex ve diğer kod ajanları içindir. Her oturumun baş�
 - `frontend/src/components/liquid-glass/` satıcı kodudur, düzenlenmez. Uygulama bu bileşenleri `components/ui/` üzerinden kullanır.
 - Kod adları İngilizce; docstring, yorum, arayüz metni ve belgeler Türkçe.
 - Sunucular doğrulama için kısa süreli başlatılabilir. Ajan yalnızca kendi başlattığı süreci PID ile kapatır. Uygulamayı uzun süreli kullanan, kullanıcıdır.
-- Git geçmişi yeniden yazılmaz (force push, `rebase -i`, `--amend` yok).
+- Git geçmişi yeniden yazılmaz (force push, `rebase -i`, `--amend` yok). Tek istisna K-28 (2026-12-13, Hasan'ın onayıyla atıf satırlarının silinmesi).
 - Hasan Python'a yeni başladı. Her faz sonunda `docs/walkthrough/faz<N>.md` dosyasında o fazın kodunu sade Türkçeyle anlat.
 
 ## Ortam

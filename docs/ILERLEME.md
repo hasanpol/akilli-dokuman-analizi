@@ -10,9 +10,9 @@
 | Aktif faz | – (v2 tamamlandı, `v2.0.0`) ✅ |
 | Sürmekte olan adım | – |
 | Sıradaki adım | Plan bitti. Sunum: `docs/Demo_Senaryosu.md`. Yeni iş gelirse önce PLAN'a yazılır |
-| Son commit | `F9.6: v2.0.0, Faz 9 kapanışı` |
+| Son commit | `K-28: commit atıfları temizlendi, GitHub hazırlığı` |
 | Engeller | – |
-| Son güncelleme | 2026-12-12 · Claude |
+| Son güncelleme | 2026-12-13 |
 
 ## FAZ ÖZETİ
 
@@ -148,43 +148,49 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 
 ## GÜNLÜK (en yeni en üstte)
 
-### 2026-12-12 · Claude · F9.6 `v2.0.0` ve Faz 9 kapanışı
+### 2026-12-13 · K-28 Commit atıfları ve GitHub hazırlığı
+- **İstek (Hasan):** proje GitHub'a private yüklenecek; yazar ve ortak yazar olarak yalnız Hasan görünecek, AI aracı adı geçmeyecek.
+- **Geçmiş:** 94 commit'in hepsinin yazarı ve işleyeni zaten Hasan Pöl'dü; 65 commit mesajında `Co-Authored-By` ve 2'sinde `Claude-Session` satırı vardı. Hasan'ın onayıyla bir kerelik `git filter-branch --msg-filter` ile yalnız bu satırlar silindi (AGENTS.md'deki "geçmiş yeniden yazılmaz" kuralına tek istisna, PLAN K-28). Öncesinde tam yedek: `backups/git-gecmis-yedek-20261212-174159.bundle` (`git bundle verify` geçti). Doğrulama: HEAD ağacı önce/sonra aynı (`a47c4f1`), 94/94 commit'in tarih ve konusu birebir, kalan atıf satırı 0, 12 etiket yeni commit'lere taşındı. Commit kimlikleri değişti; belgelerdeki üç eski kimlik güncellendi (`61c8609→ddb72b0`, `1b51536→fb1f506`, `6c35e89→37fbb8f`).
+- **İçerik:** günlük başlıklarından ve iki sonuç notundan ajan adı kaldırıldı (yerine kimse yazılmadı). `CLAUDE.md` git'ten çıkarıldı, `.gitignore`'a eklendi; makinede durur, ajan kuralları yine yüklenir. `docs/archive/v1/` salt okunur olduğu için değişmedi.
+- **Kural:** AGENTS.md'ye "commit mesajına AI atıf satırı eklenmez" eklendi.
+
+### 2026-12-12 · F9.6 `v2.0.0` ve Faz 9 kapanışı
 - **F9.5 kapandı:** Hasan iki elle provayı (K-26 erişilebilirlik turu ve T1–T8/S1–S8 dahil) kendi cihazında yaptı ve onayladı. `docs/Demo_Senaryosu.md` prova listesi işaretlendi. Provalarda çıkan üç bulgu aynı gün düzeltilmişti: PDF önizlemesi (IDM, blob adresi), arayüz cilası (K-27), görünmez sohbet menüsü ve cam balonlar. Temiz kurulum ve teknik prova ×2 daha önce ajan tarafından yapılmıştı.
 - `docs/walkthrough/faz9.md`'ye arayüz cilası bölümü eklendi (CSS cam katmanı, akıcı yazım, `asChild` hatası).
 - Doğrulama: `check.ps1` 8/8 (sonuç aşağıdaki commit öncesinde alındı). Etiketler: `v2-faz9`, `v2.0.0`. Uzak depo tanımlı değil; etiketler yalnız yerelde.
 
-### 2026-12-12 · Claude · F9.5 prova bulgusu: sohbet menüsü ve cam balonlar (K-27)
+### 2026-12-12 · F9.5 prova bulgusu: sohbet menüsü ve cam balonlar (K-27)
 - **Hata:** kenar menüsündeki ⋯ menüsü açılınca hiçbir şey görünmüyordu (Hasan: "sohbet silme seçeneği yok"). Neden: tetikleyici vendor `GlassDropdownMenuTrigger`'a `asChild` ile verilmişti; bu modda cam açılma animasyonunun çapası (`GlassPopupAnchor`) çizilmiyor, animasyon döngüsü hiç başlamıyor ve listenin opaklığı (`--glass-out`) 0'da kalıyor. "Yeniden adlandır" ve "İndir" de görünmüyordu. **Düzeltme:** vendor'un kendi cam tetikleyicisi kullanıldı (satıcı koduna dokunulmadı), satıra sığan 30 px daireye CSS ile indirildi; menü sağa hizalı, simgeli, ayraçlı, "Sohbeti sil" kırmızı. Onay penceresinin düğmeleri vendor `DialogClose` varyantlarıyla (sil: destructive, kaydet: yeşil). Cam tuvali düğmeden taştığı için kenar listesinde yatay kaydırma çubuğu çıkıyordu; `.lists` yatay taşmayı gizler.
 - **Mesaj balonları** Dokümanlar kartlarıyla aynı cam (`glass-panel`): kullanıcı yeşil cam, asistan nötr cam, köşe biçimleri konuşma yönünü gösterir, küçük avatar + ad. Yalnız yeni gönderilen mesaj süzülerek gelir (kayıttan yüklenen ya da akışı biten mesaj yeniden doğarken titremez). Sohbet başlığı ortada, simgeli cam baloncuk; uzun başlık kısaltılır.
 - **Akıcı yazım:** `useSmoothText` akan cevabı her karede açar (kalanın 1/10'u, en az 1 harf; geride kalınca hızlanır, akış bitince metnin tamamı hemen). İlk token'a kadar üç nokta, akış boyunca sonda yanıp sönen yeşil imleç ve balonda hafif ışıma. Hareketi azalt tercihinde yumuşatma kapalı. Kaydırma takibi içerik boyunu da izler (`ResizeObserver`), yani yumuşak açılan metin en altta kalır.
 - Doğrulama: `check.ps1` **8/8**; Vitest 31 (`useSmoothText.test.tsx` +2); bütçe ilk JS 267.575 / 300.000, tüm JS 351.321 / 400.000 bayt. Görsel: ajanın kendi sunucusu (8010, geçici `ADA_DATA_DIR`, örnek sohbetler) ve **ayrı geçici profilli** başsız Chrome (CDP; kullanıcının tarayıcısına karışmadı). ⋯ tıklanınca liste opaklığı 1, üç seçenek görünür, "Sohbeti sil" onay penceresini açıyor; kenar listesi taşması gizli; balon ve başlık ekran görüntüleriyle kontrol edildi. Sunucu ve Chrome kendi PID ağaçlarıyla kapatıldı, geçici veri silindi. Akış animasyonu model gerektirdiği için tarayıcıda değil birim testiyle doğrulandı.
 
-### 2026-12-12 · Claude · F9.5 prova bulgusu: arayüz cilası (K-27)
+### 2026-12-12 · F9.5 prova bulgusu: arayüz cilası (K-27)
 - **Hasan'ın isteği (ekran görüntüleriyle):** sohbet kutusu ortada değil altta olsun; odakta çıkan yeşil dikdörtgen kalksın, yerine hafif yeşil bir ışıma gelsin; imleç ve tıklamada yumuşak cam tepkisi; composer'daki ikinci model seçici kalksın (kenar menüsünde zaten var); "Sohbetler" ve "Kütüphane" başlıkları yeşil cam baloncuk; Dokümanlar ve Laboratuvar sayfalarında cam eksikleri giderilsin, "PDF seç" ve "Sil" sağa yaslansın; Laboratuvar etiketleri yeşil cam baloncuk, "Aday sayısı" ve "Kapsam" alt alta ve biraz aşağıda.
 - **Karar K-27 (PLAN §11):** büyük kabuk yüzeyleri WebGL cam olarak kalır; düğme, baloncuk, alan, kart gibi çok sayıdaki küçük öğe için `frontend/src/styles/glass.css` (backdrop-filter + ışık kenarı + yansıma) eklendi. Neden: her küçük öğeye WebGL bağlamı açmak G2 bütçesini aşar; CSS katmanı aynı görünümü sıfır WebGL maliyetle verir. Satıcı koduna dokunulmadı.
 - **Yapılanlar:** composer en altta (`margin-top: auto` + sticky), boş sohbette karşılama ortada ve örnek soru çipleri kutuyu doldurur; kutu yazdıkça büyür (240 px'e kadar); odakta dikdörtgen yerine yeşil kenar + alttan yayılan yumuşak ışıma; model seçici composer'dan çıktı (BİLGE lisans satırı kaldı). Kenar menüsü: başlıklar cam baloncuk, satırlar cam hover, seçili doküman yeşil cam. Dokümanlar: yükleme alanı cam panel, solda simge + metin, en sağda "PDF seç", sürükle-bırakta yeşil vurgu; satırlarda "Sil" en sağda kırmızı cam (erişilebilir ad: "<dosya> dokümanını sil"); silme penceresi düğmeleri hizalı. Doküman detayı: geri düğmesi, cam sekmeler, "Sayfa" baloncuğu, PDF çerçevesi, arama alanı simgeli. Laboratuvar: üst satır sorgu · model · parça, altında aralıklı yığın aday sayısı → kapsam (cam çipler), "Ara" sağda; sonuç kartları ve ayrıntı panelleri cam; "Sayfayı aç" artık sayfa yenilemeden (`Link`). Kullanılmayan eski `.document-page/.lab-page input/button` kuralları silindi. Yeni bağımlılık yok (simgeler zaten kurulu `lucide-react`).
 - **Ek (Hasan'ın isteği):** arka plan sade duruyordu. `body::after` ile fotoğrafın üstüne köşelerde dört çok hafif marka yeşili radyal ışıma eklendi (opaklık 0,07–0,16; orta okuma alanı boş). Fotoğraf, örtü ve blur aynen duruyor; hareket ve ek filtre yok. `check.ps1` 8/8.
 - Doğrulama: `check.ps1` **8/8** (ruff, mypy, pytest, eslint, tsc, Vitest, build); bütçe ilk JS 267.119 / 300.000, tüm JS 350.344 / 400.000 bayt. `Composer.test.tsx` model prop'u olmadan geçiyor. Görsel kontrol Hasan'da: açık uygulamada Ctrl+F5 (tarayıcı otomasyonu kullanıcının oturumuna karıştığı için kullanılmadı).
 
-### 2026-12-12 · Claude · F9.5 prova bulgusu: PDF önizlemesi beyaz (IDM)
+### 2026-12-12 · F9.5 prova bulgusu: PDF önizlemesi beyaz (IDM)
 - **Hasan'ın provası:** Dokümanlar → önizleme beyaz kaldı, Internet Download Manager "Cannot transfer the download to IDM, Error 0x80040154" verdi. Sunucu doğru yanıt veriyor (`curl`: 200, `application/pdf`, `content-disposition: inline`). Neden: IDM'in tarayıcı eklentisi PDF türündeki yüklemeleri yakalayıp indirme olarak almaya çalışıyor; iframe boş kalıyor, IDM'in COM bileşeni kayıtlı olmadığından aktarım da başarısız. Başsız Chrome testlerinde eklenti olmadığı için görünmemişti.
 - **Düzeltme:** `frontend/src/lib/pdf.ts`: PDF `fetch` ile alınıp `blob:` adresinden gösterilir (oturum boyunca doküman başına bir kez indirilir). Önizleme iframe'i, "PDF'i ayrı sekmede aç", atıf rozetleri ve "Kaynak sayfayı aç" bunu kullanır. Yeni sekme tıklama anında açılır, adres veri gelince verilir (açılır pencere engelleyicisi). Ctrl/orta tık tarayıcıya bırakılır. Yükleniyor ve Türkçe hata durumu eklendi. Backend değişmedi, yeni bağımlılık yok.
 - Doğrulama: `pdf.test.ts` 4 test (tek indirme, sekme anında açılır ve `#page=8`, hata → sekme kapanır + Türkçe mesaj, değiştirici tuşlar). `check.ps1` 8/8: 249 Python, 29 Vitest; bütçe ilk JS 267.098 bayt. Gerçek görüntü doğrulaması Hasan'da: başsız Chrome denemesi kullanıcının açık Chrome oturumuna yönlendi ("Mevcut tarayıcı oturumunda açılıyor"), bu yüzden tarayıcı otomasyonu bırakıldı. Geçici sunucu (8010) PID ağacıyla kapatıldı.
 
-### 2026-12-12 · Claude · F9.5 [yarım] Temiz kurulum ve teknik prova
+### 2026-12-12 · F9.5 [yarım] Temiz kurulum ve teknik prova
 - **Temiz kurulum:** `git clone` → "Hasan PÖL" (Ö + boşluk) içeren geçici klasör; README adımları birebir: venv 12 sn, `pip install -r requirements.lock` + `-e backend[dev] --no-deps` çıkış 0, `npm ci` çıkış 0 (332 paket); toplam ~4,5 dk. Stderr'de yalnız pip sürüm bildirimi ve eslint deprecation uyarısı. Klonda `check.ps1` **8/8** (248 passed + 1 skipped: v1 arşivi temiz kurulumda yok, beklenen; 25 Vitest).
 - Klondan `cmd /c Baslat.bat -Port 8020 -NoBrowser` (`.env` yok, klonun boş `data/`'sı): ilk derleme dahil **12,8 sn**; health ok, ollama true, llama_server missing (beklenen); `/`, `/chat`, `/favicon.ico` 200.
 - **Teknik prova ×2** (Demo 2–6. adımlar API üzerinden; 2. turdan önce dokümanlar silindi): yükleme 8,0 / 7,8 sn, 4 s·18 p ve 28 s·168 p; 3B ilk soru 5,3 / 5,0 sn (model yükleme), devam sorusu ilk token 0,49 / 0,58 sn, "başkent" sorusu `not_found` iki turda; 8B'ye geçişte ilk token **20,0 / 19,8 sn** (model değişimi); kaynak PDF s. 8 200 application/pdf. İki turda cevaplar aynı. Sunucu ağacı kendi PID'iyle kapatıldı; klon silindi.
 - **Bulgu ve düzeltme:** 3B/8B cevaplarında `[n]` atıfı yok (prova `citations: []`; F8 koşularında 3B 0/63, 8B 0/63, BİLGE 29/63). Atıf isteyen istemler Q6'yı geçemediği için varsayılan `rag_chat@v1` (K-20); bu bir gerileme değil, belgelerdeki iddia yanlıştı. README, RESULTS karşılaştırma tablosu ve Demo 3./6. adım ile hazır cevap düzeltildi: kaynak, cevap altındaki "Kullanılan parçalar" panelinden "Kaynak sayfayı aç" ile gösterilir. Demo hazırlığına 8B geçişinin ~20 sn sürdüğü notu eklendi.
 - **Kalan (Hasan):** `docs/Demo_Senaryosu.md` sonundaki prova listesiyle iki elle prova (K-26 erişilebilirlik ve T1–T8/S1–S8 dahil). Sonuç buraya yazılınca F9.5 kapanır, F9.6 `v2.0.0` etiketi atılır.
 
-### 2026-12-12 · Claude · F9.4 Belgeler
+### 2026-12-12 · F9.4 Belgeler
 - `README.md` v2'ye göre baştan yazıldı: ne yapar, 3 model, ölçüm özeti, gereksinimler, kurulum (`requirements.lock` + `-e --no-deps`, `npm ci`, model pull, `.env`), `Baslat.bat`, yedekleme, geliştirme komutları, sorun giderme, sınırlılıklar, BİLGE atfı.
 - `docs/ARCHITECTURE.md`: katmanlar ve paketler, bir sorunun yolculuğu, doküman ekleme, veri, VRAM, API (route listesi koddan doğrulandı), arayüz, değerlendirme, kalite.
 - `docs/Demo_Senaryosu.md` v2 (~7 dk, 9 adım, hazır cevaplar, F9.5 prova kontrol listesi + K-26 elle erişilebilirlik maddeleri). BİLGE tanımı lisans notuna göre: TÜBİTAK BİLGEM yayımı, resmî olmayan GGUF, onay ima edilmez.
 - `docs/walkthrough/faz9.md` (tek port, başlatıcı, yedekleme, v1 emekliliği, jüri soruları); walkthrough dizini tablo hâline getirildi. `RESULTS.md`'ye rapor için v1 → v2 yapısal karşılaştırma tablosu; v1 satırları `v1-streamlit` koduna karşı doğrulandı (v1 cevabı da `st.write_stream` ile akıtıyordu, tablo buna göre düzeltildi). `backend/README.md` kurulum satırı güncellendi.
 
-### 2026-12-12 · Claude · F9.3 Legacy emekliliği
+### 2026-12-12 · F9.3 Legacy emekliliği
 - `git rm -r Kod .streamlit requirements.txt` ve git'teki 36 `Veri/` dosyası. Önce hash karşılaştırması: 35'inin birebir kopyası `eval/`'de; `Veri/devam_test_seti.csv`'nin `eval/datasets/devam_seti.csv` sürümü aynı satırlara `dokuman`/`kanit` sütunu eklenmiş hâli. Hepsi `v1-streamlit` etiketinde.
 - **Git dışı v1 verisi silinmedi:** `Veri/{vektor_db,dokumanlar,sohbetler,kayit.csv,kayit_faz2.csv}` → `data/v1-arsiv/` (git dışı). 11 dosyanın SHA-256'sı taşıma öncesi/sonrası aynı. Sohbetler ve PDF F4.4'te zaten `data/`'ya göç ettirilmişti. `migrate-v1 --source` varsayılanı `data/v1-arsiv`.
 - `Notlar/` → `docs/archive/v1/` (git mv). `Gorseller/cu_logo.webp` brand'deki kopyasıyla aynı (md5) → silindi; `kampus.png` (özgün, 3 MB, pakete girmez) → `frontend/src/assets/brand/`; `cu_logo.ico` → `frontend/public/favicon.ico` + `index.html`'de `<link rel=icon>` (F9.1 turundaki `/favicon.ico` 404'ü giderildi; dist'te var). Masaüstü kısayolunun simgesi eski `Gorseller` yolundaydı → yeni favicon yoluna güncellendi (hedef `Baslat.bat` değişmedi).
@@ -192,26 +198,26 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Kontrol: ilk `check.ps1` 7/8 → `ruff format` iki dosya: `cli.py` (yeni varsayılan) ve F8.7'de eklenen `f8_v1_ayni_ortam.md` içindeki Python bloğu (ruff Markdown kod bloklarını da biçimler; F8.7 commit'i bu yüzden format kontrolünü geçmiyordu). Düzeltildi. `test_gercek_v1_kutuphanesi_salt_okunur_okunur` eski yolda atlanıyordu → `data/v1-arsiv` (salt okunur). Son `check.ps1` 8/8: 249 Python, 25 Vitest.
 - Ağaç §4.3 ile karşılaştırıldı: uyumlu; ek olarak `frontend/public/` (favicon). Eksik `docs/ARCHITECTURE.md` ve `docs/Demo_Senaryosu.md` F9.4'te. README hâlâ v1'i anlatıyor → F9.4.
 
-### 2026-12-12 · Claude · F9.2 Başlatıcı ve yedekleme
+### 2026-12-12 · F9.2 Başlatıcı ve yedekleme
 - `Baslat.bat` (ad aynı, CRLF) artık `scripts\start.ps1`'i çağırır; v1 Streamlit'i açmaz. v1 F9.3'e kadar elle açılabilir: `.venv\Scripts\python -m streamlit run Kod\arayuz.py`.
 - `start.ps1` (UTF-8 BOM + CRLF, ayrıştırma hatası 0): venv kontrolü; `frontend\dist` yoksa ya da `frontend/src`, `index.html`, `package.json`, `experiments.csv` daha yeniyse npm ile derler (~2 sn; Node yoksa eski derlemeyle devam eder); `.env`'deki `ADA_OLLAMA_HOST`'u yoklar, kapalıysa `ollama serve`'ü gizli başlatır (20 sn); uygulama portta zaten açıksa yalnız tarayıcıyı açar; port başka süreçteyse PID'iyle uyarır; uvicorn aynı konsolda çalışır, hazır olunca tarayıcı açılır, pencere kapanınca sunucu da kapanır. BİLGE'yi backend kendisi açar.
 - Hata ve düzeltme: PS 5.1'de `Stop` ayarı npm'in stderr'deki Vite uyarısını hata sayıp betiği durdurdu (derleme bitmişti). `Invoke-Npm` çağrı süresince `Continue` kullanır, başarıyı çıkış kodu belirler; yeniden sınandı.
 - Kabul (geçici ADA_DATA_DIR, port 8010, `-NoBrowser`): `cmd /c Baslat.bat` → health 200 **5,6 sn** (≤ 10 sn); `/chat` 200. İkinci çalıştırma "zaten açık" 0,5 sn. src dokunulunca yeniden derleme 1,9 sn, çıkış 0. Masaüstü kısayolu `Akıllı Doküman Analizi.lnk` → `C:\Bitirmeprojesi\Baslat.bat` (değişmedi). Süreç ağacı (cmd → powershell → python ×2) kendi PID'iyle `taskkill /T` ile kapatıldı.
 - `backup-data.ps1`: veri klasörünü uygulamanın kendi ayarından okur; uygulama açıkken çıkış 2 ve uyarı (sınandı); kapalıyken `ada-data-<tarih>.zip` (app.db, -wal/-shm, chroma, logs; 5 kayıt) sınandı. `backups/` `.gitignore`'da. Gerçek `data/` yedeklenmedi.
 
-### 2026-12-12 · Claude · F9.1 Üretim modu
+### 2026-12-12 · F9.1 Üretim modu
 - `app/api/frontend.py`: `frontend/dist/index.html` varsa `/assets` statik (uzun önbellek, `immutable`), dist kökündeki dosyalar ve geri kalan bütün GET adresleri `index.html` (`no-cache`; React Router derin bağlantı/yenileme). `/api/…`, `/docs`, `/redoc`, `/openapi.json` asla index'e düşmez; uzantılı olmayan dosya 404; `..` ile dist dışına çıkılamaz. dist yoksa yalnız API. Ayar `ADA_FRONTEND_DIST` (varsayılan `<kök>/frontend/dist`), `.env.example` güncellendi. Yeni bağımlılık yok (StaticFiles Starlette'te).
 - Testler: `tests/api/test_frontend.py` 11 test. Kök conftest `ADA_FRONTEND_DIST`'i olmayan geçici klasöre yönlendirir: ilk denemede gerçek `dist` varken iki eski test yakalayıcı rotaya takıldı (test sonradan rota ekliyordu); artık testler derleme durumundan bağımsız. Backend 249 passed, ruff/format/mypy temiz.
 - Kabul: `npm --prefix frontend run build`, ardından yalnız uvicorn (port 8010, geçici ADA_DATA_DIR, Node süreci yok): 2,5 sn'de hazır; `/`, `/chat`, `/documents`, `/lab` 200 text/html; paket JS 200 + immutable; `/api/yok` 404. Başsız Chrome üç rotada başlıkları çizdi (Sohbet / Dokümanlar / Laboratuvar), nav 1; tek `role=alert` UI SDK'nın boş duyuru alanı. Sunucu kendi PID'iyle kapatıldı.
 
-### 2026-12-12 · Claude · F8.5 kabul + F8.4 + F8.7 Faz 8 kapanışı
-- **Q2 kök nedeni:** Ollama `server*.log`/`upgrade.log`: 12 Aralık 07:18'de kendiliğinden 0.40.21 → 0.40.22. F2 (`v2_esdeger`, 02:40) öncesinde, F8 (`f8_dense`, 15:13) sonrasında. `git diff 61c8609 1b51536` dense yolunda davranış değişikliği yok; parça 186, `index_version` aynı.
+### 2026-12-12 · F8.5 kabul + F8.4 + F8.7 Faz 8 kapanışı
+- **Q2 kök nedeni:** Ollama `server*.log`/`upgrade.log`: 12 Aralık 07:18'de kendiliğinden 0.40.21 → 0.40.22. F2 (`v2_esdeger`, 02:40) öncesinde, F8 (`f8_dense`, 15:13) sonrasında. `git diff ddb72b0 fb1f506` dense yolunda davranış değişikliği yok; parça 186, `index_version` aynı.
 - **Aynı ortamda v1:** `Kod/olcum.py` fonksiyonları kök `.venv` ile bellekteki Chroma'da çalıştırıldı (Veri/'ye yazılmadı, `git status` temiz): R@1/2/4/6/8 = 0,70 / 0,89 / 0,95 / 0,96 / 0,98, 11,6 sn. Kanıt sıraları `f8_dense.csv` `kanit_sirasi` ile **57/57 aynı**. Kayıt: `eval/results/f8_v1_ayni_ortam.md`, `experiments.csv` satırı `f8_v1_kod_ayni_ortam`.
 - **Kararlar (PLAN §11, kullanıcıya bildirildi):** K-24 kapılar aynı ortamdaki v1 ile karşılaştırılır → Q2 geçti (0,70 = 0,70); arama ve varsayılanlar değişmedi. K-25 Q6 sohbet modelleri içindir, BİLGE Q10 ile (soru 39'u F3'te de kaçırmıştı). K-26 F8.4/Q12 elle tur F9.5 demo provasına taşındı (kullanıcı "Faz 9'a geç" dedi); kontrol listesi `docs/accessibility-faz8.md` sonunda. Yeni risk R14 (Ollama otomatik güncelleme).
 - `scripts/check.ps1` 8/8: 238 Python (9 seçilmedi), 25 Vitest; build bütçesi ilk JS 266.962 / tüm JS 347.088 / görsel 219.966 bayt. F8.6 Playwright isteğe bağlıydı, atlandı (yeni bağımlılık yok).
 - RESULTS, walkthrough ("sayı düştü ama kod suçsuzdu" dersi) güncellendi. Etiket `v2-faz8`.
 
-### 2026-12-12 · Codex · F8.5 regresyon sonuçları — kabul açık
+### 2026-12-12 · F8.5 regresyon sonuçları — kabul açık
 - Üç model ×63 soru tamam, `h2` hakemle puansız 0: 3B 90/114 (v1 91, §5.4 ±2 toleransı), 8B 98/114 (v1 97), BİLGE 65/114. Gerçek yok: 6/6, 6/6, 5/6; yanlış yok: 4/57, 5/57, 10/57. TTFT medyanları 499/924/2052 ms. Durmayan cevap her modelde 0. BİLGE Q6 istisnası açıkça raporlandı. F3'te 8B/BİLGE hibritle ölçülmüştü, şimdi varsayılan dense kullanıldı.
 - Komutlar: `python -m eval.runners.generation run --label f8_gen_<3b|8b|bilge> --model <ministral-3b|ministral-8b|bilge-9b> --prompt <rag_chat@v1|rag_base@v1> --retriever dense`; ardından `judge --labels f8_gen_3b f8_gen_8b f8_gen_bilge --judge-prompt h2`. Özet `eval/results/f8_generation_summary.csv`; eski özet değiştirilmedi.
 - `followup --label f8_followup_dense --retriever dense`: 9/10, kontrol ihlali 0/2, 9,6 sn (arama düzeyi). Gerçek 112 sayfa pytest: **15,4 sn / 672 parça**, 1 passed. Q9 geçti.
@@ -220,33 +226,33 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Kendi başlatılan BİLGE sunucusu runner finally içinde kapandı. Kalan llama-server PID 29280'in ebeveyni Ollama PID 20784; kullanıcı Ollama sürecine dokunulmadı. Tarayıcı kabul süreçleri kendi PID'leriyle kapandı. Bütün ölçümler geçici kütüphanede.
 - **Kalan:** varsayılan Q2 gerilemesini çözen adayın tam üretim/performance kapısından geçmesi; BİLGE Q6 sınırlılığının çözümü veya plan kararının açıklaştırılması; `docs/accessibility-faz8.md` elle kontrolü ve önceki T1–T8/S1–S8/Q12 kabulü. F8.4/F8.5 kutuları açık; F8.7 ve `v2-faz8` etiketi oluşturulmadı. Faz 9'a geçilmedi.
 
-### 2026-12-12 · Codex · F8.5 ölçüm ara kaydı
+### 2026-12-12 · F8.5 ölçüm ara kaydı
 - `f8_dense`: 63 soru/57 ölçülen, 186 parça; R@1/2/4/6/8 = 0,70 / 0,89 / 0,95 / 0,96 / 0,98, MRR 0,818. Eski eşdeğerlik koşusundan yalnız soru 1 (1→2) ve 9 (2→3) sıraları farklı. Q2 geçmedi; neden henüz kanıtlanmadı.
 - `f8_gen_3b`: 63 cevap CSV'ye kaydedildi; gerçek yok 6/6, yanlış yok 4/57, TTFT medyan 499 ms, p90 591 ms; puanlama bekliyor. Komut kayıt sonundaki konsol ok karakteri nedeniyle cp1254 hatası verdi; CSV 63 satır doğrulandı. Sonraki koşular `PYTHONIOENCODING=utf-8`.
 - 8B ve BİLGE ölçümleri ile hakem, devam seti ve 112 sayfa performansı tamamlanacak. Rapor `docs/RESULTS.md`; eski sonuçlar yeni ölçüm olarak kullanılmaz. F8.6 isteğe bağlı Playwright atlandı; mevcut Chrome turu yeterli duman kontrolü sağlar, tam elle kabul yerine geçmez.
 
-### 2026-12-12 · Codex · F8.4 Erişilebilirlik denetimi
+### 2026-12-12 · F8.4 Erişilebilirlik denetimi
 - Atlama bağlantısı, akan cevap canlı bölgesi, ilerleme adları, tablo başlığı/sütun kapsamı, genel azaltılmış hareket desteği eklendi. `docs/accessibility-faz8.md` kontrol listesi ve açık maddeleri içerir.
 - Chrome, geçici ADA_DATA_DIR: 3 rotada adsız görünür düğme/alan 0; yatay taşma yok (1440 px); WebGL kapalı bağlam 0, dış kaynak 0; reduce geçiş 0,00001 sn; atlama hedefi main-content. Temel kontrast çiftleri 16,32 / 10,77 / 6,41:1.
 - `scripts/check.ps1` 8/8: 238 Python, 25 Vitest. **Kullanıcı elle doğrulamalı:** tam klavye/ekran okuyucu turu, cam üstü bütün durumların kontrastı, %200 büyütme ve mobil. Tam kabul sağlanmadığından F8.4 kutusu açık tutuldu; ölçüm yapılabilen F8.5'e devam edilir.
 
-### 2026-12-12 · Codex · F8.3 Performans bütçesi
+### 2026-12-12 · F8.3 Performans bütçesi
 - ChatPage, DocumentsPage, DocumentDetail ve LabPage React.lazy/Suspense ile rota bazında ayrıldı. Yüklemede Türkçe durum ve başlık gösterilir.
 - `npm --prefix frontend run build`: başlangıç JS 266.911 / 300.000 bayt gzip; bütün JS 346.743 / 400.000 bayt gzip; en büyük WebP 219.966 / 250.000 bayt. Önceki tek giriş paketi Vite ölçümüyle 326,78 kB gzip, yeni 269,42 kB (yaklaşık %18 azalma). Script Node gzip ölçer; Vite ile sıkıştırma farkı olabilir.
 - Bütçe `frontend/scripts/check-budget.mjs` ile her build'de zorunlu; statik import bağımlılıkları başlangıç toplamına dahil, dinamik rotalar toplam bütçede. Görseller zaten yerel optimize WebP, tekrar kayıplı dönüştürülmedi. Fontlar yerel. Yeni paket yok.
 - `scripts/check.ps1` 8/8, 238 Python + 25 Vitest. Vite'nin ham 500 kB uyarısı ortak cam/React paketi için sürüyor; aktarım bütçesi geçti.
 
-### 2026-12-12 · Codex · F8.2 Hata tatbikatları
+### 2026-12-12 · F8.2 Hata tatbikatları
 - Kontrollü hata enjeksiyonu: Ollama erişilemiyor, model eksik, BİLGE sağlayıcısı token sonrası çöküyor; Türkçe mesaj/kod, sorunun ve yarım cevabın SQLite'da korunması doğrulandı. Gerçek kullanıcının sunucusu kapatılmadı; süreç öldürme yerine sağlayıcı hatası enjekte edildi.
 - Backend bağlantı hatasında composer soruyu korur; akış koparsa eldeki cevap ekranda kalır. Gönderme sırasında ikinci submit engellenir. Yeni sohbet oluşturulamazsa soru kaybolmaz.
 - `scripts/check.ps1`: 8/8, 238 Python ve 25 frontend testi. API istemcisi sunucu metnini değiştirmez; akış hatası yeniden denemeye izin verir.
 
-### 2026-12-12 · Codex · F8.1 Test kapsamı
+### 2026-12-12 · F8.1 Test kapsamı
 - `backend` içinde `.venv/Scripts/python.exe -m pytest -m 'not ollama and not bilge' --cov=app.rag --cov=app.services --cov-report=term-missing --cov-report=json:../eval/results/f8-coverage.json`: 236 test, toplam dal dahil %97; kapsamdaki her modül en az %93. Çekirdekte ≥ %80 kapısı geçti. Ham rapor depoda.
 - Composer boş soru, Shift+Enter/Enter, üretimde ikinci soru ve Durdur testleri; akışta Türkçe hata, kalıcı sohbeti yenileme, çift gönderim engeli ve anlık iptal testi. Frontend 24 test geçti.
 - `scripts/check.ps1` 8/8 başarılı (236 Python, o koşuda 23 Vitest); iptal testi korunduktan sonra `npm --prefix frontend run test` 24/24 geçti. Yeni bağımlılık yok.
 
-### 2026-12-12 · Codex · F7.4 Faz 7 kapanışı
+### 2026-12-12 · F7.4 Faz 7 kapanışı
 - Doküman yönetimi, PDF/metin/parça ayrıntısı ve Laboratuvar tamamlandı. Başarısız işler için dosya bazında tekrar deneme eklendi; sayfa yenilenmişse dosyanın yeniden seçilmesi istenir. Yeni bağımlılık yok. Backend ve legacy değiştirilmedi.
 - `scripts/check.ps1`: 8/8 başarılı, 236 Python testi (9 seçilmedi), 20 Vitest testi; Vite build başarılı. Ana JS 982,78 kB (gzip 326,72 kB); mevcut 500 kB paket uyarısı ve Chroma deprecation uyarısı sürüyor.
 - Geçici `ADA_DATA_DIR`, veritabanı/PDF kopyası ve headless Chrome ile kabul: `ada-phase5-live.py documents snapshot` + `ada-f7-test.js`. Bozuk PDF POST 202 ardından `PDF_UNREADABLE`; belge/PDF/metin GET 200, 28 metin sayfası; önizleme adresi `#page=1`; Laboratuvar tablosu 27 deney satırı. İlk denemede test kopyasında PDF eksikti; kopya düzeltilerek tekrarlandı. Gerçek data'ya yazılmadı; geçici sunucu ve tarayıcı süreçleri test sonunda kapandı.
@@ -254,50 +260,50 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Kullanıcı elle doğrulamalı:** 112 sayfalık yüklemede ilerlemenin görsel akıcılığı; atıftan PDF görüntüleyicide doğru sayfaya gidiş; çoklu sürükle-bırak, tekrar yükleme ve silme onayı turu; canlı indeks üzerinde Laboratuvar yöntem sonuçları/istem karşılaştırması ve jüri gösterimi. Bunlar otomatik testlerle tamamlanmış kabul edilmedi.
 - Deney tablosu derleme anındaki yerel CSV'yi içerir; CSV güncellenince üretim paketi yeniden derlenir. Faz 8'e geçilmedi.
 
-### 2026-12-12 · Codex · F7.3 Laboratuvar
+### 2026-12-12 · F7.3 Laboratuvar
 - /api/search üzerinden yöntem sıraları, skorlar, süreler, seçilen parçalar ve sohbet/base istemi gösterilir. Model, kapsam, k ve aday sayısı seçilebilir. Deney CSV dosyası derlemeye yerel olarak alınır.
 - scripts/check.ps1 sekiz kontrol geçti. CSV ayrıştırma ve metin vurgusu testleriyle frontend 20 test geçti.
 
-### 2026-12-12 · Codex · F7.2 Belge ayrıntısı
+### 2026-12-12 · F7.2 Belge ayrıntısı
 - PDF önizleme, sayfa seçimi, metin ve parçalar sekmeleri, arama ve vurgu eklendi. Kaynak sayfası PDF #page adresiyle açılır.
 - scripts/check.ps1 sekiz kontrol geçti, 236 Python ve 18 Vitest testi.
 
-### 2026-12-12 · Codex · F7.1 Doküman yönetimi
+### 2026-12-12 · F7.1 Doküman yönetimi
 - Çoklu yükleme, dosya başına iş durumu, hata metni, tekrar deneme ve onaylı silme eklendi. Silme sonrası sohbet kapsamları yeniden okunur.
 - scripts/check.ps1 sekiz kontrol geçti, 236 Python ve 18 Vitest testi.
 
-### 2026-12-12 · Codex · F6.7 Faz 6 kapanışı
+### 2026-12-12 · F6.7 Faz 6 kapanışı
 - `docs/walkthrough/faz6.md` yazıldı. Sohbet listesi, Markdown mesajlar, kaynak atıfları, SSE akışı, Durdur, Yeniden üret, Kopyala, akıllı kaydırma, composer, belge kapsamı, durumlar ve Kullanılan parçalar paneli tamamlandı.
 - `scripts/check.ps1` yükseltilmiş Python erişimiyle 8/8 geçti. 236 Python testi ve 18 Vitest testi geçti. Vite build başarılı. Ana JS 967 kB (gzip 323 kB) ve Vite 500 kB uyarısı devam ediyor.
 - Geçici `ADA_DATA_DIR` ile Chromium ve gerçek backend üzerinde yeni sohbet POST 201, sohbet ayrıntısı GET 200, mesaj SSE POST 200 ve tamamlanmış cevap metni arayüzde görüldü. Gerçek data klasörüne yazılmadı.
 - Kullanıcı elle doğrulamalı: Demo senaryosunun 1–5 adımı, gerçek PDF kapsamıyla kaynak sayfası, Durdur, Yeniden üret, Kopyala, sürükle-bırak, Ollama kapalı, BİLGE yükleniyor ve backend kapalı durumları.
 - Bilinen uyarılar: Chroma deprecation uyarısı ve büyük frontend bundle. Faz 7’de dokümanlar ve Laboratuvar sayfaları yapılacak.
 
-### 2026-12-12 · Codex · F6.6 Kullanılan parçalar paneli
+### 2026-12-12 · F6.6 Kullanılan parçalar paneli
 - Kaynak dosya/sayfa, arama metni, puan ve alıntı düz CSS details panelinde gösterilir. Eski kayıtlardaki null skor açıklanır.
 - `scripts/check.ps1` 8/8, 18 Vitest testi.
 
-### 2026-12-12 · Codex · F6.5 Boş sohbet ve hata durumları
+### 2026-12-12 · F6.5 Boş sohbet ve hata durumları
 - Boş durum, örnek sorular, belge içinde bulunamadı, durduruldu, hata, backend kapalı, model eksik ve yükleniyor bantları eklendi.
 - `scripts/check.ps1` 8/8. Ek üç durum testiyle Vitest 18/18. Görünür tarayıcıda tüm durumların elle tetiklenmesi F6.7 kabul turunda ayrıca değerlendirilecek.
 
-### 2026-12-12 · Codex · F6.4 Cam composer ve sohbet kapsamı
+### 2026-12-12 · F6.4 Cam composer ve sohbet kapsamı
 - Enter/Shift+Enter ve IME ayrımı, çoklu PDF seçimi ve sürükleme, iş ilerlemesi, kapsam kutucukları, üç model ve BİLGE lisans bağlantısı. Sidebar ve yeni sohbet aynı taslak kapsamı paylaşır.
 - `scripts/check.ps1` 8/8, 15 Vitest. Tip kontrolü geçti.
 
-### 2026-12-12 · Codex · F6.3 Akış, durdurma ve mesaj eylemleri
+### 2026-12-12 · F6.3 Akış, durdurma ve mesaj eylemleri
 - SSE metni anlık gösterilir; kullanıcı yukarı çıkınca alta çekilmez. Durdur AbortController kullanır. Kopyala panoya yazar. Yeniden üret mevcut API ile son soruyu tekrar gönderir ve yeni mesaj çifti kaydeder.
 - `scripts/check.ps1` 8/8, 15 Vitest testi. İptal testi aynı olay turunda AbortSignal değerinin değiştiğini ve 300 ms altında kaldığını doğruladı.
 
-### 2026-12-12 · Codex · F6.2 Markdown mesajlar ve kaynak atıfları
+### 2026-12-12 · F6.2 Markdown mesajlar ve kaynak atıfları
 - react-markdown 10.1.0, remark-gfm 4.0.1. Kayıtlı sohbetler API üzerinden okunur. Atıf rozeti alıntıyı gösterir ve PDF dosyasını #page ile açar. Model kaynaklı HTML atlanır, uzak görsel yüklenmez.
 - `scripts/check.ps1` 8/8, 14 Vitest testi. Atıf adresi ve HTML çalıştırmama testi geçti.
 
-### 2026-12-12 · Codex · F6.1 Sohbet listesi bileşen doğrulaması
+### 2026-12-12 · F6.1 Sohbet listesi bileşen doğrulaması
 - Faz 5 listesi yeniden kullanıldı. Türkçe arama, Bugün grubu, etkin satır ve ayrıntı bağlantısı DOM ortamında test edildi. Yeniden adlandırma, indirme, onaylı silme gerçek API kanıtı F5.8 kaydında.
 - Testing Library React 16.3.3, user-event 14.6.15, jsdom 31.2.0. `scripts/check.ps1` 8/8, 236 Python ve 13 Vitest testi geçti.
 
-### 2026-12-12 · Codex · F5.8 Faz 5 kapanışı
+### 2026-12-12 · F5.8 Faz 5 kapanışı
 - `docs/walkthrough/faz5.md` ve UTF-8 BOM/CRLF `scripts/dev-frontend.ps1` tamamlandı. Betik ayrıştırma hatası 0, tek LF 0. Son `scripts/check.ps1` çıkış 0, sekiz kontrol yeşil, 236 Python ve 11 Vitest testi geçti.
 - Gerçek veritabanının geçici kopyasında belge 28 sayfa / 168 parça gösterildi. Kapsam PATCH 200, yeniden adlandırma PATCH 200, dışa aktarım GET 200, onaylı silme DELETE 204. Sohbet sayısı 3 → 2. Yazma işlemleri geçici ADA_DATA_DIR kullandı.
 - Üretim derlemesi, dış DNS erişimi kapalı Chrome profilinde açıldı. Harici kaynak isteği 0. WebGL kapalıyken 0 bağlam ve 256 px genişlikte standart sıcaklık kaydırıcısı görüldü. Satıcının slider fallback eksiği uygulama sarmalayıcısında giderildi.
@@ -307,35 +313,35 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Bilinen uyarılar: ana JS 791 kB (gzip 269 kB), Vite 500 kB uyarısı; mevcut Chroma deprecation uyarısı. F5.2 günlük güncellemesindeki PowerShell alıntı hatası ayrı takip commit ile düzeltildi.
 - Faz 6 için: mesaj görünümü `sendMessage` ve `scrollToEnd` girişlerini kullanmalı. Model seçimi sohbet tercihini kaydeder. Yeni mesaj sıcaklığı kalıcı tercihten gönderilmeli.
 
-### 2026-12-12 · Codex · F5.7 OpenAPI tipleri ve durdurulabilir SSE istemcisi
+### 2026-12-12 · F5.7 OpenAPI tipleri ve durdurulabilir SSE istemcisi
 - Geçici backend ile `npm run gen:api`, openapi-typescript 7.13.0 ve HTTP 200. Sidebar tipleri üretilen şemaya bağlı. Hata mesajı ve kodu korunuyor. POST akışı AbortSignal alıyor. Yarım cevap, terminal hata, bozuk olay, UTF-8 bayt bölünmesi, CR/LF ve keep-alive test edildi. `scripts/check.ps1` 8/8, 11 Vitest.
 - Chrome rota turunda Dokümanlar ilk açılış 0 px, Sohbete dönüş 250 px. Gizli topbar odak alınca y=20 px. Ana JS paketi 790 kB (gzip 269 kB), Vite boyut uyarısı veriyor.
 
-### 2026-12-12 · Codex · F5.6 API bağlantılı sidebar ve mobil çekmece
+### 2026-12-12 · F5.6 API bağlantılı sidebar ve mobil çekmece
 - TanStack React Query 5.108.7, Zustand 5.1.0. Sohbet ve belge listeleri, kapsam, PDF kuyruğu, model seçimi ve sıcaklık bağlandı. Tarih gruplaması yerel takvim sınırında test edildi.
 - Geçici ADA_DATA_DIR ve Chrome ile 4 liste GET 200, sohbet açma ve yeni sohbet POST 201. Ctrl+B ile 288 → 72 px. Masaüstünde 2 bağlam. 390 px emülasyonda modal odağı içinde, dış tıklamayla kapandı. WebGL kapalıyken içerik geldi. Azaltılmış harekette topbar geçişi 0 s. `scripts/check.ps1` 8/8 (5 Vitest).
 - Kullanıcı elle doğrulamalı: S1–S8 görsel ve klavye turu, gerçek fotoğraf üstünde kontrast, hareket akıcılığı.
 
-### 2026-12-12 · Codex · F5.5 Kaydırma yönüne duyarlı topbar
+### 2026-12-12 · F5.5 Kaydırma yönüne duyarlı topbar
 - `scripts/check.ps1` 8/8, 4 Vitest testi. Chrome testinde kaydırılabilir örnek içerik ile 0 px konumda görünür, 80 px konumda gizli, 76 px konumda tekrar görünür. Kapsayıcı kayması 0 px. Programatik 200 px hareket topbarı gizlemedi.
 - Kullanıcı elle doğrulamalı: gerçek klavyeyle odak, sekme konumu ve işletim sistemi hareket azaltma tercihi dahil T1–T8 deneyimi.
 
-### 2026-12-12 · Codex · F5.4 Uygulama kabuğu ve derin bağlantılar
+### 2026-12-12 · F5.4 Uygulama kabuğu ve derin bağlantılar
 - React Router DOM 7.18.7. Üç rota için sayfa başlığı ve kaydırma alanı. Vitest, iki ayrıntı adresini ve /lab adresini açtı. Chrome /documents/abc üzerinde Dokümanlar başlığını gösterdi. `scripts/check.ps1` 8/8.
 
-### 2026-12-12 · Codex · F5.3 Yerel font, kampüs ve cam sarmalayıcıları
+### 2026-12-12 · F5.3 Yerel font, kampüs ve cam sarmalayıcıları
 - Inter 5.3.1 ve lucide-react 1.90.0. Orijinal kampüsten 1327×1000 WebP (219.966 bayt) üretildi ve logo kopyalandı. Vitrinde 19 renk örneği, boyutlar, katmanlar ve font görüldü. Dış kaynak isteği 0.
 - Font içe aktarımı paketin ana CSS girişine düzeltildikten sonra `scripts/check.ps1` 8/8 geçti.
 
-### 2026-12-12 · Codex · F5.2 Cam bileşenleri ve geliştirme vitrini
+### 2026-12-12 · F5.2 Cam bileşenleri ve geliştirme vitrini
 - shadcn 4.24.1 kurulumu 38 dosya üretti. MIT başlıkları için 3.4.8 kaynak ağacı birebir kopyalandı (40 dosya, VERSION.md). UI SDK core/react 0.1.0-beta.13.
 - Başsız Chrome `/dev/glass`: iki kart ve bir slider, 3 canvas ve 2 ayrı WebGL bağlamı. WebGL kapalıyken aynı metinler ve 0 bağlam. İki koşuda dış kaynak isteği 0. `scripts/check.ps1` sekiz kontrol geçti.
 
-### 2026-12-12 · Codex · F5.1 React ve Vite geliştirme temeli
+### 2026-12-12 · F5.1 React ve Vite geliştirme temeli
 - React ve React DOM 19.3.1, Vite 8.4.2, TypeScript 5.9.3, Tailwind ve Vite eklentisi 4.3.5, React eklentisi 6.3.1. ESLint 9.39.5, typescript-eslint 8.75.0, Prettier 3.10.2, Vitest 5.1.2. Tip paketleri Node 26.6.12, React 19.3.3 ve React DOM 19.3.0.
 - `scripts/check.ps1` çıkış 0. Sekiz kontrol geçti, 236 Python testi ve 1 arayüz testi geçti. `/api` vekili 8000 portuna bağlı.
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F4.7 Faz 4 kapanışı
+### 2026-12-12 · F4.7 Faz 4 kapanışı
 - **Yapılan:**
   - `docs/walkthrough/faz4.md`, Hasan için: katmandaki yer, fabrika ve yaşam döngüsü, tek hata biçimi, uç tablosu, SSE ve durdurma, yükleme kuyruğu, Laboratuvar araması, v1 göçü, CSV, testler, bulunan iki eski hata, jüri soruları.
   - ILERLEME faz özeti, etiket `v2-faz4`. Ölçüm tablosunun boş kalmış "F3 sonrası" sütunu F3.7 sonuçlarıyla dolduruldu.
@@ -354,7 +360,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
   - CORS 5173'e açık; Vite vekili (`/api` → 8000) kullanılırsa gerekmez.
 - **Commit:** `F4.7: Faz 4 kapanışı`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F4.6 API testleri + `dev-backend.ps1`
+### 2026-12-12 · F4.6 API testleri + `dev-backend.ps1`
 - **Yapılan:**
   - `scripts/dev-backend.ps1` (`-Port`, `-NoReload`): `uvicorn --factory app.main:create_app`, yalnız `backend/app` izlenerek yeniden yükleme, konsol UTF-8 (Türkçe günlük satırları bozulmasın), UTF-8 BOM'lu (PowerShell 5.1).
   - Kök `tests/conftest.py` `dispose_engines` otomatik fikstürü: testte kurulan her SQLite motoru test sonunda kapatılıyor. F2.8'den beri bilinen "unclosed database" `ResourceWarning`'leri (kapsam ölçümünde 42 tane) bitti; yalnız bilinen chromadb uyarısı kaldı.
@@ -369,13 +375,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Doğrulama:** `check.ps1` çıkış 0.
 - **Commit:** `F4.6: dev-backend.ps1, test motorlarının kapanması, gerçek sunucu kabulü`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F4.5 Sorgu kaydı + CSV
+### 2026-12-12 · F4.5 Sorgu kaydı + CSV
 - **Yapılan:** Sorgu kaydı F3.6'dan beri her soruda `query_logs`'a yazılıyor. `ConversationRepository.query_log_rows()` kaydı cevap mesajıyla (dış birleştirme) birleştiriyor; sohbet silinmişse kayıt yine geliyor, mesaj alanları boş. `services/query_log.py` `to_csv()`: 25 sütun (tarih_saat, sohbet/mesaj id, model, istem sürümü, sıcaklık, arama yöntemi, k, devam kuralı, soru, arama sorusu, kaynaklar "dosya – s. 3, 14", durum, cevap, arama/ilk token/model ilk token/üretim/toplam ms, token'lar, durma nedeni, indeks sürümü, hata kodu, bağlam). Ayraç `;`, UTF-8 BOM, ondalık virgül, yerel saat; `= + - @` ile başlayan hücreye baştan boşluk (Excel formül sanmasın; "- madde 1" diye başlayan cevaplar). `GET /api/logs/export.csv` (`sorgu_kaydi_YYYYMMDD_HHMM.csv`). v1'deki "Excel açıkken kayıt yazılamıyor" sorunu yok: CSV yalnız dışa aktarımda üretiliyor.
 - **Kabul (Excel'de açıldı):** Örnek CSV (Türkçe karakter, çok satırlı ve `;` içeren bağlam, ondalık, `- madde`/`=1+1` ile başlayan hücreler) Excel 16'da COM ile açıldı: liste ayracı `;`, ondalık `,`; **2 satır × 25 sütun**, tarih gerçek tarih (seri 46368,587), süreler sayı (42,5 · 469,3), Türkçe karakterler ve hücre içi satır sonları doğru, `=1+1` metin olarak kaldı. Excel kapatıldı.
 - **Doğrulama:** 5 yeni API testi (BOM ve başlık, her soru bir satır, cevap/durum/kaynak/bağlam, hata kodu, devam sorusu arama metni, ondalık virgül; silinen sohbetin kaydı; boş kayıt; hücre biçimleri ve formül koruması; kaynak özeti). SQLAlchemy 2.1'in `Result.tuples()` kullanım dışı uyarısı giderildi. `check.ps1` çıkış 0.
 - **Commit:** `F4.5: sorgu kaydı CSV dışa aktarımı (Excel uyumlu)`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F4.4 `migrate-v1`
+### 2026-12-12 · F4.4 `migrate-v1`
 - **Yapılan:** `app/services/migration.py` + `python -m app.cli migrate-v1 [--source Veri]`.
   - Dosya adları v1 Chroma veritabanından **salt okunur** (`file:…?mode=ro`, düz SQLite; v1'in chromadb sürümüyle açıp göç tetiklememek için) okunuyor: `parmak_izi` → `dosya`.
   - `Veri/dokumanlar/*.pdf` v2 hattıyla baştan işleniyor (vektörler taşınmıyor). Ad bulunamazsa `<parmak_izi>.pdf` adıyla eklenip uyarı veriliyor.
@@ -385,7 +391,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Doğrulama:** 4 yeni API testi (sahte v1 klasörü → API'de doküman, sohbet, kapsam, zaman, durumlar, kaynak bağlama; taşınan sohbette yeni soru + dışa aktarım; tekrar çalıştırma; Chroma yoksa parmak izi adı; gerçek `Veri/vektor_db` salt okunur okunuyor, dosya değişmiyor) + 1 depolama testi. `check.ps1` çıkış 0 (230 test).
 - **Commit:** `F4.4: migrate-v1 (v1 sohbetleri ve dokümanları taşındı)`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F4.3 Arka plan işleme kuyruğu
+### 2026-12-12 · F4.3 Arka plan işleme kuyruğu
 - **Yapılan:**
   - `services/jobs.py` `IngestionQueue`: tek işçi iş parçacığı, işler geldiği sırayla. `submit()` iş satırı açar (`queued`, doküman kimliği = parmak izi hemen) ve 202 ile döner; işçi `running` → ilerleme ("sayfa X / Y") → `done` (doküman kimliği) ya da `failed` (hata kodu + Türkçe mesaj). `reject()`: işlenmeden reddedilen dosyaya başarısız iş kaydı; çoklu yüklemede her dosyanın bir sonucu olur, bozuk dosya diğerlerini durdurmaz. Açılışta yarıda kalmış işler `JOB_INTERRUPTED` olur (bayt bellekte kaybolduğu için); kapanışta kuyruk durdurulur.
   - `storage/repositories/jobs.py` `JobRepository`; `ingestion_jobs` tablosuna `error_code` sütunu (henüz gerçek `data/` yok, göç gerekmedi).
@@ -394,7 +400,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Doğrulama:** 6 yeni API testi: 5 dosyalık çoklu yükleme (deneme, bozuk, .txt, şifreli, isg) → sonuçlar sırayla `done/failed(PDF_UNREADABLE)/failed(UNSUPPORTED_FILE)/failed(PDF_ENCRYPTED)/done`; işleme sırası gönderim sırası, **aynı anda en fazla 1** iş (ingest sarmalanarak ölçüldü), bitiş zamanları artan; isg akışında ilerleme değerleri artan, son olay `done` + 168 parça. Tekrar yükleme `DOCUMENT_EXISTS` (aynı doküman kimliği); bitmiş işin akışı tek olay; 404; sahte PDF ve büyük dosya; dosyasız istek; yeniden açılışta `JOB_INTERRUPTED`. `check.ps1` çıkış 0 (225 test).
 - **Commit:** `F4.3: arka plan yükleme kuyruğu ve ilerleme akışı`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F4.2 Rotalar + sohbet SSE
+### 2026-12-12 · F4.2 Rotalar + sohbet SSE
 - **Yapılan:** PLAN §4.6 uçları (yükleme ve işler F4.3'te, CSV F4.5'te):
   - `GET /api/models`, `POST /api/models/{id}/activate` (önceden yükleme; BİLGE yüklenirken liste `loading` gösterir).
   - `GET/DELETE /api/documents/{id}`, `…/pages`, `…/chunks`, `…/file` (PDF, `inline`, önizleme için). Silinen doküman sohbet kapsamlarından da çıkar (`remove_document_from_scopes`). `DocumentOut.stale`: eski ayarlarla indekslenmiş mi.
@@ -406,7 +412,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Doğrulama:** 20 yeni API testi (toplam 28): model listesi/etkinleştirme/hata; doküman listesi, sayfa, 18 parça, PDF baytları, silme + kapsam, 404'ler; arama (3 yöntem, BM25 kök eşleşmesi, kaynak ≤ k, chat/base önizleme, kapsam); sohbet CRUD + doğrulama; SSE olay sırası meta → token×4 → done ve kayıt; BİLGE `status` olayı; model hatası `error` olayı + `error` kaydı; .md dışa aktarım; **istemci kopması iki ASGI yoluyla da** (ham ASGI çağrısı, 5. token'da kopma → cevap `stopped`, sağlayıcı iptali gördü, yarım metin kaydedildi); keep-alive. `check.ps1` çıkış 0.
 - **Commit:** `F4.2: rotalar ve sohbet SSE akışı (istemci kopunca durur)`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F4.1 Uygulama fabrikası, hata işleyici, OpenAPI
+### 2026-12-12 · F4.1 Uygulama fabrikası, hata işleyici, OpenAPI
 - **Başlangıç:** Kullanıcı "Faz 4'e başla" dedi. Yeni bağımlılık yok (FastAPI, uvicorn, httpx, python-multipart F0.5'te kurulmuştu).
 - **Yapılan:**
   - `app/services/container.py`: `Services` kabı ve `build_services(settings, embedder=, models=)`. Bütün servisler **tek SQLite motorunu** paylaşıyor; `start()` yarım kalan dokümanları temizliyor (`recover_incomplete`, F1.8 notu) ve eski indeksi günlüğe yazıyor; `close()` llama-server'ı (yalnız kendi başlattığını) durduruyor ve motoru bırakıyor (F2.8/F3.8 notu). `ModelControl` protokolü: API'nin model yöneticisinden beklediği (`statuses`, `touch`, `shutdown_if_idle`, `shutdown`).
@@ -422,7 +428,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
   - `check.ps1` çıkış 0 (198 test).
 - **Commit:** `F4.1: uygulama fabrikası, hata biçimi, sağlık kontrolü, OpenAPI`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F3.8 Faz 3 kapanışı
+### 2026-12-12 · F3.8 Faz 3 kapanışı
 - **Yapılan:**
   - `docs/walkthrough/faz3.md`, Hasan için: ortak LLM arayüzü, Ollama ve BİLGE sağlayıcıları, VRAM politikası, sürümlü şablonlar, "yok" tespiti, sohbet servisi ve olayları, ölçüm ve hakem, iki ders.
   - ILERLEME faz özeti, etiket `v2-faz3`.
@@ -438,7 +444,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
   - `GET /api/models`, `ModelManager.statuses()` ile beslenecek.
 - **Commit:** `F3.8: Faz 3 kapanışı`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F3.7 Üretim değerlendirmesi
+### 2026-12-12 · F3.7 Üretim değerlendirmesi
 - **Yapılan:**
   - `eval/runners/generation.py` alt komutları: `run`, `judge`, `calibrate`, `report`. `run` gerçek `ChatService` ile çalışır; devam soruları aynı sohbette sorulur.
   - Otomatik etiketler: "yok", kanıt kaynakta mı, token F1, sayı eşleşmesi, atıflar, ilk token, durma nedeni.
@@ -466,7 +472,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Doğrulama:** `check.ps1` çıkış 0.
 - **Commit:** `F3.7: üretim ölçümü, 8B hakem kalibrasyonu, kapı kararı (K-20)`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F3.6 Sohbet servisi (uçtan uca akış + ölçüm)
+### 2026-12-12 · F3.6 Sohbet servisi (uçtan uca akış + ölçüm)
 - **Yapılan:**
   - `storage/repositories/conversations.py` `ConversationRepository`: sohbet oluştur/getir/listele (`all`)/güncelle/sil; mesaj ekle (ilk sorudan en fazla 60 karakterlik başlık); `history(turns)` (yalnız answered/not_found cevaplar; yarım ve hatalı cevap modele geri verilmez); `user_questions`; sorgu kaydı ekle/oku. Sohbet silinince mesajlar CASCADE ile gider, sorgu kayıtları (araştırma verisi) kalır.
   - `core/errors.py`: `ConversationNotFoundError` (404).
@@ -484,37 +490,37 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
   - Devam sorusu ("Peki askeri işyerlerine?") arama metnine birleşti.
 - **Commit:** `F3.6: sohbet servisi (uçtan uca akış, iptal, ölçüm kaydı)`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F3.5 Son işlem: "yok" tespiti, atıflar, cevap durumu
+### 2026-12-12 · F3.5 Son işlem: "yok" tespiti, atıflar, cevap durumu
 - **Yapılan:** `app/rag/generation/postprocess.py`. **"Yok" tespiti:** metin normalize edilir (Türkçe küçük harf, `* _ \` # >` atılır, boşluk teke), kalıplar v1'in üç kalıbını kapsar ve başka söyleyişleri de tanır: doküman/kaynak/parça/metin + 0–4 kelime + yok / bulunmuyor / yer almamaktadır / geçmiyor / belirtilmemiş …, ayrıca "cevaplanmamış" (BİLGE). Olumsuz ekler açıkça yazıldı ("belirtilmiş" olumlu ≠ "belirtilmemiş"). Yalnızca **ilk cümleye** bakılır. **Çekince kuralı:** "yok"tan sonra ilk iki cümlede ancak/fakat/ama/yine de gelirse cevap bilgi veriyor demektir ve "cevaplandı" sayılır. **Atıflar:** `[1]`, `[1][3]`, `[1, 3]`, `[1-3]`; kaynak sayısı dışındaki numara geçersiz listesine gider. **Durum** önceliği: error > stopped > not_found > answered; boş cevap not_found.
 - **v1 cevaplarıyla karşılaştırma:** v1'in 18 ölçüm dosyasındaki 1.134 cevapta v1 alt dizgi yöntemiyle 12 fark çıktı; hepsi elle incelendi ve yeni yöntemin lehine. 7'sinde model "Dokümanda bilgi yok." ya da "geçmediği için bilmediğim bir bilgi" yazmış, v1 kaçırmış (3B #46×3, #62×2, k6 #53, #54). 4'ünde cevap önce verilmiş, sona çelişkili bir "yok" eklenmiş (3B #26×3, #58); yeni yöntem bunlara "cevaplandı" diyor. 1'i çekinceli doğru cevap (8B #7: "yok. Ancak … yansıtamaz").
 - **Doğrulama:** 23 birim testi (13 olumlu, 8 olumsuz örnek, atıflar, durumlar). `check.ps1` çıkış 0 (171 test).
 - **Karar:** Değerlendirmede (F3.7) "yok" etiketi bu fonksiyonla verilir. v1 sayılarıyla kıyaslarken bu 12'lik fark not edilir.
 - **Commit:** `F3.5: cevap son işlemi (yok tespiti, atıflar, durum)`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F3.4 İstem şablonları ve bağlam kurucu
+### 2026-12-12 · F3.4 İstem şablonları ve bağlam kurucu
 - **Yapılan:** `app/rag/prompting/`: 7 şablon dosyası `templates/<id>@<sürüm>.md` (ön bilgi + `## system`/`## user` ya da `## prompt` bölümleri): `rag_chat@v1` (v1 birebir), `rag_chat@v2a/v2b/v2c` (numaralı kaynaklar `<kaynaklar>` içinde; v2b atıf kuralı, v2c 6 kural), `rag_base@v1` (F0.6 Şablon B, stop `\n\n`, `\n[`, `###`; 160 token), `general_chat@v1`, `general_base@v1`. `templates.py` yükleyici (dosya adı = `id@sürüm` denetimi, bölüm denetimi, `###` alt başlıkları bölüm sayılmaz). `context.py`: iki kaynak biçimi (`v1`: `[Sayfa N]`, `numbered`: `[n] dosya · sayfa p`), token tahmini uzunluk/2,5 (Ministral Türkçede ölçülen ~2,95 karakter/token; güvenli taraf), bütçe aşılınca en alttaki kaynaklar düşer, ilk kaynak her zaman girer. `builder.py`: chat → sistem + geçmiş + kullanıcı (v1 düzeni); base → tek metin, geçmiş yok; bütçe = num_ctx − 512 cevap payı − şablon/soru/geçmiş; `BuiltPrompt.params()` şablonun stop/max_tokens değerlerini genel ayarların üstüne yazar.
 - **Doğrulama:** 13 birim testi; `rag_chat@v1` çıktısı v1 `rag_mesajlari` ile geçmişli ve geçmişsiz **birebir aynı** (anlık görüntü). Uzun bağlamda kırpma 4096 − 512 sınırında. `check.ps1` çıkış 0 (148 test).
 - **Karar:** Şablon metinleri kodda değil dosyada (PLAN §5.2); sürüm adı (`rag_chat@v2a`) ölçüm kaydına yazılacak.
 - **Commit:** `F3.4: istem şablonları ve bağlam kurucu`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F3.3 Model yöneticisi
+### 2026-12-12 · F3.3 Model yöneticisi
 - **Yapılan:** `app/llm/registry.py`: 3 model (`ministral-3b` varsayılan, `ministral-8b`, `bilge-9b`; aile chat/base; BİLGE notu "Bilge ile geliştirilmiştir · lisans bağlantısı"). `app/llm/manager.py` `ModelManager`: `statuses()` (ready/loading/offline/missing + `loaded` + Türkçe ayrıntı, ör. "ollama pull …", ".env'de yol yok"); `ensure_ready(id, on_status)` VRAM politikasıyla: **V1** Ollama modelleri arası geçişte diğeri boşaltılır, **V2** BİLGE öncesi Ollama sohbet modelleri boşaltılır + "BİLGE yükleniyor…" bildirimi + llama-server başlat/bekle, **V3** Ollama'ya dönünce llama-server durur, **V4** embedding'e dokunulmaz. `shutdown_if_idle()` (15 dk), `touch()`, `shutdown()` (yalnız kendi süreci). Kilitle iş parçacığı güvenli.
 - **Kabul (gerçek donanım, `@ollama @bilge`):** 3B → BİLGE → 8B → 3B, her adımda gerçek cevap ("Ankara"), bellek hatası yok. VRAM: 3B 3.729 MiB · BİLGE 5.513 · 8B 4.445 · 3B 3.729 (sınır 6.141). İlk cevap (yükleme dahil): 3B 6,6 sn · BİLGE 0,14 sn (hazır olduktan sonra) · 8B 11,6 sn. Test sonrası VRAM boş, 8081'de süreç yok.
 - **Doğrulama:** 7 birim testi (durumlar, Ollama kapalı / BİLGE yolu yok, V1/V2/V3, kurulu olmayan model mesajı, BİLGE başlamazsa temiz durum, boşta kapatma saatle). `check.ps1` çıkış 0.
 - **Commit:** `F3.3: model yöneticisi (3 model, VRAM politikası, boşta kapatma)`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F3.2 llama.cpp sağlayıcısı + llama-server süreci
+### 2026-12-12 · F3.2 llama.cpp sağlayıcısı + llama-server süreci
 - **Yapılan:** `app/llm/llamacpp_provider.py`: `/completion` SSE akışı (`data: {...}` satırları), yalnız `CompletionPrompt` (Base model; sohbet istemi `ProviderError`), varsayılan `n_predict` 160, `cache_prompt`, stop/seed/top_p/repeat_penalty; `stop_type` → stop/length; iptal (bağlantı kapanır → sunucu üretimi keser); token sayıları `timings`'ten. `app/llm/process.py`: `LlamaServerConfig` (F0.6 bayrakları `-c 4096 -np 1 -ngl 99 -fa on --no-webui`, 127.0.0.1), `LlamaServerProcess.start/wait_ready/stop/is_running` (pencere açmadan, çıktı `data/logs/llama-server.log`'a; port doluysa başlatmaz; yalnız kendi sürecini kapatır). `find_cuda_bin_dirs`: ayar → `CUDA_PATH` → **makine ortamı (kayıt defteri)**: bu oturumun süreci `CUDA_PATH`'i görmüyordu, F0.6 bulgusu yeniden doğrulandı. Çökme teşhisi: çıkış kodu, `0xC0000135` için CUDA ipucu, günlüğün son 15 satırı. Yeni hatalar `ModelStartError` (`MODEL_START_FAILED`), `ModelUnavailableError`. Ayarlar: `llama_server_ctx/gpu_layers/start_timeout`, `bilge_idle_minutes` (15).
 - **Doğrulama:** 8 birim testi (sahte HTTP: akış + istek gövdesi, sınır → length, iptal, sohbet istemi reddi, sunucu/bağlantı hatası; CUDA klasörleri ve PATH, komut bayrakları, eksik dosya, DLL hatası açıklaması). **`@bilge`:** gerçek llama-server başladı, "Ankara" cevabı, durdu (10,7 sn toplam); VRAM 261 MiB'a döndü, 8081'de süreç kalmadı. `check.ps1` çıkış 0.
 - **Commit:** `F3.2: BİLGE için llama.cpp sağlayıcısı ve sunucu süreci`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F3.1 LLM arayüzü + Ollama sağlayıcısı
+### 2026-12-12 · F3.1 LLM arayüzü + Ollama sağlayıcısı
 - **Başlangıç:** Kullanıcı "Faz 3'e başla" dedi. Faz kurulumu: kökte `.env`, `.env.example`'dan oluşturuldu (BİLGE yolları; git dışı). F0.6 Şablon B'nin tam metni yalnız oturum scratchpad'indeki spike betiğindeydi; F3.4'te kalıcı şablon dosyasına taşınacak.
 - **Yapılan:** `app/llm/base.py`: `ChatPrompt` (mesajlar) / `CompletionPrompt` (düz metin, Base model), `GenerationParams` (temperature, max_tokens, stop, seed, top_p, repeat_penalty), `Usage` (prompt/completion token, **ttft_ms**, total_ms, stop_reason), olaylar `TokenEvent`/`DoneEvent`, `LLMProvider` protokolü, `collect()`. `app/llm/ollama_provider.py`: `client.chat`/`generate(raw=True)` akışla; iptal (`threading.Event` ya da üreteci kapatma → bağlantı kapanır, `stop_reason="cancelled"`); token sayıları Ollama'nın son parçasından; `keep_alive` (varsayılan 30 dk); `unload()` (keep_alive=0, VRAM V2), `is_loaded()` (`ps`); `list_ollama_models`, `model_installed` ("ad" = "ad:latest").
 - **Doğrulama:** 6 birim testi (sahte istemci: akış/kullanım, completion ham istem ve seçenekler, iptal, üreteci kapatma, hata eşlemesi, model listesi) + `@ollama`: gerçek 3B "Ankara" cevabı ve token/ttft ölçümü, 5. tokende iptal, `unload` sonrası bellekte değil. `check.ps1` çıkış 0.
 - **Commit:** `F3.1: LLM arayüzü ve Ollama sağlayıcısı (akış, iptal, ölçüm)`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F2.8 Faz 2 kapanışı
+### 2026-12-12 · F2.8 Faz 2 kapanışı
 - **Yapılan:** `docs/walkthrough/faz2.md` (Hasan için: ölçüm verisi, Recall/MRR, arama yöntemleri, eşdeğerlik, deneyler ve aşırı uyum kontrolü, reindex, devam soruları, jüri soruları). Kapsam ölçümü. ILERLEME faz özeti, etiket `v2-faz2`.
 - **Kapsam (Q11):** Ollama'sız varsayılan koşuda `app` **%96** (918 satır); `ollama` testleriyle birlikte `app` + `eval` %94. Kapı ≥ %80 ✅.
 - **Faz kabul (PLAN §8 Faz 2):** v1 eşdeğerliği kanıtlandı (63/63 soru aynı) ✅; seçilen yapılandırma Q1 (R@4 0,96 ≥ 0,95) ✅ ve Q2 (R@1 0,72 ≥ 0,72) ✅; devam setinde ≥ v1 (arama düzeyi 10/10) ✅; 2. ve 43. sorular raporlandı (43 hibritle çözüldü, 2 tek satırlık bent: açık) ✅. `check.ps1` yeşil.
@@ -522,7 +528,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Faz 3'e not:** Yapı farkındalıklı parçalama (B10) üretim ölçümünde aday; devam soruları cevap düzeyinde (v1 8/10) Faz 3'te ölçülecek; ölçüm betiklerindeki arama hattı Faz 3'ün sohbet servisine taşınınca tek kod yolu korunacak.
 - **Commit:** `F2.8: Faz 2 kapanışı`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F2.7 Devam soruları
+### 2026-12-12 · F2.7 Devam soruları
 - **Yapılan:** `app/rag/query/followup.py`: kural değer nesnesi `FollowupRule` (bağlantı kelimeleri, "kısa soru" eşiği, n). `V1_RULE` (birebir), `V2A_RULE` (+ ek bağlantı kelimeleri: ya, hani, onunla, bunlara…), `V2_RULE` (v2a + "≤ 3 kelimelik soru devamdır"). Türkçe küçük harf: v1'in `lower()`'ı "İkincisi"ni kaçırıyordu, düzeltildi (63'lük sette etkisi yok). Ayar `followup_rule` (varsayılan v1). Retrieval betiğine `--followup` eklendi.
 - **Veri:** `eval/datasets/devam_seti.csv` kopyasına `dokuman` + `kanit` sütunları eklendi (11 kanıt, PDF metninde birebir doğrulandı). Asıl `Veri/devam_test_seti.csv` değişmedi.
 - **Ölçüm** (`eval/runners/followup.py`, arama düzeyi, @4): v1+dense 9/10 · **v1+hibrit 10/10**, kontrol ihlali 0/2 · v2a+hibrit 10/10 (fark yok) · v2: 1/2 kontrol ihlali (7.1 "Embedding nedir?" konu değişimi birleşti, kanıt kayboldu). 63'lük sette v2a/v2 = v1. Ayrıntı: `eval/results/F2_deneyler.md` (F2.7 bölümü).
@@ -530,13 +536,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Doğrulama:** 3 yeni birim testi (v2a kelimeleri, kısa soru kuralının konu değişimini birleştirmesi, İ harfi) + `@ollama` regresyon testi (10/10, 0/2). `check.ps1` çıkış 0, 114 passed (6 `ollama` testi ayrı); `-m ollama` 6 passed.
 - **Commit:** `F2.7: devam soruları ölçümü (v1 kural + hibrit 10/10)`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F2.6 v2 arama yapılandırması + reindex
+### 2026-12-12 · F2.6 v2 arama yapılandırması + reindex
 - **Yapılan:** Varsayılanlar K-18'e göre: `retriever=hybrid`, `bm25_stem=5`, `hybrid_candidates=10`, `rrf_k=60` (v1 için `ADA_RETRIEVER=dense`). Arama yöntemi `index_version`'a girmiyor (indeks değişmez). `IngestionService.stale_documents()`, `index_is_current()` artık dokümanların kendi sürümünden hesaplanıyor (boş kütüphane güncel). `reindex()`: yalnız eskimiş dokümanları yükleme sırasıyla, saklanan PDF'ten yeniden işler; hata olursa o dokümanın vektörleri silinir ve sürümü boşaltılır, yeniden çalıştırınca kaldığı yerden devam eder; bitince `meta.index_version` yazılır. `app/cli.py`: `python -m app.cli status` (çıkış 0 güncel / 2 eski) ve `reindex` (çıkış 1 + Türkçe mesaj hata durumunda). Eval CSV'leri LF satır sonuyla yazılıyor (git uyarıları bitti).
 - **Kabul:** Geçici klasörde gerçek Ollama ile: deneme yüklendi → `status` güncel; `ADA_CHUNK_SIZE=300` → `status` "ESKİ", çıkış 2 → `reindex` 18 → 30 parça → `status` güncel.
 - **Doğrulama:** 4 yeni bütünleşme testi (parçalama değişince yeniden indeksleme; Ollama ortada kapanınca yarım vektör kalmaması ve devam; arama yönteminin indeksi etkilememesi; CLI çıkış kodları). v1 eşdeğerlik testi `--retriever dense` ile sabitlendi; yeni `@ollama` testi v2 varsayılanlarının sonucunu (R@4 0,96, R@8 1,00, bulunamayan 2 ve 57) sabitliyor. `check.ps1` çıkış 0, 111 passed; `-m ollama` 5 passed.
 - **Commit:** `F2.6: v2 arama yapılandırması (hibrit) + reindex komutu`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F2.5 Arama deneyleri
+### 2026-12-12 · F2.5 Arama deneyleri
 - **Yapılan (kod):** Parçalayıcı ön ayarları `recursive` (v1), `sentence`, `structure` (fıkra/bent); v1 adı ve `index_version` değişmedi. `rag/retrieval/`: `lexical.py` (BM25, ek paket yok; Türkçe küçük harf İ/I; isteğe bağlı kök kırpma), `hybrid.py` (RRF), `mmr.py`, `factory.py` (`build_retriever(settings, store, embedder)`: uygulama ve ölçüm aynı fabrikayı kullanır). `VectorStore.all_chunks()` ve `get_embeddings()`. Ayarlar: `chunker`, `retriever`, `hybrid_candidates`, `rrf_k`, `bm25_stem`, `mmr_lambda` (varsayılanlar v1 davranışı). Betiğe karşılık gelen seçenekler eklendi.
 - **Deneyler:** 24 koşu; tablo ve bulgular `eval/results/F2_deneyler.md`. Kısaca: (a) embeddinggemma görev önekleri R@1'i 0,72 → 0,67 düşürdü ✗; (b) cümle/yapı parçalama R@1'i 0,79'a kadar çıkarıp R@2/@4'ü düşürdü ✗ (backlog B10); temizlik `basic` ✗; (c) BM25 tek başına zayıf (R@4 0,82), **hibrit + 5 harf kök** taban ile eşit ya da üstünde; (d) MMR ✗; (e) güvenli skor eşiği yok ("yok" soruları 0,41–0,60; cevaplıların 26/57'si < 0,60), k=4 kalıyor (v1 üretim: k2 85, k4 91, k6 86); (f) pymupdf4llm denenmedi: test PDF'lerinde tablo yok, yeni bağımlılık (backlog B11).
 - **Kazanan:** `e3_hibrit_kok5_n10`: R@1 0,72 · R@2 0,91 · **R@4 0,96** · R@8 **1,00** · MRR **0,835** (taban 0,72 / 0,91 / 0,95 / 0,98 / 0,830). Duyarlılık: aday 8/12/15/20 → R@4 0,95–0,96, MRR 0,830–0,835 (kararlı plato). Kök 4 ya da 6 R@1'i düşürüyor. Devam @4 0,86 → 1,00 (43. soru çözüldü). Kalan: 2 ve 57.
@@ -544,66 +550,66 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Doğrulama:** 14 yeni birim testi (Türkçe küçük harf, kök kırpma, BM25 sıralaması ve kapsam, RRF ve eşitlik, hibrit, MMR tekrar bastırma, fabrika, parçalayıcı ön ayarları). v1 eşdeğerlik testi yeni kodla yine geçiyor. `check.ps1` çıkış 0, 107 passed.
 - **Commit:** `F2.5: arama deneyleri (hibrit BM25+RRF kazandı, R@4 0,96)`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F2.4 v1 eşdeğerliği kapısı ✅
+### 2026-12-12 · F2.4 v1 eşdeğerliği kapısı ✅
 - **Ölçüm:** `python -m eval.runners.retrieval --label v2_esdeger --compare eval/results/v1/olcumler/baseline.csv` → 186 parça; Recall@1/2/4/6/8 = **0,72 / 0,91 / 0,95 / 0,96 / 0,98** (v1 ile aynı), MRR **0,830** (yeni ölçüt; v2 başlangıç değeri). Kategori @4: basit 0,97, sayı 1,00, çoklu 0,86, devam 0,86.
 - **Soru soru:** arama metni **63/63**, kanıt sıraları **63/63** v1 ile aynı. Kapı (0,95 ± 0,02) geçti; fark sıfır.
 - **@4'te bulunamayan 3 soru (PLAN "2. ve 43. sorular"):** **2** (basit, "ev hizmetlerine uygulanır mı?"): kanıt "c) Ev hizmetleri." tek satırlık liste maddesi, ilk 8'de yok; anlamsal arama kısa maddeyi kaçırıyor → sözcük araması (BM25) adayı. **43** (devam, "Bunların hakları kısıtlanabilir mi?"): kanıt 6. sırada. **57** (çoklu, embedding + vektör DB): iki kanıttan biri 7. sırada.
 - **Kalıcı kanıt:** `tests/integration/test_v1_parity.py` (`@ollama`): sayıları ve bulunamayan soruları sabitler; arama hattındaki istenmeyen değişikliği yakalar. Koşu kaydı `eval/results/runs/v2_esdeger.csv` + `experiments.csv` ilk satırı.
 - **Commit:** `F2.4: v1 eşdeğerliği kanıtlandı (Recall@4 0,95; 63/63 soru aynı)`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F2.3 Arama ölçüm betiği
+### 2026-12-12 · F2.3 Arama ölçüm betiği
 - **Yapılan:** `eval/` artık bir Python paketi. `eval/metrics.py`: kanıt sırası, Recall@k, MRR (saf fonksiyonlar, v1 `olcum.py` tanımlarıyla aynı). `eval/common.py`: 63'lük seti okuma, **geçici klasörde uygulamanın kendi yükleme servisiyle kütüphane kurma**, Excel uyumlu CSV (`;`, UTF-8 BOM, ondalık virgül), `experiments.csv`'ye satır ekleme (yeni sütunda başlık genişler), git commit'i. `eval/runners/retrieval.py`: komut satırı (parça boyutu/örtüşme, temizlik, önekler, arama yöntemi, `--compare` ile v1 koşusuyla soru soru karşılaştırma, `--no-save`).
 - **Sapma (gerekçeli):** v1 ölçümü devam sorularında arama metnini v1 birleştirmesiyle kuruyordu. Eşdeğerlik için bu fonksiyon F2.7'yi beklemeden `app/rag/query/followup.py`'ye **birebir** taşındı (`is_followup`, `build_search_query`). F2.7 bunu genişletecek.
 - **Araçlar:** `eval/` lint (ruff, backend ayarlarıyla), tip kontrolü (mypy strict, `mypy_path=".."`) ve testlere (pytest `pythonpath=[".."]`) dahil edildi; `check.ps1` güncellendi. `eval/README.md`'ye kullanım ve tanımlar eklendi.
 - **Doğrulama:** 13 yeni birim testi (ölçütler, boşluk normalleştirme, yanlış doküman eşleşmesi, çoklu kanıt, devam birleştirme, CSV başlık genişlemesi, 63/57 soru sayısı). Kaydetmeden deneme koşusu: 186 parça, 8,2 sn. `check.ps1` çıkış 0, 93 passed.
 - **Commit:** `F2.3: arama ölçüm betiği (Recall@k, MRR, v1 karşılaştırma)`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F2.2 Arama katmanı
+### 2026-12-12 · F2.2 Arama katmanı
 - **Yapılan:** `app/rag/retrieval/`: `Retriever` protokolü (`name`, `retrieve(query, k, document_ids)`; `None` = bütün kütüphane, boş liste = sonuç yok), `VectorIndex` protokolü (aramanın vektör deposundan beklediği tek metot), `DenseRetriever` (v1 `similarity_search` eşdeğeri). `StoredChunk` `storage/`'dan `rag/types.py`'ye taşındı, `ScoredChunk` eklendi: artık depolama `rag`'ın tiplerine bağlı, `rag` depolamaya bağlı değil. `VectorStore.document_ids()` eklendi (F2.5 sözcük araması için).
 - **Ölçüm → karar:** embeddinggemma vektörleri birim uzunlukta (|v| = 1,0000). Chroma'nın l2 (kare) mesafesi kesin olarak kosinüs benzerliğine çevriliyor: `cos = 1 − d/2`. Skor "büyük = iyi" ve arayüzde gösterilebilir.
 - **Doğrulama:** 8 birim testi (sıra, skor çevirisi l2/cosine/ip, kapsam iletimi, boş kapsam, geçersiz mesafe) + 1 bütünleşme testi (gerçek Chroma: parçanın kendi metniyle arayınca en üstte, skor 1,0; kapsam süzgeci). `check.ps1` çıkış 0, 80 passed.
 - **Commit:** `F2.2: arama katmanı (Retriever arayüzü, yoğun arama)`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F2.1 Veri setleri ve v1 sonuçları
+### 2026-12-12 · F2.1 Veri setleri ve v1 sonuçları
 - **Yapılan:** Kullanıcı "ne gerekiyorsa sen yap ve Faz 2'ye başla" dedi. `Veri/` → `eval/datasets/` **kopyalandı** (asıllar F9'a kadar yerinde): `test_seti_63.csv` (← `test_seti_v2.csv`), `test_seti_18.csv`, `devam_seti.csv`, `documents/` (deneme, isg), `edge_cases/` (4 PDF). v1 ölçüm çıktıları `eval/results/v1/`'e (`deneyler.csv`, `olcumler/*.csv`, `sonuclar*.csv`, `devam_sonuclari*.csv`). İki README (sütunlar, kategori sayıları, sınırlılık). `tests/conftest.py` artık `eval/datasets/`'i kullanıyor.
 - **Not:** Kullanım kayıtları (`Veri/kayit*.csv`) ölçüm sonucu olmadığı için kopyalanmadı.
 - **Doğrulama:** Kopyalar bayt bayt aynı (`cmp`). `check.ps1` çıkış 0, 71 passed; `pytest -m ollama` 3 passed (yeni yoldan).
 - **Commit:** `F2.1: veri setleri ve v1 sonuçları eval/'e kopyalandı`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F1.8 Faz 1 kapanışı
+### 2026-12-12 · F1.8 Faz 1 kapanışı
 - **Yapılan:** `docs/walkthrough/faz1.md` (Hasan için: katmanlar, ayarlar, hatalar, ingestion, depolama, embedding, servis ve geri alma, testler, jüri soruları). ILERLEME faz özeti güncellendi, etiket `v2-faz1`.
 - **Faz kabul (PLAN §8 Faz 1):** parça sayıları v1 ile aynı (18 / 168 / 672) ✅; Q9: 112 sayfa 14,4 sn ≤ 25 ✅; testler gerçek `data/`'ya dokunmuyor (otomatik fikstür) ✅; `check.ps1` yeşil (71 passed + 3 `ollama` elle geçti) ✅. Ek: embedding vektörleri v1 ile birebir aynı.
 - **Faz 2'ye not:** chromadb'nin "legacy embedding function config" uyarısı zararsız, izlenecek. F2.6'da `index_is_current()` + `reindex` komutu bağlanacak. `recover_incomplete()` F4'te uygulama açılışına bağlanacak.
 - **Commit:** `F1.8: Faz 1 kapanışı`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F1.7 Uç durum testleri
+### 2026-12-12 · F1.7 Uç durum testleri
 - **Yapılan:** `tests/integration/test_edge_cases.py`: bozuk → `PDF_UNREADABLE`, şifreli → `PDF_ENCRYPTED`, taranmış → `PDF_NO_TEXT` (hepsi 422, iz yok); aynı gönderide bozuk + deneme + şifreli → deneme yine yükleniyor (v1'de bozuk dosya diğerlerini durduruyordu); **Ollama kapalı** (gerçek istemci, kapalı port) → `OLLAMA_UNAVAILABLE`, iz yok. `@ollama`: gerçek embedding ile deneme yükle + kapsamlı arama; 112 sayfa süresi.
 - **Q9 ölçümü:** `uzun_112_sayfa.pdf` → 112 sayfa / **672 parça**, 3 koşu: 14,7 / 14,4 / 14,2 sn (medyan **14,4 sn**; v1 19,9 sn, kabul ≤ 25, hedef ≤ 20). Model önceden ısıtıldı; ölçüm yalnız işleme süresi. v1'de bu dosya tek istekte Ollama'yı çökertiyordu; 32'lik paketlerle sorun yok.
 - **Doğrulama:** `check.ps1` çıkış 0, 71 passed (3 `ollama` testi varsayılan koşuda seçilmiyor; elle koşuldu, geçti).
 - **Sapma:** ILERLEME güncellemesi betik hatası yüzünden `F1.7` commit'ine girmedi; geçmiş yeniden yazılmadığı için ayrı commit'le eklendi.
 - **Commit:** `F1.7: uç durum testleri (112 sayfa 14,4 sn)` + `F1.7: ILERLEME kaydı`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F1.6 Yükleme servisi
+### 2026-12-12 · F1.6 Yükleme servisi
 - **Yapılan:** `app/services/ingestion.py`: `IngestionService.ingest(data, filename, progress)`: parmak izi → hazırsa `DocumentExistsError`; oku → temizle → parçala (buraya kadar hiçbir şey yazılmaz; 0 parça → `PdfNoTextError`); "processing" satırı → 32'lik paketlerle embed + Chroma, her pakette `progress(oran, "sayfa X / Y")` → PDF dosyası → "ready" + sayılar + `index_version`. 3.–4. adımda **her** hata (iptal dahil, `BaseException`) vektör + dosya + satırı geri alır. Ayrıca `list_documents`, `get`, `delete`, `get_chunks`, `get_pages` (ham sayfa metni, v1 gibi), `index_is_current`, `recover_incomplete` (başlangıçta yarım kalanları temizler), `build_ingestion_service(settings, embedder=None)`. `compute_index_version` = SHA-256(parçalayıcı adı + embedder adı + clean_mode)[:12]; kütüphanenin sürümü `meta`'da.
 - **Karar:** Metinsiz (taranmış) PDF kütüphaneye `no_text` satırı olarak eklenmiyor; hata verip iz bırakmıyor (v1'de de eklenmiyordu). `no_text` durumu şemada kalıyor, kullanılmıyor.
 - **Karar:** Önceki denemeden "processing" kalmış aynı doküman yeniden yüklenince hata değil, artıklar temizlenip yeniden işleniyor.
 - **Doğrulama:** 9 yeni bütünleşme testi (sahte embedder): deneme → 4 sayfa / 18 parça, ilerleme artan, 0 → 1; tekrar yükleme reddi; **embedding 3. pakette çökünce** ve **dosya kaydı çökünce** satır, vektör, dosya ve `meta` boş; taranmış PDF iz bırakmıyor; yarım kalan yeniden yüklenebiliyor ve başlangıçta temizleniyor; silme/okuma; ayar değişince `index_version` değişiyor. `check.ps1` çıkış 0, 66 passed.
 - **Commit:** `F1.6: yükleme servisi (tekilleştirme, ilerleme, geri alma)`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F1.5 Embedding
+### 2026-12-12 · F1.5 Embedding
 - **Yapılan:** `app/rag/embedding/`: `Embedder` protokolü (`name`, `embed_documents`, `embed_query`); `OllamaEmbedder` (`ollama.Client.embed` doğrudan; `batch_size`'lık paketler; sorgu/doküman önekleri varsayılan boş; `num_gpu=0` ile CPU modu (V4); hatalar `map_ollama_error` ile Türkçe hatalara; eksik vektör gelirse sağlayıcı hatası). `build_embedder(settings)` tek kurulum noktası.
 - **v1 eşdeğerliği:** Aynı metinler v1'in `langchain_ollama.OllamaEmbeddings`'i ve v2 ile gömüldü: 768 boyut, en büyük fark **0,0** (doküman ve sorgu). Yani v1'in Chroma'daki vektörleriyle uyumlu.
 - **Doğrulama:** 9 birim testi (sahte istemci: paketleme ve sıra, boş liste, önekler, CPU seçeneği, bağlantı/model eksik/eksik vektör hataları, ayarlardan kurulum) + 1 `@ollama` testi gerçek Ollama ile geçti. `check.ps1` çıkış 0, 57 passed (1 `ollama` testi varsayılan olarak seçilmiyor).
 - **Commit:** `F1.5: Ollama embedding istemcisi (v1 ile aynı vektörler)`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F1.4 Depolama katmanı
+### 2026-12-12 · F1.4 Depolama katmanı
 - **Yapılan:** `app/storage/db.py` (SQLAlchemy 2 motoru; SQLite'ta `foreign_keys=ON` ve WAL; `init_db` şemayı kurar ve `meta.schema_version=1` yazar). `models.py`: `documents`, `ingestion_jobs`, `conversations` (kapsam JSON), `messages` (sohbet silinince mesajlar da silinir), `query_logs`, `meta`. `repositories/documents.py` (`DocumentInfo` değer nesnesi; her işlem kendi oturumunda), `repositories/meta.py`. `file_store.py`: PDF'ler `data/documents/<id>.pdf`; kimlik `[0-9a-f]{16}` dışındaysa reddedilir (yol geçişi engeli). `vector_store.py`: chromadb doğrudan, koleksiyon `library`, mesafe ayarla açıkça (`l2`), telemetri kapalı, embedding'i biz veriyoruz (`embedding_function=None`); parça kimliği v1 biçiminde `<id>_<no>`; kapsam süzgeci `$in`, boş kapsam → boş sonuç.
 - **Kontrol:** v1'in Chroma koleksiyonu da `l2` mesafesiyle kurulmuş (168 parça). v2 aynı mesafeyle başlıyor; değişiklik F2 değerlendirme kapısından geçerse yapılır.
 - **Not:** chromadb kendi içinden "legacy embedding function config" DeprecationWarning'i veriyor (bizim kodumuz değil, işlevi etkilemiyor).
 - **Doğrulama:** 13 yeni bütünleşme testi (şema + `schema_version`, doküman deposu CRUD/süzgeç, sohbet silinince mesajların silinmesi, dosya deposu ve yol geçişi reddi, vektör ekle/ara/süz/sil, kapatıp yeniden açınca kalıcılık). `check.ps1` çıkış 0, 48 passed.
 - **Commit:** `F1.4: depolama katmanı (SQLite, dosya deposu, Chroma)`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F1.3 Doküman işleme birimleri
+### 2026-12-12 · F1.3 Doküman işleme birimleri
 - **Yapılan:** `app/rag/types.py` (`Page`, `Chunk`); `app/rag/ingestion/`: `loader.load_pdf` (bozuk → `PdfUnreadableError`, parolalı → `PdfEncryptedError`, metinsiz → boş sayfalar), `cleaner` (`none` = v1 birebir, varsayılan; `basic` = NFC + tire birleştirme + boşluk/boş satır sadeleştirme), `chunker` (`Chunker` protokolü + `RecursiveChunker`: sayfa sayfa, index 1'den, `name="recursive-500-50"`), `fingerprint` (SHA-256[:16]).
 - **v1 eşdeğerliği:** deneme.pdf → 4 sayfa / **18 parça**, isg_kanunu_6331.pdf → 28 sayfa / **168 parça** (v1 ile aynı). Parmak izi v1 formülüyle aynı.
 - **Karar:** PyMuPDF'in yarım tip bilgisi mypy strict'i bozuyordu → `pyproject.toml`'da `follow_imports="skip"` (kodda `type: ignore` yok; sınırda kendi tiplerimiz dönülüyor).
@@ -611,22 +617,22 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Doğrulama:** 15 yeni test (v1 parça sayıları, uç durum PDF'leri, parçalayıcı, temizleyici). `check.ps1` çıkış 0, 35 passed, mypy 12 dosya temiz.
 - **Commit:** `F1.3: PDF okuma, temizlik, parçalama (v1 ile 18/168 eşdeğer)`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F1.2 Hata türleri ve günlük
+### 2026-12-12 · F1.2 Hata türleri ve günlük
 - **Yapılan:** `app/core/errors.py`: `AppError` (code, http_status, user_message, detail, `to_dict()`), `PdfUnreadable/Encrypted/NoText`, `DocumentExists/NotFound`, `OllamaUnavailable`, `ModelMissing` (`ollama pull` komutlu), `ProviderError`. v1 mesajları birebir. `map_ollama_error()`: bağlantı → Ollama kapalı, 404 → model eksik (ad hata metninden), diğerleri → sağlayıcı hatası. `core` katmanı ollama/httpx içe aktarmıyor. `app/core/logging.py`: konsol + `data/logs/app.log` (2 MB × 5 dosya döner).
 - **Doğrulama:** 13 yeni test (her hata sınıfının kodu, durumu, mesajı; eşleme senaryoları; Türkçe karakterli günlük satırı dosyada). `check.ps1` çıkış 0, 20 passed.
 - **Commit:** `F1.2: hata türleri ve günlük`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F1.1 Ayarlar
+### 2026-12-12 · F1.1 Ayarlar
 - **Yapılan:** `app/core/config.py`: pydantic-settings, `ADA_` öneki, kökteki `.env`, `PROJECT_ROOT` mutlak; türetilen yollar (`db_path`, `chroma_dir`, `documents_dir`, `logs_dir`), `ensure_dirs()`, önbellekli `get_settings()` (göreli `ADA_DATA_DIR` köke göre çözülür). v1 ayarları varsayılan. Yeni ayarlar: `clean_mode` (varsayılan `none`, v1 eşdeğerliği için), `embed_num_gpu` (V4), embedding önekleri (boş), `vector_distance=l2` (v1/langchain-chroma varsayılanı), BİLGE yolları. `.env.example`. `tests/conftest.py`: **otomatik fikstür her testte `ADA_DATA_DIR`'i geçici klasöre yönlendirir.**
 - **Sapma:** PLAN'da `BILGE_MODEL_PATH` gibi önek siz adlar geçiyordu; tutarlılık için hepsi `ADA_` önekli (`ADA_BILGE_MODEL_PATH`…).
 - **Doğrulama:** 6 yeni test (çalışma klasörü değişince de aynı mutlak yol, göreli yol çözümü, v1 varsayılanları, klasör oluşturma). `check.ps1` çıkış 0, 7 passed.
 - **Commit:** `F1.1: ayarlar ve mutlak yollar`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F0.1 tamamlama + Faz 1 başlangıcı
+### 2026-12-12 · F0.1 tamamlama + Faz 1 başlangıcı
 - **Yapılan:** Kullanıcı onayıyla kökteki kopya `Proje_Durumu_2026-12-10.md` ve `Veri/yedek_faz6/` silindi; `git status` temiz. Kullanıcı "Faz 1'e başla" dedi.
 - **Kullanıcı yönergesi:** "Gereksiz kalacak dosyaları silmekten çekinme." Uygulama: tamamen gereksiz dosyalar görüldükçe silinir. Legacy kod (`Kod/`, `.streamlit/`, `Gorseller/`, `Veri/`) K-10 gereği yedek olarak F9'a kadar kalır; F9.3'te silinir.
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F0.8 Faz 0 kapanışı
+### 2026-12-12 · F0.8 Faz 0 kapanışı
 - **Yapılan:** Son kontroller, `docs/walkthrough/faz0.md` (Hasan için anlatım), `v2-faz0` etiketi.
 - **Doğrulama:**
   - `scripts\check.ps1` → ruff check, ruff format, mypy, pytest **OK**, çıkış 0.
@@ -636,7 +642,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Açık kalan:** F0.1'deki iki silme işlemi kullanıcı eylemi bekliyor (engelleyici değil).
 - **Commit:** `F0.8: Faz 0 kapanışı` + etiket `v2-faz0`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F0.7 Spike: liquid-glass
+### 2026-12-12 · F0.7 Spike: liquid-glass
 - **Yapılan:** Kayıt defteri JSON'ları, GitHub repo ve 16 bileşen sayfası okundu. Sonuçlar `docs/spikes/liquid-glass.md`'de (kurulum, sürüm sabitleri, bileşen → arayüz eşlemesi, tuzaklar).
 - **Sabitler:** `shadcn@4.24.1`, `@ui-sdk/core@0.1.0-beta.13`, `@ui-sdk/react@0.1.0-beta.13` (tam), React ^19.2, Tailwind ^4.3. 39 dosya kopyalanıyor, MIT.
 - **Düzeltilen varsayım:** Cam yüzeyler tek **paylaşılan** WebGL bağlamı kullanıyor. Ayrı çizici yalnızca Slider/Switch/Checkbox'ta (muhtemelen kontrol başına bağlam). PLAN G2 düzeltildi, kesin sayı F5.2'de ölçülecek.
@@ -644,7 +650,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Doğrulama:** Belgedeki her prop ve sürüm, okunan sayfa/JSON'a dayanıyor; doğrulanamayanlar belgede ayrı listelendi (F5.2'ye devredildi).
 - **Commit:** `F0.7: liquid-glass spike'ı`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F0.6 Spike: BİLGE
+### 2026-12-12 · F0.6 Spike: BİLGE
 - **Yapılan:** llama-server (build 13191) BİLGE ile başlatıldı (PID 15136, iş bitince kapatıldı, VRAM 237 MiB'e döndü). 63'lük setten 8 soru, iki istem şablonuyla ölçüldü. BİLGE yüklüyken embeddinggemma GPU ve CPU modunda ölçüldü. Lisans okundu. Ayrıntılar `docs/spikes/bilge.md`'de.
 - **Sayılar:** Hazır olma 5,9 sn. VRAM 5.576/6.141 MiB (BİLGE ~5,25 GB, f16 KV, `-c 4096 -np 1 -ngl 99 -fa on`). **~32,5 t/s** (önceki llama-cli ölçümü 20,1). ~800 token istem işleme ~400 ms. Embedding BİLGE yanında GPU'da: sorgu 28 ms, 32'lik paket 0,40 sn; CPU'da 41 ms / 3,85 sn. Embedding sonrası BİLGE hızı değişmedi.
 - **Kritik bulgular:**
@@ -656,7 +662,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Doğrulama:** Ölçüm tabloları `docs/spikes/bilge.md`'de; sunucu kapandı (`Get-Process 15136` → yok).
 - **Commit:** `F0.6: BİLGE spike'ı`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F0.5 Python v2 ortamı
+### 2026-12-12 · F0.5 Python v2 ortamı
 - **Yapılan:** `backend/pyproject.toml`: 11 doğrudan bağımlılık (fastapi, uvicorn, pydantic, pydantic-settings, python-multipart, sqlalchemy, chromadb, ollama, httpx, pymupdf, langchain-text-splitters) + `[dev]` (pytest, pytest-cov, ruff, mypy). Ruff, mypy (strict) ve pytest ayarları içinde. `backend\.venv` (Python 3.13) kuruldu, `pip install -e "backend[dev]"`. `backend/requirements.lock` (119 paket, UTF-8). `backend/app/__init__.py` + duman testi. `scripts/check.ps1`: backend kontrolleri, `frontend/package.json` varsa frontend kontrolleri, özet tablo, çıkış kodu.
 - **Sürümler:** fastapi 0.168.0, uvicorn 0.56.0, pydantic 2.14.4, SQLAlchemy 2.1.10, chromadb 1.5.9 (v1 ile aynı), ollama 0.6.5, httpx 0.29.0, pymupdf 2.2 (v1 ile aynı), langchain-text-splitters 1.2.0 (v1 ile aynı), ruff 0.17.7, mypy 2.4.1, pytest 9.2.0.
 - **Bulgular / kararlar:**
@@ -666,31 +672,31 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Doğrulama:** `scripts\check.ps1` → ruff check OK, ruff format OK, mypy OK (1 dosya), pytest 1 passed, **çıkış 0**.
 - **Commit:** `F0.5: backend Python ortamı ve check.ps1`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F0.4 Klasör iskeleti
+### 2026-12-12 · F0.4 Klasör iskeleti
 - **Yapılan:** `backend/`, `frontend/`, `eval/`, `scripts/`, `docs/spikes/`, `docs/walkthrough/`, `docs/adr/` oluşturuldu. Her birinde amaç, alt klasörler ve hangi fazda dolacakları anlatan README var. Alt klasörler (ör. `backend/app/rag/`) içerikleriyle birlikte ilgili fazlarda açılacak (boş klasör Git'te tutulmaz).
 - **Doğrulama:** Ağaç PLAN §4.3'ün üst seviyesiyle uyumlu. `data/` bilerek oluşturulmadı: git dışıdır, uygulama ilk açılışta kendisi oluşturur (F1.1).
 - **Commit:** `F0.4: v2 klasör iskeleti`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F0.3 Node.js LTS
+### 2026-12-12 · F0.3 Node.js LTS
 - **Yapılan:** `winget install --id OpenJS.NodeJS.LTS --exact` → Node.js **v26.15.0** (LTS), `C:\Program Files\nodejs\`. Kurulum yönetici onayı istedi, verildi.
 - **Doğrulama:** `node -v` → v26.15.0 (≥ 22 ✓), `npm -v` → 11.21.3, `npx -v` → 11.21.3.
 - **Not:** Açık olan terminaller ve VS Code yeni PATH'i görmez; `node` bulunamazsa VS Code'u kapatıp açın. npm önbelleği `C:\Users\Hasan PÖL\AppData\Local\npm-cache` ("Ö" içeriyor, risk R11). Sorun çıkarsa: `npm config set cache C:\npm-cache`.
 - **Commit:** `F0.3: Node.js LTS kuruldu`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F0.2 Repo hijyeni
+### 2026-12-12 · F0.2 Repo hijyeni
 - **Yapılan:** `.gitattributes` (her şey `text=auto eol=lf`; `.bat/.cmd/.ps1` CRLF; pdf, görsel, docx, gguf, font ikili), `.editorconfig` (UTF-8, LF, Python 4 boşluk, diğerleri 2), `.gitignore` v2 için genişletildi (backend/.venv, node_modules, frontend/dist, data/, .env, önbellekler). `git add --renormalize .` ayrı commit'te.
 - **Bulgular:** Sistem genelinde `core.autocrlf=true` (Git for Windows varsayılanı). `Kod/test_calistir.py` depoda CRLF'li ve Git tarafından **ikili** sanılıyordu, bu yüzden diff'leri hiç görünmüyordu. Renormalize yalnızca bu dosyayı değiştirdi. `Veri/devam_sonuclari_ilk.csv` hücre içi satır sonları yüzünden "mixed" görünüyor; içerik olduğu için dokunulmadı.
 - **Doğrulama:** `git diff --cached --ignore-cr-at-eol --stat` → 0 satır (fark yalnızca satır sonu). Sonrasında `git ls-files --eol`: 51 `i/lf`, 15 `i/-text` (ikililer), CRLF'li dosya kalmadı.
 - **Commit:** `F0.2: .gitattributes, .editorconfig ve .gitignore` + `F0.2: satır sonu normalizasyonu` + bu kayıt
 
-### 2026-12-12 · Claude Code (Opus 5.5) · F0.1 v1'i dondur
-- **Yapılan:** `v1-streamlit` etiketi (annotated) `6c35e89`'a atıldı. Plan belgeleri (PLAN, ILERLEME, AGENTS, CLAUDE) ve `Veri/sonuclar_faz5_once.csv` (v1-Faz 5 öncesi sonuçlar) commit'lendi.
+### 2026-12-12 · F0.1 v1'i dondur
+- **Yapılan:** `v1-streamlit` etiketi (annotated) `37fbb8f`'a atıldı. Plan belgeleri (PLAN, ILERLEME, AGENTS, CLAUDE) ve `Veri/sonuclar_faz5_once.csv` (v1-Faz 5 öncesi sonuçlar) commit'lendi.
 - **Silinmeden önce kontrol edildi:** `Veri/yedek_faz6/` içinde canlıda olmayan tek sohbet `20261211_111207.json` ("Embedding nedir?" test sohbeti); `kayit.csv` yedekleri 127 ve 165 satır, canlı `kayit.csv` 335 satır. Canlı kütüphane yerinde (`vektor_db` 5,7 MB, `dokumanlar` 1 PDF, `sohbetler` 2 JSON).
 - **Sapma:** Silme komutu izin sisteminde reddedildi, kullanıcıya bırakıldı (AÇIK SORULAR).
 - **Doğrulama:** `git tag -n1` → `v1-streamlit` görünüyor.
 - **Commit:** `F0.1: plan belgeleri ve v1 etiketi`
 
-### 2026-12-12 · Claude Code (Opus 5.5) · Planlama (P)
+### 2026-12-12 · Planlama (P)
 - **Yapılan:** v1 kodu tamamen incelendi (`rag.py`, `arayuz.py`, `kayit.py`, `sohbetler.py`, `olcum.py`, durum notu). BİLGE GGUF başlığı okundu. liquid-glass belgeleri incelendi. `docs/PLAN.md`, `docs/ILERLEME.md`, `AGENTS.md` ve `CLAUDE.md` oluşturuldu.
 - **Bulgular:**
   - BİLGE GGUF: mimari `qwen3`, 9,0B, bağlam 40.960, tokenizer ön işleyicisi `bilge` (standart llama.cpp/Ollama tanımaz, özel derleme şart), **`chat_template` yok → Base model**. Önerilen örnekleme temp 0,6 / top_p 0,9 / repeat 1,1. Lisans `bilge-community-1.0`. imatrix Türkçe veriyle.

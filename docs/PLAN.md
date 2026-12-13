@@ -4,9 +4,9 @@
 |---|---|
 | Belge | Ana proje planı. Tek doğruluk kaynağı: **ne** yapılacak, **nasıl** kabul edilecek |
 | İlerleme | [`docs/ILERLEME.md`](ILERLEME.md): **nerede** kaldık |
-| Ajan kuralları | [`AGENTS.md`](../AGENTS.md): Claude Code / Codex nasıl çalışır |
+| Ajan kuralları | [`AGENTS.md`](../AGENTS.md): kod ajanları nasıl çalışır |
 | Sürüm | 1.0 · 12 Aralık 2026 |
-| Başlangıç noktası | `6c35e89` (v1, Streamlit) → etiket `v1-streamlit` (F0.1'de) |
+| Başlangıç noktası | `37fbb8f` (v1, Streamlit) → etiket `v1-streamlit` (F0.1'de) |
 
 ---
 
@@ -541,7 +541,7 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 
 | Adım | İş | Kabul |
 |---|---|---|
-| F0.1 | Plan belgelerini (PLAN, ILERLEME, AGENTS, CLAUDE) commit et. `v1-streamlit` etiketini `6c35e89`'a koy. Kökteki kopya `Proje_Durumu_2026-12-10.md`'yi (Notlar'dakiyle birebir aynı) ve `Veri/yedek_faz6/`'yı sil. `Veri/sonuclar_faz5_once.csv`'yi commit et | `git tag` listesinde etiket var, `git status` temiz |
+| F0.1 | Plan belgelerini (PLAN, ILERLEME, AGENTS, CLAUDE) commit et. `v1-streamlit` etiketini `37fbb8f`'a koy. Kökteki kopya `Proje_Durumu_2026-12-10.md`'yi (Notlar'dakiyle birebir aynı) ve `Veri/yedek_faz6/`'yı sil. `Veri/sonuclar_faz5_once.csv`'yi commit et | `git tag` listesinde etiket var, `git status` temiz |
 | F0.2 | Repo hijyeni: `.gitattributes` (kod LF, `.bat/.ps1` CRLF, ikili dosyalar işaretli), `.editorconfig`, `.gitignore` (node_modules, dist, data/, .env, backend/.venv, önbellekler). Ayrı bir commit'te `git add --renormalize .` | Renormalize sonrası `git status` temiz |
 | F0.3 | Node.js LTS kur: `winget install OpenJS.NodeJS.LTS` ("Faz 0'a başla" komutu bu kurulumu onaylar) | `node -v` ≥ 22, `npm -v` çalışıyor |
 | F0.4 | İskelet: `backend/`, `frontend/`, `eval/`, `scripts/`, `docs/{spikes,walkthrough,adr}`. Her klasöre amacını anlatan kısa bir README | Ağaç §4.3 ile uyumlu |
@@ -686,7 +686,7 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 | R6 | Repo dışı bağımlılık (`C:\AI\llama-bilge` özel derlemesi) | Orta | Orta | Yollar `.env`'de, sağlık kontrolü; BİLGE yoksa arayüz "kurulu değil" der, diğer 2 model çalışır |
 | R7 | Yeniden yazım teslim tarihinden uzun sürebilir | Orta | Yüksek | `v1-streamlit` her an gösterilebilir; değer önce backend ve ölçümde birikir; teslim tarihi öğrenilince fazlara tarih yazılır |
 | R8 | Hasan kodu savunamaz | Orta | Yüksek | Her faz sonunda Türkçe walkthrough, Türkçe docstring, sade kalıplar; F9'da anlatım provası |
-| R9 | Ajan değişiminde (Claude ↔ Codex) bağlam kaybı | Yüksek | Orta | AGENTS.md + ILERLEME protokolü, adım başına commit, 🔄 işareti, `[yarım]` commit'leri |
+| R9 | Ajan değişiminde (bir kod ajanından diğerine) bağlam kaybı | Yüksek | Orta | AGENTS.md + ILERLEME protokolü, adım başına commit, 🔄 işareti, `[yarım]` commit'leri |
 | R10 | İstem değişikliği 3B'yi kötüleştirir (v1'de "önce bul" böyle olmuştu) | Orta | Orta | Tek değişkenli deneyler + kalite kapısı |
 | R11 | Windows'a özgü sorunlar: CRLF, PowerShell, kullanıcı klasöründeki "Ö" (npm/pip önbellek yolları) | Orta | Düşük | `.gitattributes`; gerekirse `npm config set cache C:\npm-cache` |
 | R12 | İnternetsiz çalışma ilkesinin ihlali (CDN font, telemetri) | Orta | Orta | Yerel font, Chroma telemetrisi kapalı, F8'de ağ bağlantısı kesik test |
@@ -745,3 +745,4 @@ Süre birimi: **oturum** (bir ajan oturumu ≈ 1–3 saat odaklı çalışma). T
 | K-25 | 2026-12-12 | Q6 ("yok" 6/6) sohbet modelleri 3B ve 8B içindir. BİLGE Q10 ile değerlendirilir; "yok" 5/6 (soru 39) sınırlılık olarak raporlanır | v1'de BİLGE yoktu. Base model F3'te de aynı soruda 5/6 aldı ve Faz 3 bu şekilde kapandı. Arayüzde "deneysel" etiketi var (R4) | F3 emsali, F8.5 |
 | K-26 | 2026-12-12 | F8.4 ve Q12'nin elle kabul turu (fiziksel klavye, ekran okuyucu, cam üstü kontrast, %200 yakınlaştırma, mobil) F9.5 demo provasına taşınır. Faz 8 otomatik denetimle kapanır | Bu tur yalnız Hasan'ın cihazında yapılabilir; kullanıcı Faz 9'a geçilmesini istedi. Otomatik denetim tam (`docs/accessibility-faz8.md`) | Kullanıcı |
 | K-27 | 2026-12-12 | F9.5 provası sonrası arayüz cilası: composer altta, ikinci model seçici kaldırıldı (sidebar'daki tek kaynak), başlık/etiket baloncukları, butonlar, alanlar ve kartlar için uygulamaya ait CSS cam katmanı (`styles/glass.css`: backdrop-filter, parlama, yaylı hover/basma). WebGL cam yalnız büyük krom yüzeylerde kalır (G1/G2). Odak çerçevesi yerine görünür yumuşak yeşil parıltı | Kullanıcı isteği. Çok sayıda WebGL cam öğesi performansı düşürür (spike notu 7); CSS cam aynı görünümü bağlam açmadan verir ve WebGL yokken de çalışır (G4) | Kullanıcı |
+| K-28 | 2026-12-13 | GitHub'a private yükleme öncesi commit mesajlarındaki AI atıf satırları (`Co-Authored-By`, `Claude-Session`) bir kerelik `git filter-branch --msg-filter` ile silindi; bundan sonra hiçbir commit'e eklenmez. Kod ağacı, yazar, tarih ve etiketler korundu, commit kimlikleri değişti. `CLAUDE.md` git dışına alındı | Kullanıcı isteği: yazar ve ortak yazar olarak yalnız Hasan görünmeli. "Geçmiş yeniden yazılmaz" kuralına tek istisna; tam yedek `backups/git-gecmis-yedek-20261212-174159.bundle` | Kullanıcı |
