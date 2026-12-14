@@ -1,4 +1,4 @@
-# Demo senaryosu v2.2 (yaklaşık 8,5 dakika)
+# Demo senaryosu v2.3 (yaklaşık 8,5 dakika)
 
 Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıyor. Süreler yaklaşık. v1 senaryosu: `docs/archive/v1/Demo_Senaryosu.md`.
 
@@ -22,13 +22,13 @@ Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıy
 
 ## 2. İki PDF yükleme (0:30–1:15)
 
-**Yap:** Kenar menüsünde **PDF ekle** ile iki PDF'i birlikte seç. Dosya başına ilerleme çubuklarını göster. Bitince kütüphanede "4 sayfa · 18 parça" ve "28 sayfa · 168 parça" bilgisini göster.
-**Söyle:** "PDF sayfa sayfa okunuyor, 500 karakterlik parçalara bölünüyor. Her parça embedding modeliyle bir sayı dizisine çevrilip vektör veritabanına yazılıyor. Bu iş arka planda yürüyor, ilerleme canlı geliyor. 112 sayfalık bir kanunu 15 saniyede işliyor."
+**Yap:** Boş sohbet ekranındaki bırakma alanına (ya da pencerenin herhangi bir yerine) iki PDF'i birlikte bırak. Dosya başına ilerleme çubuklarını göster. Bitince yazı kutusunun üstünde iki doküman **çip** olarak seçili gelir; kenar menüsündeki kütüphanede "4 sayfa" ve "28 sayfa" bilgisini göster.
+**Söyle:** "PDF sayfa sayfa okunuyor, 500 karakterlik parçalara bölünüyor. Her parça embedding modeliyle bir sayı dizisine çevrilip vektör veritabanına yazılıyor. Bu iş arka planda yürüyor, ilerleme canlı geliyor. Tekrar eden sayfalar bir kez işlendiği için 112 sayfalık bir dosya 4 saniyede hazır. Hangi dokümanla konuşacağımı yalnız buradaki çiplerden seçiyorum."
 
 ## 3. Kaynaklı cevap (1:15–2:15)
 
-**Yap:** İki dokümanın kapsam kutucuğu işaretliyken "İşveren risk değerlendirmesi yapmak zorunda mı?" diye sor. Cevabın kelime kelime aktığını göster. Cevabın altındaki **Kullanılan parçalar** panelini aç; `isg_kanunu_6331.pdf · s. 8` gibi satırlarda **Kaynak sayfayı aç**'a tıkla, PDF o sayfada açılır.
-**Söyle:** "Soru da vektöre çevriliyor, en yakın 4 parça bulunuyor ve modele yalnız bu parçalar veriliyor. Hangi dosyanın hangi sayfasının kullanıldığı her cevabın altında; tıklayınca PDF'in o sayfası açılıyor. Yani cevap kontrol edilebilir."
+**Yap:** İki doküman çip olarak seçiliyken "İşveren risk değerlendirmesi yapmak zorunda mı?" diye sor. Önce "aranıyor → 4 parça bulundu → yazıyor" adımlarını, sonra cevabın kelime kelime aktığını göster. Cevabın altındaki kanıt şeridini (model · 4 kaynak · ilk token · süre) ve kaynak kartlarını göster. Bir karta ya da metindeki `[1]` atfına tıkla: sağda **kaynak paneli** açılır, üstte alıntılanan parça, altta PDF'in o sayfası. ←/→ ile öbür kaynaklara geç, Esc ile kapat.
+**Söyle:** "Soru da vektöre çevriliyor, en yakın 4 parça bulunuyor ve modele yalnız bu parçalar veriliyor. Hangi dosyanın hangi sayfasının kullanıldığı her cevabın altında; tıklayınca uygulamadan çıkmadan PDF'in o sayfası açılıyor. Yani cevap kontrol edilebilir."
 
 ## 4. Devam sorusu (2:15–2:45)
 
@@ -47,12 +47,12 @@ Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıy
 
 ## 7. İçini gösterme: Dokümanlar ve Laboratuvar (4:00–5:15)
 
-**Yap:** **Dokümanlar** → `isg_kanunu_6331.pdf`: PDF, Metin ve Parçalar sekmelerini göster; parçalarda bir kelime ara. Sonra **Laboratuvar**: "Embedding nedir?" yaz; yöntemlerin getirdiği parçaları, skorları ve modele giden istemi göster. Aşağıdaki deney tablosunu kaydır.
-**Söyle:** "Cevabın kalitesi önce doğru parçanın bulunmasına bağlı. Laboratuvar aramanın ne getirdiğini ve modele tam olarak ne gittiğini gösteriyor. Her ayar değişikliğini önce ölçtüm: 30'dan fazla deney bu tabloda. Örneğin hibrit arama parça bulmada biraz daha iyiydi ama 3B'nin cevap puanını düşürdü, o yüzden varsayılan yapmadım."
+**Yap:** **Dokümanlar**: küçük resimli kartları ve "Analiz hazır" rozetini göster. `isg_kanunu_6331.pdf` kartını aç: geniş ekranda solda önizleme, sağda Analiz · Metin · Parçalar; parçalarda bir kelime ara. Sonra **Laboratuvar** → **Arama denemesi**: "Embedding nedir?" yaz; yöntemler yan yana sütunlarda, aynı parça aynı renkte. **İstem** sekmesinde modele giden metni, **Ölçümler** sekmesinde kalite ve hız kapılarının kartlarını ve deneylerin Recall grafiğini göster. İstersen `Ctrl+K` ile komut paletini açıp bir dokümanın adını yazarak oraya atla.
+**Söyle:** "Cevabın kalitesi önce doğru parçanın bulunmasına bağlı. Laboratuvar aramanın ne getirdiğini ve modele tam olarak ne gittiğini gösteriyor. Her ayar değişikliğini önce ölçtüm: 40'tan fazla deney bu panoda. Bir değişiklik ancak ölçüm kapısını geçerse varsayılan oluyor; örneğin hibrit arama ve başka embedding modelleri parça bulmada bir yerde iyiydi ama başka bir yerde cevap puanını ya da 'yok' doğruluğunu düşürdü, o yüzden varsayılan yapmadım."
 
 ## 7b. Her biçim ve doküman analizi (5:15–6:45)
 
-**Yap:** **Dokümanlar** sayfasında taranmış PDF'i, Word'ü ve PowerPoint'i birlikte bırak. Taranmış PDF'in satırında "OCR" simgesini, sunumda "2 slayt" yazdığını göster. Sunumun ayrıntısında önizlemeyi ve **Orijinali indir**'i göster. Sonra `isg_kanunu_6331.pdf` → **Analiz** sekmesi: hazır raporu aç, bir `(s. N)` atfına tıkla, önizleme o sayfaya gider. Sohbete dön, kapsamda bir doküman seçiliyken "Bu dokümanı özetle" yaz. Son olarak yazı kutusunda **Yorumlu** modu açıp 3. adımdaki soruyu tekrar sor; cevabın altındaki **Değerlendirme**'yi göster.
+**Yap:** **Dokümanlar** sayfasında taranmış PDF'i, Word'ü ve PowerPoint'i birlikte bırak. Taranmış PDF'in satırında "OCR" simgesini, sunumda "2 slayt" yazdığını göster. Sunumun ayrıntısında önizlemeyi ve **Orijinali indir**'i göster. Sonra `isg_kanunu_6331.pdf` → **Analiz** sekmesi: yüklemeden sonra kendiliğinden yazılmış raporu bölüm kartlarıyla göster, bir `(s. N)` atfına tıkla, soldaki önizleme o sayfaya gider; **Raporu indir**'i göster. Sohbete dön, kapsamda bir doküman seçiliyken "Bu dokümanı özetle" yaz. Son olarak yazı kutusunda **Yorumlu** modu açıp 3. adımdaki soruyu tekrar sor; cevabın altındaki **Değerlendirme**'yi göster.
 **Söyle:** "Her dosya önce ortak bir biçime, sayfalı metin ve önizleme PDF'ine çevriliyor; atıflar bu önizlemenin sayfalarını gösteriyor. Metni olmayan sayfaları OCR okuyor, yan taranmış sayfayı kendisi döndürüyor. Word'de tablolar, PowerPoint'te slayt ve grafik verileri, Excel'de her satır sütun adlarıyla okunuyor. Özet sorusu 4 parçayla cevaplanamaz; bu yüzden doküman analizi dokümanın tamamını bölüm bölüm okuyup sayfa atıflı bir rapor yazıyor ve saklıyor. Yorumlu modda cevap yine kaynaklı, yorum ayrı bir başlıkta; böylece hangisinin dokümandan, hangisinin modelin yorumu olduğu karışmıyor."
 
 ## 8. Sonuçlar (6:45–8:00)
@@ -65,7 +65,7 @@ Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıy
 - 112 sayfalık PDF: v1 **19,9 sn** → v2.1 **13,5 sn** → v2.2 **3,9 sn** (tekrar eden sayfalar bir kez işleniyor). Açılıştan sonra ilk soru 9 sn → **0,7 sn**.
 - Yorumlu mod: "yok" sorularında 8B **6/6**, 3B **5/6**; atıfların **%98,8–100**'ü geçerli. 112 sayfanın analizi 3B ile ~5 dk'dan **2 dk**'ya indi; 30 sayfaya kadar olan dokümanlarda yüklemeden sonra kendiliğinden hazır.
 - Word, PowerPoint, Excel ve taranmış PDF için ayrı bir 35 soruluk set: 3B **59/62**, 8B **62/62**.
-- 368 backend ve 48 arayüz testi.
+- 369 backend ve 68 arayüz testi.
 
 ## 9. Kapanış (8:00–8:30)
 
@@ -94,3 +94,12 @@ Her provada işaretle. Erişilebilirlik maddeleri `docs/accessibility-faz8.md` s
 - [x] Ekran okuyucu (Ctrl+Win+Enter) akan cevabı okuyor
 - [x] Cam yüzeylerde metin her durumda okunaklı; %200 yakınlaştırmada yatay kaydırma yok; dar pencerede çekmece çalışıyor
 - [x] Üst çubuk (T1–T8) ve kenar menüsü (S1–S8) maddeleri PLAN §6.3–§6.4'e göre denendi
+
+### v2.3 için yeni maddeler (Faz 12; kullanıcı provada işaretler)
+
+- [ ] Kaynak paneli: `[n]` atfı ve kaynak kartı sağdaki paneli açıyor; ←/→ geçiş, Esc kapatma, odak sohbete dönüyor
+- [ ] Kapsam yalnız yazı kutusundaki çiplerle seçiliyor; × çipi kaldırıyor; kenar menüsü satırı dokümanı açıyor
+- [ ] Boş sohbet: dosya pencerenin her yerine bırakılabiliyor; öneri kartı tıklanınca soru gidiyor
+- [ ] Dokümanlar: küçük resimler, "Analiz hazır" rozeti, "Sohbete başla"; geniş ekranda bölünmüş ayrıntı
+- [ ] Laboratuvar: üç alt sekme, ölçüm panosu ve grafik koyu ve açık temada okunaklı
+- [ ] `Ctrl+K` paleti klavyeyle açılıp kapanıyor; cevap modu ←/→ ile değişiyor; ekran okuyucu uyarıları (Banner) okuyor

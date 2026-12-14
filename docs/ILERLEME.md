@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | 12: Arayüz ve jüri vitrini |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F12.8 Kapanış: walkthrough faz12, Demo, README/RESULTS, v2-faz12 + v2.3.0 |
-| Son commit | `F12.7: komut paleti ve erişilebilirlik cilası` |
+| Sıradaki adım | – (Faz 11 ve Faz 12 tamam; sıradaki iş kullanıcının v2.3 provası) |
+| Son commit | `F12.8: Faz 12 kapanışı` |
 | Engeller | – |
 | Son güncelleme | 2026-12-14 |
 
@@ -30,7 +30,7 @@
 | 9 | Geçiş, temizlik, teslim | ✅ | 2026-12-12 | 2026-12-12 | `v2-faz9`, `v2.0.0` |
 | 10 | Çok biçimli doküman ve analiz | ✅ | 2026-12-13 | 2026-12-13 | `v2-faz10`, `v2.1.0` |
 | 11 | Hız ve doğruluk | ✅ | 2026-12-14 | 2026-12-14 | `v2-faz11`, `v2.2.0` |
-| 12 | Arayüz ve jüri vitrini | 🔄 | 2026-12-14 | | |
+| 12 | Arayüz ve jüri vitrini | ✅ | 2026-12-14 | 2026-12-14 | `v2-faz12`, `v2.3.0` |
 
 ## ADIMLAR
 
@@ -155,7 +155,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F12.5 Dokümanlar ızgarası ve bölünmüş ayrıntı
 - [x] ✅ F12.6 Laboratuvar alt sekmeleri ve ölçüm panosu
 - [x] ✅ F12.7 Cila
-- [ ] ⬜ F12.8 Kapanış (`v2-faz12`, `v2.3.0`)
+- [x] ✅ F12.8 Kapanış (`v2-faz12`, `v2.3.0`)
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
@@ -183,6 +183,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-14 · F12.8 Faz 12 kapanışı (`v2-faz12`, `v2.3.0`)
+- **Belgeler:** `docs/walkthrough/faz12.md` (kaynak paneli ve zustand deposu, context ile atıf parlaması, kapsam tek yerde, boş sohbet aşamaları, küçük resim, bölünmüş görünüm, ölçüm panosu, komut paletinin Türkçe katlaması, radyo grubu klavyesi). Demo senaryosu v2.3: yükleme bırakmayla ve çiplerle, kaynak paneli ve kartlar, doküman kartları, Laboratuvar'ın üç sekmesi, `Ctrl+K`; "v2.3 için yeni maddeler" prova listesi (kullanıcı işaretler). README: kaynak paneli, çipler, palet, analizin yeni süresi ve önden analiz; test sayıları 369 Python + 68 arayüz.
+- **Elle kabul kullanıcıda:** tarayıcıda görsel tur ve ekran okuyucu denetimi prova listesinde; ajan bunları ekran görmeden yapamadı.
+- **Doğrulama:** `check.ps1` 8/8 (ruff, format, mypy, pytest 359, eslint, tsc, vitest 68, vite build; ilk JS gzip 271 / 300 KB).
 
 ### 2026-12-14 · F12.7 Cila: komut paleti, erişilebilirlik denetimi
 - **Komut paleti** (`components/layout/CommandPalette.tsx`, `Ctrl+K`): yeni sohbet, Dokümanlar, Laboratuvar, kayıtlı sohbetler ve dokümanlar tek arama kutusundan. Arama Türkçe aksan ve ı/i farkını katlar ("izin" ile "İZİN" eşleşir). Yerel `<dialog>` (`showModal`: odak içeride kalır, kapanınca geri döner); giriş `combobox`, sonuçlar `listbox`/`option`, `aria-activedescendant`, ↑/↓/Enter/Esc. Kabuğa bağlandı.

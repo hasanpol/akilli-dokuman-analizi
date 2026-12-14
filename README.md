@@ -14,9 +14,9 @@ Bu, projenin 2. sürümüdür (v2: FastAPI + React). İlk sürüm (v1, Streamlit
 2. **Parçalama:** Metin 500 karakterlik parçalara bölünür (art arda iki parça 50 karakter ortak).
 3. **Embedding:** Her parça `embeddinggemma` modeliyle bir sayı dizisine (vektöre) çevrilip Chroma'ya kaydedilir.
 4. **Arama:** Soru da vektöre çevrilir, seçili dokümanlarda en yakın 4 parça getirilir. "Peki bunun cezası ne?" gibi devam sorularında arama metni önceki soruyla birleştirilir.
-5. **Cevap:** Parçalar, son 3 soru-cevap ve soru seçilen modele gider. Cevap ekrana kelime kelime akar. Bilgi parçalarda yoksa model "Bu bilgi dokümanda yok." der.
+5. **Cevap:** Parçalar, son 3 soru-cevap ve soru seçilen modele gider. Cevap ekrana kelime kelime akar. Bilgi parçalarda yoksa model "Bu bilgi dokümanda yok." der. Cevabın altında kaynak kartları durur; bir karta ya da `[n]` atfına tıklayınca sağdaki **kaynak panelinde** alıntı ve PDF'in o sayfası açılır. Hangi dokümanlarla konuşulacağı yazı kutusunun üstündeki çiplerle seçilir; `Ctrl+K` komut paletiyle sohbet ve dokümanlara atlanır.
 6. **Yorumlu mod:** Yazı kutusundaki **Kaynağa sadık / Yorumlu** düğmesiyle seçilir. Yorumlu modda cevap yine `[n]` atıflıdır; altına ayrıca modelin **Değerlendirme**'si (ne anlama geldiği, nelere dikkat edilmeli) eklenir. En güvenilir sonucu 8B verir.
-7. **Doküman analizi:** Dokümanın tamamı bölüm bölüm okunur, notlar birleştirilir ve **Özet / Ana konular / Önemli bilgiler / Değerlendirme** raporu `(s. N)` sayfa atıflarıyla yazılır. Doküman sayfasındaki **Analiz** sekmesinden ya da sohbette "Bu dokümanı özetle" diyerek açılır. Rapor saklanır; ikinci açılış anında gelir (112 sayfa ilk seferde ~5 dk, 3B).
+7. **Doküman analizi:** Dokümanın tamamı bölüm bölüm okunur, notlar birleştirilir ve **Özet / Ana konular / Önemli bilgiler / Değerlendirme** raporu `(s. N)` sayfa atıflarıyla yazılır. Doküman sayfasındaki **Analiz** sekmesinden ya da sohbette "Bu dokümanı özetle" diyerek açılır. Rapor saklanır; ikinci açılış anında gelir (112 sayfa ilk seferde ~2 dk, 3B). 30 sayfaya kadar olan dokümanların analizi yüklemeden sonra arka planda kendiliğinden hazırlanır; bu sırada sorulan soru beklemez.
 
 Üç model seçilebilir:
 
@@ -42,7 +42,7 @@ Ayrıntılı mimari: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Ölçülen so
 | 112 sayfalık PDF'i işleme | 19,9 sn | 3,9 sn (tekrar eden sayfalar bir kez işlenir) |
 | Açılıştan sonra ilk soru, ilk kelime | – | 0,69 sn |
 | 112 sayfanın doküman analizi (3B) | – | 122 sn; ≤ 30 sayfalık dokümanda yüklemeden sonra kendiliğinden hazır |
-| Otomatik test | yok | 368 Python + 48 arayüz testi, çekirdek kapsamı %97 (F8 ölçümü) |
+| Otomatik test | yok | 369 Python + 68 arayüz testi, çekirdek kapsamı %97 (F8 ölçümü) |
 
 ## Gereksinimler
 
