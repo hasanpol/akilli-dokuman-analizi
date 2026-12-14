@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | 12: Arayüz ve jüri vitrini |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F12.7 Cila: komut paleti (Ctrl+K) |
-| Son commit | `F12.6: laboratuvar alt sekmeleri ve ölçüm panosu` |
+| Sıradaki adım | F12.8 Kapanış: walkthrough faz12, Demo, README/RESULTS, v2-faz12 + v2.3.0 |
+| Son commit | `F12.7: komut paleti ve erişilebilirlik cilası` |
 | Engeller | – |
 | Son güncelleme | 2026-12-14 |
 
@@ -154,7 +154,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F12.4 Boş sohbet, öneri kartları, her yere bırakma, adım adım durum
 - [x] ✅ F12.5 Dokümanlar ızgarası ve bölünmüş ayrıntı
 - [x] ✅ F12.6 Laboratuvar alt sekmeleri ve ölçüm panosu
-- [ ] ⬜ F12.7 Cila
+- [x] ✅ F12.7 Cila
 - [ ] ⬜ F12.8 Kapanış (`v2-faz12`, `v2.3.0`)
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
@@ -183,6 +183,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-14 · F12.7 Cila: komut paleti, erişilebilirlik denetimi
+- **Komut paleti** (`components/layout/CommandPalette.tsx`, `Ctrl+K`): yeni sohbet, Dokümanlar, Laboratuvar, kayıtlı sohbetler ve dokümanlar tek arama kutusundan. Arama Türkçe aksan ve ı/i farkını katlar ("izin" ile "İZİN" eşleşir). Yerel `<dialog>` (`showModal`: odak içeride kalır, kapanınca geri döner); giriş `combobox`, sonuçlar `listbox`/`option`, `aria-activedescendant`, ↑/↓/Enter/Esc. Kabuğa bağlandı.
+- **Önceki commit'lerle gelen F12.7 parçaları:** tek `Banner` bileşeni (hata `role="alert"`, diğerleri `status`; her tonun simgesi var, renk tek başına anlam taşımıyor), segmentli cevap modu, kullanıcı mesajı balonu (F12.3–F12.4 commit'i); Laboratuvar'da cam `Select` (F12.6).
+- **Erişilebilirlik denetimi (elle; projede otomatik araç yok, yeni bağımlılık eklenmedi):** segmentli cevap modunda ARIA radyo grubu deseni eksikti. Grupta tek sekme durağı (`tabIndex`) ve ←/→/↑/↓ ile seçim eklendi, testi yazıldı. Palet, kaynak paneli (Esc, ←/→, odak), bildirimler ve kapsam çipleri (× düğmeleri adlı) gözden geçirildi. Ekran okuyucu ile gerçek tur F12.8 provasında kullanıcıya.
+- **Doğrulama:** `CommandPalette.test.tsx` (açma, aksan/ı katlama, Enter ile gezinme), Composer klavye testi. `check.ps1` 8/8 (vitest 68, ilk JS gzip 271 / 300 KB).
 
 ### 2026-12-14 · F12.6 Laboratuvar alt sekmeleri ve ölçüm panosu
 - **Alt sekmeler:** Laboratuvar artık Arama denemesi · İstem · Ölçümler. Arama denemesinde yöntemler yan yana sütunlarda, her sonuç skor çubuklu; birden çok yöntemin bulduğu aynı parça aynı renkle işaretlenir (`sharedChunkColors`). Yöntem seçimi cam `Select` bileşeniyle.

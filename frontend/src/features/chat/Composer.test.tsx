@@ -115,6 +115,19 @@ it("cevap modu segmentli kontrolü tercihi değiştirir; genel sohbette kapalıd
   expect(
     screen.getByRole("radio", { name: "Yorumlu" }).getAttribute("aria-checked"),
   ).toBe("true");
+  // Klavye: grupta tek sekme durağı, ok tuşları seçimi değiştirir (F12.7 erişilebilirlik).
+  expect(
+    screen
+      .getByRole("radio", { name: "Kaynağa sadık" })
+      .getAttribute("tabindex"),
+  ).toBe("-1");
+  fireEvent.keyDown(screen.getByRole("radio", { name: "Yorumlu" }), {
+    key: "ArrowRight",
+  });
+  expect(usePreferences.getState().mode).toBe("strict");
+  expect(document.activeElement).toBe(
+    screen.getByRole("radio", { name: "Kaynağa sadık" }),
+  );
 });
 
 it("yazı kutusundan yüklenen dosya bitince bu sohbete seçilir", async () => {

@@ -2145,3 +2145,49 @@ button.doc-pick strong {
   width: 100%;
 }
 
+/* ---- Komut paleti (F12.7, Ctrl+K) ---- */
+.command-palette {
+  width: min(560px, 92vw);
+  margin: 12vh auto auto;
+  padding: 12px;
+  color: var(--ink);
+  background: var(--glass-sheen), rgba(12, 30, 22, 0.96);
+}
+.command-palette::backdrop {
+  background: rgba(5, 14, 10, 0.55);
+}
+.command-palette input {
+  width: 100%;
+}
+.command-palette ul {
+  max-height: 46vh;
+  overflow: auto;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.command-palette li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.command-palette li span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.command-palette li small {
+  color: var(--muted);
+}
+.command-palette li[aria-selected="true"] {
+  background: rgba(83, 189, 123, 0.18);
+}
+.command-hint {
+  margin: 8px 4px 0;
+  font-size: 0.72rem;
+}

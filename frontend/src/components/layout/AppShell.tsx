@@ -7,6 +7,7 @@ import type { Page } from "@/app/pages";
 import { strings } from "@/lib/strings";
 import { Notifications } from "@/components/ui/Controls";
 import { SourceViewer } from "@/features/sources/SourceViewer";
+import { CommandPalette } from "./CommandPalette";
 import { useSourceViewer } from "@/features/sources/viewerStore";
 const ChatPage = lazy(() =>
   import("@/features/chat/ChatPage").then((m) => ({ default: m.ChatPage })),
@@ -83,6 +84,7 @@ export function AppShell({ page }: { page: Page }) {
         <footer>{strings.credit}</footer>
       </div>
       <SourceViewer />
+      <CommandPalette />
       <Notifications />
     </div>
   );

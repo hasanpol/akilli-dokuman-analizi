@@ -354,15 +354,34 @@ function ModeToggle({ disabled }: { disabled: boolean }) {
       aria-disabled={disabled || undefined}
     >
       <MessageSquareQuote size={14} aria-hidden />
-      {options.map((o) => (
+      {options.map((o, i) => (
         <button
           key={o.value}
           type="button"
           role="radio"
           aria-checked={mode === o.value}
+          // Radyo grubu deseni: grupta tek sekme durağı, seçenekler arasında ok tuşları.
+          tabIndex={mode === o.value ? 0 : -1}
           disabled={disabled}
           title={o.title}
           onClick={() => setMode(o.value)}
+          onKeyDown={(e) => {
+            const step =
+              e.key === "ArrowRight" || e.key === "ArrowDown"
+                ? 1
+                : e.key === "ArrowLeft" || e.key === "ArrowUp"
+                  ? -1
+                  : 0;
+            if (!step) return;
+            e.preventDefault();
+            const next = options[(i + step + options.length) % options.length];
+            setMode(next.value);
+            const buttons =
+              e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+                '[role="radio"]',
+              );
+            buttons?.[options.indexOf(next)]?.focus();
+          }}
         >
           {o.label}
         </button>
