@@ -31,6 +31,9 @@ data/
 # ---- Değerlendirme: büyük ham çıktılar (özet experiments.csv commit'lenir) ----
 eval/results/runs/*.jsonl
 
+# ---- ÇÜ mevzuat PDF'leri (F13.1): manifest.csv'deki adreslerden yeniden indirilir ----
+eval/datasets/mevzuat/*.pdf
+
 # ---- Ajan yapılandırması (makinede kalır, K-28) ----
 CLAUDE.md
 

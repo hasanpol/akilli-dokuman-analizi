@@ -7,12 +7,12 @@
 
 | | |
 |---|---|
-| Aktif faz | 12: Arayüz ve jüri vitrini |
+| Aktif faz | 13: ÇÜ mevzuat testi (teslim **28 Aralık 2026**) |
 | Sürmekte olan adım | – |
-| Sıradaki adım | – (Faz 11 ve Faz 12 tamam; sıradaki iş kullanıcının v2.3 provası) |
-| Son commit | `F12.8: Faz 12 kapanışı` |
+| Sıradaki adım | F13.3 Soru betiği (Excel → 8B → Excel kopyası) |
+| Son commit | `F13.1–F13.2: ÇÜ mevzuatı indirme ve okunabilirlik` |
 | Engeller | – |
-| Son güncelleme | 2026-12-14 |
+| Son güncelleme | 2026-12-16 |
 
 ## FAZ ÖZETİ
 
@@ -31,6 +31,7 @@
 | 10 | Çok biçimli doküman ve analiz | ✅ | 2026-12-13 | 2026-12-13 | `v2-faz10`, `v2.1.0` |
 | 11 | Hız ve doğruluk | ✅ | 2026-12-14 | 2026-12-14 | `v2-faz11`, `v2.2.0` |
 | 12 | Arayüz ve jüri vitrini | ✅ | 2026-12-14 | 2026-12-14 | `v2-faz12`, `v2.3.0` |
+| 13 | ÇÜ mevzuat testi (116 senaryo, 8B) | 🔄 | 2026-12-16 | | |
 
 ## ADIMLAR
 
@@ -157,6 +158,15 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F12.7 Cila
 - [x] ✅ F12.8 Kapanış (`v2-faz12`, `v2.3.0`)
 
+### Faz 13: ÇÜ mevzuat testi (teslim 28 Aralık 2026)
+- [x] ✅ F13.1 Mevzuatı indir + manifest
+- [x] ✅ F13.2 Okunabilirlik denetimi
+- [ ] F13.3 Soru betiği (Excel → 8B → Excel kopyası)
+- [ ] F13.4 Referans cevaplar (taslak + kullanıcı onayı)
+- [ ] F13.5 Temel ölçüm ve puanlama
+- [ ] F13.6 İyileştirme deneyleri (25 Aralık'ta durur)
+- [ ] F13.7 Son koşu ve kapanış (`v2-faz13`)
+
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
 Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
@@ -179,10 +189,21 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 ## AÇIK SORULAR
 
 
-- Teslim ya da jüri tarihi ne zaman? Öğrenilince fazlara tarih yazılacak (PLAN R7).
-- Hocanın gerçek dokümanları geldi mi? Gelince PLAN §10 B9 (yeni test seti) araya alınır.
+- Jüri tarihi ne zaman? (ÇÜ mevzuat testinin teslimi: 28 Aralık 2026.)
+- ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-16 · F13.1–F13.2 Faz 13 planı, mevzuatın indirilmesi ve okunabilirlik
+- **Neden:** Danışman hoca 116 senaryoluk testi (`CU_RAG_Test_Senaryolari.xlsx`) verdi. Teslim 28 Aralık 2026. Kullanıcı kararı: yalnız 8B denenir, tez yazısı sonraki iş (K-41).
+- **Tablonun durumu:** 116 sorunun hepsi yazılı; referans cevap, kaynak, madde ve sonuç sütunları boş. "Beklenen davranış" yalnız son 24 senaryoda (R, MT, A) dolu.
+- **Yapılan:** `eval/runners/mevzuat.py` (`download`, `check`). PDF'ler `eval/datasets/mevzuat/` altında, git dışı; `manifest.csv` ve `okunabilirlik.csv` depoda.
+- **Doğrulama:** `download` → 53 belge (16 personel, 37 öğrenci), 0 sorunlu. `check` → 401 sayfa, ~1,05 milyon karakter, 0 okunamayan, 0 OCR'lı sayfa. Türkçe harf oranı ve bozuk karakter taraması: bozulma yok. `scripts\check.ps1` → 8/8 OK.
+- **Bulgular (F13.4–F13.6 için):**
+  - Atama ölçütlerinin **iki sürümü** yayında: "Öğretim Üyeliğine Yükseltilme ve Atanma Ölçütleri" (Aralık 2017, değişiklikli) ve "Öğretim Üyesi Kadrolarına Atama ve Yükseltilme Ölçütler" (Aralık 2023, 24/12/2024 değişiklikli). Model eski sürümden cevap verebilir; P01–P10'da referansın hangi sürüme dayandığı ve geçiş hükmü yazılacak.
+  - Puan ölçütleri tablolarda (Ek 1, Ek 2); parçalama tabloyu bölebilir (bkz. B11).
+  - Bazı sorular üniversite mevzuatının dışına taşıyor olabilir (ör. doktor öğretim üyeliği ve disiplinde 2547 sayılı Kanun). Dizinde olmayan kaynak gerekiyorsa F13.4'te işaretlenecek.
+- **Commit:** `F13.1–F13.2: ÇÜ mevzuatı indirme ve okunabilirlik`
 
 ### 2026-12-14 · F12.8 Faz 12 kapanışı (`v2-faz12`, `v2.3.0`)
 - **Belgeler:** `docs/walkthrough/faz12.md` (kaynak paneli ve zustand deposu, context ile atıf parlaması, kapsam tek yerde, boş sohbet aşamaları, küçük resim, bölünmüş görünüm, ölçüm panosu, komut paletinin Türkçe katlaması, radyo grubu klavyesi). Demo senaryosu v2.3: yükleme bırakmayla ve çiplerle, kaynak paneli ve kartlar, doküman kartları, Laboratuvar'ın üç sekmesi, `Ctrl+K`; "v2.3 için yeni maddeler" prova listesi (kullanıcı işaretler). README: kaynak paneli, çipler, palet, analizin yeni süresi ve önden analiz; test sayıları 369 Python + 68 arayüz.

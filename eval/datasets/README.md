@@ -9,6 +9,7 @@ v1'den **kopyalanan** değerlendirme verileri (F2.1). Asılları `Veri/` altınd
 | `devam_seti.csv` | `Veri/devam_test_seti.csv` + F2.7 | 7 zincir: 10 devam sorusu + 2 kontrol (6.1 yok, 7.1 konu değişimi). Her zincirin `sira=0` satırı konuyu açar, puanlanmaz. **F2.7'de eklenen sütunlar:** `dokuman`, `kanit` (PDF metninde birebir doğrulandı) |
 | `documents/` | `Veri/*.pdf` | `deneme.pdf` (4 sayfa, 18 parça), `isg_kanunu_6331.pdf` (28 sayfa, 168 parça) |
 | `edge_cases/` | `Veri/uc_durumlar/` | `bozuk.pdf` (PDF değil), `sifreli.pdf` (parola 1234), `taranmis.pdf` (resim), `uzun_112_sayfa.pdf` (İSG × 4, 672 parça) |
+| `mevzuat/` | – (F13) | Hocanın 116 senaryoluk testinin kaynakları: ÇÜ personel (16) ve öğrenci (37) mevzuatı. PDF'ler git dışı; `python -m eval.runners.mevzuat download` ile iner. `manifest.csv`: adres ve SHA-256; `okunabilirlik.csv`: sayfa, karakter, madde sayısı |
 
 ## Sütunlar (`test_seti_63.csv`)
 `no;dokuman;kategori;onceki_sorular;soru;beklenen_cevap;kanit`. Ayırıcı `;`, kodlama UTF-8 BOM (Excel'de doğrudan açılır).

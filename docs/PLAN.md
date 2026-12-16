@@ -763,6 +763,23 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 
 **Faz kabul:** Kaynak uygulama içinde açılıyor. Kapsam tek yerden yönetiliyor. Laboratuvar ölçümleri gösteriyor. §6.3, §6.4 ve §6.8 ölçütleri bozulmadı.
 
+### Faz 13: ÇÜ mevzuat testi (teslim 28 Aralık 2026)
+**Amaç:** Danışman hocanın verdiği 116 senaryoluk test (`CU_RAG_Test_Senaryolari.xlsx`) uygulamaya sorulur, sonuçlar aynı tabloya işlenir ve uygulamanın gerçek üniversite mevzuatındaki zayıf yanları ölçülerek düzeltilir. Yalnız `ministral-3:8b` denenir (K-41). Tez yazısı bu fazın dışındadır; ama önce/sonra sayıları tezde kullanılacak biçimde saklanır.
+
+**Test seti:** 34 personel, 58 öğrenci, 10 ileri düzey, 4 çok turlu, 10 kandırmaca (adversarial). Kaynaklar: Genel Sekreterlik'in personel ve öğrenci mevzuatı sayfaları.
+
+| Adım | İş | Kabul |
+|---|---|---|
+| F13.1 | Mevzuatı indir: `eval/runners/mevzuat.py download` iki dizin sayfasındaki PDF'leri `eval/datasets/mevzuat/` altına okunur adlarla alır. PDF'ler git dışı; `manifest.csv` (başlık, adres, SHA-256, tarih) depoda | Dizindeki her belge indi ya da nedeniyle listelendi |
+| F13.2 | Okunabilirlik: `mevzuat.py check` her belgeyi uygulamanın kendi okuma hattından geçirir (sayfa, OCR'lı sayfa, karakter, madde sayısı) | Her belge için sonuç; sorunlu belgeler adıyla listelendi |
+| F13.3 | Soru betiği: Excel'den 116 senaryoyu okur, geçici kütüphanede 8B'ye sorar (çok turlular aynı sohbette sırayla), cevap, kaynak, süre ve token'ı Excel'in **kopyasına** yazar. Hocanın dosyası değiştirilmez | Küçük bir örnekle uçtan uca çalışıyor; yarıda kalınca kaldığı yerden sürüyor |
+| F13.4 | Referans cevaplar: her soru için taslak cevap, kaynak doküman ve madde; alıntı belgede birebir doğrulanır. Taslak, ölçülen modelden alınmaz. Kullanıcı onaylar | 116 satır dolu; onaysız taslaklar işaretli |
+| F13.5 | Temel ölçüm: bugünkü varsayılanlarla 116 soru; puanlama (0–100 ve Başarılı / Kısmen / Başarısız), hata türlerine göre döküm | Puan tablosu `eval/results/`'ta |
+| F13.6 | İyileştirme: en çok puan kaybettiren nedenlere tek değişkenli deneyler. Varsayılan olacak değişiklik §5.4 kapısından geçer. 25 Aralık'ta durur | Her deney kayıtlı; kapıyı geçmeyen varsayılan olmadı |
+| F13.7 | Son koşu ve kapanış: doldurulmuş Excel, kısa sonuç özeti, `docs/walkthrough/faz13.md`, `v2-faz13` | Faz kabulü |
+
+**Faz kabul:** 116 senaryonun hepsinin cevabı, kaynağı, puanı ve sonucu tabloda. Referans cevaplar kullanıcı onaylı. Önce/sonra puanları aynı koşullarda ölçülmüş.
+
 ---
 
 ## 9. Risk kaydı
@@ -849,3 +866,4 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 | K-38 | 2026-12-14 | Ollama bağlamı `num_ctx` 4096 → 8192; analiz bölüm notu şablonu `doc_notes@v1` → `doc_notes@v2` (kısa notlar). Bölümlerin eşzamanlı üretimi ve notların arayüze akışı yapılmadı (F11.4 tanımından sapma) | Analiz 112 s. 298 → 122 sn, 28 s. 94 → 51 sn (H4 ✔); atıfların %100'ü geçerli, kapsam 0,225 → 0,425; hakem ESIT. Sohbet kapısı geçti (3B 90/114, 8B 98/114, "yok" 6/6; 3B'nin 63 cevabı aynı). Paralellik `OLLAMA_NUM_PARALLEL` ile kullanıcının Ollama kurulumunu değiştirirdi ve 6 GB VRAM'de gerekmedi (`eval/results/F11_hiz.md`) | Ölçüm |
 | K-39 | 2026-12-14 | Uygulama içi kaynak paneli (F12.1) PDF'i tarayıcının kendi görüntüleyicisiyle gösterir (`iframe`, `blob:…#page=N`); pdf.js eklenmedi | Sayfaya gitme, yakınlaştırma ve arama tarayıcıda zaten var; pdf.js kütüphanesi ve işçi dosyası birkaç yüz KB ekler ve yeni bir bağımlılıktır; F12.6'nın 300 KB (gzip) ilk JS bütçesini zorlar. Alıntılanan parça panelde metin olarak, sayfanın üstünde gösterilir; PDF içinde vurgulama yapılmaz (bilinçli eksik) | Teknik lider |
 | K-40 | 2026-12-14 | F11.7 deneylerinden hiçbiri varsayılan olmadı: (a) komşu parça (`ADA_CONTEXT_NEIGHBORS`, varsayılan 0, kodda seçenek), (b) structure 700/70, (c) `bge-m3` ve `qwen3-embedding:0.6b`. (d) yeniden sıralayıcı yapılmadı | (a) 3B +2 ama ilk token 457 → 802 ms (H7 ✘), devam 9 → 6; (b) 63'lük sette 90 → 86, yanlış "yok" 4 → 8; (c) `bge-m3` R@4 0,93 (✘), `qwen3` + talimat "yok" 5/6 (✘); (d) H7'ye kalan pay ~140 ms, yeni PyTorch bağımlılığı ve VRAM paylaşımı; R@8 0,98, hataların çoğu üretimde (`eval/results/F11_dogruluk.md`) | Ölçüm |
+| K-41 | 2026-12-16 | Faz 13 açıldı: hocanın 116 senaryoluk ÇÜ mevzuat testi (B9). Yalnız `ministral-3:8b` denenir; mevzuat PDF'leri depoya girmez, `manifest.csv` girer | Teslim 28 Aralık 2026. 8B önceki ölçümde en yüksek puanlı model (98/114); tek model süreyi korur (kullanıcı kararı). PDF'ler üniversitenin sitesinden yeniden indirilebilir, özet (SHA-256) sürüm değişikliğini gösterir |
