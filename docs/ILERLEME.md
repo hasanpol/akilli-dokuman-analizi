@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | 13: ÇÜ mevzuat testi (teslim **28 Aralık 2026**) |
-| Sürmekte olan adım | 🔄 F13.4 Referans cevaplar: 116 taslağın hepsi hazır (`referans/personel`, `ogrenci`, `karma`); kullanıcı onayı bekliyor (`eval/results/mevzuat/referans_kontrol_*.xlsx`) |
-| Sıradaki adım | Onay sonrası düzeltmeler, sonra F13.5 puanlama (soru koşusu `mevzuat_temel` bitti; puanlama onaylı referans ister). İyileştirmeden önce soruların bir kısmı ayrılacak ve yalnız sonda ölçülecek |
-| Son commit | `F13.4 [yarım]: öğrenci ve karma referans taslakları` |
+| Sürmekte olan adım | – (F13.5 bitti) |
+| Sıradaki adım | F13.6 iyileştirme: (1) yanlış "yok" ve arama (k, parça boyu, yöntem), (2) kaldırılmış 2017 ölçütleri, (3) kaynak atfı. `sakli.csv`'deki 34 soruya F13.7'ye kadar **bakılmaz** |
+| Son commit | `F13.5: temel ölçüm ve puanlama` |
 | Engeller | – |
 | Son güncelleme | 2026-12-16 |
 
@@ -162,8 +162,8 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F13.1 Mevzuatı indir + manifest
 - [x] ✅ F13.2 Okunabilirlik denetimi
 - [x] ✅ F13.3 Soru betiği (Excel → 8B → Excel kopyası)
-- [ ] 🔄 F13.4 Referans cevaplar (taslak + kullanıcı onayı): 116/116 taslak, onay 0/116
-- [ ] F13.5 Temel ölçüm ve puanlama (soru koşusu bitti, puanlama bekliyor)
+- [x] ✅ F13.4 Referans cevaplar: 116 taslak; yoruma açık 22 sorudan 21'ini kullanıcı onayladı, P29 açık; 94'ü "kullanıcı kontrol etmedi" işaretli
+- [x] ✅ F13.5 Temel ölçüm ve puanlama (82 soru: 37,0/100)
 - [ ] F13.6 İyileştirme deneyleri (25 Aralık'ta durur)
 - [ ] F13.7 Son koşu ve kapanış (`v2-faz13`)
 
@@ -193,6 +193,14 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-16 · F13.4–F13.5 Kullanıcı onayı, saklı sorular ve temel puan
+- **Onay:** Yoruma açık 22 soru kullanıcıyla tek tek geçildi: 21 onay, P29 "emin değilim" (hocaya sorulacak: kadrolu öğretim görevlisinin fakültede ders vermesinde doktora şartı). Ö30'dan yorum, Ö55'ten belge örnekleri çıkarıldı. Kalan 94 taslağı kullanıcı kontrol etmedi. Onaylar referans JSON'larının `onay` alanında.
+- **Saklı sorular:** 34 soru `datasets/mevzuat/sakli.csv`'ye ayrıldı (P 10, Ö 17, R 3, MT 1, A 3; tohum 13). Önceden cevabı okunanlar aday dışı. Sınırlılık: koşudaki "yok" diyenlerin listesi ayrımdan önce görülmüştü; saklı cevapların metni okunmadı.
+- **Puan `mevzuat_temel`** (82 soru): ortalama **37,0**; 11 Başarılı, 30 Kısmen, 41 Başarısız. P 29,8 · Ö 36,7 · R 41,4 · MT 21,7 · A 65,7. Puanlayan ajan; ölçütler `eval/README.md`'de.
+- **Nedenler:** Kayıp puanın yarısı (2585/5065) yanlış "yok": 27 soru. Bunların 11'inde doğru sayfa modele hiç gitmedi (arama), 16'sında gitti ya da kısmen gitti; Ö12 ve P33'te cevabın tam metni önündeydi ama yine "yok" dedi (istem/model). Yanlış bilgi 11, eksik 19, başka konunun hükmü 6 soru.
+- **Doğrulama:** 4 yeni test; `scripts\check.ps1` yeşil. Özet: `eval/results/mevzuat/ozet_mevzuat_temel.md`.
+- **Commit:** `F13.5: temel ölçüm ve puanlama`
 
 ### 2026-12-16 · F13.4 [yarım] Öğrenci ve karma referans taslakları
 - **Yapılan:** Öğrenci (58) ve R/MT/A (24) taslakları; üç grup için onay tablosu. Taslaklar yalnız belgelerden yazıldı. Alıntısı zayıf olan ya da notlardan yazılan öğrenci taslakları asıl metinle yeniden karşılaştırıldı, sapan ifadeler düzeltildi (ör. Ö05, Ö20, Ö29, Ö40, Ö46, Ö47).

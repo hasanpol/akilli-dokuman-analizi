@@ -38,6 +38,8 @@ eval/datasets/mevzuat/*.xlsx
 eval/results/mevzuat/*.xlsx
 # Referans cevaplar (F13.4): cevap anahtarı herkese açık depoya girmez
 eval/datasets/mevzuat/referans/
+# Soru soru puanlar ve gerekçeleri (F13.5); özet ozet_*.md commit'lenir
+eval/results/mevzuat/puan_*.json
 
 # ---- Ajan yapılandırması (makinede kalır, K-28) ----
 CLAUDE.md

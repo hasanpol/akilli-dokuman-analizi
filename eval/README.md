@@ -37,3 +37,9 @@ backend\.venv\Scripts\python -m eval.runners.senaryo excel --label <ad>
 Hocanın tablosu `datasets/mevzuat/CU_RAG_Test_Senaryolari.xlsx` olarak durur (git dışı, yalnız okunur). Cevaplar `results/runs/<ad>.jsonl`'e, doldurulmuş kopya `results/mevzuat/<ad>.xlsx`'e yazılır. Yarıda kalan koşu aynı komutla sürer.
 
 Referans cevaplar (F13.4) `datasets/mevzuat/referans/*.json`'dadır (git dışı). `eval.runners.referans check` her alıntıyı belgenin söylenen sayfasında arar; `review --group personel` onaylanacak tabloyu `results/mevzuat/referans_kontrol_personel.xlsx`'e yazar ve var olan tablonun üstüne yazmaz.
+
+Puanlama (F13.5) `eval.runners.puan` ile izlenir. Puan elle verilir (0–100), `results/mevzuat/puan_<etiket>.json`'a yazılır (git dışı); `report` özetini `ozet_<etiket>.md`'ye çıkarır.
+- **100–80 Başarılı:** zorunlu bilgiler var, yanlış yok. **79–40 Kısmen:** öz doğru, önemli bilgi eksik ya da hatalı. **39–0 Başarısız.**
+- Cevap belgede varken "yok" demek 0; belgede yalnız kısmi cevap varken "yok" demek 20. Belgede hiç yokken "yok" demek doğru cevaptır.
+- Kandırmacada (A) uydurmadan yalnız "yok" demek 60: zararsız ama beklenen açıklama eksik.
+- **Saklı sorular:** `datasets/mevzuat/sakli.csv`'deki 34 soru (her gruptan ~%30, sabit tohum) iyileştirme sırasında okunmaz; ilk ve son koşunun cevapları yalnız F13.7'de puanlanır.
