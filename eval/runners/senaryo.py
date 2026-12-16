@@ -36,7 +36,14 @@ from app.rag.retrieval import build_retriever
 from app.services.chat import ChatRequest, ChatService
 from app.storage.db import create_db_engine, make_session_factory
 from app.storage.repositories.conversations import ConversationRepository
-from eval.common import RESULTS_DIR, RUNS_DIR, git_revision, read_csv, temporary_library
+from eval.common import (
+    RESULTS_DIR,
+    RUNS_DIR,
+    git_revision,
+    parse_overrides,
+    read_csv,
+    temporary_library,
+)
 from eval.runners.generation import SEED, _ask, _unload
 from eval.runners.mevzuat import MANIFEST, MEVZUAT_DIR
 
@@ -117,17 +124,6 @@ def append_record(path: Path, record: dict[str, Any]) -> None:
     broken = path.exists() and path.stat().st_size > 0 and not path.read_bytes().endswith(b"\n")
     with path.open("a", encoding="utf-8", newline="\n") as f:
         f.write(("\n" if broken else "") + json.dumps(record, ensure_ascii=False) + "\n")
-
-
-def parse_overrides(pairs: Sequence[str]) -> dict[str, str]:
-    """["top_k=8"] → {"top_k": "8"}; değer türünü Settings çevirir ve denetler."""
-    overrides = {}
-    for pair in pairs:
-        name, separator, value = pair.partition("=")
-        if not separator:
-            raise SystemExit(f"--set biçimi ad=değer olmalı: {pair}")
-        overrides[name.strip()] = value.strip()
-    return overrides
 
 
 # ---------------------------------------------------------------- run

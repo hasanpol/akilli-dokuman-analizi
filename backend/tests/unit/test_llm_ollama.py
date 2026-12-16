@@ -161,3 +161,10 @@ def test_gercek_ollama_akis_iptal_bosaltma(settings: Settings) -> None:
     assert llm.is_loaded()
     llm.unload()
     assert not llm.is_loaded()
+
+
+def test_gpu_katman_sayisi_verilince_gonderilir() -> None:
+    client = FakeClient(["a"])
+    llm = OllamaProvider("ministral-3:8b", "http://x", num_gpu=28, client=client)
+    collect(llm.stream(messages(("user", "x")), GenerationParams()))
+    assert client.calls[0]["options"]["num_gpu"] == 28

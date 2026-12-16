@@ -37,6 +37,7 @@ def _to_stored(chunk_id: str, text: str, meta: Mapping[str, Any]) -> StoredChunk
         page=int(meta["page"]),
         chunk_index=int(meta["chunk_index"]),
         text=text,
+        heading=str(meta.get("heading", "")),  # F13.6 öncesi parçalarda yok
     )
 
 
@@ -82,6 +83,7 @@ class VectorStore:
                     "filename": filename,
                     "page": c.page,
                     "chunk_index": c.index,
+                    **({"heading": c.heading} if c.heading else {}),
                 }
                 for c in chunks
             ],

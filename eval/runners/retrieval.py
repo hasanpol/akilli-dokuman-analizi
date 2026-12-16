@@ -200,7 +200,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--clean", choices=["none", "basic"])
     parser.add_argument("--query-prefix", dest="query_prefix")
     parser.add_argument("--doc-prefix", dest="doc_prefix")
-    parser.add_argument("--chunker", choices=["recursive", "sentence", "structure"])
+    parser.add_argument("--chunker", choices=["recursive", "sentence", "structure", "article"])
     parser.add_argument("--retriever", choices=["dense", "bm25", "hybrid", "mmr"])
     parser.add_argument("--candidates", type=int, help="hibrit/MMR aday sayısı")
     parser.add_argument("--rrf-k", type=int, dest="rrf_k")

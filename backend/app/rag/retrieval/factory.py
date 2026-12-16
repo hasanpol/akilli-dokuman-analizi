@@ -10,6 +10,7 @@ from app.rag.retrieval.hybrid import HybridRetriever
 from app.rag.retrieval.lexical import BM25Retriever
 from app.rag.retrieval.mmr import MMRRetriever
 from app.rag.retrieval.neighbors import ChunkLookup, NeighborRetriever
+from app.rag.retrieval.superseded import SupersededFilter
 
 
 class LibraryStore(VectorIndex, ChunkSource, EmbeddingSource, ChunkLookup, Protocol):
@@ -18,6 +19,8 @@ class LibraryStore(VectorIndex, ChunkSource, EmbeddingSource, ChunkLookup, Proto
 
 def build_retriever(settings: Settings, store: LibraryStore, embedder: Embedder) -> Retriever:
     base = _base_retriever(settings, store, embedder)
+    if settings.skip_superseded:
+        base = SupersededFilter(base, store)
     if settings.context_neighbors > 0:
         return NeighborRetriever(base, store, settings.context_neighbors)
     return base

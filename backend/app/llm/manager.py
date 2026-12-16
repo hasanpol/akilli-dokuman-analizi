@@ -20,7 +20,7 @@ from typing import Any, Literal, Protocol
 
 import ollama
 
-from app.core.config import Settings
+from app.core.config import LARGE_MODEL_ID, Settings
 from app.core.errors import AppError, ModelUnavailableError
 from app.llm.base import GenerationParams, LLMProvider, collect, messages
 from app.llm.llamacpp_provider import LlamaCppProvider
@@ -171,7 +171,12 @@ class ModelManager:
                 f"ollama pull {spec.source}",
             )
         self._unload_ollama_chat_models(except_source=spec.source)  # V1
-        return OllamaProvider(spec.source, self.settings.ollama_host, num_ctx=self.settings.num_ctx)
+        return OllamaProvider(
+            spec.source,
+            self.settings.ollama_host,
+            num_ctx=self.settings.num_ctx,
+            num_gpu=self.settings.ollama_8b_num_gpu if spec.id == LARGE_MODEL_ID else None,
+        )
 
     def _activate_bilge(self, notify: StatusCallback) -> LLMProvider:
         reason = self._bilge_missing_reason()

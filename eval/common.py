@@ -100,6 +100,19 @@ def temporary_library(
         yield service, settings
 
 
+def parse_overrides(pairs: Sequence[str]) -> dict[str, str]:
+    """["top_k=8"] → {"top_k": "8"}; değer türünü Settings çevirir ve denetler.
+
+    Değerin sonundaki boşluk korunur: embedding öneki "title: " boşlukla biter."""
+    overrides = {}
+    for pair in pairs:
+        name, separator, value = pair.partition("=")
+        if not separator:
+            raise SystemExit(f"Ayar biçimi ad=değer olmalı: {pair}")
+        overrides[name.strip()] = value.lstrip()
+    return overrides
+
+
 def comma(value: float | None, digits: int = 2) -> str:
     """0.8125 → "0,81" (Excel Türkçe ayarı ondalık virgül bekler)."""
     return "" if value is None else str(round(value, digits)).replace(".", ",")

@@ -177,3 +177,18 @@ def test_ayni_metinli_parcalar_bir_kez_gomulur(make_service: ServiceFactory) -> 
     assert len(sent) == len(set(sent)) < len(stored)
     assert sorted({c.page for c in stored}) == [1, 2, 3, 4]
     assert service.vectors.count(info.id) == info.chunk_count == len(stored)
+
+
+def test_madde_basligi_saklanir_ve_vektore_girer(
+    make_service: ServiceFactory, isg_pdf: bytes
+) -> None:
+    """F13.6: article parçalayıcı. Başlık Chroma'da saklanır, vektör başlıklı metinden gelir."""
+    service = make_service(chunker="article", chunk_size=1200, chunk_overlap=100)
+    info = service.ingest(isg_pdf, "isg.pdf")
+    chunks = service.get_chunks(info.id)
+    assert any(c.heading.startswith("MADDE 2") for c in chunks)
+    chunk = next(c for c in chunks if c.heading)
+    expected = service.embedder.embed_query(f"isg | {chunk.heading} | text: {chunk.text}")
+    hit = service.vectors.query(expected, 1)[0]
+    assert hit.chunk.heading == chunk.heading
+    assert hit.distance == pytest.approx(0.0, abs=1e-6)

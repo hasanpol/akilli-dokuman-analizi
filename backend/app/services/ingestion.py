@@ -34,14 +34,14 @@ from app.rag.embedding import Embedder, build_embedder
 from app.rag.ingestion import (
     Chunker,
     ConvertOptions,
-    RecursiveChunker,
+    build_chunker,
     clean_pages,
     convert,
     fingerprint,
     load_pdf,
 )
 from app.rag.ingestion.formats import extension_of
-from app.rag.types import Chunk, Page, StoredChunk
+from app.rag.types import Chunk, Page, StoredChunk, chunk_title
 from app.storage.db import create_db_engine, init_db, make_session_factory
 from app.storage.file_store import FileStore
 from app.storage.repositories.documents import DocumentInfo, DocumentRepository
@@ -172,14 +172,15 @@ class IngestionService:
         # F11.3: aynı metinli parçalar (tekrarlanan başlık, alt bilgi, kopya bölüm) bir kez
         # gömülür. Aynı metin her zaman aynı vektörü verir (F11.1: paket düzeni vektörü
         # değiştirmiyor), yani sonuç tek tek gömmeyle birebir aynıdır.
+        prepared = [self._embedding_text(filename, chunk) for chunk in chunks]
         unique: dict[str, int] = {}
-        for chunk in chunks:
-            unique.setdefault(chunk.text, len(unique))
+        for text in prepared:
+            unique.setdefault(text, len(unique))
         texts = list(unique)
         vectors: list[list[float]] = []
         last_page = {text: 0 for text in texts}
-        for chunk in chunks:
-            last_page[chunk.text] = chunk.page
+        for text, chunk in zip(prepared, chunks, strict=True):
+            last_page[text] = chunk.page
         for first in range(0, len(texts), self.batch_size):
             batch = texts[first : first + self.batch_size]
             vectors.extend(self.embedder.embed_documents(batch))
@@ -187,7 +188,15 @@ class IngestionService:
             # Son %5 vektör yazma, dosya kaydı ve tamamlanma için ayrılır.
             ratio = start + (0.95 - start) * done / len(texts)
             report(ratio, f"{unit} {last_page[batch[-1]]} / {page_count}")
-        self.vectors.add(document_id, filename, chunks, [vectors[unique[c.text]] for c in chunks])
+        self.vectors.add(document_id, filename, chunks, [vectors[unique[t]] for t in prepared])
+
+    def _embedding_text(self, filename: str, chunk: Chunk) -> str:
+        """Vektöre çevrilecek metin. Başlıklı parçalayıcıda belge ve madde adı öne eklenir;
+        `embed_document_prefix="title: "` ile embeddinggemma'nın önerilen biçimi olur:
+        "title: <belge | madde> | text: <metin>" (F13.6)."""
+        if not self.chunker.uses_titles:
+            return chunk.text
+        return f"{chunk_title(filename, chunk.heading)} | text: {chunk.text}"
 
     def _record_index_version(self) -> None:
         """Bütün dokümanlar güncel ayarlarla indekslendiyse kütüphane sürümünü yazar."""
@@ -322,7 +331,7 @@ def build_ingestion_service(
         files=FileStore(settings.documents_dir),
         vectors=VectorStore(settings.chroma_dir, settings.vector_distance),
         embedder=embedder if embedder is not None else build_embedder(settings),
-        chunker=RecursiveChunker(settings.chunk_size, settings.chunk_overlap, settings.chunker),
+        chunker=build_chunker(settings.chunker, settings.chunk_size, settings.chunk_overlap),
         clean_mode=settings.clean_mode,
         batch_size=settings.ingest_batch_size,
         convert_options=convert_options(settings),

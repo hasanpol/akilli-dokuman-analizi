@@ -18,6 +18,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # Bu dosya: <kök>/backend/app/core/config.py → 3 üst klasör yukarısı proje kökü.
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
+LARGE_MODEL_ID = "ministral-8b"  # llm/registry.py'deki kimlik
+
 
 class Settings(BaseSettings):
     """Bütün ayarlar tek yerde. Ortam değişkeni adı = "ADA_" + alan adı (büyük harf)."""
@@ -44,13 +46,19 @@ class Settings(BaseSettings):
     )
     chunker: str = Field(
         default="recursive",
-        description="Parçalama ön ayarı: recursive (v1), sentence, structure. F2.5'te ölçüldü.",
+        description="Parçalama: recursive (v1), sentence, structure (F2.5), article (F13.6).",
     )
     ingest_batch_size: int = 32
 
     # ---- Embedding ----
     ollama_host: str = "http://127.0.0.1:11434"
     embedding_model: str = "embeddinggemma"
+    # F13.6: 8B 6 GB VRAM'e sığmıyor; Ollama temkinli davranıp yarısını CPU'da çalıştırıyor.
+    # Katman sayısı elle verilince (RTX 4050: 24) üretim 7,8 → 12 token/sn. Makineye özel.
+    ollama_8b_num_gpu: int | None = Field(
+        default=None,
+        description="8B'nin GPU'daki katman sayısı. None: Ollama karar verir.",
+    )
     embed_num_gpu: int | None = Field(
         default=None,
         description="None: Ollama karar verir (GPU). 0: CPU'da çalıştır (F0.6, V4 kararı).",
@@ -73,12 +81,15 @@ class Settings(BaseSettings):
 
     # ---- Arama ve üretim ----
     top_k: int = 4
+    top_k_8b: int | None = None  # F13.6: 8B için ayrı parça sayısı; None: top_k
     # Arama yöntemi (PLAN K-20, F3.7): hibrit aramada Recall@4 daha iyi (K-18) ama 3B'nin
     # cevap puanı üretim kapısını geçemedi; varsayılan dense (v1). Hibrit seçenek olarak durur.
     retriever: str = Field(
         default="dense",
         description="Arama yöntemi: dense (v1), bm25, hybrid (dense + BM25, RRF), mmr.",
     )
+    # F13.6: kütüphanedeki başka bir belgenin "yürürlükten kaldırılmıştır" dediği belgede arama.
+    skip_superseded: bool = False
     hybrid_candidates: int = 10  # hibrit/MMR: her yöntemden alınan aday sayısı
     rrf_k: int = 60  # RRF sabiti: 1 / (rrf_k + sıra)
     bm25_stem: int = 5  # BM25: kelimeyi ilk N harfine kırp (Türkçe ekler için); 0 = kırpma
@@ -96,6 +107,7 @@ class Settings(BaseSettings):
     default_model: str = "ministral-3b"
     # İstem şablonları (F3.4). Varsayılan, değerlendirme kapısını (PLAN §5.4) geçmiş olandır.
     prompt_chat: str = "rag_chat@v1"
+    prompt_chat_8b: str | None = None  # F13.6: 8B için ayrı şablon; None: prompt_chat
     prompt_base: str = "rag_base@v1"
     prompt_general_chat: str = "general_chat@v1"
     prompt_general_base: str = "general_base@v1"
@@ -161,6 +173,17 @@ class Settings(BaseSettings):
         default=PROJECT_ROOT / "frontend" / "dist",
         description="npm run build çıktısı. index.html yoksa yalnız API sunulur.",
     )
+
+    # ---- Modele göre değişen ayarlar (F13.6) ----
+    def top_k_for(self, model_id: str) -> int:
+        if model_id == LARGE_MODEL_ID and self.top_k_8b is not None:
+            return self.top_k_8b
+        return self.top_k
+
+    def prompt_chat_for(self, model_id: str) -> str:
+        if model_id == LARGE_MODEL_ID and self.prompt_chat_8b is not None:
+            return self.prompt_chat_8b
+        return self.prompt_chat
 
     # ---- Türetilen yollar ----
     @property

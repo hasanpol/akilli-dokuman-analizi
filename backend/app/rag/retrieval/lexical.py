@@ -43,7 +43,11 @@ class BM25Index:
         self.stem = stem
         self.k1 = k1
         self.b = b
-        self._tfs = [Counter(tokenize(c.text, stem)) for c in self.chunks]
+        # Madde başlığı bilinen parçada (F13.6) belge ve madde adındaki kelimeler de aranır.
+        self._tfs = [
+            Counter(tokenize(f"{c.title}\n{c.text}" if c.heading else c.text, stem))
+            for c in self.chunks
+        ]
         self._lengths = [sum(tf.values()) for tf in self._tfs]
         self._avg_length = (sum(self._lengths) / len(self._lengths)) if self._lengths else 0.0
         doc_freq: Counter[str] = Counter()

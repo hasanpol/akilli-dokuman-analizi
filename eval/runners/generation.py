@@ -56,6 +56,7 @@ from eval.common import (
     comma,
     git_revision,
     load_qa_set,
+    parse_overrides,
     qa_set,
     read_csv,
     temporary_library,
@@ -138,6 +139,7 @@ def run(args: argparse.Namespace) -> None:
     for option, field in EXPERIMENT_OPTIONS.items():
         if getattr(args, option) is not None:
             overrides[field] = getattr(args, option)
+    overrides.update(parse_overrides(args.option))
     rows: list[list[Any]] = []
     started = time.perf_counter()
     with temporary_library(overrides, documents) as (ingestion, settings):
@@ -425,10 +427,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p_run.add_argument("--embedding-url", default="", help="llama-server embedding adresi")
     p_run.add_argument("--num-ctx", type=int, default=0, help="bağlam boyu (0: ayardaki)")
     p_run.add_argument("--context-neighbors", type=int, help="komşu parça sayısı (F11.7a)")
-    p_run.add_argument("--chunker", choices=["recursive", "sentence", "structure"])
+    p_run.add_argument("--chunker", choices=["recursive", "sentence", "structure", "article"])
     p_run.add_argument("--chunk-size", type=int)
     p_run.add_argument("--overlap", type=int)
     p_run.add_argument("--embedding-model", help="ör. bge-m3 (F11.7c)")
+    p_run.add_argument("--option", nargs="*", default=[], help="herhangi bir ayar: ad=değer")
     p_run.add_argument("--query-prefix", help="embedding sorgu öneki (F11.7c)")
     p_judge = commands.add_parser("judge", help="8B hakem puanı")
     p_judge.add_argument("--labels", nargs="+", required=True)

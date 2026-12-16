@@ -37,11 +37,13 @@ class OllamaProvider:
         *,
         num_ctx: int = 4096,
         keep_alive: str | float = "30m",
+        num_gpu: int | None = None,
         client: Any = None,
     ) -> None:
         self.model = model
         self.num_ctx = num_ctx
         self.keep_alive = keep_alive
+        self.num_gpu = num_gpu
         self._client: Any = client if client is not None else ollama.Client(host=host)
 
     @property
@@ -50,6 +52,8 @@ class OllamaProvider:
 
     def _options(self, params: GenerationParams) -> dict[str, Any]:
         options: dict[str, Any] = {"temperature": params.temperature, "num_ctx": self.num_ctx}
+        if self.num_gpu is not None:
+            options["num_gpu"] = self.num_gpu
         if params.max_tokens is not None:
             options["num_predict"] = params.max_tokens
         if params.stop:

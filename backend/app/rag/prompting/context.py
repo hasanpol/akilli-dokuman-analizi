@@ -3,6 +3,7 @@
 İki biçim:
   - v1:       "[Sayfa 3]\n<metin>\n\n" (v1 `baglam_hazirla`, birebir; dosya adı yok)
   - numbered: "[1] isg_kanunu_6331.pdf · sayfa 3\n<metin>" kaynaklar boş satırla ayrılır.
+              Parçanın maddesi biliniyorsa yazılır: "… · MADDE 6 – Dersler · sayfa 3" (F13.6).
               Numara, cevaptaki atıfla ([1]) kaynağı eşleştirmek için kullanılır.
 Token bütçesi: kaynaklar sırayla eklenir; bütçeyi aşacak kaynak ve sonrakiler atılır
 (en alakalı olanlar önde olduğu için en az alakalılar düşer). Tahmin: Türkçede Ministral
@@ -35,7 +36,8 @@ def _render(number: int, chunk: StoredChunk, fmt: str) -> str:
     if fmt == "v1":
         return f"[Sayfa {chunk.page}]\n{chunk.text}\n\n"
     if fmt == "numbered":
-        return f"[{number}] {chunk.filename} · sayfa {chunk.page}\n{chunk.text}"
+        heading = f" · {chunk.heading}" if chunk.heading else ""
+        return f"[{number}] {chunk.filename}{heading} · sayfa {chunk.page}\n{chunk.text}"
     raise ValueError(f"Bilinmeyen kaynak biçimi: {fmt}")
 
 

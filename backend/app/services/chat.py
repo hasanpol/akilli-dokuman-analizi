@@ -169,12 +169,13 @@ class ChatService:
         self.clock = clock
 
     # ------------------------------------------------------------ yardımcılar
-    def _template_key(self, family: str, rag: bool, mode: str = "strict") -> str:
+    def _template_key(self, spec: ModelSpec, rag: bool, mode: str = "strict") -> str:
         s = self.settings
+        family = spec.family
         if rag and family == "chat" and mode == "analysis":
             return s.prompt_analysis
         if rag:
-            return s.prompt_chat if family == "chat" else s.prompt_base
+            return s.prompt_chat_for(spec.id) if family == "chat" else s.prompt_base
         return s.prompt_general_chat if family == "chat" else s.prompt_general_base
 
     def _num_ctx(self, spec: ModelSpec) -> int:
@@ -251,12 +252,12 @@ class ChatService:
                 search_query = build_search_query(previous, request.content, rule)
                 started = self.clock()
                 hits = self.retriever.retrieve(
-                    search_query, self.settings.top_k, conversation.scope
+                    search_query, self.settings.top_k_for(spec.id), conversation.scope
                 )
                 retrieval_ms = timer.ms(started)
 
             # 2) İstem
-            template = get_template(self._template_key(spec.family, rag, request.mode))
+            template = get_template(self._template_key(spec, rag, request.mode))
             history = build_history(history_pairs)
             built = build_prompt(template, request.content, hits, history, self._num_ctx(spec))
             state.built = built
@@ -534,7 +535,7 @@ class _Answer:
                 "question": self.request.content,
                 "search_query": self.search_query,
                 "retriever": self.service.retriever.name,
-                "top_k": settings.top_k,
+                "top_k": settings.top_k_for(self.spec.id),
                 "followup_rule": settings.followup_rule,
                 "mode": self.request.mode,
                 "temperature": params.temperature if params else None,

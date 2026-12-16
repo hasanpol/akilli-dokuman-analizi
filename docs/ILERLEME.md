@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | 13: ÇÜ mevzuat testi (teslim **28 Aralık 2026**) |
-| Sürmekte olan adım | – (F13.5 bitti) |
-| Sıradaki adım | F13.6 iyileştirme: (1) yanlış "yok" ve arama (k, parça boyu, yöntem), (2) kaldırılmış 2017 ölçütleri, (3) kaynak atfı. `sakli.csv`'deki 34 soruya F13.7'ye kadar **bakılmaz** |
-| Son commit | `F13.5: temel ölçüm ve puanlama` |
+| Sürmekte olan adım | – (F13.6 bitti) |
+| Sıradaki adım | F13.7: mevzuat ayar takımıyla (K-42, `.env.example`) 116 sorunun son koşusu; saklı 34 sorunun ilk ve son cevapları puanlanır; doldurulmuş Excel, özet, `walkthrough/faz13.md`, `v2-faz13` |
+| Son commit | `F13.6: mevzuat ayar takımı ve iyileştirme deneyleri` |
 | Engeller | – |
 | Son güncelleme | 2026-12-16 |
 
@@ -164,7 +164,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F13.3 Soru betiği (Excel → 8B → Excel kopyası)
 - [x] ✅ F13.4 Referans cevaplar: 116 taslak; yoruma açık 22 sorudan 21'ini kullanıcı onayladı, P29 açık; 94'ü "kullanıcı kontrol etmedi" işaretli
 - [x] ✅ F13.5 Temel ölçüm ve puanlama (82 soru: 37,0/100)
-- [ ] F13.6 İyileştirme deneyleri (25 Aralık'ta durur)
+- [x] F13.6 İyileştirme deneyleri (25 Aralık'ta durur)
 - [ ] F13.7 Son koşu ve kapanış (`v2-faz13`)
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
@@ -193,6 +193,15 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-16 · F13.6 İyileştirme deneyleri: mevzuat ayar takımı (K-42, K-43)
+- **Sonuç** (82 geliştirme sorusu, 8B): ortalama **37,0 → 67,0**; Başarılı 11 → 30, Başarısız 41 → 12; belgede varken "yok" 27 → 1; kaynak numarası taşıyan cevap 0 → 85/91. Saklı 34 soruya bakılmadı.
+- **Yapılan:** `ArticleChunker` (madde başlıklı parçalar), `embeddinggemma` önekleri ve başlıklı embedding metni, yürürlükten kalkmış belge filtresi (`retrieval/superseded.py`), modele göre parça sayısı ve istem (`ADA_TOP_K_8B`, `ADA_PROMPT_CHAT_8B`), `rag_chat@v3`, 8B için GPU katman ayarı.
+- **Kapı (§5.4):** arama geçti (R@4 0,95 → 1,00). Üretim geçmedi: 3B 90 → 84, "yok" 5/6; 8B 98 → 105 ama "yok" 4/6, çok biçimli 62 → 56. **Varsayılanlar değişmedi**; ayarlar `.env.example`'da isteğe bağlı takım.
+- **Bedel:** cevap süresi medyanı 6,6 → 27,7 sn; "yanlış bilgi" sayılan soru 11 → 21. Çok turlu (21,7) ve kandırmaca (65,7 → 60,3) iyileşmedi.
+- **Sınırlılık:** puanlayan, değişiklikleri yapan ajan; istem bu 82 soruya bakılarak yazıldı. Tarafsız sonuç F13.7'de saklı sorulardan gelecek.
+- **Sorun:** 28 GPU katmanı uzun koşuda belleği taşırdı (CUDA out of memory). Makinedeki `.env` 24'e indirildi.
+- **Doğrulama:** `scripts\check.ps1` 8/8 OK; gerçek model testleri (`ollama or bilge`) 9/9; `experiments.csv` ve `runs/f13_6_*`. Ayrıntı: `eval/results/F13_6_iyilestirme.md`.
 
 ### 2026-12-16 · F13.4–F13.5 Kullanıcı onayı, saklı sorular ve temel puan
 - **Onay:** Yoruma açık 22 soru kullanıcıyla tek tek geçildi: 21 onay, P29 "emin değilim" (hocaya sorulacak: kadrolu öğretim görevlisinin fakültede ders vermesinde doktora şartı). Ö30'dan yorum, Ö55'ten belge örnekleri çıkarıldı. Kalan 94 taslağı kullanıcı kontrol etmedi. Onaylar referans JSON'larının `onay` alanında.

@@ -74,11 +74,11 @@ class SearchService:
         model_id: str | None = None,
     ) -> SearchResult:
         """`scope` None ise bütün kütüphane. `depth`: yöntem başına gösterilecek sıra sayısı."""
-        top_k = k or self.settings.top_k
         model = model_id or self.settings.default_model
         if model not in BY_ID:
             raise ModelUnavailableError(detail=f"Bilinmeyen model: {model}")
         spec = BY_ID[model]
+        top_k = k or self.settings.top_k_for(spec.id)
 
         results = []
         for method, retriever in self.retrievers.items():
@@ -90,7 +90,7 @@ class SearchService:
         active = self.settings.retriever
         chosen = next(r for r in results if r.method == active).hits[:top_k]
         s = self.settings
-        template_key = s.prompt_chat if spec.family == "chat" else s.prompt_base
+        template_key = s.prompt_chat_for(spec.id) if spec.family == "chat" else s.prompt_base
         num_ctx = s.llama_server_ctx if spec.provider == "llamacpp" else s.num_ctx
         built = build_prompt(get_template(template_key), query, chosen, (), num_ctx)
         return SearchResult(

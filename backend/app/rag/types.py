@@ -1,6 +1,7 @@
 """RAG çekirdeğinin ortak veri tipleri."""
 
 from dataclasses import dataclass
+from pathlib import PurePath
 
 
 @dataclass(frozen=True)
@@ -17,11 +18,13 @@ class Chunk:
 
     index: parçanın doküman içindeki sırası (1, 2, 3, ...; v1'deki parca_no)
     page:  parçanın geldiği sayfa
+    heading: parçanın ait olduğu madde ("MADDE 6 – Dersler"); bilinmiyorsa boş (F13.6)
     """
 
     index: int
     page: int
     text: str
+    heading: str = ""
 
     @property
     def char_count(self) -> int:
@@ -38,6 +41,18 @@ class StoredChunk:
     page: int
     chunk_index: int
     text: str
+    heading: str = ""
+
+    @property
+    def title(self) -> str:
+        """Parçanın nereden geldiği: "Yaz Öğretimi Yönergesi | MADDE 6 – Dersler"."""
+        return chunk_title(self.filename, self.heading)
+
+
+def chunk_title(filename: str, heading: str) -> str:
+    """Belge adı (uzantısız) ve varsa madde başlığı. Embedding ve sözcük aramasında kullanılır."""
+    stem = PurePath(filename).stem
+    return f"{stem} | {heading}" if heading else stem
 
 
 @dataclass(frozen=True)

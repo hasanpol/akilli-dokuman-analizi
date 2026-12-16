@@ -55,3 +55,13 @@ def test_ensure_dirs_klasorleri_olusturur(isolated_data_dir: Path) -> None:
     for folder in (s.chroma_dir, s.documents_dir, s.logs_dir):
         assert folder.is_dir()
     assert os.fspath(s.chroma_dir).startswith(os.fspath(isolated_data_dir))
+
+
+def test_8b_ayarlari_yalniz_8byi_degistirir() -> None:
+    s = get_settings().model_copy(update={"top_k_8b": 8, "prompt_chat_8b": "rag_chat@v3"})
+    assert (s.top_k_for("ministral-8b"), s.top_k_for("ministral-3b")) == (8, s.top_k)
+    assert s.prompt_chat_for("ministral-8b") == "rag_chat@v3"
+    assert s.prompt_chat_for("ministral-3b") == s.prompt_chat
+    plain = s.model_copy(update={"top_k_8b": None, "prompt_chat_8b": None})
+    assert plain.top_k_for("ministral-8b") == plain.top_k
+    assert plain.prompt_chat_for("ministral-8b") == plain.prompt_chat

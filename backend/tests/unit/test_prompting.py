@@ -1,5 +1,7 @@
 """F3.4: istem şablonları, kaynak kurucu ve istem kurucu."""
 
+from dataclasses import replace
+
 import pytest
 
 from app.llm.base import ChatPrompt, CompletionPrompt, GenerationParams, Message, as_dicts
@@ -168,3 +170,11 @@ def test_general_templates() -> None:
     base = build_prompt(get_template("general_base@v1"), "Merhaba?")
     assert isinstance(base.prompt, CompletionPrompt)
     assert base.prompt.text.endswith("Soru: Merhaba?\nCevap:")
+
+
+def test_madde_basligi_kaynak_satirinda_yazar() -> None:
+    plain = hit(2, "Metin.")
+    with_heading = ScoredChunk(replace(plain.chunk, heading="MADDE 6 – Dersler"), 0.9)
+    text, _ = build_sources([with_heading, plain], "numbered")
+    assert text.splitlines()[0] == "[1] isg.pdf · MADDE 6 – Dersler · sayfa 2"
+    assert "[2] isg.pdf · sayfa 2" in text
