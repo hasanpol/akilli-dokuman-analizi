@@ -4,9 +4,11 @@ from pathlib import Path
 from typing import Any
 
 import openpyxl
+import pymupdf
 import pytest
 
 from eval.runners.mevzuat import document_links, file_name
+from eval.runners.referans import APPROVALS, quote_problems, write_review
 from eval.runners.senaryo import (
     MAIN_SHEET,
     TURNS_SHEET,
@@ -118,3 +120,39 @@ def test_parse_overrides() -> None:
     }
     with pytest.raises(SystemExit):
         parse_overrides(["top_k"])
+
+
+def _reference(page: int, quote: str) -> dict[str, Any]:
+    return {
+        "id": "P01",
+        "cevap": "En az 7 gün.",
+        "kaynaklar": [{"dosya": "A", "sayfa": page, "madde": "Md. 1", "alinti": quote}],
+        "zorunlu": ["7 gün"],
+        "yasak": [],
+        "cevaplanabilir": "Evet",
+        "not": "",
+    }
+
+
+def test_quotes_must_be_on_the_stated_page(tmp_path: Path) -> None:
+    with pymupdf.open() as document:
+        document.new_page().insert_text((72, 72), "en az 7 gun\nsure verilir")
+        document.new_page()
+        document.save(tmp_path / "A.pdf")
+    quote = "7 gun sure"  # satır sonu farkı sorun değil
+    assert quote_problems(_reference(1, quote), tmp_path) == []
+    assert "alıntı sayfada yok" in quote_problems(_reference(2, quote), tmp_path)[0]
+    assert "alıntı sayfada yok" in quote_problems(_reference(9, quote), tmp_path)[0]
+    assert "belge yok" in quote_problems(_reference(1, quote), tmp_path / "bos")[0]
+
+
+def test_review_sheet_leaves_approval_to_the_user(tmp_path: Path) -> None:
+    target = tmp_path / "kontrol.xlsx"
+    write_review([_reference(1, "7 gun")], {"P01": "Süre kaç gün?"}, target)
+    sheet = openpyxl.load_workbook(target).active
+    header, row = sheet.iter_rows(values_only=True)
+    assert row[:3] == ("P01", "Süre kaç gün?", "En az 7 gün.")
+    assert row[header.index("Onay")] is None
+    (validation,) = sheet.data_validations.dataValidation
+    assert all(choice in validation.formula1 for choice in APPROVALS)
+    assert str(validation.sqref) == "J2"

@@ -36,6 +36,8 @@ eval/datasets/mevzuat/*.pdf
 # Hocanın test dosyası ve doldurulmuş kopyaları (F13.3): yalnız bu makinede durur.
 eval/datasets/mevzuat/*.xlsx
 eval/results/mevzuat/*.xlsx
+# Referans cevaplar (F13.4): cevap anahtarı herkese açık depoya girmez
+eval/datasets/mevzuat/referans/
 
 # ---- Ajan yapılandırması (makinede kalır, K-28) ----
 CLAUDE.md

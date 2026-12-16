@@ -35,3 +35,5 @@ backend\.venv\Scripts\python -m eval.runners.senaryo run --label <ad> [--ids P01
 backend\.venv\Scripts\python -m eval.runners.senaryo excel --label <ad>
 ```
 Hocanın tablosu `datasets/mevzuat/CU_RAG_Test_Senaryolari.xlsx` olarak durur (git dışı, yalnız okunur). Cevaplar `results/runs/<ad>.jsonl`'e, doldurulmuş kopya `results/mevzuat/<ad>.xlsx`'e yazılır. Yarıda kalan koşu aynı komutla sürer.
+
+Referans cevaplar (F13.4) `datasets/mevzuat/referans/*.json`'dadır (git dışı). `eval.runners.referans check` her alıntıyı belgenin söylenen sayfasında arar; `review --group personel` onaylanacak tabloyu `results/mevzuat/referans_kontrol_personel.xlsx`'e yazar ve var olan tablonun üstüne yazmaz.

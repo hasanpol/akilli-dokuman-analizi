@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | 13: ÇÜ mevzuat testi (teslim **28 Aralık 2026**) |
-| Sürmekte olan adım | – |
-| Sıradaki adım | F13.4 Referans cevaplar (taslak). F13.5'in soru koşusu (~11 dk, GPU) referansları beklemeden yapılabilir; puanlama onaylı referans ister |
-| Son commit | `F13.3: senaryo koşu betiği` |
+| Sürmekte olan adım | 🔄 F13.4 Referans cevaplar: personel (P01–P34) taslakları hazır, kullanıcı onayı bekliyor; öğrenci (Ö01–Ö58) ve R/MT/A (24) taslakları yazılacak |
+| Sıradaki adım | F13.4'ün kalanı, sonra F13.5 puanlama (soru koşusu `mevzuat_temel` bitti; puanlama onaylı referans ister). İyileştirmeden önce soruların bir kısmı ayrılacak ve yalnız sonda ölçülecek |
+| Son commit | `F13.4 [yarım]: referans denetimi ve personel taslakları` |
 | Engeller | – |
 | Son güncelleme | 2026-12-16 |
 
@@ -162,8 +162,8 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F13.1 Mevzuatı indir + manifest
 - [x] ✅ F13.2 Okunabilirlik denetimi
 - [x] ✅ F13.3 Soru betiği (Excel → 8B → Excel kopyası)
-- [ ] F13.4 Referans cevaplar (taslak + kullanıcı onayı)
-- [ ] F13.5 Temel ölçüm ve puanlama
+- [ ] 🔄 F13.4 Referans cevaplar (taslak + kullanıcı onayı): personel 34/34 taslak, öğrenci 0/58, R/MT/A 0/24
+- [ ] F13.5 Temel ölçüm ve puanlama (soru koşusu bitti, puanlama bekliyor)
 - [ ] F13.6 İyileştirme deneyleri (25 Aralık'ta durur)
 - [ ] F13.7 Son koşu ve kapanış (`v2-faz13`)
 
@@ -193,6 +193,17 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-16 · F13.4 [yarım] Personel referans taslakları + F13.5 soru koşusu
+- **Yapılan:** 34 personel sorusunun taslak cevabı; her birinde belge, madde, sayfa, birebir alıntı, "mutlaka olmalı" ve "olmamalı" maddeleri. `eval/runners/referans.py`: `check` alıntıyı söylenen sayfada arar, `review` onay tablosunu üretir. Taslaklar yalnız belgelerden yazıldı, modelin cevaplarına bakılmadı.
+- **Koşu `mevzuat_temel`** (8B, bugünkü varsayılanlar): 116 senaryo / 128 mesaj, 0 hata. Medyan 6,4 sn/mesaj, en uzun 94,6 sn, ilk token medyanı 1,33 sn. Son mesajda "dokümanda yok" diyen senaryo: P 12/34, Ö 18/58, R 8/10, MT 2/4, A 9/10. **128 cevabın hiçbirinde [n] atfı yok.** Henüz puanlanmadı.
+- **Bulgular:**
+  - Personel sorularının 30'una belgelerde tam, 3'üne kısmi cevap var (P08, P14, P26); P34'ün cevabı belgelerde yok. Taslaklara göre 12 "yok" cevabından yalnız biri (P34) tam haklı, ikisi (P14, P26) kısmi; 9'unda cevap belgelerde duruyor.
+  - Eski ve yeni ölçüt belgeleri (2017, 2023) sitede yan yana duruyor; 2017'dekiler kaldırılmış. Arama eskisini getirirse cevap yanlış olur (ör. P02: 400 yerine 240).
+- **Karar:** Cevap anahtarı git dışı (`.gitignore`), depo herkese açık.
+- **Doğrulama:** `referans check` → 34 taslak, 82 alıntı, 0 sorun. 2 yeni birim testi; `scripts\check.ps1` yeşil.
+- **Kalan:** Kullanıcı onayı (`eval/results/mevzuat/referans_kontrol_personel.xlsx`), öğrenci ve R/MT/A taslakları.
+- **Commit:** `F13.4 [yarım]: referans denetimi ve personel taslakları`
 
 ### 2026-12-16 · F13.3 Senaryo koşu betiği
 - **Yapılan:** `eval/runners/senaryo.py`. `run`: 53 belgeyi geçici kütüphaneye yükler, 116 senaryoyu (128 mesaj) gerçek `ChatService` ile 8B'ye sorar (sıcaklık 0, seed 42, kapsam bütün belgeler); çok turlular aynı sohbette. Her senaryo bitince `runs/<etiket>.jsonl`'e yazılır, aynı komut kaldığı yerden sürer; ayarlar farklıysa durur. `--set ad=değer` F13.6 deneyleri için. `excel`: hocanın tablosunun kopyasını doldurur; "Token" = istem + cevap. `temporary_library`'ye `directory` parametresi eklendi.
