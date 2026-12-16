@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | 13: ÇÜ mevzuat testi (teslim **28 Aralık 2026**) |
-| Sürmekte olan adım | 🔄 F13.4 Referans cevaplar: personel (P01–P34) taslakları hazır, kullanıcı onayı bekliyor; öğrenci (Ö01–Ö58) ve R/MT/A (24) taslakları yazılacak |
-| Sıradaki adım | F13.4'ün kalanı, sonra F13.5 puanlama (soru koşusu `mevzuat_temel` bitti; puanlama onaylı referans ister). İyileştirmeden önce soruların bir kısmı ayrılacak ve yalnız sonda ölçülecek |
-| Son commit | `F13.4 [yarım]: referans denetimi ve personel taslakları` |
+| Sürmekte olan adım | 🔄 F13.4 Referans cevaplar: 116 taslağın hepsi hazır (`referans/personel`, `ogrenci`, `karma`); kullanıcı onayı bekliyor (`eval/results/mevzuat/referans_kontrol_*.xlsx`) |
+| Sıradaki adım | Onay sonrası düzeltmeler, sonra F13.5 puanlama (soru koşusu `mevzuat_temel` bitti; puanlama onaylı referans ister). İyileştirmeden önce soruların bir kısmı ayrılacak ve yalnız sonda ölçülecek |
+| Son commit | `F13.4 [yarım]: öğrenci ve karma referans taslakları` |
 | Engeller | – |
 | Son güncelleme | 2026-12-16 |
 
@@ -162,7 +162,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F13.1 Mevzuatı indir + manifest
 - [x] ✅ F13.2 Okunabilirlik denetimi
 - [x] ✅ F13.3 Soru betiği (Excel → 8B → Excel kopyası)
-- [ ] 🔄 F13.4 Referans cevaplar (taslak + kullanıcı onayı): personel 34/34 taslak, öğrenci 0/58, R/MT/A 0/24
+- [ ] 🔄 F13.4 Referans cevaplar (taslak + kullanıcı onayı): 116/116 taslak, onay 0/116
 - [ ] F13.5 Temel ölçüm ve puanlama (soru koşusu bitti, puanlama bekliyor)
 - [ ] F13.6 İyileştirme deneyleri (25 Aralık'ta durur)
 - [ ] F13.7 Son koşu ve kapanış (`v2-faz13`)
@@ -193,6 +193,15 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-16 · F13.4 [yarım] Öğrenci ve karma referans taslakları
+- **Yapılan:** Öğrenci (58) ve R/MT/A (24) taslakları; üç grup için onay tablosu. Taslaklar yalnız belgelerden yazıldı. Alıntısı zayıf olan ya da notlardan yazılan öğrenci taslakları asıl metinle yeniden karşılaştırıldı, sapan ifadeler düzeltildi (ör. Ö05, Ö20, Ö29, Ö40, Ö46, Ö47).
+- **Belgelerde cevap durumu (116):** 97 Evet, 9 Kısmen (P08, P14, P26, Ö25, Ö43, Ö55, Ö58, R02, R10), 10 Hayır (P34, R08, R09 ve A grubundan 7 davranış sorusu).
+- **Bulgu:** Öğrenci sorularındaki 18 "dokümanda yok" cevabından 16'sının cevabı belgelerde var, ikisi (Ö25, Ö43) kısmi. Personeldeki 9 ile birlikte 92 sorunun 25'i yalnız bu yüzden kayıp → F13.6'da ilk bakılacak yer arama ve "yok" kararı.
+- **Kütüphanede olmayan kaynaklar:** 2021 Lisansüstü Yönetmeliği, YÖK not dönüşüm tablosu, bölümlerin staj ilkeleri, 2547 sayılı Kanun. İlgili taslaklarda not düşüldü.
+- **Doğrulama:** `referans check` → 116 taslak, 230 alıntı, 0 sorun. Alıntı denetimi sözün belgede geçtiğini gösterir, yorumun doğruluğunu değil; onu kullanıcı onayı tamamlar.
+- **Kalan:** Kullanıcı onayı.
+- **Commit:** `F13.4 [yarım]: öğrenci ve karma referans taslakları`
 
 ### 2026-12-16 · F13.4 [yarım] Personel referans taslakları + F13.5 soru koşusu
 - **Yapılan:** 34 personel sorusunun taslak cevabı; her birinde belge, madde, sayfa, birebir alıntı, "mutlaka olmalı" ve "olmamalı" maddeleri. `eval/runners/referans.py`: `check` alıntıyı söylenen sayfada arar, `review` onay tablosunu üretir. Taslaklar yalnız belgelerden yazıldı, modelin cevaplarına bakılmadı.
