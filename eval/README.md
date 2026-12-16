@@ -27,3 +27,11 @@ backend\.venv\Scripts\python -m eval.runners.retrieval --label <ad> [--descripti
 backend\.venv\Scripts\python -m eval.runners.followup --label <ad> [--followup v1|v2a|v2] [--retriever dense|hybrid] [--no-save]
 ```
 Zincirleri sohbet gibi oynatır; arama metnini uygulamanın `build_search_query`'siyle kurar. Kanıt ilk k parçada mı diye bakar; kontrol sorularının (yok, konu değişimi) birleştirilmediğini denetler. Özet `results/followup_experiments.csv`'ye yazılır.
+
+## ÇÜ mevzuat testi (F13)
+```
+backend\.venv\Scripts\python -m eval.runners.mevzuat download        # 53 PDF'i indirir
+backend\.venv\Scripts\python -m eval.runners.senaryo run --label <ad> [--ids P01 MT01] [--set top_k=8]
+backend\.venv\Scripts\python -m eval.runners.senaryo excel --label <ad>
+```
+Hocanın tablosu `datasets/mevzuat/CU_RAG_Test_Senaryolari.xlsx` olarak durur (git dışı, yalnız okunur). Cevaplar `results/runs/<ad>.jsonl`'e, doldurulmuş kopya `results/mevzuat/<ad>.xlsx`'e yazılır. Yarıda kalan koşu aynı komutla sürer.

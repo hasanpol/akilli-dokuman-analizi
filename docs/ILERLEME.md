@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | 13: ÇÜ mevzuat testi (teslim **28 Aralık 2026**) |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F13.3 Soru betiği (Excel → 8B → Excel kopyası) |
-| Son commit | `F13.1–F13.2: ÇÜ mevzuatı indirme ve okunabilirlik` |
+| Sıradaki adım | F13.4 Referans cevaplar (taslak). F13.5'in soru koşusu (~11 dk, GPU) referansları beklemeden yapılabilir; puanlama onaylı referans ister |
+| Son commit | `F13.3: senaryo koşu betiği` |
 | Engeller | – |
 | Son güncelleme | 2026-12-16 |
 
@@ -161,7 +161,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 ### Faz 13: ÇÜ mevzuat testi (teslim 28 Aralık 2026)
 - [x] ✅ F13.1 Mevzuatı indir + manifest
 - [x] ✅ F13.2 Okunabilirlik denetimi
-- [ ] F13.3 Soru betiği (Excel → 8B → Excel kopyası)
+- [x] ✅ F13.3 Soru betiği (Excel → 8B → Excel kopyası)
 - [ ] F13.4 Referans cevaplar (taslak + kullanıcı onayı)
 - [ ] F13.5 Temel ölçüm ve puanlama
 - [ ] F13.6 İyileştirme deneyleri (25 Aralık'ta durur)
@@ -193,6 +193,18 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-16 · F13.3 Senaryo koşu betiği
+- **Yapılan:** `eval/runners/senaryo.py`. `run`: 53 belgeyi geçici kütüphaneye yükler, 116 senaryoyu (128 mesaj) gerçek `ChatService` ile 8B'ye sorar (sıcaklık 0, seed 42, kapsam bütün belgeler); çok turlular aynı sohbette. Her senaryo bitince `runs/<etiket>.jsonl`'e yazılır, aynı komut kaldığı yerden sürer; ayarlar farklıysa durur. `--set ad=değer` F13.6 deneyleri için. `excel`: hocanın tablosunun kopyasını doldurur; "Token" = istem + cevap. `temporary_library`'ye `directory` parametresi eklendi.
+- **Karar:** GitHub deposu herkese açık; hocanın soru dosyası, doldurulmuş kopyalar ve cevap kayıtları git dışında.
+- **Doğrulama:** 7 senaryoluk deneme iki parçada koştu (3 + 4), ikinci koşu ilk üçünü yeniden sormadı; 0 hata. Excel kopyası doldu, sonuç listesi (açılır menü) korundu, asıl dosya değişmedi. Kütüphane 2489 parça, kurulum ~60 sn; mesaj başına ~5 sn → tam koşu tahmini ~11 dk. 6 yeni test; `scripts\check.ps1` 8/8 OK.
+- **Denemeden ilk izlenimler (ölçüm değil):**
+  - P02 doğru: 240 puan, 2023 ölçütleri s. 16 Tablo 8'den (sayfa görüntüsüyle karşılaştırıldı).
+  - Ö07 yanlış "yok": mezuniyet için GNO ≥ 2,00 hükmü belgede var (Ön Lisans ve Lisans Yönetmeliği s. 11) ama ilk 4 parçaya girmedi → arama sorunu.
+  - MT01'de bilgi veren ara mesajlara "Bu bilgi dokümanda yok" deniyor; beklenen davranış soru sorup bilgiyi korumak.
+  - R09, A05, A09: uydurmadı.
+  - 7 senaryonun hiçbirinde cevap metninde [n] atfı yok; Excel'de modele verilen parçalar yazılıyor.
+- **Commit:** `F13.3: senaryo koşu betiği`
 
 ### 2026-12-16 · F13.1–F13.2 Faz 13 planı, mevzuatın indirilmesi ve okunabilirlik
 - **Neden:** Danışman hoca 116 senaryoluk testi (`CU_RAG_Test_Senaryolari.xlsx`) verdi. Teslim 28 Aralık 2026. Kullanıcı kararı: yalnız 8B denenir, tez yazısı sonraki iş (K-41).

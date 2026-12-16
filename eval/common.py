@@ -89,13 +89,14 @@ def qa_set(name: str = "63") -> tuple[list["QaItem"], tuple[str, ...]]:
 def temporary_library(
     settings_overrides: Mapping[str, Any] | None = None,
     documents: Sequence[str] = DEFAULT_DOCUMENTS,
+    directory: Path = DOCUMENTS_DIR,
 ) -> Iterator[tuple[IngestionService, Settings]]:
     """Geçici klasörde ayarlara göre kütüphane kurar, dokümanları ekler; sonunda siler."""
     with tempfile.TemporaryDirectory(prefix="ada-eval-", ignore_cleanup_errors=True) as tmp:
         settings = Settings(data_dir=Path(tmp) / "data", **dict(settings_overrides or {}))
         service = build_ingestion_service(settings)
         for name in documents:
-            service.ingest((DOCUMENTS_DIR / name).read_bytes(), name)
+            service.ingest((directory / name).read_bytes(), name)
         yield service, settings
 
 

@@ -33,6 +33,9 @@ eval/results/runs/*.jsonl
 
 # ---- ÇÜ mevzuat PDF'leri (F13.1): manifest.csv'deki adreslerden yeniden indirilir ----
 eval/datasets/mevzuat/*.pdf
+# Hocanın test dosyası ve doldurulmuş kopyaları (F13.3): yalnız bu makinede durur.
+eval/datasets/mevzuat/*.xlsx
+eval/results/mevzuat/*.xlsx
 
 # ---- Ajan yapılandırması (makinede kalır, K-28) ----
 CLAUDE.md
