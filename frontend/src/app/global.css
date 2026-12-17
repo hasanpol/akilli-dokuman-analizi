@@ -952,9 +952,7 @@ footer {
   padding: 4px 12px;
   border: 1px solid rgba(220, 243, 226, 0.12);
   border-radius: 999px;
-  background: rgba(14, 32, 24, 0.5);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  background: rgba(14, 32, 24, 0.94); /* arkadan geçen kaynak kartının yazısı görünmesin */
   font-size: 0.75rem;
   color: var(--muted);
   text-align: center;

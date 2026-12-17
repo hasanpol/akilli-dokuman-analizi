@@ -5,7 +5,11 @@ import csv
 import pytest
 
 from app.core.config import PROJECT_ROOT
-from app.rag.query.intent import is_official_document_request, is_summary_request
+from app.rag.query.intent import (
+    is_official_document_request,
+    is_summary_request,
+    without_outer_quotes,
+)
 
 DATASETS = PROJECT_ROOT / "eval" / "datasets"
 
@@ -94,3 +98,17 @@ def test_resmi_belge_istegi_yakalanir(question: str) -> None:
 )
 def test_resmi_belge_sorulari_yakalanmaz(question: str) -> None:
     assert not is_official_document_request(question)
+
+
+@pytest.mark.parametrize(
+    ("question", "expected"),
+    [
+        ('"Üst sınıftan ders alabilir miyim?"', "Üst sınıftan ders alabilir miyim?"),
+        (" “Kaç AKTS gerekir?” ", "Kaç AKTS gerekir?"),
+        ('"GNO" ne demek?', '"GNO" ne demek?'),
+        ('"GNO" ile "AKTS"', '"GNO" ile "AKTS"'),
+        ('""', '""'),
+    ],
+)
+def test_yalniz_dis_tirnaklar_atilir(question: str, expected: str) -> None:
+    assert without_outer_quotes(question) == expected

@@ -25,7 +25,7 @@ import queue
 import threading
 import time
 from collections.abc import Callable, Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Protocol
 
 from app.core.config import Settings
@@ -56,6 +56,7 @@ from app.rag.query.intent import (
     is_instruction_attack,
     is_official_document_request,
     is_summary_request,
+    without_outer_quotes,
 )
 from app.rag.retrieval.base import Retriever
 from app.rag.retrieval.reranked import retrieve_merged
@@ -252,6 +253,7 @@ class ChatService:
     ) -> Iterator[ChatEvent]:
         timer = _Timer(self.clock)
         cancel = cancel or threading.Event()
+        request = replace(request, content=without_outer_quotes(request.content))
         conversation = self.conversations.get(request.conversation_id)
         if request.scope is not None:
             conversation = self.conversations.update(conversation.id, scope=request.scope)

@@ -35,6 +35,16 @@ def normalize(text: str) -> str:
     return text.replace("I", "ı").replace("İ", "i").lower()
 
 
+_OUTER_QUOTES = re.compile(r'\s*["“”„«]([^"“”„«»]+)["“”»]\s*')
+
+
+def without_outer_quotes(question: str) -> str:
+    """Bütünüyle tırnak içinde yazılmış (bir yerden kopyalanmış) sorunun tırnaklarını atar.
+    Tırnak hem aramadaki sırayı hem modelin cevabını değiştirebiliyordu (F14.8)."""
+    match = _OUTER_QUOTES.fullmatch(question)
+    return match.group(1).strip() if match else question
+
+
 def is_summary_request(question: str) -> bool:
     """Soru dokümanın bütününe dair mi (özet, ana fikir, genel analiz)?"""
     text = normalize(question)

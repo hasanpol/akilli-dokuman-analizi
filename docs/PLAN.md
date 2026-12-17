@@ -799,6 +799,7 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 | F14.5 | Ölçüm: 82 geliştirme sorusu uygulamanın kendisiyle; 63'lük set, çok biçimli set, devam soruları; üç model | §5.4 kapısı; geçmeyen model kendi eski ayarında kalır |
 | F14.6 | Arayüz: katlanır "Dayanak", atıf yapılan kaynaklar önde, aşama mesajları | Arayüz testleri yeşil |
 | F14.7 | Kurulum betiği (`setup-models.ps1`), belgeler, duman testi, `docs/walkthrough/faz14.md`, `v2-faz14` | `check.ps1` yeşil; temiz kapanış |
+| F14.8 | Kullanım geri bildirimi: soruyu saran tırnaklar atılır; yapay zekâ uyarısının zemini | Tırnaklı ve tırnaksız soru aynı cevabı alır |
 
 **Faz kabul:** 82 geliştirme sorusunda puan F13.6'nın (67,0) üstünde, cevap süresi ortancası 15 sn'nin altında; saklı 34 soru bir kez, en sonda puanlandı.
 

@@ -10,7 +10,7 @@
 | Aktif faz | Yok: Faz 13 ve 14 bitti (`v2-faz13`, `v2-faz14`). Teslim **28 Aralık 2026** |
 | Sürmekte olan adım | – |
 | Sıradaki adım | Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
-| Son commit | `F14.7: GPU'da belge yükleme arama kapısından geçti` |
+| Son commit | `F14.8: tırnak içinde sorulan soru` |
 | Engeller | – |
 | Son güncelleme | 2026-12-17 |
 
@@ -176,6 +176,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F14.5 Ölçüm ve kalite kapısı
 - [x] ✅ F14.6 Arayüz: Dayanak, atıflı kaynaklar, bütün dokümanlarla başlama, 8B ve sıcaklık 0
 - [x] ✅ F14.7 Kurulum betiği, belgeler, duman testi, belge yükleme hızı
+- [x] ✅ F14.8 Tırnak içinde sorulan soru (Hasan'ın denemesinden)
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
@@ -203,6 +204,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-17 · F14.8 Tırnak içinde sorulan soru
+- **Bulgu (Hasan, uygulamada):** "Genel not ortalamam 1,85. Üst sınıftan ders alabilir miyim?" tırnak içinde yapıştırılınca model doğru maddenin yanlış cümlesini aldı (GNO 2,00; doğrusu 3,00). Tırnak aramada alt sıradaki parçaları ve modelin seçtiği alıntıyı değiştiriyor.
+- **Yapılan:** Sorunun tamamını saran tırnaklar `ChatService`'te atılıyor (`without_outer_quotes`). Yapay zekâ uyarısının zemini koyulaştırıldı; arkasından kaynak kartının yazısı görünüyordu.
+- **Doğrulama:** kütüphanenin geçici kopyası ve gerçek 8B ile: tırnaklı soru önce 2/2 yanlış, düzeltmeyle doğru; tırnaksız hâli ve beş başka söyleyişi 6/6 doğru.
+- **Sınırlılık:** 8B bir maddede yan yana duran iki kuralı karıştırabiliyor; bu düzeltme yalnız tırnağın etkisini giderir.
 
 ### 2026-12-17 · F14.7 GPU'da belge yükleme arama kapısından geçti
 - **Neden:** K-48'den sonra eski aramanın iki eşdeğerlik testi kaldı (dense R@1 0,72 → 0,70): GPU'nun yuvarlama farkı bir sorunun sırasını değiştiriyor. Testler CPU'ya sabitlendi; varsayılan arama ayrıca ölçüldü.
