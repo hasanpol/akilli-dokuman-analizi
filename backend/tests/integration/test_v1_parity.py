@@ -15,6 +15,12 @@ import pytest
 from eval.runners.retrieval import parse_args, run
 
 
+@pytest.fixture(autouse=True)
+def cpu_embedding(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Beklenen sayılar CPU'da ölçüldü; GPU'da yuvarlama farkı bir sorunun sırasını değiştiriyor."""
+    monkeypatch.setenv("ADA_EMBED_BULK_GPU", "false")
+
+
 @pytest.mark.ollama
 def test_v1_arama_sonuclari_aynen_uretilir() -> None:
     summary = run(parse_args(["--label", "parity-test", "--no-save", "--retriever", "dense"]))

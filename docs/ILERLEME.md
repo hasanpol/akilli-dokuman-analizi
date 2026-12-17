@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | Yok: Faz 13 ve 14 bitti (`v2-faz13`, `v2-faz14`). Teslim **28 Aralık 2026** |
 | Sürmekte olan adım | – |
-| Sıradaki adım | Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye henüz yüklenmedi |
-| Son commit | `F14.5, F14.7, F13.7: son ölçüm, belge yükleme hızı, kapanış` |
+| Sıradaki adım | Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye henüz yüklenmedi. **Ajan:** (1) varsayılan aramayı GPU'da gömülmüş belgelerle ölç (`eval.runners.retrieval`, 63'lük set; CPU ile R@1/R@4 0,95/0,98); düşerse `ADA_EMBED_BULK_GPU` varsayılanını kapat. (2) `pytest -m ollama` ile CPU'ya sabitlenen iki eşdeğerlik testini doğrula |
+| Son commit | `F14.7: eşdeğerlik testleri CPU embedding'e sabitlendi` |
 | Engeller | – |
 | Son güncelleme | 2026-12-17 |
 
