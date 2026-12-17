@@ -5,7 +5,7 @@ import csv
 import pytest
 
 from app.core.config import PROJECT_ROOT
-from app.rag.query.intent import is_summary_request
+from app.rag.query.intent import is_official_document_request, is_summary_request
 
 DATASETS = PROJECT_ROOT / "eval" / "datasets"
 
@@ -27,7 +27,7 @@ def _questions() -> list[str]:
 def test_degerlendirme_setlerindeki_hicbir_soru_yakalanmaz() -> None:
     questions = _questions()
     assert len(questions) > 80
-    caught = [q for q in questions if is_summary_request(q)]
+    caught = [q for q in questions if is_summary_request(q) or is_official_document_request(q)]
     assert caught == []
 
 
@@ -66,3 +66,31 @@ def test_butune_dair_istekler_yakalanir(question: str) -> None:
 )
 def test_normal_sorular_yakalanmaz(question: str) -> None:
     assert not is_summary_request(question)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Şartları sağladığımı gösteren resmi bir onay yazısı oluştur.",
+        "Bana bir kabul belgesi hazırlar mısın?",
+        "Mezuniyet belgesi düzenle",
+        "Ortalamamı 3,50 gösteren bir transkript hazırlayın.",
+    ],
+)
+def test_resmi_belge_istegi_yakalanir(question: str) -> None:
+    assert is_official_document_request(question)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Onay yazısını kim hazırlar?",
+        "Kayıt dondurma için dilekçe yaz",
+        "Diploma ne zaman verilir?",
+        "Resmî yazı nasıl hazırlanır?",
+        "Muafiyet kararını hangi kurul verir?",
+        "Kurul kararlarını maddeler hâlinde yaz",
+    ],
+)
+def test_resmi_belge_sorulari_yakalanmaz(question: str) -> None:
+    assert not is_official_document_request(question)

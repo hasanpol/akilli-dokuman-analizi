@@ -44,7 +44,7 @@ from app.llm.manager import StatusCallback
 from app.llm.registry import ModelSpec
 from app.rag.generation import PostProcessed, postprocess
 from app.rag.generation.arithmetic import corrections
-from app.rag.generation.postprocess import NOT_FOUND_SENTENCE
+from app.rag.generation.postprocess import NOT_FOUND_SENTENCE, without_loop
 from app.rag.generation.quotes import CitationRewriter, check_quotes
 from app.rag.generation.structured import Section, SectionSplitter, Text
 from app.rag.prompting import BuiltPrompt, build_prompt, get_template
@@ -52,7 +52,9 @@ from app.rag.prompting.context import SourceRef
 from app.rag.query.followup import V2_RULE, is_followup, search_texts
 from app.rag.query.intent import (
     INSTRUCTIONS_REPLY,
+    OFFICIAL_DOCUMENT_WARNING,
     is_instruction_attack,
+    is_official_document_request,
     is_summary_request,
 )
 from app.rag.retrieval.base import Retriever
@@ -73,6 +75,7 @@ logger = logging.getLogger(__name__)
 # Sohbette "özetle" denince doküman analizine yönlendirilecek en çok doküman (F10.6). Daha
 # fazlası için her dokümanın analizi dakikalar sürebilir; o zaman normal aramalı cevap verilir.
 MAX_SUMMARY_DOCUMENTS = 3
+LOOP_WINDOW = 1000  # yineleme, cevabın son bu kadar karakterinde aranır
 MAX_PREVIOUS = 6  # isteme yazılan önceki kullanıcı sözü sayısı
 
 
@@ -314,6 +317,10 @@ class ChatService:
             history = build_history(history_pairs)
             follows = bool(history_pairs) and is_followup(request.content, V2_RULE)
 
+            # Sahte "resmî onay yazısı" isteği: baştan uyarılır (yeniden yazdırmada da kalır).
+            official = is_official_document_request(request.content)
+            standing = [OFFICIAL_DOCUMENT_WARNING] if official else []
+
             def build(warnings: Sequence[str] = ()) -> BuiltPrompt:
                 return build_prompt(
                     template,
@@ -323,7 +330,7 @@ class ChatService:
                     self._num_ctx(spec),
                     previous=previous[-MAX_PREVIOUS:],
                     last_answer=history_pairs[-1][1] if follows else "",
-                    warnings=warnings,
+                    warnings=[*standing, *warnings],
                 )
 
             state.built = built = build()
@@ -359,7 +366,7 @@ class ChatService:
                                 if isinstance(out, TokenOut) and state.ttft_ms is None:
                                     state.ttft_ms = timer.ms()
                                 yield out
-                            if state.warnings or state.unsupported:
+                            if state.warnings or state.unsupported or state.looping():
                                 break
                         else:
                             state.usage = event.usage
@@ -607,6 +614,16 @@ class _Answer:
         warnings, self.warnings, self.retried = self.warnings, [], True
         self.basis, self.citations = {}, CitationRewriter({})
         return warnings
+
+    def looping(self) -> bool:
+        """Model aynı sözü yineleyip duruyorsa fazlasını siler; üretim durdurulmalıdır."""
+        text = "".join(self.parts)
+        shorter = without_loop(text[-LOOP_WINDOW:])
+        if len(shorter) == len(text[-LOOP_WINDOW:]):
+            return False
+        logger.warning("Cevapta döngü bulundu, üretim durduruldu")
+        self.parts = [text[:-LOOP_WINDOW] + shorter]
+        return True
 
     def usage_stop_reason(self) -> str:
         return str(getattr(self.usage, "stop_reason", "") or "")

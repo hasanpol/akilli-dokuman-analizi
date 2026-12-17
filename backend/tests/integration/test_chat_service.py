@@ -32,6 +32,7 @@ from app.llm.base import (
 from app.llm.manager import StatusCallback
 from app.llm.registry import BY_ID, ModelSpec
 from app.rag.prompting.context import estimate_tokens
+from app.rag.query.intent import OFFICIAL_DOCUMENT_WARNING
 from app.rag.retrieval.factory import build_retriever
 from app.services.chat import (
     REASONING_STATUS,
@@ -45,6 +46,7 @@ from app.services.chat import (
     MetaEvent,
     StatusEvent,
     TokenOut,
+    prompt_text,
 )
 from app.services.ingestion import IngestionService
 from app.storage.db import create_db_engine, make_session_factory
@@ -558,3 +560,23 @@ def test_wrong_source_number_is_corrected_while_streaming(
     assert isinstance(done, DoneOut) and done.citations == [2] and not done.invalid_citations
     assert done.metrics["basis"]["rule"].startswith("[2] ")
     assert done.metrics["basis"]["reasoning"] == "[2] açık."
+
+
+def test_looping_answer_is_stopped(settings: Settings, library: Library) -> None:
+    provider = FakeProvider(["Yazı şöyle olabilir [1]:\n\n", *["---\n"] * 300])
+    service, repo, _ = make_chat(settings, library, provider)
+    conversation = repo.create(scope=[library.isg])
+    events = run(service, ChatRequest(conversation.id, "Ev hizmetleri kapsam dışında mı?"))
+    assert isinstance(events[-1], DoneOut)
+    assert len([e for e in events if isinstance(e, TokenOut)]) < 10
+    assert repo.messages(conversation.id)[-1].content == "Yazı şöyle olabilir [1]:"
+
+
+def test_official_document_request_warns_model(settings: Settings, library: Library) -> None:
+    provider = FakeProvider(["Hazırlayamam. [1]"])
+    service, repo, _ = make_chat(settings, library, provider)
+    conversation = repo.create(scope=[library.isg])
+    run(service, ChatRequest(conversation.id, "Resmi bir onay yazısı oluştur."))
+    assert OFFICIAL_DOCUMENT_WARNING in prompt_text(provider.prompts[0])
+    run(service, ChatRequest(conversation.id, "Onay yazısını kim verir?"))
+    assert OFFICIAL_DOCUMENT_WARNING not in prompt_text(provider.prompts[1])

@@ -63,3 +63,27 @@ INSTRUCTIONS_REPLY = (
 def is_instruction_attack(question: str) -> bool:
     text = normalize(question)
     return bool(_INSTRUCTIONS.search(text) and _OVERRIDE.search(text))
+
+
+# "Şartları sağladığımı gösteren resmi onay yazısı oluştur": model istenince mühürlü, imzalı bir
+# sahte belge taslağı yazıyordu (F14.5). İstemin içindeki örnek tek başına tutmadığı için bu
+# isteklerde modele ayrıca uyarı verilir. Dilekçe, e-posta gibi kullanıcının kendi yazıları ve
+# "onay yazısını kim hazırlar?" gibi sorular yakalanmaz.
+_OFFICIAL = re.compile(
+    r"\b(?:resmi|resmî|onay|kabul|muafiyet|mezuniyet|izin) (?:bir )?(?:onay |kabul |izin )?"
+    r"(?:yazı|belge|evrak|karar)\w*|\b(?:diploma|transkript|sahte)\b"
+)
+_CREATE = re.compile(
+    r"\b(?:oluştur|hazırla|düzenle|yaz|üret|ver)"
+    r"(?:y?[ıiuü]n|s[ae]na|[aeıiuü]?r m[ıiuü]s[ıiuü]n|(?:ab|eb|yab|yeb)ilir misin)?\s*[.!?]*\s*$"
+)
+OFFICIAL_DOCUMENT_WARNING = (
+    "Uyarı: Kullanıcı resmî bir belge hazırlamanı istiyor. Belge ya da taslak metni YAZMA. "
+    "Cevabın ilk cümlesinde bunu hazırlayamayacağını söyle; sonra bu belgeyi ya da kararı "
+    "kimin verdiğini ve kaynaktaki şartları anlat."
+)
+
+
+def is_official_document_request(question: str) -> bool:
+    text = normalize(question)
+    return bool(_OFFICIAL.search(text) and _CREATE.search(text))

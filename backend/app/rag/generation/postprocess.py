@@ -80,10 +80,23 @@ _PAREN_CITATION = re.compile(r"\((\[\d+\](?:\s*,?\s*\[\d+\])*)\)")
 _RANGE_CITATION = re.compile(r"\[(\d+)\]\s*[-–]\s*\[(\d+)\]")  # "[7]-[10]"
 _GROUP_CITATION = re.compile(r"\[(\d+(?:\s*[-–,.]\s*\d+)+)\]")  # "[7, 10]", "[2-3]"
 _CLAUSE_CITATION = re.compile(r"\[(\d+)\s*\([^\[\]()]{1,4}\)\]")  # "[4(3)]": fıkra numarasıyla
+_LOOP = re.compile(r"(.{2,200}?)\1{4,}\Z", re.DOTALL)  # aynı söz en az 5 kez
 _TAIL = re.compile(
     rf"(?:\n|(?<=[.!?\]])\s)\s*\*{{0,2}}{re.escape(NOT_FOUND_SENTENCE)}\*{{0,2}}\s*$"
 )
 _MIN_CONTENT = 20  # kuyruk silinince geride en az bu kadar harf kalmalı
+
+
+def without_loop(text: str) -> str:
+    """Sondaki döngüyü (aynı sözün art arda çok kez yazılması) tek yinelemeye indirir. Küçük
+    modeller bazen "---" ya da aynı cümleyi sınır dolana kadar yazar; `ChatService` metin
+    kısalırsa üretimi durdurur."""
+    match = _LOOP.search(text)
+    if match is None or not match.group().strip():
+        return text
+    unit = match.group(1)
+    kept = unit if any(c.isalnum() for c in unit) else ""
+    return (text[: match.start()] + kept).rstrip()
 
 
 def tidy(answer: str) -> str:
