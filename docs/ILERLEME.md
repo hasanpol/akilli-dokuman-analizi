@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | Yok: Faz 13 ve 14 bitti (`v2-faz13`, `v2-faz14`). Teslim **28 Aralık 2026** |
 | Sürmekte olan adım | – |
-| Sıradaki adım | Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye henüz yüklenmedi. **Ajan:** (1) varsayılan aramayı GPU'da gömülmüş belgelerle ölç (`eval.runners.retrieval`, 63'lük set; CPU ile R@1/R@4 0,95/0,98); düşerse `ADA_EMBED_BULK_GPU` varsayılanını kapat. (2) `pytest -m ollama` ile CPU'ya sabitlenen iki eşdeğerlik testini doğrula |
-| Son commit | `F14.7: eşdeğerlik testleri CPU embedding'e sabitlendi` |
+| Sıradaki adım | Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye henüz yüklenmedi |
+| Son commit | `F14.7: GPU'da belge yükleme arama kapısından geçti` |
 | Engeller | – |
 | Son güncelleme | 2026-12-17 |
 
@@ -203,6 +203,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-17 · F14.7 GPU'da belge yükleme arama kapısından geçti
+- **Neden:** K-48'den sonra eski aramanın iki eşdeğerlik testi kaldı (dense R@1 0,72 → 0,70): GPU'nun yuvarlama farkı bir sorunun sırasını değiştiriyor. Testler CPU'ya sabitlendi; varsayılan arama ayrıca ölçüldü.
+- **Doğrulama:** varsayılan arama, belgeler GPU'da gömülü: 63'lük set R@1/R@4/MRR 0,95 / 0,98 / 0,965, çok biçimli 0,97 / 1,00 / 0,984; ikisi de CPU ile aynı (`f14_7_gpu_63`, `f14_7_gpu_cok_bicim`). Üç eşdeğerlik testi geçti.
+- **Sınırlılık:** Alt sıralardaki parçaların yeri bazı sorularda değişiyor. 116 soruluk mevzuat puanı CPU'da gömülmüş belgelerle alındı, GPU ile yinelenmedi.
 
 ### 2026-12-17 · F14.5, F14.7, F13.7 Son ölçüm, belge yükleme hızı, kapanış (K-47, K-48)
 - **Sonuç:** ÇÜ mevzuat testi, saklı 33 soru **34,8 → 69,1**; geliştirme 82 soru 37,0 → 71,2; cevap süresi ortancası 12,9 sn (F13.6: 27,7). Belgede varken "yok" 36 → 0 soru. Üretim kapısı 8B 98 → 111/114, 3B 90 → 101/114, ikisinde de "yok" 6/6. Ayrıntı: `eval/results/F14_sonuc.md`.

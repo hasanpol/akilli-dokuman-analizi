@@ -49,6 +49,7 @@ Saklı sorulardaki kazanç (+34) geliştirme sorularındakiyle (+34) aynı. Yani
 - Referans cevapların 94'ünü kullanıcı kontrol etmedi (F13.4).
 - **P29 sonuçtan çıkarıldı.** Saklı bir soru olduğu hâlde iyileştirme sırasında yanlışlıkla çalıştırılıp okundu. Hiçbir değişiklik ona göre yapılmadı, yine de sayılmadı. Betik artık saklı soruyu denemede çalıştırmıyor.
 - Dört çok turlu soru kesin bir sonuç için az.
+- Son koşuda belgeler CPU'da gömülmüştü. Sonradan eklenen GPU'da yükleme (K-48) arama kapısının puanlarını değiştirmedi, ama mevzuat koşusu onunla yinelenmedi.
 
 ## Kalite kapısı (63 soruluk set, hakem 8B `h2`)
 

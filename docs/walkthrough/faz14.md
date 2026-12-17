@@ -107,7 +107,7 @@ Ekran kartına tek büyük model sığar. Önceden bir sekmede 8B cevap yazarken
 
 1\. bölümde embedding modelini işlemciye (CPU) almıştık. Soru sorarken fark edilmiyor, çünkü tek cümle gömülüyor. Ama belge yüklerken yüzlerce parça gömülür: 112 sayfalık dosya 3,9 saniyeden 23 saniyeye çıkmıştı. Bunu ancak hız tablosunu yeniden ölçünce fark ettik.
 
-`OllamaEmbedder` şimdi dolu bir paket (32 parça) gelince modeli geçici olarak ekran kartına alıyor, 15 saniye yeni belge gelmezse geri veriyor. Vektörler aynı, süre 6 saniye. Ekran kartında yer yoksa ya da hata olursa CPU ile sürer.
+`OllamaEmbedder` şimdi dolu bir paket (32 parça) gelince modeli geçici olarak ekran kartına alıyor, 15 saniye yeni belge gelmezse geri veriyor. Vektörler neredeyse aynı, süre 6 saniye. Ekran kartında yer yoksa ya da hata olursa CPU ile sürer.
 
 ## 7. Sohbeti hatırlamak (F14.4)
 
