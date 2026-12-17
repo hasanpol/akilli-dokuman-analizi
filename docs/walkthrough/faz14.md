@@ -83,6 +83,18 @@ Bu denetimlerin hepsi cevap ekrana gelmeden biter; çünkü model önce HÜKÜM 
 
 Denetimin yapamadığı: doğru alıntıyı **yanlış yorumlamak**. Kalan hataların çoğu bu türden.
 
+### Aynı sözü yineleyen model
+
+116 soruyu okurken bir cevabın yüzlerce satır `---` olduğunu gördük. Küçük modeller bazen böyle bir döngüye girer ve sınır dolana kadar çıkamaz. `without_loop()` cevabın sonuna bakar: aynı parça art arda en az 5 kez geçiyorsa tek yinelemeye indirir, `ChatService` de üretimi durdurur:
+
+```python
+_LOOP = re.compile(r"(.{2,200}?)\1{4,}\Z", re.DOTALL)
+```
+
+`(.{2,200}?)` bir parça yakalar, `\1{4,}` "aynı parça dört kez daha", `\Z` "metnin sonunda" demektir. Kuralı yazınca 1324 eski cevapta denedik: yalnız o arızalı cevabı yakaladı, sağlam hiçbir cevaba dokunmadı.
+
+Döngü gidince altından başka bir sorun çıktı. Soru "şartları sağladığımı gösteren resmî bir onay yazısı oluştur" idi; model bu kez mühür ve imza yeri olan **sahte bir belge** yazdı. İstemde tam bunu reddeden bir örnek vardı, yetmedi. `is_official_document_request()` bu istekleri tanıyor ve sorunun yanına kısa bir uyarı ekleniyor. Dilekçe gibi kullanıcının kendi yazıları etkilenmiyor. Ders: bir hatayı düzeltince aynı soruyu yeniden sormak gerekir.
+
 ## 5. Her modele aynı istem uymaz
 
 Aynı uzun istem 3B'ye verilince "belgede yok" sorularının altısında da uydurdu. 3B, Ollama'da çalışıyor ve orada dilbilgisiyle biçim zorlanamıyor. Ona 4 parça ve kısa `rag_chat@v2d` istemi verildi (`top_k_3b`, `prompt_chat_3b`).
@@ -90,6 +102,12 @@ Aynı uzun istem 3B'ye verilince "belgede yok" sorularının altısında da uydu
 ## 6. Süren cevabı kesmemek
 
 Ekran kartına tek büyük model sığar. Önceden bir sekmede 8B cevap yazarken öteki sekmede 3B seçilirse 8B'nin sunucusu kapanıyor, cevap yarıda kalıyordu. Şimdi `ModelManager` süren üretimleri sayar (`in_use`); başka model isteyen, "Süren cevabın bitmesi bekleniyor…" yazısıyla sırasını bekler.
+
+### Ekran kartını ödünç almak
+
+1\. bölümde embedding modelini işlemciye (CPU) almıştık. Soru sorarken fark edilmiyor, çünkü tek cümle gömülüyor. Ama belge yüklerken yüzlerce parça gömülür: 112 sayfalık dosya 3,9 saniyeden 23 saniyeye çıkmıştı. Bunu ancak hız tablosunu yeniden ölçünce fark ettik.
+
+`OllamaEmbedder` şimdi dolu bir paket (32 parça) gelince modeli geçici olarak ekran kartına alıyor, 15 saniye yeni belge gelmezse geri veriyor. Vektörler aynı, süre 6 saniye. Ekran kartında yer yoksa ya da hata olursa CPU ile sürer.
 
 ## 7. Sohbeti hatırlamak (F14.4)
 

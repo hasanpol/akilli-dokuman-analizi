@@ -1,0 +1,194 @@
+{
+ "label": "f14_hiz",
+ "environment": {
+  "date": "2026-12-17 07:34",
+  "git": "3d6457c-degisik",
+  "ollama": "0.40.22",
+  "OLLAMA_NUM_PARALLEL (bu süreçte)": "ayarsız",
+  "embedding_model": "embeddinggemma",
+  "ingest_batch_size": 32,
+  "num_ctx": 8192,
+  "cpu_count": 20
+ },
+ "ingest": [
+  {
+   "document": "uzun_112_sayfa.pdf",
+   "note": "Q9 dosyası",
+   "bytes": 1181083,
+   "convert_s": 0.172,
+   "pages": 112,
+   "ocr_pages": 0,
+   "chunk_s": 0.008,
+   "chunks": 456,
+   "unique_chunks": 114,
+   "embed_s": 9.291,
+   "store_s": 0.301,
+   "ingest_total_s": 2.445
+  },
+  {
+   "document": "isg_kanunu_6331.pdf",
+   "note": "28 sayfa",
+   "bytes": 324505,
+   "convert_s": 0.046,
+   "pages": 28,
+   "ocr_pages": 0,
+   "chunk_s": 0.002,
+   "chunks": 114,
+   "unique_chunks": 114,
+   "embed_s": 1.931,
+   "store_s": 0.119,
+   "ingest_total_s": 2.033
+  },
+  {
+   "document": "isg_10_sayfa.docx",
+   "note": "İSG'nin ilk 10 sayfası, Word",
+   "bytes": 45904,
+   "convert_s": 0.048,
+   "pages": 10,
+   "ocr_pages": 0,
+   "chunk_s": 0.001,
+   "chunks": 31,
+   "unique_chunks": 31,
+   "embed_s": 0.498,
+   "store_s": 0.043,
+   "ingest_total_s": 0.725
+  },
+  {
+   "document": "taranmis.pdf",
+   "note": "4 sayfa tarama, OCR",
+   "bytes": 471494,
+   "convert_s": 1.478,
+   "pages": 4,
+   "ocr_pages": 4,
+   "chunk_s": 0.0,
+   "chunks": 8,
+   "unique_chunks": 8,
+   "embed_s": 0.219,
+   "store_s": 0.026,
+   "ingest_total_s": 1.638
+  },
+  {
+   "document": "(soğuk embedding yükü)",
+   "embed_s": 1.572
+  }
+ ],
+ "chat": {
+  "cold": {
+   "ttft_s": 17.667,
+   "total_s": 20.185,
+   "retrieval_ms": 5015.0,
+   "llm_ttft_ms": 7851.122799969744,
+   "completion_tokens": 179,
+   "tokens_per_s": 17.3,
+   "loaded_after": [
+    {
+     "model": "ministral-3:3b",
+     "vram_mb": 3212
+    },
+    {
+     "model": "embeddinggemma:latest",
+     "vram_mb": 0
+    }
+   ]
+  },
+  "idle_embedder": {
+   "ttft_s": 2.209,
+   "total_s": 4.043,
+   "retrieval_ms": 1481.8,
+   "llm_ttft_ms": 435.43159996625036,
+   "completion_tokens": 131,
+   "tokens_per_s": 57.9
+  },
+  "warm": [
+   {
+    "ttft_s": 0.867,
+    "total_s": 2.699,
+    "retrieval_ms": 557.5,
+    "llm_ttft_ms": 50.0459999893792,
+    "completion_tokens": 131,
+    "tokens_per_s": 69.8
+   },
+   {
+    "ttft_s": 1.229,
+    "total_s": 1.745,
+    "retrieval_ms": 570.7,
+    "llm_ttft_ms": 438.1057000136934,
+    "completion_tokens": 36,
+    "tokens_per_s": 38.7
+   },
+   {
+    "ttft_s": 1.302,
+    "total_s": 4.284,
+    "retrieval_ms": 584.2,
+    "llm_ttft_ms": 398.56849994976074,
+    "completion_tokens": 214,
+    "tokens_per_s": 63.7
+   },
+   {
+    "ttft_s": 1.078,
+    "total_s": 2.616,
+    "retrieval_ms": 561.9,
+    "llm_ttft_ms": 353.4091000328772,
+    "completion_tokens": 110,
+    "tokens_per_s": 58.8
+   },
+   {
+    "ttft_s": 1.054,
+    "total_s": 2.611,
+    "retrieval_ms": 605.2,
+    "llm_ttft_ms": 217.6080000353977,
+    "completion_tokens": 110,
+    "tokens_per_s": 62.8
+   }
+  ],
+  "warm_summary": {
+   "ttft_median_s": 1.078,
+   "total_median_s": 2.616,
+   "tokens_per_s_median": 62.8,
+   "retrieval_ms_median": 570.7
+  }
+ },
+ "analysis": [
+  {
+   "document": "uzun_112_sayfa.pdf",
+   "pages": 112,
+   "sections": 17,
+   "total_s": 122.254,
+   "section_mean_s": 5.61,
+   "section_max_s": 6.81,
+   "report_s": 26.56,
+   "condense_s": 0,
+   "report_tokens": 1549,
+   "content_chars": 9974
+  }
+ ],
+ "app": {
+  "health_s": 3.517,
+  "loaded_at_20s": [
+   {
+    "model": "embeddinggemma:latest",
+    "vram_mb": 0
+   }
+  ],
+  "upload_to_ready_s": 7.946,
+  "upload_status": "done",
+  "first_question": {
+   "ttft_s": 9.379,
+   "total_s": 12.481
+  },
+  "expires": {
+   "embeddinggemma:latest": "2026-12-17 08:08:22.572943+03:00"
+  },
+  "loaded_after_idle": [
+   {
+    "model": "embeddinggemma:latest",
+    "vram_mb": 0
+   }
+  ],
+  "after_idle": {
+   "minutes": 6.0,
+   "ttft_s": 9.939,
+   "total_s": 12.088
+  }
+ }
+}

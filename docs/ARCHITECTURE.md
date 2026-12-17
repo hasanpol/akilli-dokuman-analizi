@@ -37,7 +37,7 @@ Bağımlılık yalnızca içe doğrudur: `api → services → rag / llm / stora
 | Alt paket | Ne yapar |
 |---|---|
 | `ingestion` | PDF yükleme (PyMuPDF), isteğe bağlı temizlik, madde sınırından parçalama (`article`, 1200/100), parmak izi (SHA-256'nın ilk 16 hanesi) |
-| `embedding` | Ollama embedding istemcisi; 32'lik gruplar hâlinde |
+| `embedding` | Ollama embedding istemcisi; 32'lik gruplar hâlinde. Sorgu CPU'da; belge yüklenirken geçici olarak GPU'da (F14.7) |
 | `retrieval` | Varsayılan `rerank`: dense (Chroma) + BM25 adayları `bge-reranker-v2-m3` ile yeniden sıralanır (`reranked.py`). Deney için `dense`, `bm25`, `hybrid`, `mmr` da var; `factory.py` ayardan seçer |
 | `query` | Arama metni: önceki sözlerle birleştirme (`followup.py`), günlük dil → mevzuat dili sözlüğü (`glossary.py`), fakülteye özel belgeler (`units.py`), özet isteği ve talimat sızdırma tanıma (`intent.py`) |
 | `prompting` | Sürümlü istem şablonları (`templates/*.md`, ör. `rag_chat@v4`), örnek soru-cevaplar, çıktı dilbilgisi (`rag_sections.gbnf`), numaralı kaynaklarla bağlam kurucu, token bütçesi |

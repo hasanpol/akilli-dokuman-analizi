@@ -45,6 +45,31 @@ def test_paketleme_sirayi_korur() -> None:
     assert [v[0] for v in vectors] == [float(len(t)) for t in texts]
 
 
+def test_belge_yuklenirken_gpu_sonra_cpu() -> None:
+    client = FakeClient()
+    embedder = make(client, batch_size=2, num_gpu=0, bulk_gpu=True)
+    embedder.embed_documents(["kısa"])  # dolu paket yok: CPU'da kalır
+    embedder.embed_documents(["a", "b", "c"])
+    embedder.embed_query("soru")  # yüklü ayarı kullanır, model yeniden yüklenmez
+    embedder.release_gpu()
+    embedder.release_gpu()  # ikinci çağrı bir şey yapmaz
+    embedder.embed_query("soru")
+    assert [c["options"]["num_gpu"] for c in client.calls] == [0, 99, 99, 99, 0, 0]
+
+
+def test_gpu_hatasinda_cpu_ile_surer() -> None:
+    class NoGpu(FakeClient):
+        def embed(self, *args: Any, options: Any = None, **kwargs: Any) -> dict[str, Any]:
+            if options == {"num_gpu": 99}:
+                raise RuntimeError("CUDA out of memory")
+            return super().embed(*args, options=options, **kwargs)
+
+    client = NoGpu()
+    embedder = make(client, batch_size=2, num_gpu=0, bulk_gpu=True)
+    assert len(embedder.embed_documents(["a", "b", "c", "d"])) == 4
+    assert [c["options"] for c in client.calls] == [{"num_gpu": 0}] * 2
+
+
 def test_bos_liste_istek_gondermez() -> None:
     client = FakeClient()
     assert make(client).embed_documents([]) == []

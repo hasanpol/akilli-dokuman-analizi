@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | 14: 8B'nin potansiyeli (hız, arama, cevap düzeni); ardından F13.7 (teslim **28 Aralık 2026**) |
-| Sürmekte olan adım | F14.5: ölçüm ve kalite kapısı (üretim ölçümleri sürüyor) |
-| Sıradaki adım | F14.5'i bitir (63'lük set, çok biçimli set, devam soruları, 3 model) → F14.7 belgeler ve duman testi → F13.7 son koşu |
-| Son commit | `F14.5 [yarım]: arama kapısı, istem düzeltmesi, model geçişi güvenliği` |
+| Aktif faz | Yok: Faz 13 ve 14 bitti (`v2-faz13`, `v2-faz14`). Teslim **28 Aralık 2026** |
+| Sürmekte olan adım | – |
+| Sıradaki adım | Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye henüz yüklenmedi |
+| Son commit | `F14.5, F14.7, F13.7: son ölçüm, belge yükleme hızı, kapanış` |
 | Engeller | – |
 | Son güncelleme | 2026-12-17 |
 
@@ -31,8 +31,8 @@
 | 10 | Çok biçimli doküman ve analiz | ✅ | 2026-12-13 | 2026-12-13 | `v2-faz10`, `v2.1.0` |
 | 11 | Hız ve doğruluk | ✅ | 2026-12-14 | 2026-12-14 | `v2-faz11`, `v2.2.0` |
 | 12 | Arayüz ve jüri vitrini | ✅ | 2026-12-14 | 2026-12-14 | `v2-faz12`, `v2.3.0` |
-| 13 | ÇÜ mevzuat testi (116 senaryo, 8B) | 🔄 | 2026-12-16 | | |
-| 14 | 8B'nin potansiyeli: hız, arama, cevap düzeni | 🔄 | 2026-12-17 | | |
+| 13 | ÇÜ mevzuat testi (116 senaryo, 8B) | ✅ | 2026-12-16 | 2026-12-17 | `v2-faz13` |
+| 14 | 8B'nin potansiyeli: hız, arama, cevap düzeni | ✅ | 2026-12-17 | 2026-12-17 | `v2-faz14` |
 
 ## ADIMLAR
 
@@ -165,17 +165,17 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F13.3 Soru betiği (Excel → 8B → Excel kopyası)
 - [x] ✅ F13.4 Referans cevaplar: 116 taslak; yoruma açık 22 sorudan 21'ini kullanıcı onayladı, P29 açık; 94'ü "kullanıcı kontrol etmedi" işaretli
 - [x] ✅ F13.5 Temel ölçüm ve puanlama (82 soru: 37,0/100)
-- [x] F13.6 İyileştirme deneyleri (25 Aralık'ta durur)
-- [ ] F13.7 Son koşu ve kapanış (`v2-faz13`): F14 bitince
+- [x] ✅ F13.6 İyileştirme deneyleri
+- [x] ✅ F13.7 Son koşu ve kapanış: saklı 33 soru 34,8 → 69,1
 
 ### Faz 14: 8B'nin potansiyeli: hız, arama ve cevap düzeni
 - [x] ✅ F14.1 8B bütünüyle GPU'da (IQ4_XS, llama-server), Ollama yedeği, temiz kapanış
 - [x] ✅ F14.2 Dense + BM25 + yeniden sıralama, sözlük, birim cezası
 - [x] ✅ F14.3 `rag_chat@v4`: örnekli HÜKÜM → DEĞERLENDİRME → CEVAP, hesap denetimi
 - [x] ✅ F14.4 Çok turlu sohbet ve talimat koruması
-- [ ] 🔄 F14.5 Ölçüm ve kalite kapısı
+- [x] ✅ F14.5 Ölçüm ve kalite kapısı
 - [x] ✅ F14.6 Arayüz: Dayanak, atıflı kaynaklar, bütün dokümanlarla başlama, 8B ve sıcaklık 0
-- [ ] F14.7 Kurulum betiği, belgeler, duman testi, `v2-faz14`
+- [x] ✅ F14.7 Kurulum betiği, belgeler, duman testi, belge yükleme hızı
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
@@ -203,6 +203,14 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-17 · F14.5, F14.7, F13.7 Son ölçüm, belge yükleme hızı, kapanış (K-47, K-48)
+- **Sonuç:** ÇÜ mevzuat testi, saklı 33 soru **34,8 → 69,1**; geliştirme 82 soru 37,0 → 71,2; cevap süresi ortancası 12,9 sn (F13.6: 27,7). Belgede varken "yok" 36 → 0 soru. Üretim kapısı 8B 98 → 111/114, 3B 90 → 101/114, ikisinde de "yok" 6/6. Ayrıntı: `eval/results/F14_sonuc.md`.
+- **Yapılan:** (1) İstem genel amaçlı yapıldı, "yok" örneği eklendi; önceki metin ders notlarında yanlış "yok" ürettiriyordu. (2) Alıntılar kodla denetleniyor: uydurma alıntıda cevap yeniden yazdırılıyor, yanlış kaynak numarası düzeltiliyor. (3) 3B kendi istemiyle çalışıyor. (4) Döngü durdurucu: A08'de model yüzlerce satır `---` yazmıştı. Döngü gidince bu kez sahte onay yazısı yazdı; resmî belge isteklerine uyarı eklendi. (5) Hız yeniden ölçülünce belge yüklemenin 6 kat yavaşladığı görüldü (embedding CPU'ya alınmıştı); yükleme sırasında GPU kullanılıyor: 53 belge 350 → 42 sn.
+- **Hata (ajan):** Saklı sorulardan P29, iyileştirme sırasında yanlışlıkla çalıştırılıp okundu. Hiçbir değişiklik ona göre yapılmadı; saklı puan P29'suz verildi. `senaryo run --ids` artık saklı soruyu reddediyor.
+- **Gerileyenler:** çok biçimli set 8B 62 → 59, 3B 59 → 56; 3B ilk kelime 0,46 → 1,1 sn; küçük Word dosyası 2,3 → 7,9 sn; açılıştan sonra ilk soru 8B ile 9,4 sn (önce 3B ile 0,7).
+- **Sınırlılık:** puanlayan ajandır. Yaklaşık beş cevaptan biri yanlış bilgi içeriyor; nedeni çoğunlukla arama değil, 8B'nin metni yanlış yorumlaması.
+- **Doğrulama:** `scripts\check.ps1` 8/8; 478 Python, 73 arayüz testi. Duman testi (8010, geçici veri): yükleme, üç model, iki sekme, durdurma, temiz kapanış. Son kodla yinelendi: 8B cevap yazarken iki büyük belge 11,7 sn'de yüklendi, cevap kesilmedi, kapanışta GPU boşaldı.
 
 ### 2026-12-17 · F14.5 [yarım] Arama kapısı, istem düzeltmesi, model geçişi güvenliği
 - **Ne yapıldı:** (1) `rag_chat@v4`'e "hüküm neyin kuralıysa yalnız ona uygulanır" maddesi; bölüm sınırları genişletildi. (2) Arama ölçümleri yeni hatla alındı. (3) `ModelManager`: süren bir cevap bitmeden başka modele geçilmiyor. Önceden ikinci sekmede başka model seçmek süren cevabı ya da analizi yarıda kesiyordu. Çöken sunucu da sonraki soruda yeniden açılıyor. (4) README, ARCHITECTURE, AGENTS, eval/README yeni hatta göre yazıldı.

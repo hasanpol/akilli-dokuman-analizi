@@ -34,15 +34,17 @@ Ayrıntılı mimari: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Ölçülen so
 
 | Ölçüt | v1 | v2 |
 |---|---|---|
-| Doğru parça ilk 4 içinde (Recall@4) | 0,95 | 0,95 |
-| Doğru parça ilk sırada (Recall@1), aynı Ollama sürümünde | 0,70 | 0,70 |
-| Cevap puanı, 3B (114 üzerinden) | 91 | 90 (±2 gürültü içinde) |
-| Cevap puanı, 8B | 97 | 98 |
+| Doğru parça ilk 4 içinde (Recall@4) | 0,95 | **0,98** |
+| Doğru parça ilk sırada (Recall@1), aynı Ollama sürümünde | 0,70 | **0,95** |
+| Cevap puanı, 3B (114 üzerinden) | 91 | **101** |
+| Cevap puanı, 8B | 97 | **111** |
 | Gerçekten dokümanda olmayan 6 soruda "yok" (3B / 8B) | 6/6 | 6/6 / 6/6 |
-| 112 sayfalık PDF'i işleme | 19,9 sn | 3,9 sn (tekrar eden sayfalar bir kez işlenir) |
-| Açılıştan sonra ilk soru, ilk kelime | – | 0,69 sn |
+| 112 sayfalık PDF'i işleme | 19,9 sn | 5,9 sn |
+| 53 belge, 1759 parçalık kütüphaneyi yükleme | – | 42 sn |
+| Çukurova Üniversitesi mevzuatı, 8B: iyileştirmede bakılmayan 33 soru (100 üzerinden) | – | başlangıç 35 → **69** ([ayrıntı](eval/results/F14_sonuc.md)) |
+| Aynı testte bir cevabın tamamı (8B, ortanca) | – | 12,9 sn |
 | 112 sayfanın doküman analizi (3B) | – | 122 sn; ≤ 30 sayfalık dokümanda yüklemeden sonra kendiliğinden hazır |
-| Otomatik test | yok | 369 Python + 68 arayüz testi, çekirdek kapsamı %97 (F8 ölçümü) |
+| Otomatik test | yok | 478 Python + 73 arayüz testi, çekirdek kapsamı %97 (F8 ölçümü) |
 
 ## Gereksinimler
 

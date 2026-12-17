@@ -77,6 +77,23 @@ Rota bölme sonrası başlangıç JS yaklaşık 267 kB gzip, bütün JS yaklaş�
 | Çok biçimli set (Word, PowerPoint, Excel, tarama; 35 soru) | – | 3B **59/62**, 8B **62/62**; arama R@4 1,00 |
 | Doğruluk deneyleri (komşu parça, yapı 700/70, `bge-m3`, `qwen3-embedding`) | – | hiçbiri kapıyı geçmedi, varsayılanlar değişmedi (K-40) |
 
+## Faz 13–14: üniversite mevzuatı ve yeni hat
+
+17 Aralık 2026. Ayrıntı ve dikkat edilecekler: `eval/results/F14_sonuc.md`. Yukarıdaki Faz 8 ve 11 sayıları o günkü hattın ölçümüdür.
+
+| Ölçüt | Önce | Faz 14 |
+|---|---|---|
+| ÇÜ mevzuat testi, saklı 33 soru (8B, 0–100) | 34,8 | **69,1** |
+| ÇÜ mevzuat testi, geliştirme 82 soru | 37,0 | **71,2** |
+| Mevzuat cevabının tamamı, ortanca | 27,7 sn (F13.6) | **12,9 sn** |
+| Q1 / Q2 Recall@4 / Recall@1 | 0,95 / 0,70 | **0,98 / 0,95** |
+| Q3 3B üretim | 90/114 | **101/114**, "yok" 6/6 |
+| Q4 8B üretim | 98/114 | **111/114**, "yok" 6/6 |
+| Çok biçimli set, 3B / 8B | 59 / 62 (62 üzerinden) | 56 / 59 (geriledi) |
+| Sıcak ilk kelime, 3B | 0,46 sn | 1,1 sn (geriledi) |
+
+Mevzuat puanını, sistemi geliştiren yapay zekâ ajanı verdi; insan puanı değildir. Yaklaşık beş cevaptan biri hâlâ yanlış bilgi içeriyor.
+
 ## Sınırlılıklar
 
 Test soruları dokümanlar bilinerek ekip tarafından hazırlanmıştır. Hakem puanı insan puanı değildir; önceki kalibrasyonu `eval/results/F3_uretim.md` açıklar. Ekran okuyucu, bütün cam durumlarında kontrast, tam klavye turu ve gerçek cihazdaki akıcılık kullanıcı elle doğrulamalı; bu tur F9.5 demo provasında yapılır (K-26). Mutlak arama sayıları Ollama sürümüne ve CPU/GPU yürütmesine duyarlıdır (R14); karşılaştırmalar aynı ortamda yapılmalıdır. BİLGE Base modeli bir "yok" sorusunda (kıdem tazminatı) genel bilgiyle cevap veriyor. Yorumlu modda 3B, kaynakta anılan ama dili yazılmayan Chroma için "Python" diye tamamladı (8B doğru). OCR doğruluğu tarama kalitesine bağlıdır; el yazısı okunmaz. Analiz raporu modelin özetidir; birimi yazmayan tablolarda yorum yapabilir, atıflı sayfalar kontrol edilmelidir. Faz 11'in 112 sayfalık hız dosyası aynı kanunun dört kopyasıdır; tekrar eden parça kazancı gerçek dokümanlarda daha küçüktür. Çok biçimli set kurgusal ve kısa dokümanlardan oluşur; 63'lük setten kolaydır. 8B, kapsamda birden çok doküman varken bir "yok" sorusunu başka dokümandaki bilgiyle cevapladı.

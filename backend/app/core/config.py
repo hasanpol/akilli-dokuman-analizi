@@ -65,6 +65,10 @@ class Settings(BaseSettings):
         default=0,
         description="0: CPU (F14.1: GPU, 8B ve sıralayıcıya kalır). None: Ollama karar verir.",
     )
+    embed_bulk_gpu: bool = Field(
+        default=True,
+        description="Belge yüklenirken embedding geçici olarak GPU'ya alınır (F14.7).",
+    )
     # F11: embedding arka ucu. "ollama" (v1–v2.1) ya da "llamacpp" (aynı model, llama-server
     # --embedding; paketleri gerçekten paralel işler). llamacpp'de vektörler farklıdır
     # (Ollama dosyasında modelin son iki katmanı yok), seçim arama ölçümüyle yapılır.

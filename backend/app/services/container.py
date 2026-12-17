@@ -102,6 +102,9 @@ class Services:
         try:
             self.prefetch.stop()
             self.jobs.stop()
+            release = getattr(self.ingestion.embedder, "release_gpu", None)
+            if release is not None:
+                release()  # belge yüklerken GPU'ya alınan embedding modeli orada kalmasın
             self.models.shutdown()
         finally:
             self.engine.dispose()
