@@ -49,3 +49,13 @@ it("akış durumu adım adım: aranıyor → N parça bulundu → yazıyor", () 
   rerender(<StreamSteps stage={null} />);
   expect(screen.queryByText("Yazıyor")).toBeNull();
 });
+
+it("birden çok doküman seçiliyken tek dokümana inmeyi önerir", () => {
+  const { onScope } = setup(
+    [doc("a", "kanun.pdf"), doc("b", "yonerge.pdf")],
+    ["a", "b"],
+  );
+  expect(screen.getByText(/seçili 2 dokümanda aranır/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "yonerge.pdf" }));
+  expect(onScope).toHaveBeenCalledWith(["b"]);
+});

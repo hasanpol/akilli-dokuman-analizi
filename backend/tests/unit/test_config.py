@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from app.core.config import PROJECT_ROOT, get_settings
+from app.core.config import PROJECT_ROOT, Settings, get_settings
+from tests.conftest import CLASSIC_PIPELINE
 
 
 def test_proje_koku_dogru() -> None:
@@ -36,17 +37,16 @@ def test_goreli_data_dir_proje_kokune_gore_cozulur(monkeypatch: pytest.MonkeyPat
     assert get_settings().data_dir == PROJECT_ROOT / "data_test_goreli"
 
 
-def test_v1_varsayilanlari_korunur() -> None:
-    s = get_settings()
-    assert (s.chunk_size, s.chunk_overlap, s.top_k, s.num_ctx, s.history_turns) == (
-        500,
-        50,
-        4,
-        8192,  # K-38 (F11.4): v1 4096 kullanıyordu
-        3,
-    )
-    assert s.embedding_model == "embeddinggemma"
-    assert s.default_model == "ministral-3b"
+def test_uygulama_varsayilanlari(monkeypatch: pytest.MonkeyPatch) -> None:
+    """F14 hattı, ayar dosyası olmadan da varsayılandır (K-45)."""
+    for name in CLASSIC_PIPELINE:
+        monkeypatch.delenv(f"ADA_{name.upper()}")
+    s = Settings(_env_file=None)  # type: ignore[call-arg]
+    assert (s.chunker, s.chunk_size, s.chunk_overlap) == ("article", 1200, 100)
+    assert (s.retriever, s.top_k, s.skip_superseded) == ("rerank", 20, True)
+    assert (s.num_ctx, s.history_turns, s.followup_rule) == (8192, 3, "both")
+    assert (s.embedding_model, s.embed_num_gpu) == ("embeddinggemma", 0)
+    assert (s.default_model, s.prompt_chat) == ("ministral-8b", "rag_chat@v4")
 
 
 def test_ensure_dirs_klasorleri_olusturur(isolated_data_dir: Path) -> None:

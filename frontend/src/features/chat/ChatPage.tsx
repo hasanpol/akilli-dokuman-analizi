@@ -9,7 +9,7 @@ import { Banner } from "@/components/ui/Banner";
 import { useNavigate } from "react-router-dom";
 import { Composer } from "./Composer";
 import { usePreferences } from "@/app/preferences";
-import { useChatDraft } from "./draft";
+import { readyIds, useChatDraft, useDraftScope } from "./draft";
 import { DRAFT, useAutoScope } from "./autoScope";
 import {
   useList,
@@ -32,11 +32,11 @@ export function ChatPage({
   const client = useQueryClient(),
     navigate = useNavigate();
   const prefs = usePreferences(),
-    draft = useChatDraft();
+    draftScope = useDraftScope();
   const current = useList<Conversation>("conversations").data?.find(
     (c) => c.id === id,
   );
-  const scope = current?.scope ?? draft.scope,
+  const scope = current?.scope ?? draftScope,
     model = current?.model_id ?? prefs.model;
   const models = useModels();
   const selected = models.data?.find((m) => m.id === model);
@@ -70,16 +70,20 @@ export function ChatPage({
   const picker = useRef<(() => void) | null>(null);
   function changeScope(ids: string[]) {
     if (id) void update({ scope: ids });
-    else draft.setScope(ids);
+    else useChatDraft.getState().setScope(ids);
   }
   async function ask(text: string) {
     if (id) {
       scroll.bottom();
       return stream.send(text, model, scope);
     }
+    // Doküman listesi daha gelmeden soru sorulduysa beklenir: yoksa kapsam boş sanılır.
+    const chosen =
+      useChatDraft.getState().scope ??
+      readyIds(documents.data ?? (await documents.refetch()).data);
     const c = await request<Conversation>(
       "/conversations",
-      json("POST", { scope, model_id: model }),
+      json("POST", { scope: chosen, model_id: model }),
     );
     // İşlenmesi süren, yazı kutusundan eklenmiş dosyalar yeni sohbete seçilsin.
     useAutoScope.getState().retarget(DRAFT, c.id);

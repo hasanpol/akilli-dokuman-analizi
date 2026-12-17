@@ -77,3 +77,30 @@ def build_search_query(
     if not previous_questions or rule.n <= 0 or not is_followup(question, rule):
         return question
     return " ".join([*list(previous_questions)[-rule.n :], question])
+
+
+# ---- F14.4: "both" kuralı ----
+JOINED_QUESTIONS = 3
+
+
+def search_queries(previous_questions: Sequence[str], question: str) -> list[str]:
+    """Sohbette aranacak metinler: önce önceki sözlerle birleşik soru, gerekirse yalnız soru.
+
+    Kullanıcı bilgisini parça parça verir: "Makine ikinci sınıftayım, ortalamam 2,85." →
+    "Endüstriye geçmek istiyorum." → "Merkezi puanımla başvurursam?" Bağlantı kelimesi arayan
+    kural bunların çoğunu kaçırıyordu. Burada önceki üç söz hep eklenir. Soru kendi başına da
+    anlamlı olabilir (konu değişmiş olabilir); açık bir bağlantı yoksa tek başına da aranır ve
+    iki sonuç birleştirilir.
+    """
+    if not previous_questions:
+        return [question]
+    joined = " ".join([*list(previous_questions)[-JOINED_QUESTIONS:], question])
+    standalone = "?" in question and not is_followup(question, V2_RULE)
+    return [joined, question] if standalone else [joined]
+
+
+def search_texts(rule: str, previous_questions: Sequence[str], question: str) -> list[str]:
+    """`followup_rule` ayarına göre aranacak metinler; ilki kayda geçer."""
+    if rule == "both":
+        return search_queries(previous_questions, question)
+    return [build_search_query(previous_questions, question, RULES[rule])]

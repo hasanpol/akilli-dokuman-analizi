@@ -6,6 +6,7 @@ sources_format: numbered
 stop: ["\n\n", "\n[", "###"]
 max_tokens: 160
 end: "\n"
+max_source_chars: 4800
 description: BİLGE 9B Base için few-shot completion istemi. F0.6 "Şablon B" (docs/spikes/bilge.md): 3 örnek ("yok" önce), örnek başına 3 kaynak, cevap 1. kaynakta değil. 8/8 kendiliğinden durdu. Örnekler test setinden alınmadı.
 ---
 ## prompt

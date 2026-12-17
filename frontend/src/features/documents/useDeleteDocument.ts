@@ -18,7 +18,7 @@ export function useDeleteDocument() {
       request("/documents/" + encodeURIComponent(id), { method: "DELETE" }),
     onSuccess: async (_, id) => {
       const draft = useChatDraft.getState();
-      if (draft.scope.includes(id))
+      if (draft.scope?.includes(id))
         draft.setScope(draft.scope.filter((x) => x !== id));
       if (pathname === "/documents/" + id) navigate("/documents");
       await client.invalidateQueries();

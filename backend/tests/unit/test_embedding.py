@@ -100,7 +100,7 @@ def test_ayarlardan_kurulum(settings: Settings) -> None:
     emb = build_embedder(settings)
     assert emb.model == "embeddinggemma"
     assert emb.batch_size == 32
-    assert emb.num_gpu is None
+    assert emb.num_gpu == 0  # CPU: GPU sohbet modeline kalır (F14.1)
 
 
 @pytest.mark.ollama

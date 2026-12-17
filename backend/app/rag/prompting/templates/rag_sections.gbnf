@@ -1,0 +1,4 @@
+# rag_chat@v4 çıktısının biçimi: en çok 3 alıntı, kısa değerlendirme, düz yazı cevap.
+root ::= "HÜKÜM:\n" line line? line? "\nDEĞERLENDİRME: " [^\n*]{10,600} "\n\nCEVAP: " body
+line ::= "[" [0-9] [0-9]? "] \"" [^"\n*]{5,300} "\"\n"
+body ::= [^*#\n]+ ("\n" "\n"? [^*#\n]+)*

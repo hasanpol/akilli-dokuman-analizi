@@ -67,10 +67,10 @@ def test_soru_cevap_akisi_ve_kayit(api: ApiEnv, library: Library) -> None:
     conversation = _create(api, scope=[library.deneme])
     events = _ask(api, conversation["id"], content="Risk ne demektir?")
     names = [name for name, _ in events]
-    assert names[0] == "meta"
-    assert names[1:-1] == ["token"] * 4
+    assert names[:2] == ["status", "meta"]  # "Belgeler aranıyor…" → kaynaklar
+    assert names[2:-1] == ["token"] * 4
     assert names[-1] == "done"
-    meta, done = events[0][1], events[-1][1]
+    meta, done = events[1][1], events[-1][1]
     assert meta["type"] == "meta"
     assert meta["prompt_version"] == "rag_chat@v1"
     assert 1 <= len(meta["sources"]) <= 4
@@ -94,9 +94,9 @@ def test_bilge_durum_olayi_ve_kapsam_guncelleme(api: ApiEnv, library: Library) -
         api, conversation["id"], content="Risk nedir?", model_id="bilge-9b", scope=[library.isg]
     )
     names = [name for name, _ in events]
-    assert names[:2] == ["meta", "status"]
-    assert events[1][1]["message"] == "BİLGE yükleniyor…"
-    assert events[0][1]["prompt_version"] == "rag_base@v1"
+    assert names[:3] == ["status", "status", "meta"]
+    assert events[0][1]["message"] == "BİLGE yükleniyor…"
+    assert events[2][1]["prompt_version"] == "rag_base@v1"
     after = api.client.get(f"/api/conversations/{conversation['id']}").json()
     assert after["scope"] == [library.isg]
     assert after["model_id"] == "bilge-9b"

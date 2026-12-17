@@ -22,8 +22,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from app.rag.query import RULES, build_search_query
-from app.rag.retrieval import build_retriever
+from app.rag.query import RULES, search_texts
+from app.rag.retrieval import retrieve_merged
 from eval.common import (
     QA_SETS,
     RUNS_DIR,
@@ -33,6 +33,7 @@ from eval.common import (
     git_revision,
     qa_set,
     read_csv,
+    search_only,
     temporary_library,
     write_csv,
 )
@@ -82,17 +83,18 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     items, documents = qa_set(args.set)
     max_k = max(K_VALUES)
     started = time.perf_counter()
-    with temporary_library(overrides, documents) as (service, settings):
+    with (
+        temporary_library(overrides, documents) as (service, settings),
+        search_only(service, settings) as retriever,
+    ):
         k = args.k or settings.top_k
         chunk_count = service.vectors.count()
-        retriever = build_retriever(settings, service.vectors, service.embedder)
         rows = []
         measured: list[tuple[QaItem, list[int | None]]] = []
         for item in items:
-            search_query = build_search_query(
-                item.previous_questions, item.question, RULES[settings.followup_rule]
-            )
-            hits = retriever.retrieve(search_query, max_k)
+            queries = search_texts(settings.followup_rule, item.previous_questions, item.question)
+            search_query = queries[0]
+            hits = retrieve_merged(retriever, queries, max_k)
             retrieved = [RetrievedText(h.chunk.filename, h.chunk.text) for h in hits]
             ranks: list[int | None] = []
             if item.category != NO_ANSWER_CATEGORY:
@@ -201,12 +203,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--query-prefix", dest="query_prefix")
     parser.add_argument("--doc-prefix", dest="doc_prefix")
     parser.add_argument("--chunker", choices=["recursive", "sentence", "structure", "article"])
-    parser.add_argument("--retriever", choices=["dense", "bm25", "hybrid", "mmr"])
+    parser.add_argument("--retriever", choices=["dense", "bm25", "hybrid", "mmr", "rerank"])
     parser.add_argument("--candidates", type=int, help="hibrit/MMR aday sayısı")
     parser.add_argument("--rrf-k", type=int, dest="rrf_k")
     parser.add_argument("--stem", type=int, help="BM25 kök uzunluğu (0 = kırpma)")
     parser.add_argument("--mmr-lambda", type=float, dest="mmr_lambda")
-    parser.add_argument("--followup", choices=sorted(RULES), help="devam sorusu kuralı")
+    parser.add_argument("--followup", choices=[*sorted(RULES), "both"], help="devam sorusu kuralı")
     parser.add_argument(
         "--embedding-backend", dest="embedding_backend", choices=["ollama", "llamacpp"]
     )

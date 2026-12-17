@@ -4,6 +4,7 @@ version: v4
 family: chat
 sources_format: numbered
 max_tokens: 900
+max_source_chars: 9500
 description: F10.5 yorumlu cevap modu (K-33), v4. v3 (iskeletsiz, v2d tabanlı) "yok" 5/6'da kaldı. Kaçan soru konu kaynakta anılıp istenen ayrıntı (Chroma'nın yazıldığı dil) geçmeyen soruydu; v4 bu durumu açıkça adlandırır. Atıf her cümlede istenir (v3'te 47/55).
 ---
 ## system

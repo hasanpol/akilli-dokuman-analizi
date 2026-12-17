@@ -37,14 +37,13 @@ from app.llm.base import CompletionPrompt, GenerationParams, Prompt, collect, me
 from app.llm.manager import ModelManager
 from app.llm.ollama_provider import OllamaProvider
 from app.rag.generation import is_not_found
-from app.rag.retrieval import build_retriever
+from app.rag.retrieval import LlamaReranker, build_retriever
 from app.services.chat import (
     ChatRequest,
     ChatService,
     DoneOut,
     ErrorOut,
     MetaEvent,
-    TokenOut,
 )
 from app.storage.db import create_db_engine, make_session_factory
 from app.storage.repositories.conversations import ConversationRepository
@@ -95,18 +94,17 @@ def _yes_no(value: bool | None) -> str:
 
 
 def _ask(service: ChatService, request: ChatRequest) -> tuple[str, MetaEvent, DoneOut]:
-    text = ""
+    """Soruyu sorar; dönen metin, kullanıcının sohbette gördüğü kaydedilmiş cevaptır."""
     meta: MetaEvent | None = None
     for event in service.ask(request):
-        if isinstance(event, TokenOut):
-            text += event.text
-        elif isinstance(event, MetaEvent):
+        if isinstance(event, MetaEvent):
             meta = event
         elif isinstance(event, ErrorOut):
             raise RuntimeError(f"{event.code}: {event.message}")
         elif isinstance(event, DoneOut):
             assert meta is not None
-            return text.strip(), meta, event
+            saved = service.conversations.messages(request.conversation_id)[-1]
+            return saved.content.strip(), meta, event
     raise RuntimeError("Akış DoneOut olmadan bitti")
 
 
@@ -144,8 +142,13 @@ def run(args: argparse.Namespace) -> None:
     started = time.perf_counter()
     with temporary_library(overrides, documents) as (ingestion, settings):
         repo = ConversationRepository(make_session_factory(create_db_engine(settings.db_path)))
-        retriever = build_retriever(settings, ingestion.vectors, ingestion.embedder)
         manager = ModelManager(settings)
+        retriever = build_retriever(
+            settings,
+            ingestion.vectors,
+            ingestion.embedder,
+            LlamaReranker(manager.reranker_url),
+        )
         service = ChatService(settings, repo, retriever, manager, lambda: ingestion.index_version)
         scope = [d.id for d in ingestion.documents.list()]
         try:
@@ -261,7 +264,11 @@ _SCORE = re.compile(r"Puan\s*:\s*\**\s*([012])")
 class Judge:
     def __init__(self, settings: Settings, prompt: str = "h1") -> None:
         self.template = JUDGE_PROMPTS[prompt]
-        self.manager = ModelManager(settings)
+        # Hakem hep Ollama'daki 8B'dir: h1/h2 kalibrasyonu ve bugüne kadarki bütün puanlar onunla
+        # verildi. Uygulamanın F14'te geçtiği GGUF kullanılsa eski puanlarla karşılaştırılamaz.
+        self.manager = ModelManager(
+            settings.model_copy(update={"ministral_8b_model_path": None, "retriever": "dense"})
+        )
         self.provider = self.manager.ensure_ready(JUDGE_MODEL)
 
     def score(self, question: str, expected: str, evidence: str, answer: str) -> int | None:

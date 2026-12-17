@@ -21,8 +21,8 @@ export const SUGGESTIONS = [
 /**
  * Boş sohbet ekranı (F12.4):
  *  - kütüphane boşsa büyük bir bırakma alanı (dosya pencerenin her yerine bırakılabilir);
- *  - kapsam boşsa son dokümanlardan hızlı seçim;
- *  - kapsam doluysa şablon öneri kartları.
+ *  - kapsam boşsa ya da birden çok dokümansa, tek dokümana inmek için hızlı seçim;
+ *  - tek doküman seçiliyse şablon öneri kartları.
  */
 export function EmptyChat({
   documents,
@@ -58,9 +58,13 @@ export function EmptyChat({
           <strong>Dosyanı buraya bırak ya da seç</strong>
           <small>{FORMAT_HINT}</small>
         </button>
-      ) : !scope.length && ready.length ? (
+      ) : scope.length !== 1 && ready.length > (scope.length ? 1 : 0) ? (
         <section className="quick-pick" aria-label="Sohbet için doküman seç">
-          <p>Sormak istediğin dokümanı seç:</p>
+          <p>
+            {scope.length
+              ? `Sorunu yaz: seçili ${scope.length} dokümanda aranır. Yalnız biriyle konuşmak istersen seç:`
+              : "Sormak istediğin dokümanı seç:"}
+          </p>
           <div>
             {ready.slice(0, 4).map((d) => {
               const { icon: Icon } = kindInfo(d.kind);

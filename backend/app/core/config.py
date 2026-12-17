@@ -37,16 +37,17 @@ class Settings(BaseSettings):
         description="Veritabanı, vektörler, PDF kopyaları ve günlüklerin klasörü (git dışı).",
     )
 
-    # ---- Doküman işleme (v1-Faz 5'te ölçülerek seçildi) ----
-    chunk_size: int = 500
-    chunk_overlap: int = 50
+    # ---- Doküman işleme ----
+    # F14: madde sınırından bölünen 1200 karakterlik parça (v1: recursive 500/50).
+    chunk_size: int = 1200
+    chunk_overlap: int = 100
     clean_mode: str = Field(
         default="none",
         description="Metin temizliği: 'none' (v1 ile birebir) ya da 'basic'. F2'de ölçülür.",
     )
     chunker: str = Field(
-        default="recursive",
-        description="Parçalama: recursive (v1), sentence, structure (F2.5), article (F13.6).",
+        default="article",
+        description="Parçalama: article (F14), recursive (v1), sentence, structure (F2.5).",
     )
     ingest_batch_size: int = 32
 
@@ -60,8 +61,8 @@ class Settings(BaseSettings):
         description="8B'nin GPU'daki katman sayısı. None: Ollama karar verir.",
     )
     embed_num_gpu: int | None = Field(
-        default=None,
-        description="None: Ollama karar verir (GPU). 0: CPU'da çalıştır (F0.6, V4 kararı).",
+        default=0,
+        description="0: CPU (F14.1: GPU, 8B ve sıralayıcıya kalır). None: Ollama karar verir.",
     )
     # F11: embedding arka ucu. "ollama" (v1–v2.1) ya da "llamacpp" (aynı model, llama-server
     # --embedding; paketleri gerçekten paralel işler). llamacpp'de vektörler farklıdır
@@ -72,24 +73,30 @@ class Settings(BaseSettings):
     # Embedding modeli bellekte ne kadar kalsın (Ollama varsayılanı 5 dk; dolunca bir sonraki
     # soruda model ~5 sn yeniden yüklenir, F11.1 ölçümü). Sohbet modelleriyle aynı süre.
     embed_keep_alive: str = "30m"
-    embed_query_prefix: str = ""
-    embed_document_prefix: str = ""
+    # embeddinggemma'nın önerdiği görev önekleri (F13.6'da ölçüldü, F14'te varsayılan oldu).
+    embed_query_prefix: str = "task: search result | query: "
+    embed_document_prefix: str = "title: "
     vector_distance: str = Field(
         default="l2",
         description="Chroma mesafe türü. v1 (langchain-chroma) varsayılanı l2 idi.",
     )
 
     # ---- Arama ve üretim ----
-    top_k: int = 4
+    # En çok parça sayısı. İsteme kaçının girdiğini şablonun `max_source_chars` sınırı belirler.
+    top_k: int = 20
     top_k_8b: int | None = None  # F13.6: 8B için ayrı parça sayısı; None: top_k
-    # Arama yöntemi (PLAN K-20, F3.7): hibrit aramada Recall@4 daha iyi (K-18) ama 3B'nin
-    # cevap puanı üretim kapısını geçemedi; varsayılan dense (v1). Hibrit seçenek olarak durur.
+    # Arama yöntemi (F14.2, K-45): dense + BM25 adayları çapraz kodlayıcıyla yeniden sıralanır.
+    # Sıralayıcının modeli yoksa aynı yöntem sıralayıcısız çalışır.
     retriever: str = Field(
-        default="dense",
-        description="Arama yöntemi: dense (v1), bm25, hybrid (dense + BM25, RRF), mmr.",
+        default="rerank",
+        description="Arama yöntemi: rerank (F14), dense (v1), bm25, hybrid (RRF), mmr.",
     )
+    reranker_model_path: Path | None = Field(
+        default=None, description="bge-reranker-v2-m3 GGUF (scripts/setup-models.ps1 indirir)."
+    )
+    reranker_port: int = 8083
     # F13.6: kütüphanedeki başka bir belgenin "yürürlükten kaldırılmıştır" dediği belgede arama.
-    skip_superseded: bool = False
+    skip_superseded: bool = True
     hybrid_candidates: int = 10  # hibrit/MMR: her yöntemden alınan aday sayısı
     rrf_k: int = 60  # RRF sabiti: 1 / (rrf_k + sıra)
     bm25_stem: int = 5  # BM25: kelimeyi ilk N harfine kırp (Türkçe ekler için); 0 = kırpma
@@ -101,12 +108,12 @@ class Settings(BaseSettings):
     num_ctx: int = 8192
     history_turns: int = 3
     followup_rule: str = Field(
-        default="v1",
-        description="Devam sorusu birleştirme kuralı: v1 (ölçülmüş, 8/10) ya da v2 (F2.7 adayı).",
+        default="both",
+        description="Sohbette arama metni: both (F14.4: birleşik + tek başına), v1, v2a, v2.",
     )
-    default_model: str = "ministral-3b"
+    default_model: str = LARGE_MODEL_ID
     # İstem şablonları (F3.4). Varsayılan, değerlendirme kapısını (PLAN §5.4) geçmiş olandır.
-    prompt_chat: str = "rag_chat@v1"
+    prompt_chat: str = "rag_chat@v4"
     prompt_chat_8b: str | None = None  # F13.6: 8B için ayrı şablon; None: prompt_chat
     prompt_base: str = "rag_base@v1"
     prompt_general_chat: str = "general_chat@v1"
@@ -117,7 +124,11 @@ class Settings(BaseSettings):
     answer_max_tokens: int = 512  # cevap sınırı (token); bağlam bütçesindeki cevap payıyla aynı
     temperature: float = 0.0  # v1 varsayılanı
 
-    # ---- BİLGE 9B (llama.cpp sunucusu; makineye özel yollar .env'de) ----
+    # ---- llama.cpp sunucusu: Ministral 8B ve BİLGE 9B (makineye özel yollar .env'de) ----
+    ministral_8b_model_path: Path | None = Field(
+        default=None,
+        description="Ministral 3 8B GGUF (IQ4_XS). Yoksa 8B, Ollama'da (yaklaşık 3 kat yavaş).",
+    )
     bilge_model_path: Path | None = None
     llama_server_path: Path | None = None
     cuda_bin_dir: Path | None = Field(
@@ -130,6 +141,7 @@ class Settings(BaseSettings):
     llama_server_gpu_layers: int = 99
     llama_server_start_timeout: float = 120.0  # sn; ölçülen hazır olma süresi ~6 sn
     bilge_idle_minutes: float = 15.0  # bu kadar kullanılmazsa llama-server kapatılır (VRAM)
+    large_idle_minutes: float = 60.0  # aynısı 8B için
 
     # ---- Çok biçimli doküman ve OCR (F10, PLAN K-30, K-31) ----
     tessdata_dir: Path | None = Field(
@@ -165,6 +177,9 @@ class Settings(BaseSettings):
     # F11.5: kısa dokümanların analizi yüklemeden sonra arka planda kendiliğinden hazırlanır.
     analysis_prefetch: bool = True
     analysis_prefetch_max_pages: int = 30
+    # Sırada en çok bu kadar doküman bekler (F14): 50 belge birden yüklenince GPU'nun saatlerce
+    # kimsenin istemediği analizlerle dolmasını önler. Kalanların analizi istenince yapılır.
+    analysis_prefetch_max_queue: int = 5
     # F11.4: doküman analizinin bölüm notu şablonu (doc_notes@v1 ya da kısa doc_notes@v2).
     analysis_notes_template: str = "doc_notes@v2"
     # Üretim modu (F9.1): derlenmiş frontend varsa API ile aynı porttan sunulur.

@@ -18,6 +18,20 @@ from app.storage import db as db_module
 # Test dokümanları (F2.1: v1 Veri/ klasöründen kopyalandı).
 DATASETS = PROJECT_ROOT / "eval" / "datasets"
 
+CLASSIC_PIPELINE = {
+    "chunker": "recursive",
+    "chunk_size": "500",
+    "chunk_overlap": "50",
+    "top_k": "4",
+    "retriever": "dense",
+    "skip_superseded": "false",
+    "followup_rule": "v1",
+    "embed_query_prefix": "",
+    "embed_document_prefix": "",
+    "default_model": "ministral-3b",
+    "prompt_chat": "rag_chat@v1",
+}
+
 
 @pytest.fixture(autouse=True)
 def isolated_data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
@@ -30,6 +44,14 @@ def isolated_data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterat
     # olmasın. OCR'ı sınayan testler `tessdata_dir`'i kendileri verir (doc_samples.OCR_TESSDATA).
     monkeypatch.setenv("ADA_TESSDATA_DIR", str(tmp_path / "tessdata-yok"))
     monkeypatch.setenv("ADA_LIBREOFFICE_PATH", str(tmp_path / "libreoffice-yok" / "soffice.exe"))
+    # Testlerin çoğu hattın işleyişini sınar, varsayılanların ne olduğunu değil: v1'in küçük
+    # parçaları ve düz araması kısa örnek dokümanlarla çalışır. F14 varsayılanlarını
+    # test_config.py ve kendi testleri ayrıca sınar.
+    for name, value in CLASSIC_PIPELINE.items():
+        monkeypatch.setenv(f"ADA_{name.upper()}", value)
+    # .env'deki model dosyaları testlerde gerçek sunucu başlatmasın.
+    for name in ("MINISTRAL_8B_MODEL_PATH", "RERANKER_MODEL_PATH"):
+        monkeypatch.setenv(f"ADA_{name}", str(tmp_path / "model-yok.gguf"))
     # Açılış ısınması (F11.2) testlerde kapalı: gerçek Ollama'ya dokunmasın.
     monkeypatch.setenv("ADA_WARMUP_ON_START", "false")
     monkeypatch.setenv("ADA_ANALYSIS_PREFETCH", "false")  # önden analiz de (F11.5)

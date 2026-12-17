@@ -12,6 +12,11 @@ Bir şablon `templates/<id>@<sürüm>.md` dosyasıdır:
     ... {{sources}} ... {{question}} ...
 Bölüm başlıkları tam olarak "## system", "## user", "## prompt" satırlarıdır; şablonun içindeki
 "### Kaynaklar" gibi başlıklar bölüm sayılmaz.
+
+Sohbet şablonunda örnek soru-cevap da bulunabilir (F14.3): "## example user" ve hemen ardından
+"## example assistant". Örnekler modele önceki konuşma gibi gider ve her soruda aynıdır; sunucu
+onları önbellekten okur, süre eklemezler. `grammar: "ad"` → `templates/ad.gbnf` çıktı biçimini
+zorlar (yalnız llama-server).
 """
 
 import json
@@ -22,7 +27,7 @@ from pathlib import Path
 from typing import Any
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
-_SECTION = re.compile(r"^## (system|user|prompt)$", re.MULTILINE)
+_SECTION = re.compile(r"^## (system|user|prompt|example user|example assistant)$", re.MULTILINE)
 
 
 @dataclass(frozen=True)
@@ -31,9 +36,13 @@ class PromptTemplate:
     version: str
     family: str  # "chat" | "base"
     sections: dict[str, str]
-    sources_format: str = "numbered"  # "numbered" | "v1"
+    examples: tuple[tuple[str, str], ...] = ()  # (kullanıcı, asistan) çiftleri
+    sources_format: str = "numbered"  # "numbered" | "grouped" | "v1"
     stop: tuple[str, ...] = ()
     max_tokens: int | None = None
+    max_source_chars: int | None = None  # kaynakların toplam uzunluğu (bağlam bütçesinin altında)
+    has_sections: bool = False  # cevap HÜKÜM / DEĞERLENDİRME / CEVAP bölümlü (F14.3)
+    grammar: str | None = None  # GBNF metni
     end: str = ""  # base: istemin sonuna eklenecek metin (ör. "\n")
     description: str = ""
     meta: dict[str, Any] = field(default_factory=dict)
@@ -51,6 +60,10 @@ def _value(raw: str) -> Any:
     return raw
 
 
+def _grammar(name: str | None) -> str | None:
+    return (TEMPLATES_DIR / f"{name}.gbnf").read_text(encoding="utf-8") if name else None
+
+
 def parse_template(text: str) -> PromptTemplate:
     if not text.startswith("---\n"):
         raise ValueError("Şablon '---' ön bilgisiyle başlamalı.")
@@ -61,10 +74,15 @@ def parse_template(text: str) -> PromptTemplate:
             key, _, raw = line.partition(":")
             meta[key.strip()] = _value(raw)
     parts = _SECTION.split(body)
-    sections = {
-        name: content.removeprefix("\n").rstrip("\n")
+    blocks = [
+        (name, content.removeprefix("\n").rstrip("\n"))
         for name, content in zip(parts[1::2], parts[2::2], strict=True)
-    }
+    ]
+    sections = {name: content for name, content in blocks if not name.startswith("example")}
+    asked = [content for name, content in blocks if name == "example user"]
+    answered = [content for name, content in blocks if name == "example assistant"]
+    if len(asked) != len(answered):
+        raise ValueError(f"{meta.get('id')}: her örnek sorunun bir örnek cevabı olmalı")
     family = str(meta["family"])
     expected = {"chat": {"system", "user"}, "base": {"prompt"}}[family]
     if set(sections) != expected:
@@ -76,9 +94,13 @@ def parse_template(text: str) -> PromptTemplate:
         version=str(meta["version"]),
         family=family,
         sections=sections,
+        examples=tuple(zip(asked, answered, strict=True)),
         sources_format=str(meta.get("sources_format", "numbered")),
         stop=tuple(meta.get("stop", ())),
         max_tokens=meta.get("max_tokens"),
+        max_source_chars=meta.get("max_source_chars"),
+        has_sections=bool(meta.get("sections")),
+        grammar=_grammar(meta.get("grammar")),
         end=str(meta.get("end", "")),
         description=str(meta.get("description", "")),
         meta=meta,

@@ -147,3 +147,29 @@ it("metindeki [n] ile n. kart karşılıklı parlar", () => {
   fireEvent.mouseEnter(card);
   expect(mark.getAttribute("data-active")).toBe("true");
 });
+
+it("atıf yapılmayan parçalar katlanır, kaç kaynağın kullanıldığı yazılır", () => {
+  const message = { ...cited, content: "İzin 14 gündür [2]." };
+  render(<MessageView message={message} />);
+  const folded = screen.getByText("Modele verilen diğer parçalar (1)");
+  expect(folded.parentElement!.textContent).toContain("yonetmelik.docx");
+  expect(folded.parentElement!.textContent).not.toContain("tablo.xlsx");
+  expect(screen.getByText("2 parçadan 1 kaynak")).toBeTruthy();
+});
+
+it("dayanak bölümü hükmü ve değerlendirmeyi atıf bağlantılarıyla gösterir", () => {
+  const html = renderToStaticMarkup(
+    <MessageView
+      message={{
+        ...cited,
+        metrics: { basis: { rule: "- 14 gün [2]", reasoning: "Süre açık." } },
+      }}
+    />,
+  );
+  expect(html).toContain("Dayanak: hüküm ve değerlendirme");
+  expect(html).toContain("<strong>İlgili hüküm</strong>");
+  expect(html).toContain("Süre açık.");
+  expect(renderToStaticMarkup(<MessageView message={cited} />)).not.toContain(
+    "Dayanak",
+  );
+});

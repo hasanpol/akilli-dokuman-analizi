@@ -19,10 +19,12 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import Settings
 from app.core.errors import AppError
+from app.llm.base import Prompt
 from app.llm.manager import ModelManager, ModelStatus
 from app.rag.embedding import Embedder
 from app.rag.ingestion.formats.ocr import OcrEngine, prewarm_pool
-from app.rag.retrieval import build_retriever
+from app.rag.prompting import get_template, warmup_prompt
+from app.rag.retrieval import LlamaReranker, build_retriever
 from app.services.analysis import AnalysisService
 from app.services.chat import ChatService, ModelProvider
 from app.services.ingestion import IngestionService, build_ingestion_service
@@ -44,7 +46,8 @@ class ModelControl(ModelProvider, Protocol):
     def touch(self) -> None: ...
     def shutdown_if_idle(self) -> bool: ...
     def shutdown(self) -> None: ...
-    def warm_up(self, model_id: str) -> bool: ...
+    def warm_up(self, model_id: str, prompt: Prompt | None = None) -> bool: ...
+    def reranker_url(self) -> str | None: ...
 
 
 @dataclass
@@ -84,7 +87,9 @@ class Services:
         except AppError as exc:
             logger.warning("Embedding ısınması yapılamadı: %s", exc.user_message)
             return
-        self.models.warm_up(self.settings.default_model)
+        model = self.settings.default_model
+        template = get_template(self.settings.prompt_chat_for(model))
+        self.models.warm_up(model, warmup_prompt(template))
         if OcrEngine(self.settings.tessdata_dir, self.settings.ocr_languages).available:
             try:
                 logger.info("OCR havuzu hazır: %d süreç", prewarm_pool())
@@ -116,7 +121,8 @@ def build_services(
     ingestion = build_ingestion_service(settings, embedder, sessions)
     conversations = ConversationRepository(sessions)
     model_control: ModelControl = models if models is not None else ModelManager(settings)
-    retriever = build_retriever(settings, ingestion.vectors, ingestion.embedder)
+    reranker = LlamaReranker(model_control.reranker_url)
+    retriever = build_retriever(settings, ingestion.vectors, ingestion.embedder, reranker)
     analysis = AnalysisService(settings, ingestion, AnalysisRepository(sessions), model_control)
     chat = ChatService(
         settings,
@@ -136,7 +142,7 @@ def build_services(
         models=model_control,
         chat=chat,
         analysis=analysis,
-        search=SearchService.build(settings, ingestion.vectors, ingestion.embedder),
+        search=SearchService.build(settings, ingestion.vectors, ingestion.embedder, reranker),
         jobs=IngestionQueue(ingestion, JobRepository(sessions), on_ready=prefetch.schedule),
         prefetch=prefetch,
     )

@@ -17,7 +17,7 @@ from app.llm.base import ChatPrompt, Prompt
 from app.llm.registry import BY_ID
 from app.rag.embedding import Embedder
 from app.rag.prompting import BuiltPrompt, build_prompt, estimate_tokens, get_template
-from app.rag.retrieval import Retriever, build_retriever
+from app.rag.retrieval import Reranker, Retriever, build_retriever
 from app.rag.retrieval.factory import LibraryStore
 from app.rag.types import ScoredChunk
 
@@ -55,12 +55,20 @@ class SearchService:
         self.retrievers = dict(retrievers)
 
     @classmethod
-    def build(cls, settings: Settings, store: LibraryStore, embedder: Embedder) -> "SearchService":
+    def build(
+        cls,
+        settings: Settings,
+        store: LibraryStore,
+        embedder: Embedder,
+        reranker: Reranker | None = None,
+    ) -> "SearchService":
         methods = list(COMPARED_METHODS)
         if settings.retriever not in methods:
             methods.append(settings.retriever)
         retrievers = {
-            m: build_retriever(settings.model_copy(update={"retriever": m}), store, embedder)
+            m: build_retriever(
+                settings.model_copy(update={"retriever": m}), store, embedder, reranker
+            )
             for m in methods
         }
         return cls(settings, retrievers)

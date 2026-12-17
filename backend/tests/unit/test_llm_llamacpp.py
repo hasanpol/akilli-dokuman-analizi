@@ -78,10 +78,27 @@ def test_iptal() -> None:
     assert got == ["a", "b"]
 
 
-def test_sohbet_istemi_reddedilir() -> None:
-    llm = LlamaCppProvider("http://x", client=fake_server(b""))
-    with pytest.raises(ProviderError):
-        collect(llm.stream(messages(("user", "x")), GenerationParams()))
+def test_sohbet_istemi_mesaj_ucuna_gider() -> None:
+    """F14.1: Ministral 8B llama-server'da; mesajlar, dilbilgisi ve kullanım bilgisi."""
+    seen: list[dict[str, object]] = []
+    body = (
+        sse(
+            {"choices": [{"delta": {"role": "assistant", "content": None}}]},
+            {"choices": [{"delta": {"content": "Mer"}}]},
+            {"choices": [{"delta": {"content": "haba"}}]},
+            {"choices": [{"delta": {}, "finish_reason": "length"}]},
+            {"choices": [], "timings": {"prompt_n": 5, "cache_n": 1100, "predicted_n": 2}},
+        )
+        + b"data: [DONE]\n\n"
+    )
+    llm = LlamaCppProvider("http://x", client=fake_server(body, seen=seen))
+    params = GenerationParams(max_tokens=2, grammar='root ::= "Merhaba"')
+    text, usage = collect(llm.stream(messages(("user", "x")), params))
+    assert text == "Merhaba"
+    assert (usage.prompt_tokens, usage.completion_tokens) == (1105, 2)  # önbellek dahil
+    assert usage.stop_reason == "length"
+    assert seen[0]["messages"] == [{"role": "user", "content": "x"}]
+    assert seen[0]["max_tokens"] == 2 and seen[0]["grammar"] == 'root ::= "Merhaba"'
 
 
 def test_sunucu_hatasi_ve_baglanti_hatasi() -> None:

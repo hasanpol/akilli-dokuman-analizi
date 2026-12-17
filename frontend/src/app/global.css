@@ -1057,6 +1057,10 @@ footer {
   border-radius: 18px;
   background: var(--glass-sheen), rgba(14, 32, 24, 0.86);
 }
+.scope-bulk {
+  display: flex;
+  gap: 6px;
+}
 .scope-options .quiet {
   padding: 4px 6px;
 }
@@ -1638,7 +1642,9 @@ button.page-citation {
 .source-card[data-active="true"],
 .citation[data-active="true"] {
   border-color: var(--brand-400);
-  box-shadow: 0 0 0 1px var(--brand-400), 0 0 18px rgba(83, 189, 123, 0.35);
+  box-shadow:
+    0 0 0 1px var(--brand-400),
+    0 0 18px rgba(83, 189, 123, 0.35);
 }
 .citation[data-active="true"] {
   border-radius: 6px;
@@ -1654,6 +1660,14 @@ button.page-citation {
 .source-cards .sources-panel {
   margin-top: 8px;
   padding-top: 6px;
+}
+.source-cards .sources-panel ul {
+  margin-top: 8px;
+}
+.answer-basis {
+  margin-top: 10px;
+  padding-top: 8px;
+  line-height: 1.5;
 }
 
 /* ---- Kütüphane satırı gezinme düğmesi (F12.3) ---- */

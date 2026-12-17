@@ -20,7 +20,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import PurePath
 
 from app.rag.retrieval.base import ChunkSource, Retriever
-from app.rag.retrieval.lexical import turkish_lower
+from app.rag.text import turkish_lower
 from app.rag.types import ScoredChunk
 
 _REPEAL = re.compile(r"yürürlükten\s+kaldırılmıştır")

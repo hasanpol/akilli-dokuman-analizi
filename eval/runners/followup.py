@@ -21,8 +21,8 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Any
 
-from app.rag.query import RULES, build_search_query
-from app.rag.retrieval import build_retriever
+from app.rag.query import RULES, search_texts
+from app.rag.retrieval import retrieve_merged
 from eval.common import (
     DATASETS_DIR,
     RESULTS_DIR,
@@ -30,6 +30,7 @@ from eval.common import (
     append_experiment,
     git_revision,
     read_csv,
+    search_only,
     temporary_library,
     write_csv,
 )
@@ -45,9 +46,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         overrides["retriever"] = args.retriever
     rows = read_csv(DATASETS_DIR / "devam_seti.csv")
     started = time.perf_counter()
-    with temporary_library(overrides) as (service, settings):
-        rule = RULES[settings.followup_rule]
-        retriever = build_retriever(settings, service.vectors, service.embedder)
+    with (
+        temporary_library(overrides) as (service, settings),
+        search_only(service, settings) as retriever,
+    ):
         k = args.k or settings.top_k
         history: list[str] = []
         chain = None
@@ -56,8 +58,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         for row in rows:
             if row["zincir"] != chain:  # yeni zincir = yeni sohbet
                 chain, history = row["zincir"], []
-            query = build_search_query(history, row["soru"], rule)
-            hits = retriever.retrieve(query, max(8, k))
+            queries = search_texts(settings.followup_rule, history, row["soru"])
+            query = queries[0]
+            hits = retrieve_merged(retriever, queries, max(8, k))
             history.append(row["soru"])
             is_start = row["sira"] == "0"
             is_control = row["zincir"] in CONTROL_CHAINS and not is_start
@@ -88,7 +91,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     controls = sum(1 for r in rows if r["zincir"] in CONTROL_CHAINS and r["sira"] != "0")
 
     print(
-        f"Kural {rule.name}, arama {retriever_name}: devam @{k} {found}/{scored}, "
+        f"Kural {args.followup}, arama {retriever_name}: devam @{k} {found}/{scored}, "
         f"kontrol ihlali {merged_controls}/{controls}, {elapsed:.1f} sn"
     )
     for r in out_rows:
@@ -99,7 +102,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "tarih": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "etiket": args.label,
         "git": git_revision(),
-        "devam_kurali": rule.name,
+        "devam_kurali": args.followup,
         "arama": retriever_name,
         "k": k,
         f"devam_bulundu@{k}": f"{found}/{scored}",
@@ -118,8 +121,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Devam sorusu ölçümü (arama düzeyi)")
     parser.add_argument("--label", required=True)
-    parser.add_argument("--followup", choices=sorted(RULES), default="v1")
-    parser.add_argument("--retriever", choices=["dense", "bm25", "hybrid", "mmr"])
+    parser.add_argument("--followup", choices=[*sorted(RULES), "both"], default="both")
+    parser.add_argument("--retriever", choices=["dense", "bm25", "hybrid", "mmr", "rerank"])
     parser.add_argument("--k", type=int)
     parser.add_argument("--no-save", action="store_true")
     return parser.parse_args(argv)

@@ -32,7 +32,7 @@ from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 
 from app.llm.base import GenerationParams, collect, messages
 from app.llm.manager import ModelManager
-from app.rag.retrieval import build_retriever
+from app.rag.retrieval import LlamaReranker, build_retriever
 from app.services.chat import ChatRequest, ChatService
 from app.storage.db import create_db_engine, make_session_factory
 from app.storage.repositories.conversations import ConversationRepository
@@ -160,8 +160,13 @@ def run(args: argparse.Namespace) -> int:
             flush=True,
         )
         repo = ConversationRepository(make_session_factory(create_db_engine(settings.db_path)))
-        retriever = build_retriever(settings, ingestion.vectors, ingestion.embedder)
         manager = ModelManager(settings)
+        retriever = build_retriever(
+            settings,
+            ingestion.vectors,
+            ingestion.embedder,
+            LlamaReranker(manager.reranker_url),
+        )
         service = ChatService(settings, repo, retriever, manager, lambda: ingestion.index_version)
         scope = [d.id for d in library]
         try:

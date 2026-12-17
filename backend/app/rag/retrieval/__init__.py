@@ -4,8 +4,11 @@ from app.rag.retrieval.base import ChunkSource, EmbeddingSource, Retriever, Vect
 from app.rag.retrieval.dense import DenseRetriever, distance_to_similarity
 from app.rag.retrieval.factory import build_retriever
 from app.rag.retrieval.hybrid import HybridRetriever, reciprocal_rank_fusion
-from app.rag.retrieval.lexical import BM25Index, BM25Retriever, tokenize, turkish_lower
+from app.rag.retrieval.lexical import BM25Index, BM25Retriever, tokenize
 from app.rag.retrieval.mmr import MMRRetriever
+from app.rag.retrieval.reranked import RerankedRetriever, retrieve_merged
+from app.rag.retrieval.reranker import LlamaReranker, Reranker
+from app.rag.text import turkish_lower
 
 __all__ = [
     "BM25Index",
@@ -14,7 +17,10 @@ __all__ = [
     "DenseRetriever",
     "EmbeddingSource",
     "HybridRetriever",
+    "LlamaReranker",
     "MMRRetriever",
+    "RerankedRetriever",
+    "Reranker",
     "Retriever",
     "VectorIndex",
     "build_retriever",
@@ -22,4 +28,5 @@ __all__ = [
     "reciprocal_rank_fusion",
     "tokenize",
     "turkish_lower",
+    "retrieve_merged",
 ]

@@ -143,3 +143,13 @@ def test_silinen_dokuman_siradan_cikar(settings: Settings, library: Library) -> 
         assert prefetcher.state(library.deneme) == "none"
     finally:
         prefetcher.stop()
+
+
+def test_sira_sinirini_asan_dokuman_beklemez(settings: Settings, library: Library) -> None:
+    """F14: toplu yüklemede sıra dolunca kalan dokümanların analizi istenince yapılır."""
+    prefetcher, _, _ = build(
+        settings, library, FakeProvider(NOTES), analysis_prefetch_max_queue=1
+    )  # işçi başlatılmadı: sıra boşalmaz
+    assert prefetcher.schedule(library.deneme) is True
+    assert prefetcher.schedule(library.isg) is False
+    assert prefetcher.state(library.isg) == "none"

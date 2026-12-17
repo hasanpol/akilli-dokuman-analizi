@@ -23,7 +23,7 @@ from typing import Any
 from app.core.config import Settings
 from app.llm.base import GenerationParams, collect, messages
 from app.rag.prompting import get_template
-from app.rag.retrieval.lexical import turkish_lower
+from app.rag.text import turkish_lower
 from app.rag.types import Page
 from app.services.analysis import (
     AnalysisDone,

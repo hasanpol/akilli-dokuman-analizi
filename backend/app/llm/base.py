@@ -48,6 +48,8 @@ class GenerationParams:
     seed: int | None = None
     top_p: float | None = None
     repeat_penalty: float | None = None
+    # GBNF dilbilgisi: çıktının biçimini zorlar (yalnız llama-server; Ollama yok sayar). F14.3
+    grammar: str | None = None
 
 
 @dataclass(frozen=True)

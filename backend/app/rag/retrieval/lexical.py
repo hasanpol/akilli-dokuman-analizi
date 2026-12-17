@@ -15,14 +15,10 @@ from collections import Counter
 from collections.abc import Sequence
 
 from app.rag.retrieval.base import ChunkSource
+from app.rag.text import turkish_lower
 from app.rag.types import ScoredChunk, StoredChunk
 
 _WORD = re.compile(r"\w+")
-
-
-def turkish_lower(text: str) -> str:
-    """Python'un lower()'ı "I" → "i" ve "İ" → "i̇" yapar; Türkçede I → ı, İ → i olmalı."""
-    return text.replace("I", "ı").replace("İ", "i").lower()
 
 
 def tokenize(text: str, stem: int = 0) -> list[str]:

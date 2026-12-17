@@ -238,3 +238,32 @@ it("kapsam yazı kutusunun üstünde çiptir, × ile çıkarılır; boşken ne o
   );
   expect(screen.getByText(/Genel sohbet: doküman seçili değil/)).toBeTruthy();
 });
+
+it("çok doküman tek çipte toplanır; hepsi tek tıkla seçilir", () => {
+  fake.documents = Array.from({ length: 6 }, (_, i) => ({
+    id: "d" + i,
+    filename: `belge${i}.pdf`,
+    kind: "pdf",
+    status: "ready",
+  }));
+  const ids = fake.documents.map((d) => d.id as string);
+  const onScope = vi.fn();
+  const view = (scope: string[]) => (
+    <QueryClientProvider client={new QueryClient()}>
+      <Composer
+        busy={false}
+        send={vi.fn()}
+        stop={vi.fn()}
+        scope={scope}
+        model="ministral-8b"
+        onScope={onScope}
+      />
+    </QueryClientProvider>
+  );
+  const { rerender } = render(view(ids));
+  expect(screen.getByText("Bütün dokümanlar (6)")).toBeTruthy();
+  rerender(view(ids.slice(0, 5)));
+  expect(screen.getByText("5 doküman")).toBeTruthy();
+  fireEvent.click(screen.getByText("Hepsini seç"));
+  expect(onScope).toHaveBeenCalledWith(ids);
+});

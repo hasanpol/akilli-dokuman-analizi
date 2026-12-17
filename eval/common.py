@@ -15,6 +15,8 @@ from pathlib import Path
 from typing import Any
 
 from app.core.config import PROJECT_ROOT, Settings
+from app.llm.manager import ModelManager
+from app.rag.retrieval import LlamaReranker, Retriever, build_retriever
 from app.services.ingestion import IngestionService, build_ingestion_service
 
 EVAL_DIR = PROJECT_ROOT / "eval"
@@ -98,6 +100,22 @@ def temporary_library(
         for name in documents:
             service.ingest((directory / name).read_bytes(), name)
         yield service, settings
+
+
+@contextmanager
+def search_only(service: IngestionService, settings: Settings) -> Iterator[Retriever]:
+    """Model yüklemeden yalnız arama ölçen betikler için arayıcı. Ayar "rerank" ise yeniden
+    sıralayıcının sunucusu da açılır; sonunda kapanır."""
+    manager = ModelManager(settings)
+    manager.ensure_reranker("")
+    if settings.retriever == "rerank" and manager.reranker_url() is None:
+        raise SystemExit("Yeniden sıralayıcı başlatılamadı; ölçüm onsuz yanıltıcı olur.")
+    try:
+        yield build_retriever(
+            settings, service.vectors, service.embedder, LlamaReranker(manager.reranker_url)
+        )
+    finally:
+        manager.shutdown()
 
 
 def parse_overrides(pairs: Sequence[str]) -> dict[str, str]:

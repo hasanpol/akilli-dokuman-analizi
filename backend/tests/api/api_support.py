@@ -123,9 +123,12 @@ class FakeModels:
     def touch(self) -> None:
         self.touched += 1
 
-    def warm_up(self, model_id: str) -> bool:
+    def warm_up(self, model_id: str, prompt: Prompt | None = None) -> bool:
         self.activated.append(model_id)
         return True
+
+    def reranker_url(self) -> str | None:
+        return None
 
     def shutdown_if_idle(self) -> bool:
         return False

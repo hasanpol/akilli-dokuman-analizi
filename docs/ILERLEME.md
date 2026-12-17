@@ -7,12 +7,12 @@
 
 | | |
 |---|---|
-| Aktif faz | 13: ÇÜ mevzuat testi (teslim **28 Aralık 2026**) |
-| Sürmekte olan adım | – (F13.6 bitti) |
-| Sıradaki adım | F13.7: mevzuat ayar takımıyla (K-42, `.env.example`) 116 sorunun son koşusu; saklı 34 sorunun ilk ve son cevapları puanlanır; doldurulmuş Excel, özet, `walkthrough/faz13.md`, `v2-faz13` |
-| Son commit | `F13.6: mevzuat ayar takımı ve iyileştirme deneyleri` |
+| Aktif faz | 14: 8B'nin potansiyeli (hız, arama, cevap düzeni); ardından F13.7 (teslim **28 Aralık 2026**) |
+| Sürmekte olan adım | F14.5: ölçüm ve kalite kapısı (istem düzeltmesi 34 soruda deneniyor) |
+| Sıradaki adım | F14.5'i bitir (63'lük set, çok biçimli set, devam soruları, 3 model) → F14.7 belgeler ve duman testi → F13.7 son koşu |
+| Son commit | `F14.1–F14.4, F14.6: 8B GPU'da, yeniden sıralamalı arama, örnekli istem, arayüz` |
 | Engeller | – |
-| Son güncelleme | 2026-12-16 |
+| Son güncelleme | 2026-12-17 |
 
 ## FAZ ÖZETİ
 
@@ -32,6 +32,7 @@
 | 11 | Hız ve doğruluk | ✅ | 2026-12-14 | 2026-12-14 | `v2-faz11`, `v2.2.0` |
 | 12 | Arayüz ve jüri vitrini | ✅ | 2026-12-14 | 2026-12-14 | `v2-faz12`, `v2.3.0` |
 | 13 | ÇÜ mevzuat testi (116 senaryo, 8B) | 🔄 | 2026-12-16 | | |
+| 14 | 8B'nin potansiyeli: hız, arama, cevap düzeni | 🔄 | 2026-12-17 | | |
 
 ## ADIMLAR
 
@@ -165,7 +166,16 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F13.4 Referans cevaplar: 116 taslak; yoruma açık 22 sorudan 21'ini kullanıcı onayladı, P29 açık; 94'ü "kullanıcı kontrol etmedi" işaretli
 - [x] ✅ F13.5 Temel ölçüm ve puanlama (82 soru: 37,0/100)
 - [x] F13.6 İyileştirme deneyleri (25 Aralık'ta durur)
-- [ ] F13.7 Son koşu ve kapanış (`v2-faz13`)
+- [ ] F13.7 Son koşu ve kapanış (`v2-faz13`): F14 bitince
+
+### Faz 14: 8B'nin potansiyeli: hız, arama ve cevap düzeni
+- [x] ✅ F14.1 8B bütünüyle GPU'da (IQ4_XS, llama-server), Ollama yedeği, temiz kapanış
+- [x] ✅ F14.2 Dense + BM25 + yeniden sıralama, sözlük, birim cezası
+- [x] ✅ F14.3 `rag_chat@v4`: örnekli HÜKÜM → DEĞERLENDİRME → CEVAP, hesap denetimi
+- [x] ✅ F14.4 Çok turlu sohbet ve talimat koruması
+- [ ] 🔄 F14.5 Ölçüm ve kalite kapısı
+- [x] ✅ F14.6 Arayüz: Dayanak, atıflı kaynaklar, bütün dokümanlarla başlama, 8B ve sıcaklık 0
+- [ ] F14.7 Kurulum betiği, belgeler, duman testi, `v2-faz14`
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
@@ -193,6 +203,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-17 · F14.1–F14.4, F14.6 Hattın yeniden kurulması
+- **Yapılan:** Kullanıcının tam yetkisiyle bütün hat incelendi. 8B, IQ4_XS GGUF ile llama-server'da bütünüyle GPU'da (açılmazsa Ollama'ya döner); embedding CPU'da. Arama: dense 40 + BM25 40 → 50 aday → `bge-reranker-v2-m3` → birim ve belge düzeltmesi. `rag_chat@v4`: üç örnek + GBNF; kullanıcı yalnız CEVAP'ı görür, gerisi "Dayanak"ta. Değerlendirmedeki yanlış hesap kodla yakalanır, cevap doğrusuyla yeniden yazılır. Sohbette önceki sözler aramaya ve isteme girer.
+- **Arayüzde bulunan üç sorun:** (1) varsayılan model hâlâ 3B'ydi; (2) sıcaklık 0,3 gidiyordu, ölçümler 0 ile yapılıyordu; (3) yeni sohbet dokümansız açılıyordu ve "hepsini seç" yoktu. Üçü de düzeltildi; tarayıcıdaki eski tercihler bir kez yenilenir.
+- **Ölçüm (82 geliştirme sorusu, uygulamanın kendisi, `f14_uyg`):** 67,0 → **69,4** puan; cevap süresi ortancası 27,7 → **12,7 sn**. Puanlayan ajandır. Kalan kayıp çoğunlukla okuma hatası: doğru madde modelin önünde olduğu hâlde yanlış yorumlanıyor.
+- **Doğrulama:** `scripts\check.ps1` 8/8; 441 Python, 73 arayüz testi.
+- **Commit:** `F14.1–F14.4, F14.6: 8B GPU'da, yeniden sıralamalı arama, örnekli istem, arayüz`
 
 ### 2026-12-16 · F13.6 İyileştirme deneyleri: mevzuat ayar takımı (K-42, K-43)
 - **Sonuç** (82 geliştirme sorusu, 8B): ortalama **37,0 → 67,0**; Başarılı 11 → 30, Başarısız 41 → 12; belgede varken "yok" 27 → 1; kaynak numarası taşıyan cevap 0 → 85/91. Saklı 34 soruya bakılmadı.

@@ -232,8 +232,8 @@ def test_ordinary_question_still_uses_search(settings: Settings, library: Librar
     chat, conversations = chat_with_analysis(settings, library, provider)
     conversation = conversations.create(scope=[library.isg])
     events = list(chat.ask(ChatRequest(conversation.id, "İşverenin yükümlülükleri nelerdir?")))
-    meta = events[0]
-    assert isinstance(meta, MetaEvent) and meta.prompt_version == "rag_chat@v1"
+    meta = next(e for e in events if isinstance(e, MetaEvent))
+    assert meta.prompt_version == "rag_chat@v1"
 
 
 def test_truncated_report_is_marked(settings: Settings, library: Library) -> None:

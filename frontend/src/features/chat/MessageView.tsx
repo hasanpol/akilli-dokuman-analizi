@@ -132,6 +132,19 @@ function citations(
     return child;
   });
 }
+
+/** Modelin cevaptan önce çıkardığı hükümler ve değerlendirme (F14.3); yoksa boş metin. */
+function basisText(message: ChatMessage): string {
+  const basis = message.metrics.basis as
+    { rule?: string; reasoning?: string } | undefined;
+  return [
+    basis?.rule && "**İlgili hüküm**\n\n" + basis.rule,
+    basis?.reasoning && "**Değerlendirme**\n\n" + basis.reasoning,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
 export function MessageView({
   message,
   streaming = false,
@@ -150,6 +163,7 @@ export function MessageView({
   const glow = useMemo<Glow>(() => ({ active, set: setActive }), [active]);
   // Model cevabı bir kod çitine sarmışsa (```markdown) düz yazı olarak çizilsin.
   const content = unwrapAnswer(useSmoothText(message.content, streaming));
+  const basis = basisText(message);
   // Tek dokümanın analizinde "(s. N)" o dokümanın sayfasına bağlanır.
   const pageDoc =
     message.prompt_version?.startsWith("doc_report") &&
@@ -223,6 +237,18 @@ export function MessageView({
             {content}
           </Markdown>
         </div>
+        {basis && (
+          <details className="sources-panel answer-basis">
+            <summary>Dayanak: hüküm ve değerlendirme</summary>
+            <Markdown
+              remarkPlugins={[remarkGfm]}
+              skipHtml
+              components={components}
+            >
+              {basis}
+            </Markdown>
+          </details>
+        )}
         {message.role === "assistant" && !streaming && (
           <EvidenceStrip message={message} modelName={modelName} />
         )}

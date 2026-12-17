@@ -1,10 +1,10 @@
 """Sohbet servisi (F3.6): bir sorunun uçtan uca yolculuğu (PLAN §4.7).
 
-    soru → geçmiş penceresi → (kapsam varsa) arama metni + arama → istem → model → son işlem
+    soru → geçmiş penceresi → model hazır → (kapsam varsa) arama → istem → üretim → son işlem
          → mesaj ve sorgu kaydı
 
 `ask()` bir olay akışı (generator) döner. API (F4) bu olayları SSE olarak gönderir:
-    StatusEvent  ör. "BİLGE yükleniyor…" (model hazırlanırken)
+    StatusEvent  ör. "BİLGE yükleniyor…", "Şartlar değerlendiriliyor…"
     MetaEvent    arama metni, kaynaklar, model, istem sürümü (cevaptan önce; arayüz kaynakları
                  hemen gösterebilsin)
     TokenOut     cevabın bir parçası
@@ -12,8 +12,13 @@
     ErrorOut     kod + Türkçe mesaj (bu durumda DoneOut gelmez)
 İptal: `cancel` olayı kurulursa ya da tüketici akışı kapatırsa (istemci bağlantıyı kesti)
 üretim durur ve cevap "stopped" olarak kaydedilir.
+
+Bölümlü şablonlarda (F14.3, `rag_chat@v4`) model önce dayandığı hükmü ve değerlendirmesini yazar;
+bunlar kullanıcıya akıtılmaz, `metrics["basis"]` içinde saklanır ve arayüzde "Dayanak" başlığı
+altında açılır. Akışta yalnız CEVAP bölümü görünür.
 """
 
+import contextlib
 import json
 import logging
 import queue
@@ -31,17 +36,25 @@ from app.llm.base import (
     LLMProvider,
     Message,
     Prompt,
+    StreamEvent,
     TokenEvent,
     as_dicts,
 )
 from app.llm.manager import StatusCallback
 from app.llm.registry import ModelSpec
 from app.rag.generation import PostProcessed, postprocess
+from app.rag.generation.arithmetic import corrections
+from app.rag.generation.structured import Section, SectionSplitter, Text
 from app.rag.prompting import BuiltPrompt, build_prompt, get_template
 from app.rag.prompting.context import SourceRef
-from app.rag.query.followup import RULES, build_search_query
-from app.rag.query.intent import is_summary_request
+from app.rag.query.followup import V2_RULE, is_followup, search_texts
+from app.rag.query.intent import (
+    INSTRUCTIONS_REPLY,
+    is_instruction_attack,
+    is_summary_request,
+)
 from app.rag.retrieval.base import Retriever
+from app.rag.retrieval.reranked import retrieve_merged
 from app.rag.types import ScoredChunk
 from app.services.analysis import (
     REPORT_TEMPLATE,
@@ -58,6 +71,12 @@ logger = logging.getLogger(__name__)
 # Sohbette "özetle" denince doküman analizine yönlendirilecek en çok doküman (F10.6). Daha
 # fazlası için her dokümanın analizi dakikalar sürebilir; o zaman normal aramalı cevap verilir.
 MAX_SUMMARY_DOCUMENTS = 3
+MAX_PREVIOUS = 6  # isteme yazılan önceki kullanıcı sözü sayısı
+
+
+SEARCH_STATUS = "Belgeler aranıyor…"
+RULE_STATUS = "İlgili hükümler çıkarılıyor…"
+REASONING_STATUS = "Şartlar değerlendiriliyor…"
 
 
 # ---------------------------------------------------------------- olaylar
@@ -127,6 +146,17 @@ class _Timer:
 
     def ms(self, since: float | None = None) -> float:
         return round((self.clock() - (self.start if since is None else since)) * 1000, 1)
+
+
+@contextlib.contextmanager
+def _open(stream: Iterator[StreamEvent]) -> Iterator[Iterator[StreamEvent]]:
+    """Model akışı; yarıda bırakılsa da kapanır, sunucu boşuna üretmeyi sürdürmez."""
+    try:
+        yield stream
+    finally:
+        close = getattr(stream, "close", None)
+        if close is not None:
+            close()
 
 
 def source_payload(ref: SourceRef) -> dict[str, Any]:
@@ -242,34 +272,23 @@ class ChatService:
             # yetmez: doküman analizi (map-reduce, önbellekli) cevap olur (F10.6, K-33).
             yield from self._summarize(request, conversation.id, conversation.scope, spec, cancel)
             return
-        search_query = ""
+        queries = (
+            search_texts(self.settings.followup_rule, previous, request.content) if rag else [""]
+        )
+        search_query = queries[0]
         hits: list[ScoredChunk] = []
         retrieval_ms = 0.0
         state = _Answer(self, request, conversation.id, spec)
+        state.search_query = search_query
+        if is_instruction_attack(request.content):
+            state.parts.append(INSTRUCTIONS_REPLY)
+            yield MetaEvent("", [], spec.id, "")
+            yield TokenOut(INSTRUCTIONS_REPLY)
+            message_id, result = state.save(retrieval_ms=0.0, total_ms=timer.ms())
+            yield DoneOut(message_id, result.status, [], [], state.metrics)
+            return
         try:
-            if rag:
-                rule = RULES[self.settings.followup_rule]
-                search_query = build_search_query(previous, request.content, rule)
-                started = self.clock()
-                hits = self.retriever.retrieve(
-                    search_query, self.settings.top_k_for(spec.id), conversation.scope
-                )
-                retrieval_ms = timer.ms(started)
-
-            # 2) İstem
-            template = get_template(self._template_key(spec, rag, request.mode))
-            history = build_history(history_pairs)
-            built = build_prompt(template, request.content, hits, history, self._num_ctx(spec))
-            state.built = built
-            state.search_query = search_query
-            yield MetaEvent(
-                search_query,
-                [source_payload(r) for r in built.sources],
-                spec.id,
-                built.template_key,
-            )
-
-            # 3) Model
+            # Model aramadan önce hazırlanır: yeniden sıralayıcı sunucusu da onunla açılır (F14.2).
             provider: LLMProvider | None = None
             for item in self._ready(spec.id):
                 if isinstance(item, StatusEvent):
@@ -277,6 +296,43 @@ class ChatService:
                 else:
                     provider = item
             assert provider is not None
+            if rag:
+                yield StatusEvent(SEARCH_STATUS)
+                started = self.clock()
+                hits = retrieve_merged(
+                    self.retriever,
+                    queries,
+                    self.settings.top_k_for(spec.id),
+                    conversation.scope,
+                )
+                retrieval_ms = timer.ms(started)
+
+            # 2) İstem
+            template = get_template(self._template_key(spec, rag, request.mode))
+            history = build_history(history_pairs)
+            follows = bool(history_pairs) and is_followup(request.content, V2_RULE)
+
+            def build(sums: Sequence[str] = ()) -> BuiltPrompt:
+                return build_prompt(
+                    template,
+                    request.content,
+                    hits,
+                    history,
+                    self._num_ctx(spec),
+                    previous=previous[-MAX_PREVIOUS:],
+                    last_answer=history_pairs[-1][1] if follows else "",
+                    sums=sums,
+                )
+
+            state.built = built = build()
+            yield MetaEvent(
+                search_query,
+                [source_payload(r) for r in built.sources],
+                spec.id,
+                built.template_key,
+            )
+
+            # 3) Üretim
             params = built.params(
                 GenerationParams(
                     temperature=(
@@ -290,14 +346,28 @@ class ChatService:
             )
             state.params = params
             generation_started = self.clock()
-            for event in provider.stream(built.prompt, params, cancel):
-                if isinstance(event, TokenEvent):
-                    if not state.parts:
-                        state.ttft_ms = timer.ms()
-                    state.parts.append(event.text)
-                    yield TokenOut(event.text)
-                else:
-                    state.usage = event.usage
+            while True:
+                if built.has_sections:
+                    state.splitter = SectionSplitter()
+                    yield StatusEvent(RULE_STATUS)
+                with _open(provider.stream(built.prompt, params, cancel)) as stream:
+                    for event in stream:
+                        if isinstance(event, TokenEvent):
+                            for out in state.receive(event.text):
+                                if isinstance(out, TokenOut) and state.ttft_ms is None:
+                                    state.ttft_ms = timer.ms()
+                                yield out
+                            if state.wrong_sums:
+                                break
+                        else:
+                            state.usage = event.usage
+                if not state.wrong_sums:
+                    break
+                # Değerlendirmedeki hesap yanlış: cevap gösterilmeden, doğrusuyla bir kez daha.
+                logger.info("Yanlış hesap düzeltiliyor: %s", state.wrong_sums)
+                state.built = built = build(state.take_wrong_sums())
+            for out in state.finish():
+                yield out
             state.generation_ms = timer.ms(generation_started)
         except GeneratorExit:
             # Tüketici akışı kapattı (istemci bağlantıyı kesti): yarım cevap "stopped" kaydedilir.
@@ -456,11 +526,42 @@ class _Answer:
         self.search_query = ""
         self.params: GenerationParams | None = None
         self.parts: list[str] = []
+        self.splitter: SectionSplitter | None = None  # yalnız bölümlü şablonda
         self.usage: Any = None
         self.ttft_ms: float | None = None
         self.generation_ms: float | None = None
         self.metrics: dict[str, Any] = {}
+        self.wrong_sums: list[str] = []  # değerlendirmede bulunan, henüz düzeltilmemiş hatalar
+        self.corrected: list[str] = []  # isteme doğrusu yazılan hesaplar (en çok bir kez)
         self.saved_id: int | None = None
+
+    def receive(self, token: str) -> Iterator[StatusEvent | TokenOut]:
+        """Modelden gelen parçayı kullanıcıya gösterilecek olaylara çevirir."""
+        if self.splitter is None:
+            self.parts.append(token)
+            yield TokenOut(token)
+            return
+        yield from self._shown(self.splitter.feed(token))
+
+    def finish(self) -> Iterator[StatusEvent | TokenOut]:
+        if self.splitter is not None:
+            yield from self._shown(self.splitter.finish())
+
+    def _shown(self, items: Iterator[Section | Text]) -> Iterator[StatusEvent | TokenOut]:
+        for item in items:
+            if isinstance(item, Text):
+                self.parts.append(item.text)
+                yield TokenOut(item.text)
+            elif item.name == "reasoning":
+                yield StatusEvent(REASONING_STATUS)
+            elif item.name == "answer" and self.splitter is not None and not self.corrected:
+                self.wrong_sums = corrections(self.splitter.basis.get("reasoning", ""))
+                if self.wrong_sums:
+                    return  # cevap gösterilmez, yeniden yazılacak
+
+    def take_wrong_sums(self) -> list[str]:
+        self.corrected, self.wrong_sums = self.wrong_sums, []
+        return self.corrected
 
     def usage_stop_reason(self) -> str:
         return str(getattr(self.usage, "stop_reason", "") or "")
@@ -507,6 +608,10 @@ class _Answer:
         self.metrics = self._metrics(retrieval_ms, total_ms)
         if error is not None:
             self.metrics["error_code"] = error.code
+        if self.splitter is not None and (basis := self.splitter.basis):
+            self.metrics["basis"] = basis
+        if self.corrected:
+            self.metrics["corrected_sums"] = self.corrected
         built = self.built
         sources = [source_payload(r) for r in built.sources] if built else []
         self.saved_id = repo.add_message(

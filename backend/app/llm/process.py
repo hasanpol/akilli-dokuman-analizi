@@ -1,7 +1,12 @@
 """llama-server sürecinin yaşam döngüsü (F3.2): başlat, hazır olmasını bekle, durdur.
 
-BİLGE'nin tokenizer'ını yalnız `C:\\AI\\llama-bilge` özel derlemesi tanıyor; bu yüzden model
-Ollama'da değil, ayrı bir `llama-server.exe` sürecinde çalışır. F0.6 bulguları:
+Üç süreç türü var (hangisinin ne zaman çalışacağına `manager.py` karar verir):
+  - BİLGE: tokenizer'ını yalnız `C:\\AI\\llama-bilge` özel derlemesi tanıyor.
+  - Ministral 8B (F14.1): Ollama modelin yarısını CPU'da çalıştırıyor (8–12 token/sn); daha küçük
+    nicemlenmiş GGUF burada bütünüyle GPU'ya sığıyor (~34 token/sn).
+  - Yeniden sıralayıcı (F14.2): `--reranking`.
+Uygulama beklenmedik biçimde kapanırsa süreçler de kapanır (`job_object.py`).
+F0.6 bulguları:
   - Süreç CUDA DLL'lerini PATH'ten bulur. VS Code gibi CUDA kurulmadan önce açılmış
     programlar eski PATH'i devralır ve sunucu `0xC0000135` (DLL bulunamadı) ile çöker.
     Bu yüzden CUDA `bin` ve `bin\\x64` klasörleri PATH'in başına AÇIKÇA eklenir.
@@ -11,15 +16,17 @@ Sunucunun çıktısı `data/logs/llama-server.log`'a yazılır (her başlatmada 
 
 import logging
 import os
+import socket
 import subprocess
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import httpx
 
 from app.core.errors import ModelStartError
+from app.llm.job_object import bind_to_parent
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +71,8 @@ class LlamaServerConfig:
     port: int = 8081
     ctx: int = 4096
     gpu_layers: int = 99
+    parallel: int = 1
+    extra: tuple[str, ...] = ()  # modele özgü ek bayraklar
     log_path: Path | None = None
     cuda_bin_dirs: tuple[Path, ...] = ()
 
@@ -78,10 +87,11 @@ class LlamaServerConfig:
             "--host", "127.0.0.1",
             "--port", str(self.port),
             "-c", str(self.ctx),
-            "-np", "1",
+            "-np", str(self.parallel),
             "-ngl", str(self.gpu_layers),
             "-fa", "on",
             "--no-webui",
+            *self.extra,
         ]  # fmt: skip
 
     def environment(self) -> dict[str, str]:
@@ -97,6 +107,21 @@ def health(base_url: str, timeout: float = 2.0) -> int | None:
         return httpx.get(f"{base_url}/health", timeout=timeout).status_code
     except httpx.HTTPError:
         return None
+
+
+def port_in_use(port: int) -> bool:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.settimeout(0.2)
+        return probe.connect_ex(("127.0.0.1", port)) == 0
+
+
+def with_free_port(config: LlamaServerConfig, tries: int = 5) -> LlamaServerConfig:
+    """Port doluysa (ör. uygulamanın ikinci bir kopyası açık) 10 sonrakini dener."""
+    for step in range(tries):
+        port = config.port + 10 * step
+        if not port_in_use(port):
+            return replace(config, port=port)
+    return config  # hepsi dolu: start() açıklayıcı hatayı verir
 
 
 class LlamaServerProcess:
@@ -141,6 +166,7 @@ class LlamaServerProcess:
             stdin=subprocess.DEVNULL,
             creationflags=flags,
         )
+        bind_to_parent(self._process)
 
     def wait_ready(self, timeout: float = 120.0, interval: float = 0.25) -> float:
         """`/health` 200 olana kadar bekler; geçen süreyi (sn) döner. Süreç ölürse hata."""

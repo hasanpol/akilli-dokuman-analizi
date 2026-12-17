@@ -1,9 +1,11 @@
-"""llama.cpp sağlayıcısı (F3.2): BİLGE 9B Base, llama-server'ın `/completion` ucu.
+"""llama.cpp sağlayıcısı (F3.2, F14.1): llama-server'ın iki ucu.
 
-BİLGE bir Base model: sohbet şablonu yok, mesaj listesi anlamaz. Ona düz metin (few-shot
-istem) verilir ve model devamını yazar; durdurma dizgileri (stop) cevabı keser (F0.6).
-Akış: sunucu her token için `data: {"content": "...", "stop": false}` satırı gönderir,
-sonuncusu `"stop": true` ile birlikte token sayılarını ve süreleri taşır.
+  - Düz metin istem (BİLGE 9B Base) → `/completion`: model sohbet şablonu bilmez, metnin
+    devamını yazar; durdurma dizgileri cevabı keser (F0.6).
+  - Mesaj listesi (Ministral 8B) → `/v1/chat/completions`: modelin kendi sohbet şablonu
+    sunucuda uygulanır (`--jinja`).
+İkisi de akışla gelir: her satır `data: {...}`. `/completion`'da sonuncusu `"stop": true`,
+sohbet ucunda `data: [DONE]`. Token sayıları son parçadaki `timings` alanındadır.
 """
 
 import json
@@ -23,10 +25,12 @@ from app.llm.base import (
     StreamEvent,
     TokenEvent,
     Usage,
+    as_dicts,
 )
 
 # llama-server stop_type → ortak durma sebebi
 _STOP_TYPES = {"eos": "stop", "word": "stop", "limit": "length"}
+_FINISH_REASONS = {"stop": "stop", "length": "length"}
 
 
 class LlamaCppProvider:
@@ -36,33 +40,47 @@ class LlamaCppProvider:
         *,
         label: str = "bilge-9b",
         default_max_tokens: int = 160,
+        display_name: str = "BİLGE",
         client: httpx.Client | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.label = label
         self.default_max_tokens = default_max_tokens
+        self.display_name = display_name
         self._client = client if client is not None else httpx.Client(timeout=None)
 
     @property
     def name(self) -> str:
         return f"llamacpp:{self.label}"
 
-    def _payload(self, text: str, params: GenerationParams) -> dict[str, Any]:
-        payload: dict[str, Any] = {
-            "prompt": text,
+    def _options(self, params: GenerationParams) -> dict[str, Any]:
+        options: dict[str, Any] = {
             "stream": True,
-            "n_predict": params.max_tokens or self.default_max_tokens,
             "temperature": params.temperature,
             "stop": list(params.stop),
-            "cache_prompt": True,
+            "cache_prompt": True,  # istemin değişmeyen başı (talimat, örnekler) yeniden okunmaz
         }
-        if params.seed is not None:
-            payload["seed"] = params.seed
-        if params.top_p is not None:
-            payload["top_p"] = params.top_p
-        if params.repeat_penalty is not None:
-            payload["repeat_penalty"] = params.repeat_penalty
-        return payload
+        optional = {
+            "seed": params.seed,
+            "top_p": params.top_p,
+            "repeat_penalty": params.repeat_penalty,
+            "grammar": params.grammar,
+        }
+        options.update({key: value for key, value in optional.items() if value is not None})
+        return options
+
+    def _request(self, prompt: Prompt, params: GenerationParams) -> tuple[str, dict[str, Any]]:
+        """(uç, istek gövdesi)"""
+        options = self._options(params)
+        limit = params.max_tokens or self.default_max_tokens
+        if isinstance(prompt, ChatPrompt):
+            return "/v1/chat/completions", {
+                "messages": as_dicts(prompt.messages),
+                "max_tokens": limit,
+                "stream_options": {"include_usage": True},
+                **options,
+            }
+        return "/completion", {"prompt": prompt.text, "n_predict": limit, **options}
 
     def stream(
         self,
@@ -70,18 +88,13 @@ class LlamaCppProvider:
         params: GenerationParams,
         cancel: threading.Event | None = None,
     ) -> Iterator[StreamEvent]:
-        if isinstance(prompt, ChatPrompt):
-            raise ProviderError(
-                detail="BİLGE Base model sohbet mesajı değil, düz metin istem alır."
-            )
         started = time.perf_counter()
         first_token_at: float | None = None
-        final: dict[str, Any] = {}
+        timings: dict[str, Any] = {}
         stop_reason = ""
+        path, payload = self._request(prompt, params)
         try:
-            with self._client.stream(
-                "POST", f"{self.base_url}/completion", json=self._payload(prompt.text, params)
-            ) as response:
+            with self._client.stream("POST", f"{self.base_url}{path}", json=payload) as response:
                 if response.status_code != 200:
                     response.read()
                     raise ProviderError(
@@ -93,37 +106,62 @@ class LlamaCppProvider:
                         break
                     if not line.startswith("data: "):
                         continue
-                    data = json.loads(line[len("data: ") :])
-                    text = data.get("content", "")
+                    body = line[len("data: ") :]
+                    if body.strip() == "[DONE]":
+                        break
+                    data = json.loads(body)
+                    text, reason = _read_chunk(data)
+                    if data.get("timings"):
+                        timings = data["timings"]
                     if text:
                         if first_token_at is None:
                             first_token_at = time.perf_counter()
                         yield TokenEvent(text)
+                    if reason:
+                        stop_reason = reason
                     if data.get("stop"):
-                        final = data
+                        timings = timings or {
+                            "prompt_n": data.get("tokens_evaluated"),
+                            "predicted_n": data.get("tokens_predicted"),
+                        }
                         break
         except httpx.HTTPError as exc:
             raise ProviderError(
                 detail=f"llama-server'a ulaşılamadı ({type(exc).__name__}: {exc})",
-                user_message="BİLGE sunucusuna ulaşılamadı. Modeli yeniden seçmeyi dene.",
+                user_message=f"{self.display_name} sunucusuna ulaşılamadı. Soruyu yeniden gönder; "
+                "düzelmezse modeli yeniden seç.",
             ) from exc
-        if not stop_reason:
-            stop_reason = _STOP_TYPES.get(str(final.get("stop_type", "")), "stop")
-        timings = final.get("timings") or {}
         yield DoneEvent(
             Usage(
-                prompt_tokens=_opt_int(timings.get("prompt_n", final.get("tokens_evaluated"))),
-                completion_tokens=_opt_int(
-                    timings.get("predicted_n", final.get("tokens_predicted"))
-                ),
+                prompt_tokens=_prompt_tokens(timings),
+                completion_tokens=_opt_int(timings.get("predicted_n")),
                 ttft_ms=(first_token_at - started) * 1000 if first_token_at else None,
                 total_ms=(time.perf_counter() - started) * 1000,
-                stop_reason=stop_reason,
+                stop_reason=stop_reason or "stop",
             )
         )
 
     def close(self) -> None:
         self._client.close()
+
+
+def _read_chunk(data: dict[str, Any]) -> tuple[str, str]:
+    """Akış parçasından (metin, durma sebebi). Sebep yalnız son parçada dolu."""
+    if "choices" in data:  # sohbet ucu
+        if not data["choices"]:
+            return "", ""  # yalnız kullanım bilgisi taşıyan son parça
+        choice = data["choices"][0]
+        text = (choice.get("delta") or {}).get("content") or ""
+        finish = choice.get("finish_reason")
+        return text, _FINISH_REASONS.get(str(finish), "stop") if finish else ""
+    reason = _STOP_TYPES.get(str(data.get("stop_type", "")), "stop") if data.get("stop") else ""
+    return data.get("content", ""), reason
+
+
+def _prompt_tokens(timings: dict[str, Any]) -> int | None:
+    """İstemin bütünü: yeni okunan + önbellekten gelen token."""
+    read = _opt_int(timings.get("prompt_n"))
+    return read + int(timings.get("cache_n") or 0) if read is not None else None
 
 
 def _opt_int(value: Any) -> int | None:

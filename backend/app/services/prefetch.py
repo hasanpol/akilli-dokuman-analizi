@@ -11,6 +11,8 @@ Kurallar:
     `AnalysisService`'in belleğinde durur, yeniden üretilmez.
   - BİLGE etkinse çalışmaz: analiz sohbet modeliyle yapılır, 3B'yi yüklemek BİLGE'yi GPU'dan
     atar. Kullanıcı Ollama modeline dönünce sıradaki iş sürer.
+  - Sırada en çok `analysis_prefetch_max_queue` doküman bekler; toplu yüklemede kalanların
+    analizi kullanıcı istediğinde yapılır (F14).
   - Rapor zaten varsa (herhangi bir sohbet modeliyle) yeniden yazılmaz.
   - Uygulama kapanınca yarım iş kaybolur; açılışta analizi olmayan kısa dokümanlar yeniden
     sıraya girer.
@@ -25,6 +27,7 @@ from collections.abc import Callable, Iterator
 from typing import Literal, Protocol
 
 from app.core.config import Settings
+from app.llm.registry import BY_ID
 from app.services.analysis import AnalysisDone, AnalysisError, AnalysisService
 from app.services.ingestion import IngestionService
 
@@ -100,6 +103,8 @@ class AnalysisPrefetcher:
         with self._lock:
             if document_id in self._queue or document_id == self._current:
                 return False
+            if len(self._queue) >= self.settings.analysis_prefetch_max_queue:
+                return False
             self._queue.append(document_id)
             self._lock.notify_all()
         return True
@@ -172,10 +177,18 @@ class AnalysisPrefetcher:
                     if interrupted and not self._stopped:
                         self._queue.appendleft(document_id)  # kaldığı yerden sürsün
 
+    def _model(self) -> str:
+        """Kullanıcının şu an kullandığı sohbet modeli; yoksa varsayılan. Her zaman varsayılanla
+        çalışmak, başka modelle sohbet edilirken GPU'daki modeli boşaltıp yenisini yükletiyordu."""
+        active = getattr(self.models, "active_model_id", None)
+        if active in BY_ID and BY_ID[active].family == "chat":
+            return str(active)
+        return self.settings.default_model
+
     def _analyze(self, document_id: str) -> bool:
         """Analizi yürütür. Dönen değer: kullanıcı işi yüzünden yarıda kaldı mı."""
         started = self.clock()
-        model = self.settings.default_model
+        model = self._model()
         cancel = self._cancel
         for event in self.analysis.analyze(document_id, model, cancel=cancel):
             if isinstance(event, AnalysisDone):

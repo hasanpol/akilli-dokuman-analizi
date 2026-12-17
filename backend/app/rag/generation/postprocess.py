@@ -11,6 +11,9 @@ v1 "yok"u `"dokümanda yok" in cevap` alt dizgisiyle buluyordu (PLAN B3). Burada
   - Çekinceli cevaplar ("dokümanda açıkça geçmiyor, ancak …ücreti saklıdır") bilgi verdiği için
     "cevaplandı" sayılır: "yok" ifadesinden sonra ilk iki cümlede ancak/fakat/ama/yine de gelirse.
   - v1'in 1.134 cevabında v1 yöntemiyle 13 fark; hepsi elle incelendi (F3.5 GÜNLÜK kaydı).
+F14.3'te cevap metni de toparlanır (`tidy`): "[7, 10]" → "[7][10]" (arayüz her numarayı ayrı
+bağlantı yapar) ve bilgi verilmiş bir cevabın başına ya da sonuna takılan "Bu bilgi dokümanda yok."
+kuyruğu silinir; kullanıcı hem cevap hem "yok" görmez.
 Atıflar: [1], [1][3], [1, 3] ve [1-3] biçimleri. Numara kaynak sayısı dışındaysa geçersiz sayılır.
 """
 
@@ -73,6 +76,33 @@ def parse_citations(answer: str) -> list[int]:
     return numbers
 
 
+_PAREN_CITATION = re.compile(r"\((\[\d+\](?:\s*,?\s*\[\d+\])*)\)")
+_RANGE_CITATION = re.compile(r"\[(\d+)\]\s*[-–]\s*\[(\d+)\]")  # "[7]-[10]"
+_GROUP_CITATION = re.compile(r"\[(\d+(?:\s*[-–,.]\s*\d+)+)\]")  # "[7, 10]", "[2-3]"
+_TAIL = re.compile(
+    rf"(?:\n|(?<=[.!?\]])\s)\s*\*{{0,2}}{re.escape(NOT_FOUND_SENTENCE)}\*{{0,2}}\s*$"
+)
+_MIN_CONTENT = 20  # kuyruk silinince geride en az bu kadar harf kalmalı
+
+
+def tidy(answer: str) -> str:
+    """Atıf yazımını tek biçime getirir ve cevapla çelişen "yok" cümlesini siler."""
+    text = _RANGE_CITATION.sub(r"[\1][\2]", answer.strip())
+    text = _PAREN_CITATION.sub(lambda m: re.sub(r"[,\s]+", "", m.group(1)), text)
+    text = _GROUP_CITATION.sub(
+        lambda m: "".join(f"[{n}]" for n in re.findall(r"\d+", m.group(1))), text
+    )
+    without_tail = _TAIL.sub("", text).rstrip()
+    if len(without_tail) >= _MIN_CONTENT:
+        text = without_tail
+    if text.startswith(NOT_FOUND_SENTENCE):
+        rest = text[len(NOT_FOUND_SENTENCE) :].strip()
+        # "Yok. Ancak …": bilgi ikinci cümlede, o kalır. Başka bir devam, kaynaksız tahmindir.
+        hedged = _HEDGE.match(normalize(rest)) is not None
+        text = rest if hedged and len(rest) >= _MIN_CONTENT else NOT_FOUND_SENTENCE
+    return text
+
+
 @dataclass(frozen=True)
 class PostProcessed:
     text: str
@@ -89,7 +119,7 @@ def postprocess(
     Öncelik: hata > durduruldu > bulunamadı > cevaplandı. Boş cevap "bulunamadı" sayılır
     (kullanıcıya gösterilecek bir bilgi yok); değerlendirme bunu ayrıca işaretler.
     """
-    text = answer.strip()
+    text = tidy(answer)
     cited = parse_citations(text)
     valid = [n for n in cited if 1 <= n <= source_count]
     invalid = [n for n in cited if not 1 <= n <= source_count]

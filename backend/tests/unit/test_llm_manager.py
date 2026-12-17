@@ -238,3 +238,94 @@ def test_isinma_hatasi_uygulamayi_durdurmaz(settings: Settings) -> None:
     manager = make(settings, FakeOllama(ALL[2:]))  # 3B kurulu değil
     assert manager.warm_up("ministral-3b") is False
     assert {s.id: s for s in manager.statuses()}["ministral-3b"].state == "missing"
+
+
+# ---------------------------------------------------------------- F14: 8B ve sıralayıcı sunucuda
+@pytest.fixture
+def server_settings(bilge_settings: Settings, tmp_path: Path) -> Settings:
+    large, reranker = tmp_path / "8b.gguf", tmp_path / "reranker.gguf"
+    large.write_bytes(b"x")
+    reranker.write_bytes(b"x")
+    return bilge_settings.model_copy(
+        update={
+            "ministral_8b_model_path": large,
+            "reranker_model_path": reranker,
+            "retriever": "rerank",
+        }
+    )
+
+
+def test_8b_dosyasi_varsa_sunucuda_calisir(server_settings: Settings) -> None:
+    client = FakeOllama(ALL[:1])  # 8B Ollama'da kurulu değil: gerekmiyor
+    client.loaded = {"ministral-3:3b"}
+    manager = make(server_settings, client)
+    seen: list[str] = []
+    provider = manager.ensure_ready("ministral-8b", seen.append)
+    assert isinstance(provider, LlamaCppProvider) and provider.label == "ministral-8b"
+    assert seen == ["Ministral 8B yükleniyor…"] and client.unloaded == ["ministral-3:3b"]
+    chat, reranker = FakeProcess.instances
+    assert "--jinja" in chat.config.command() and chat.config.ctx == server_settings.num_ctx
+    assert "--reranking" in reranker.config.command()
+    assert manager.reranker_url() == reranker.config.base_url
+    states = {s.id: s for s in manager.statuses()}
+    assert states["ministral-8b"].state == "ready" and states["ministral-8b"].loaded
+    assert not states["bilge-9b"].loaded
+
+
+def test_bilge_8byi_ve_siralayiciyi_kapatir(server_settings: Settings) -> None:
+    manager = make(server_settings, FakeOllama(ALL))
+    manager.ensure_ready("ministral-8b")
+    manager.ensure_ready("bilge-9b")
+    large, reranker, bilge = FakeProcess.instances
+    assert (large.running, reranker.running, bilge.running) == (False, False, True)  # V3, V5
+    assert manager.reranker_url() is None
+    manager.ensure_ready("ministral-3b")  # Ollama modeli: sunucu kapanır, sıralayıcı açılır
+    assert not bilge.running and manager.reranker_url() is not None
+
+
+def test_siralayici_acilamazsa_sohbet_surer(server_settings: Settings) -> None:
+    manager = make(server_settings, FakeOllama(ALL))
+    manager._process_factory = lambda cfg: FakeProcess(cfg, fail="--reranking" in cfg.command())
+    manager.ensure_ready("ministral-8b")
+    assert manager.reranker_url() is None
+    manager.ensure_ready("ministral-8b")
+    assert len(FakeProcess.instances) == 2  # her soruda yeniden denenmez
+
+
+def test_8b_bosta_kalinca_ikisi_de_kapanir(server_settings: Settings) -> None:
+    clock = Clock()
+    manager = make(server_settings, FakeOllama(ALL), clock)
+    manager.ensure_ready("ministral-8b")
+    clock.now += 20 * 60
+    assert not manager.shutdown_if_idle()  # 15 dk yalnız BİLGE için
+    clock.now += 40 * 60
+    assert manager.shutdown_if_idle()
+    assert not any(p.running for p in FakeProcess.instances)
+
+
+def test_8b_sunucusu_acilamazsa_ollamaya_doner(server_settings: Settings) -> None:
+    def factory(config: Any) -> FakeProcess:
+        return FakeProcess(config, fail="--jinja" in config.command())
+
+    manager = make(server_settings, FakeOllama(ALL))
+    manager._process_factory = factory
+    seen: list[str] = []
+    assert isinstance(manager.ensure_ready("ministral-8b", seen.append), OllamaProvider)
+    assert "yedek kipte" in seen[-1]
+    started = len(FakeProcess.instances)
+    manager.ensure_ready("ministral-8b")
+    assert len(FakeProcess.instances) == started  # her soruda yeniden denenmez
+
+    manager = make(server_settings, FakeOllama(ALL[:1]))  # Ollama'da da yok: asıl hata görünür
+    manager._process_factory = factory
+    with pytest.raises(ModelStartError):
+        manager.ensure_ready("ministral-8b")
+
+
+def test_3b_ile_acik_kalan_siralayici_da_bosta_kapanir(server_settings: Settings) -> None:
+    clock = Clock()
+    manager = make(server_settings, FakeOllama(ALL), clock)
+    manager.ensure_ready("ministral-3b")
+    assert manager.reranker_url() is not None and not manager.shutdown_if_idle()
+    clock.now += 61 * 60
+    assert manager.shutdown_if_idle() and manager.reranker_url() is None

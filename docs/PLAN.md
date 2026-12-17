@@ -252,8 +252,8 @@ C:\Bitirmeprojesi
 
 | id | Arayüzde | Sağlayıcı | Tür | İstem ailesi | Kaynak |
 |---|---|---|---|---|---|
-| `ministral-3b` (varsayılan) | Ministral 3B · hızlı | Ollama | Instruct (sohbet) | `chat` | `ministral-3:3b` |
-| `ministral-8b` | Ministral 8B · daha doğru | Ollama | Instruct (sohbet) | `chat` | `ministral-3:8b` |
+| `ministral-3b` | Ministral 3B · hızlı | Ollama | Instruct (sohbet) | `chat` | `ministral-3:3b` |
+| `ministral-8b` (varsayılan, F14) | Ministral 8B · daha doğru | llama.cpp `llama-server` (GGUF yoksa Ollama) | Instruct (sohbet) | `chat` | `.env`: `ADA_MINISTRAL_8B_MODEL_PATH` ya da `ministral-3:8b` |
 | `bilge-9b` | BİLGE 9B · TÜBİTAK (deneysel) | llama.cpp `llama-server` | **Base** (sohbet şablonu yok) | `base` (completion) | `.env`: `BILGE_MODEL_PATH`, `LLAMA_SERVER_PATH` |
 | `embeddinggemma` | (arayüzde görünmez) | Ollama | Embedding | – | `embeddinggemma` |
 
@@ -264,7 +264,8 @@ C:\Bitirmeprojesi
 - V2. BİLGE seçilince Ollama sohbet modelleri boşaltılır (`keep_alive: 0`), ardından llama-server başlatılır ve `/health` "hazır" diyene kadar arayüze "BİLGE yükleniyor" durumu gider.
 - V3. Ollama modeline dönülünce llama-server durdurulur.
 - V4. BİLGE etkinken `embeddinggemma` GPU'ya sığmıyorsa CPU'da çalışır (Ollama `num_gpu: 0`). Karar F0.6 ölçümüne göre verilir.
-- V5. llama-server bayrakları (`-c`, `-ngl`, flash-attention, KV önbellek türü) F0.6'da ölçülerek seçilir ve `.env`/ayarlara yazılır.
+- V5. (F14.2) Yeniden sıralayıcı (`bge-reranker-v2-m3`, ~0,6 GB) Ministral modellerinin yanında ikinci bir llama-server olarak durur; BİLGE yüklenirken kapanır (sığmaz), arama o sırada sıralayıcısız yapılır. 8B bağlamı 8192 ile sınırlıdır: 10240'ta bellek taşıyor ve istem okuma 2000 → 550 token/sn'ye düşüyor. Embedding bu yüzden CPU'da çalışır.
+- V6. llama-server bayrakları (`-c`, `-ngl`, flash-attention, KV önbellek türü) F0.6'da ölçülerek seçilir ve `.env`/ayarlara yazılır.
 
 ### 4.5 Veri modeli (SQLite)
 
@@ -782,6 +783,23 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 
 ---
 
+### Faz 14: 8B'nin potansiyeli: hız, arama ve cevap düzeni
+**Amaç:** Kullanıcı 17 Aralık'ta sonuçları yeterli bulmadı: cevaplar yavaş (ortanca 27,7 sn), bazen yanlış, bazen gereksiz "yok/hayır" ve fazla uzun. Faz 14 bütün hattı (model çalıştırma, parçalama, arama, istem, çok turlu sohbet, arayüz) baştan inceler ve bulunan nedenleri tek tek giderir. Faz 13'ün son koşusu (F13.7) bu fazın sonucuyla yapılır; saklı 34 soru o ana kadar okunmaz.
+
+| Adım | İş | Kabul |
+|---|---|---|
+| F14.1 | 8B'yi bütünüyle GPU'da çalıştır: IQ4_XS GGUF + mevcut llama-server derlemesi; BİLGE ile aynı süreç yönetimi. Embedding CPU'ya | Üretim ≥ 30 token/sn; GGUF yoksa Ollama'ya düşer; uygulama kapanınca süreç kalmaz |
+| F14.2 | Arama: dense 40 + BM25 40 → RRF 50 aday → `bge-reranker-v2-m3` → birim ve belge düzeltmesi. Kısaltma sözlüğü | Referans alıntısı isabeti artar; 63'lük sette R@4 düşmez; sıralayıcı yoksa arama çalışır |
+| F14.3 | İstem `rag_chat@v4`: üç örnek + dilbilgisi (GBNF) ile HÜKÜM → DEĞERLENDİRME → CEVAP. Kullanıcıya yalnız CEVAP akar | Cevap kısa ve soruyu doğrudan cevaplar; biçim her cevapta tutar |
+| F14.4 | Çok turlu sohbet: önceki sözler hem aramaya hem isteme girer; talimat sızdırma isteği modele gitmez | Devam seti gerilemez; çok turlu senaryolar iyileşir |
+| F14.5 | Ölçüm: 82 geliştirme sorusu uygulamanın kendisiyle; 63'lük set, çok biçimli set, devam soruları; üç model | §5.4 kapısı; geçmeyen model kendi eski ayarında kalır |
+| F14.6 | Arayüz: katlanır "Dayanak", atıf yapılan kaynaklar önde, aşama mesajları | Arayüz testleri yeşil |
+| F14.7 | Kurulum betiği (`setup-models.ps1`), belgeler, duman testi, `docs/walkthrough/faz14.md`, `v2-faz14` | `check.ps1` yeşil; temiz kapanış |
+
+**Faz kabul:** 82 geliştirme sorusunda puan F13.6'nın (67,0) üstünde, cevap süresi ortancası 15 sn'nin altında; saklı 34 soru bir kez, en sonda puanlandı.
+
+---
+
 ## 9. Risk kaydı
 
 | # | Risk | Olasılık | Etki | Önlem |
@@ -869,3 +887,6 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 | K-41 | 2026-12-16 | Faz 13 açıldı: hocanın 116 senaryoluk ÇÜ mevzuat testi (B9). Yalnız `ministral-3:8b` denenir; mevzuat PDF'leri depoya girmez, `manifest.csv` girer | Teslim 28 Aralık 2026. 8B önceki ölçümde en yüksek puanlı model (98/114); tek model süreyi korur (kullanıcı kararı). PDF'ler üniversitenin sitesinden yeniden indirilebilir, özet (SHA-256) sürüm değişikliğini gösterir |
 | K-42 | 2026-12-16 | F13.6: mevzuat ayarları **ayrı takım** olarak durur (`.env.example`), varsayılanlar değişmez: `article` 1200/100 parçalama, `embeddinggemma` önekleri + belge/madde başlığı, yürürlükten kalkmış belge filtresi, 8B'ye 12 parça, `rag_chat@v3`. Takım yalnız 8B ile mevzuat testinde kullanılır | 82 geliştirme sorusu 37,0 → 67,0. Arama kapısı geçti (R@4 0,95 → 1,00) ama üretim kapısı geçmedi: 3B 90 → 84 ve "yok" 5/6; 8B 98 → 105 ama "yok" 4/6 ve çok biçimli set 62 → 56. Parçalama bütün kütüphanede ortak olduğundan yalnız 8B'ye açılamaz (`eval/results/F13_6_iyilestirme.md`) | Ölçüm |
 | K-43 | 2026-12-16 | 8B'nin GPU katman sayısı elle verilebilir (`ADA_OLLAMA_8B_NUM_GPU`, varsayılan boş: Ollama karar verir). RTX 4050 Laptop için önerilen 24 | Ollama 8B'nin %54'ünü GPU'ya koyuyor (7,8 token/sn). 24 katman 12 token/sn ve ~1,1 GB boş bellek; 28 katman 15,9 ama uzun koşuda CUDA belleği taştı | Ölçüm |
+| K-44 | 2026-12-17 | Faz 14 açıldı. 8B, `Ministral-3-8B-Instruct-2512-IQ4_XS.gguf` ile mevcut llama-server derlemesinde çalışır; varsayılan model 8B olur; embedding CPU'ya alınır | Ollama'daki 6,0 GB'lık sürüm 6 GB karta sığmıyor, modelin yarısı CPU'da çalışıyordu (7,8–15,9 token/sn). Yeni program bağımlılığı yok; dosya yoksa ya da açılmazsa Ollama sürümü kullanılır |
+| K-45 | 2026-12-17 | Arama varsayılanı `rerank`: dense + BM25 adayları `bge-reranker-v2-m3` ile yeniden sıralanır; parçalama `article` 1200/100. K-40(d) ve K-42'nin "varsayılan olmaz" kararının yerine geçer | Referans alıntısı isabeti (9500 karakter) sıralayıcısız 0,71, sıralayıcıyla 0,81. Sıralayıcı GGUF olarak aynı llama-server ile çalışır; K-40'taki PyTorch bağımlılığı itirazı kalkar |
+| K-46 | 2026-12-17 | Arayüz: sıcaklık 0, "kaynağa sadık" kip ve bütün hazır dokümanlar varsayılan | Ölçülen sistemle kullanıcının gördüğü sistem aynı olmalı. Boş kapsam, kullanıcı fark etmeden belgesiz cevap üretiyordu |

@@ -28,6 +28,9 @@ import { ACCEPT, kindInfo } from "@/lib/formats";
 import { usePreferences } from "@/app/preferences";
 import { DRAFT, useAutoScope } from "./autoScope";
 
+/** Bundan çok doküman seçiliyse çipler tek çipte toplanır. */
+const MAX_CHIPS = 4;
+
 /** Sohbetin altındaki yazı kutusu. Model seçimi kenar menüsündedir (K-27). */
 export function Composer({
   busy,
@@ -162,6 +165,7 @@ export function Composer({
     }
   }
   const selected = (documents.data ?? []).filter((d) => scope.includes(d.id));
+  const ready = (documents.data ?? []).filter((d) => d.status === "ready");
   const running = jobs.data?.filter(
     (j) => j.status === "running" || j.status === "queued",
   );
@@ -182,23 +186,42 @@ export function Composer({
         {/* Kapsam tek yerde (F12.3): seçili dokümanlar yazı kutusunun üstünde çip olarak
             durur, × ile çıkarılır. Kapsam boşken sohbetin ne olduğu açıkça yazılır. */}
         <div className="scope-chips" role="group" aria-label="Sohbet kapsamı">
-          {selected.map((d) => {
-            const { icon: Icon } = kindInfo(d.kind);
-            return (
-              <span key={d.id} className="scope-chip" title={d.filename}>
-                <Icon size={13} aria-hidden />
-                <span className="scope-chip__name">{d.filename}</span>
-                <button
-                  type="button"
-                  disabled={busy}
-                  aria-label={d.filename + " kapsamdan çıkar"}
-                  onClick={() => onScope(scope.filter((id) => id !== d.id))}
-                >
-                  <X size={12} aria-hidden />
-                </button>
+          {selected.length > MAX_CHIPS ? (
+            <span className="scope-chip">
+              <Layers size={13} aria-hidden />
+              <span className="scope-chip__name">
+                {selected.length === ready.length
+                  ? `Bütün dokümanlar (${ready.length})`
+                  : `${selected.length} doküman`}
               </span>
-            );
-          })}
+              <button
+                type="button"
+                disabled={busy}
+                aria-label="Bütün dokümanları kapsamdan çıkar"
+                onClick={() => onScope([])}
+              >
+                <X size={12} aria-hidden />
+              </button>
+            </span>
+          ) : (
+            selected.map((d) => {
+              const { icon: Icon } = kindInfo(d.kind);
+              return (
+                <span key={d.id} className="scope-chip" title={d.filename}>
+                  <Icon size={13} aria-hidden />
+                  <span className="scope-chip__name">{d.filename}</span>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    aria-label={d.filename + " kapsamdan çıkar"}
+                    onClick={() => onScope(scope.filter((id) => id !== d.id))}
+                  >
+                    <X size={12} aria-hidden />
+                  </button>
+                </span>
+              );
+            })
+          )}
           {!scope.length && (
             <span className="scope-empty">
               Genel sohbet: doküman seçili değil, cevap dokümanlara dayanmaz.
@@ -212,6 +235,26 @@ export function Composer({
             <div className="scope-options glass">
               {!documents.data?.length && (
                 <p className="quiet">Henüz doküman yok.</p>
+              )}
+              {ready.length > 1 && (
+                <div className="scope-bulk">
+                  <button
+                    type="button"
+                    className="glass-btn glass-btn--sm glass-btn--ghost"
+                    disabled={busy || selected.length === ready.length}
+                    onClick={() => onScope(ready.map((d) => d.id))}
+                  >
+                    Hepsini seç
+                  </button>
+                  <button
+                    type="button"
+                    className="glass-btn glass-btn--sm glass-btn--ghost"
+                    disabled={busy || !scope.length}
+                    onClick={() => onScope([])}
+                  >
+                    Temizle
+                  </button>
+                </div>
               )}
               {documents.data?.map((d) => (
                 <label key={d.id} className="glass-chip">

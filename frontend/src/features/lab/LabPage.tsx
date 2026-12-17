@@ -13,6 +13,7 @@ import experiments from "../../../../eval/results/experiments.csv?raw";
 import { parseCsv } from "./csv";
 import { MetricsPanel, experimentPoints } from "./MetricsPanel";
 import { Select } from "@/components/ui/Controls";
+import { ANSWER_DEFAULTS } from "@/app/preferences";
 const [columns, ...rows] = parseCsv(experiments);
 const points = experimentPoints(columns, rows);
 
@@ -53,9 +54,9 @@ export function LabPage() {
   const [tab, setTab] = useState<Tab>("search");
   const [query, setQuery] = useState(""),
     [scope, setScope] = useState<string[]>([]);
-  const [model, setModel] = useState("ministral-3b"),
-    [k, setK] = useState(4),
-    [depth, setDepth] = useState(10);
+  const [model, setModel] = useState(ANSWER_DEFAULTS.model),
+    [k, setK] = useState(12),
+    [depth, setDepth] = useState(20);
   const docs = useList<DocumentInfo>("documents"),
     models = useModels();
   const search = useMutation({

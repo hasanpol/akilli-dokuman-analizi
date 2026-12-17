@@ -77,7 +77,7 @@ export function CommandPalette() {
         group: "Sayfalar",
         icon: MessageSquarePlus,
         run: () => {
-          useChatDraft.getState().setScope([]);
+          useChatDraft.getState().setScope(null);
           navigate("/chat");
         },
       },
