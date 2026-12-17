@@ -9,7 +9,7 @@
 |---|---|
 | Aktif faz | Yok: Faz 13 ve 14 bitti (`v2-faz13`, `v2-faz14`). Teslim **28 Aralık 2026** |
 | Sürmekte olan adım | – |
-| Sıradaki adım | Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye henüz yüklenmedi |
+| Sıradaki adım | Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
 | Son commit | `F14.7: GPU'da belge yükleme arama kapısından geçti` |
 | Engeller | – |
 | Son güncelleme | 2026-12-17 |
