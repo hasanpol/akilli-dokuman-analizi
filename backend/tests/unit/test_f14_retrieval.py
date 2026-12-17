@@ -103,5 +103,7 @@ def test_siralayici_yoksa_ya_da_bozulursa_none() -> None:
 
 def test_unvan_tanimlari_isteme_eklenir() -> None:
     note = term_notes("ARAŞTIRMA GÖREVLİSİ olarak Teknokent'te çalışabilir miyim?")
-    assert note.startswith("Tanım: Araştırma görevlisi bir öğretim elemanıdır")
+    assert note.startswith(
+        "Bilgi notu (kaynak numarası yok): Araştırma görevlisi öğretim elemanıdır"
+    )
     assert term_notes("Yaz okulunda kaç ders alabilirim?") == ""

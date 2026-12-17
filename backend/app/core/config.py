@@ -18,6 +18,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # Bu dosya: <kök>/backend/app/core/config.py → 3 üst klasör yukarısı proje kökü.
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
+SMALL_MODEL_ID = "ministral-3b"
 LARGE_MODEL_ID = "ministral-8b"  # llm/registry.py'deki kimlik
 
 
@@ -84,7 +85,9 @@ class Settings(BaseSettings):
     # ---- Arama ve üretim ----
     # En çok parça sayısı. İsteme kaçının girdiğini şablonun `max_source_chars` sınırı belirler.
     top_k: int = 20
-    top_k_8b: int | None = None  # F13.6: 8B için ayrı parça sayısı; None: top_k
+    # 3B az parça ve kısa istemle daha iyi (F14.5, K-47): 20 parça ve örnekli şablonla olmayan
+    # bilgiyi uyduruyordu ("yok" 0/6); böyle 101/114 puan ve 6/6. None: top_k.
+    top_k_3b: int | None = 4
     # Arama yöntemi (F14.2, K-45): dense + BM25 adayları çapraz kodlayıcıyla yeniden sıralanır.
     # Sıralayıcının modeli yoksa aynı yöntem sıralayıcısız çalışır.
     retriever: str = Field(
@@ -114,7 +117,7 @@ class Settings(BaseSettings):
     default_model: str = LARGE_MODEL_ID
     # İstem şablonları (F3.4). Varsayılan, değerlendirme kapısını (PLAN §5.4) geçmiş olandır.
     prompt_chat: str = "rag_chat@v4"
-    prompt_chat_8b: str | None = None  # F13.6: 8B için ayrı şablon; None: prompt_chat
+    prompt_chat_3b: str | None = "rag_chat@v2d"  # None: prompt_chat
     prompt_base: str = "rag_base@v1"
     prompt_general_chat: str = "general_chat@v1"
     prompt_general_base: str = "general_base@v1"
@@ -191,13 +194,13 @@ class Settings(BaseSettings):
 
     # ---- Modele göre değişen ayarlar (F13.6) ----
     def top_k_for(self, model_id: str) -> int:
-        if model_id == LARGE_MODEL_ID and self.top_k_8b is not None:
-            return self.top_k_8b
+        if model_id == SMALL_MODEL_ID and self.top_k_3b is not None:
+            return self.top_k_3b
         return self.top_k
 
     def prompt_chat_for(self, model_id: str) -> str:
-        if model_id == LARGE_MODEL_ID and self.prompt_chat_8b is not None:
-            return self.prompt_chat_8b
+        if model_id == SMALL_MODEL_ID and self.prompt_chat_3b is not None:
+            return self.prompt_chat_3b
         return self.prompt_chat
 
     # ---- Türetilen yollar ----

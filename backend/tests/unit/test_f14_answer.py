@@ -46,6 +46,7 @@ def test_kalin_basliklar_ve_bicimsiz_cevap() -> None:
         ("Evet, olur ([7]).", "Evet, olur [7]."),
         ("Evet, olur ([7], [10]).", "Evet, olur [7][10]."),
         ("Evet, olur ([7]-[10]).", "Evet, olur [7][10]."),
+        ("İlan edilir [4(3)].", "İlan edilir [4]."),
         (NOT_FOUND_SENTENCE + " Maaş YÖK'e göre değişir.", NOT_FOUND_SENTENCE),
         (
             f"Akademik personel için ayrı bir düzenleme bulunmuyor [5]. {NOT_FOUND_SENTENCE}",
@@ -93,7 +94,7 @@ def test_kaynak_siniri_en_iyileri_tutar() -> None:
 
 def test_v4_istemi_ve_isinma_ayni_basi_paylasir() -> None:
     template = get_template("rag_chat@v4")
-    assert template.has_sections and template.grammar and len(template.examples) == 3
+    assert template.has_sections and template.grammar and len(template.examples) == 4
     built = build_prompt(template, "Soru?", HITS, (), 8192, ["Ortalamam 2,85."], "Önceki cevap")
     warm = warmup_prompt(template)
     assert isinstance(built.prompt, ChatPrompt) and warm is not None

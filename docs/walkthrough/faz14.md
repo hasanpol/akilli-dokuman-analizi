@@ -82,6 +82,6 @@ Bunlar da sonuçtur; tezde yazılabilir:
 
 ## Kendin dene
 
-1. `rag_sections.gbnf` içinde `[^"\n]{5,230}` sayısını küçült ve aynı soruyu sor. Alıntılar kısalınca değerlendirme nasıl değişiyor?
+1. `rag_sections.gbnf` içinde `[^"\n]{5,300}` sayısını küçült ve aynı soruyu sor. Alıntılar kısalınca değerlendirme nasıl değişiyor?
 2. `.env`'de `ADA_RERANKER_MODEL_PATH` satırını kapat, uygulamayı yeniden aç ve aynı soruda kaynak kartlarının sırasını karşılaştır.
 3. `backend/tests/unit/test_f14_answer.py` içindeki bölücü testlerini oku: metni tek harflik parçalara bölerek sınayan testi bul. Neden gerekli?

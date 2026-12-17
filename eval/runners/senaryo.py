@@ -48,6 +48,7 @@ from eval.runners.generation import SEED, _ask, _unload
 from eval.runners.mevzuat import MANIFEST, MEVZUAT_DIR
 
 WORKBOOK = MEVZUAT_DIR / "CU_RAG_Test_Senaryolari.xlsx"
+HELD_OUT_FILE = MEVZUAT_DIR / "sakli.csv"  # denemelerde sorulmaz; yalnız tam koşuda
 EXCEL_DIR = RESULTS_DIR / "mevzuat"
 MAIN_SHEET = "Test Senaryoları"
 TURNS_SHEET = "Çok Turlu Mesajlar"
@@ -134,6 +135,11 @@ def run(args: argparse.Namespace) -> int:
         if unknown:
             raise SystemExit(f"Tabloda olmayan Test ID: {', '.join(sorted(unknown))}")
         scenarios = [s for s in scenarios if s.id in args.ids]
+        hidden = (
+            {r["test_id"] for r in read_csv(HELD_OUT_FILE)} if HELD_OUT_FILE.exists() else set()
+        )
+        if chosen := sorted(hidden & set(args.ids)):
+            raise SystemExit(f"Saklı soru denemede kullanılmaz (F13.5): {', '.join(chosen)}")
     overrides = parse_overrides(args.set)
     path = run_path(args.label)
     done = read_records(path)

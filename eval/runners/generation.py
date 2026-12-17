@@ -31,7 +31,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Any
 
-from app.core.config import Settings
+from app.core.config import SMALL_MODEL_ID, Settings
 from app.core.errors import AppError
 from app.llm.base import CompletionPrompt, GenerationParams, Prompt, collect, messages
 from app.llm.manager import ModelManager
@@ -84,7 +84,7 @@ HEADER = [
     "no", "dokuman", "kategori", "soru", "arama_sorusu", "beklenen_cevap", "kanit",
     "kanit_kaynakta", "kaynaklar", "cevap", "durum", "yok_dedi", "atiflar", "gecersiz_atif",
     "f1", "sayi_eslesme", "ttft_ms", "llm_ttft_ms", "toplam_ms", "cevap_token", "durma",
-    "puan_hakem", "puan_elle", "puan",
+    "puan_hakem", "puan_elle", "puan", "dayanak",
 ]  # fmt: skip
 
 
@@ -122,9 +122,13 @@ def run(args: argparse.Namespace) -> None:
     items, documents = qa_set(args.set)
     if args.limit:
         items = items[: args.limit]
+    if args.ids:
+        items = [i for i in items if str(i.no) in args.ids]
     probe = Settings()
     family = ModelManager(probe).spec(args.model).family
     overrides: dict[str, Any] = {"prompt_chat" if family == "chat" else "prompt_base": args.prompt}
+    if args.model == SMALL_MODEL_ID:
+        overrides["prompt_chat_3b"] = args.prompt
     if args.retriever:
         overrides["retriever"] = args.retriever
     if args.embedding_backend:
@@ -214,7 +218,7 @@ def _row(item: QaItem, answer: str, meta: MetaEvent, done: DoneOut, k: int) -> l
         _yes_no(numbers_match(answer, item.expected_answer)),
         _ms(metrics.get("ttft_ms")), _ms(metrics.get("llm_ttft_ms")), _ms(metrics.get("total_ms")),
         metrics.get("completion_tokens") or "", metrics.get("stop_reason", ""),
-        auto, "", auto,
+        auto, "", auto, " ⏎ ".join((metrics.get("basis") or {}).values()).replace("\n", " ⏎ "),
     ]  # fmt: skip
 
 
@@ -429,6 +433,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p_run.add_argument("--prompt", required=True, help="ör. rag_chat@v2a, rag_base@v1")
     p_run.add_argument("--retriever", default="", help="arama yöntemi (boş: ayardaki, hybrid)")
     p_run.add_argument("--set", default="63", choices=sorted(QA_SETS), help="ölçüm seti")
+    p_run.add_argument("--ids", nargs="*", default=[], help="yalnız bu sorular (deneme için)")
     p_run.add_argument("--limit", type=int, default=0, help="yalnız ilk n soru (deneme için)")
     p_run.add_argument("--embedding-backend", default="", help="ollama | llamacpp (F11)")
     p_run.add_argument("--embedding-url", default="", help="llama-server embedding adresi")

@@ -48,11 +48,13 @@ _TERMS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
     for pattern, note in (
         (
             r"\baraştırma görevli",
-            "Araştırma görevlisi bir öğretim elemanıdır, ama öğretim üyesi değildir.",
+            "Araştırma görevlisi öğretim elemanıdır: “öğretim elemanı” için yazılan kurallar ona "
+            "uygulanır, yalnız “öğretim üyesi” için yazılanlar uygulanmaz.",
         ),
         (
             r"\böğretim görevli",
-            "Öğretim görevlisi bir öğretim elemanıdır, ama öğretim üyesi değildir.",
+            "Öğretim görevlisi öğretim elemanıdır: “öğretim elemanı” için yazılan kurallar ona "
+            "uygulanır, yalnız “öğretim üyesi” için yazılanlar uygulanmaz.",
         ),
         (
             r"\bdoktor öğretim üye|\bdoçent|\bprofesör",
@@ -67,4 +69,4 @@ def term_notes(question: str) -> str:
     """Soruda geçen personel unvanlarının tanımı; istemde sorunun üstüne yazılır."""
     lowered = turkish_lower(question)
     notes = [note for pattern, note in _TERMS if pattern.search(lowered)]
-    return f"Tanım: {' '.join(notes)}\n\n" if notes else ""
+    return f"Bilgi notu (kaynak numarası yok): {' '.join(notes)}\n\n" if notes else ""

@@ -44,6 +44,8 @@ from app.llm.manager import StatusCallback
 from app.llm.registry import ModelSpec
 from app.rag.generation import PostProcessed, postprocess
 from app.rag.generation.arithmetic import corrections
+from app.rag.generation.postprocess import NOT_FOUND_SENTENCE
+from app.rag.generation.quotes import CitationRewriter, check_quotes
 from app.rag.generation.structured import Section, SectionSplitter, Text
 from app.rag.prompting import BuiltPrompt, build_prompt, get_template
 from app.rag.prompting.context import SourceRef
@@ -312,7 +314,7 @@ class ChatService:
             history = build_history(history_pairs)
             follows = bool(history_pairs) and is_followup(request.content, V2_RULE)
 
-            def build(sums: Sequence[str] = ()) -> BuiltPrompt:
+            def build(warnings: Sequence[str] = ()) -> BuiltPrompt:
                 return build_prompt(
                     template,
                     request.content,
@@ -321,7 +323,7 @@ class ChatService:
                     self._num_ctx(spec),
                     previous=previous[-MAX_PREVIOUS:],
                     last_answer=history_pairs[-1][1] if follows else "",
-                    sums=sums,
+                    warnings=warnings,
                 )
 
             state.built = built = build()
@@ -357,16 +359,16 @@ class ChatService:
                                 if isinstance(out, TokenOut) and state.ttft_ms is None:
                                     state.ttft_ms = timer.ms()
                                 yield out
-                            if state.wrong_sums:
+                            if state.warnings or state.unsupported:
                                 break
                         else:
                             state.usage = event.usage
-                if not state.wrong_sums:
+                if not state.warnings:
                     break
-                # Değerlendirmedeki hesap yanlış: cevap gösterilmeden, doğrusuyla bir kez daha.
-                logger.info("Yanlış hesap düzeltiliyor: %s", state.wrong_sums)
-                state.built = built = build(state.take_wrong_sums())
-            for out in state.finish():
+                # Hesap yanlış ya da alıntı uydurma: cevap gösterilmeden, uyarıyla bir kez daha.
+                logger.info("Cevap yeniden yazdırılıyor: %s", state.warnings)
+                state.built = built = build(state.take_warnings())
+            for out in () if state.unsupported else state.finish():
                 yield out
             state.generation_ms = timer.ms(generation_started)
         except GeneratorExit:
@@ -531,8 +533,13 @@ class _Answer:
         self.ttft_ms: float | None = None
         self.generation_ms: float | None = None
         self.metrics: dict[str, Any] = {}
-        self.wrong_sums: list[str] = []  # değerlendirmede bulunan, henüz düzeltilmemiş hatalar
-        self.corrected: list[str] = []  # isteme doğrusu yazılan hesaplar (en çok bir kez)
+        self.warnings: list[str] = []  # modele iletilecek uyarılar (hesap, uydurma alıntı)
+        self.retried = False  # cevap en çok bir kez yeniden yazdırılır
+        self.unsupported = False  # ikinci denemenin de bütün alıntıları uydurma
+        self.corrected_sums: list[str] = []
+        self.invented_quotes: list[str] = []
+        self.basis: dict[str, str] = {}
+        self.citations = CitationRewriter({})
         self.saved_id: int | None = None
 
     def receive(self, token: str) -> Iterator[StatusEvent | TokenOut]:
@@ -546,22 +553,60 @@ class _Answer:
     def finish(self) -> Iterator[StatusEvent | TokenOut]:
         if self.splitter is not None:
             yield from self._shown(self.splitter.finish())
+            if rest := self.citations.finish():
+                self.parts.append(rest)
+                yield TokenOut(rest)
 
     def _shown(self, items: Iterator[Section | Text]) -> Iterator[StatusEvent | TokenOut]:
         for item in items:
             if isinstance(item, Text):
-                self.parts.append(item.text)
-                yield TokenOut(item.text)
+                if text := self.citations.feed(item.text):
+                    self.parts.append(text)
+                    yield TokenOut(text)
             elif item.name == "reasoning":
                 yield StatusEvent(REASONING_STATUS)
-            elif item.name == "answer" and self.splitter is not None and not self.corrected:
-                self.wrong_sums = corrections(self.splitter.basis.get("reasoning", ""))
-                if self.wrong_sums:
-                    return  # cevap gösterilmez, yeniden yazılacak
+            elif item.name == "answer" and self.splitter is not None:
+                self._check_basis(self.splitter.basis)
+                if self.unsupported:
+                    self.parts.append(NOT_FOUND_SENTENCE)
+                    yield TokenOut(NOT_FOUND_SENTENCE)
+                if self.warnings or self.unsupported:
+                    return  # modelin cevabı gösterilmez
 
-    def take_wrong_sums(self) -> list[str]:
-        self.corrected, self.wrong_sums = self.wrong_sums, []
-        return self.corrected
+    def _check_basis(self, basis: dict[str, str]) -> None:
+        """Cevap başlamadan alıntıları ve hesapları denetler (`quotes.py`, `arithmetic.py`)."""
+        if not basis:
+            return
+        sources = {r.number: r.chunk.text for r in self.built.sources} if self.built else {}
+        quotes = check_quotes(basis["rule"], sources)
+        self.citations = CitationRewriter(quotes.renumber)
+        reasoning = self.citations.feed(basis["reasoning"]) + self.citations.finish()
+        self.basis = {"rule": quotes.rule, "reasoning": reasoning}
+        if self.retried:
+            # İki denemede de yalnız uydurma alıntı: cevabın dayanağı yok, modele bırakılmaz.
+            self.unsupported = quotes.all_invented
+            if self.unsupported:
+                self.basis = {}
+            return
+        self.corrected_sums = corrections(basis["reasoning"])
+        self.invented_quotes = quotes.invented
+        if self.corrected_sums:
+            sums = "; ".join(self.corrected_sums)
+            self.warnings.append(f"Doğru hesap (bu sonuçları kullan): {sums}")
+        if self.invented_quotes:
+            # Uydurma cümle uyarıda yinelenirse model onu yeniden yazıyor; yalnız kelimeler verilir.
+            words = ", ".join(f"“{w}”" for w in quotes.unknown)
+            absent = f"Kaynaklarda {words} hiç geçmiyor. " if words else ""
+            self.warnings.append(
+                f"Uyarı: {absent}Yalnız kaynaklarda aynen yazan cümleleri al; sorulan şey "
+                f"kaynaklarda yoksa CEVAP'a yalnız “{NOT_FOUND_SENTENCE}” yaz."
+            )
+
+    def take_warnings(self) -> list[str]:
+        """Uyarıları verir; yeniden yazılacak cevap için önceki denemeyi siler."""
+        warnings, self.warnings, self.retried = self.warnings, [], True
+        self.basis, self.citations = {}, CitationRewriter({})
+        return warnings
 
     def usage_stop_reason(self) -> str:
         return str(getattr(self.usage, "stop_reason", "") or "")
@@ -608,10 +653,12 @@ class _Answer:
         self.metrics = self._metrics(retrieval_ms, total_ms)
         if error is not None:
             self.metrics["error_code"] = error.code
-        if self.splitter is not None and (basis := self.splitter.basis):
-            self.metrics["basis"] = basis
-        if self.corrected:
-            self.metrics["corrected_sums"] = self.corrected
+        if self.basis:
+            self.metrics["basis"] = self.basis
+        if self.corrected_sums:
+            self.metrics["corrected_sums"] = self.corrected_sums
+        if self.invented_quotes:
+            self.metrics["invented_quotes"] = self.invented_quotes
         built = self.built
         sources = [source_payload(r) for r in built.sources] if built else []
         self.saved_id = repo.add_message(

@@ -417,7 +417,7 @@ SECTIONED = [
 
 
 def test_sectioned_answer_hides_basis(settings: Settings, library: Library) -> None:
-    v4 = settings.model_copy(update={"prompt_chat": "rag_chat@v4", "followup_rule": "both"})
+    v4 = settings.model_copy(update={"prompt_chat_3b": "rag_chat@v4", "followup_rule": "both"})
     provider = FakeProvider(SECTIONED)
     service, repo, _ = make_chat(v4, library, provider)
     conversation = repo.create(scope=[library.isg])
@@ -439,13 +439,13 @@ def test_sectioned_answer_hides_basis(settings: Settings, library: Library) -> N
     assert provider.params[0].grammar and "CEVAP" in provider.params[0].grammar
     prompt = provider.prompts[0]
     assert isinstance(prompt, ChatPrompt)
-    # talimat + 3 örnek soru-cevap + asıl soru
-    assert [m.role for m in prompt.messages] == ["system", *["user", "assistant"] * 3, "user"]
+    # talimat + 4 örnek soru-cevap + asıl soru
+    assert [m.role for m in prompt.messages] == ["system", *["user", "assistant"] * 4, "user"]
     assert "### Belge: isg_kanunu_6331" in prompt.messages[-1].content
 
 
 def test_previous_statements_reach_prompt_and_search(settings: Settings, library: Library) -> None:
-    v4 = settings.model_copy(update={"prompt_chat": "rag_chat@v4", "followup_rule": "both"})
+    v4 = settings.model_copy(update={"prompt_chat_3b": "rag_chat@v4", "followup_rule": "both"})
     provider = FakeProvider(SECTIONED)
     service, repo, _ = make_chat(v4, library, provider)
     conversation = repo.create(scope=[library.isg])
@@ -478,13 +478,13 @@ def test_wrong_sum_is_rewritten_before_answer_is_shown(
         def stream(self, *args: Any, **kwargs: Any) -> Iterator[StreamEvent]:
             total = "61" if self.prompts else "69"
             self.tokens = [
-                'HÜKÜM:\n[1] "Ara sınav %40, final %60."\n\nDEĞERLENDİRME: ',
+                'HÜKÜM:\n[1] "... uygulanmaz."\n\nDEĞERLENDİRME: ',
                 f"40×0,4 + 75×0,6 = {total}.\n\nCEVAP:",
                 f" Notunuz {total} olur [1].",
             ]
             return super().stream(*args, **kwargs)
 
-    v4 = settings.model_copy(update={"prompt_chat": "rag_chat@v4", "followup_rule": "both"})
+    v4 = settings.model_copy(update={"prompt_chat_3b": "rag_chat@v4", "followup_rule": "both"})
     provider = Corrected([])
     service, repo, _ = make_chat(v4, library, provider)
     conversation = repo.create(scope=[library.isg])
@@ -498,3 +498,63 @@ def test_wrong_sum_is_rewritten_before_answer_is_shown(
     done = events[-1]
     assert isinstance(done, DoneOut)
     assert done.metrics["corrected_sums"] == ["40×0,4 + 75×0,6 = 61"]
+
+
+@pytest.mark.parametrize("second", [" Bu bilgi dokümanda yok.", " Yine 39 adet [1]."])
+def test_invented_quote_is_rewritten_before_answer_is_shown(
+    settings: Settings, library: Library, second: str
+) -> None:
+    """F14.5: kaynakta olmayan alıntı, cevap görünmeden uyarıyla bir kez yeniden yazdırılır.
+    İkincisinin de dayanağı uydurmaysa modelin cevabı hiç gösterilmez."""
+
+    class Invents(FakeProvider):
+        def stream(self, *args: Any, **kwargs: Any) -> Iterator[StreamEvent]:
+            self.tokens = [
+                'HÜKÜM:\n[1] "Temmuz ayında Adana şubesinde 39 adet satıldı."\n\nDEĞERLENDİRME: ',
+                "Tablo açık.\n\nCEVAP:",
+                second if self.prompts else " 39 adet satıldı [1].",
+            ]
+            return super().stream(*args, **kwargs)
+
+    v4 = settings.model_copy(update={"prompt_chat_3b": "rag_chat@v4", "followup_rule": "both"})
+    provider = Invents([])
+    service, repo, _ = make_chat(v4, library, provider)
+    conversation = repo.create(scope=[library.isg])
+    events = run(service, ChatRequest(conversation.id, "Temmuzda kaç adet satıldı?"))
+
+    shown = "".join(e.text for e in events if isinstance(e, TokenOut))
+    assert shown == "Bu bilgi dokümanda yok."
+    assert len(provider.prompts) == 2  # ikinci denemede de uydurursa üçüncüsü yapılmaz
+    prompt = provider.prompts[1]
+    assert isinstance(prompt, ChatPrompt)
+    assert "“temmuz”" in prompt.messages[-1].content.lower()
+    done = events[-1]
+    assert isinstance(done, DoneOut) and len(done.metrics["invented_quotes"]) == 1
+
+
+def test_wrong_source_number_is_corrected_while_streaming(
+    settings: Settings, library: Library
+) -> None:
+    """F14.5: alıntı başka bir kaynaktansa cevaptaki numara gerçek kaynağı gösterir."""
+
+    class Mislabels(FakeProvider):
+        def stream(self, prompt: Any, *args: Any, **kwargs: Any) -> Iterator[StreamEvent]:
+            sources = prompt.messages[-1].content.split("[2] ", 1)[1]
+            line = next(x for x in sources.splitlines()[1:] if len(x.split()) > 6)
+            quote = " ".join(line.replace('"', "").split()[:12])
+            self.tokens = [
+                f'HÜKÜM:\n[9] "{quote}"\n\nDEĞERLENDİRME: [9] açık.\n\nCEVAP: Evet [',
+                "9].",
+            ]
+            return super().stream(prompt, *args, **kwargs)
+
+    v4 = settings.model_copy(update={"prompt_chat_3b": "rag_chat@v4", "followup_rule": "both"})
+    service, repo, _ = make_chat(v4, library, Mislabels([]))
+    conversation = repo.create(scope=[library.isg])
+    events = run(service, ChatRequest(conversation.id, "Kanun ev hizmetlerine uygulanır mı?"))
+
+    assert "".join(e.text for e in events if isinstance(e, TokenOut)) == "Evet [2]."
+    done = events[-1]
+    assert isinstance(done, DoneOut) and done.citations == [2] and not done.invalid_citations
+    assert done.metrics["basis"]["rule"].startswith("[2] ")
+    assert done.metrics["basis"]["reasoning"] == "[2] açık."

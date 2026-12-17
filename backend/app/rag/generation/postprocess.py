@@ -79,6 +79,7 @@ def parse_citations(answer: str) -> list[int]:
 _PAREN_CITATION = re.compile(r"\((\[\d+\](?:\s*,?\s*\[\d+\])*)\)")
 _RANGE_CITATION = re.compile(r"\[(\d+)\]\s*[-–]\s*\[(\d+)\]")  # "[7]-[10]"
 _GROUP_CITATION = re.compile(r"\[(\d+(?:\s*[-–,.]\s*\d+)+)\]")  # "[7, 10]", "[2-3]"
+_CLAUSE_CITATION = re.compile(r"\[(\d+)\s*\([^\[\]()]{1,4}\)\]")  # "[4(3)]": fıkra numarasıyla
 _TAIL = re.compile(
     rf"(?:\n|(?<=[.!?\]])\s)\s*\*{{0,2}}{re.escape(NOT_FOUND_SENTENCE)}\*{{0,2}}\s*$"
 )
@@ -87,7 +88,8 @@ _MIN_CONTENT = 20  # kuyruk silinince geride en az bu kadar harf kalmalı
 
 def tidy(answer: str) -> str:
     """Atıf yazımını tek biçime getirir ve cevapla çelişen "yok" cümlesini siler."""
-    text = _RANGE_CITATION.sub(r"[\1][\2]", answer.strip())
+    text = _CLAUSE_CITATION.sub(r"[\1]", answer.strip())
+    text = _RANGE_CITATION.sub(r"[\1][\2]", text)
     text = _PAREN_CITATION.sub(lambda m: re.sub(r"[,\s]+", "", m.group(1)), text)
     text = _GROUP_CITATION.sub(
         lambda m: "".join(f"[{n}]" for n in re.findall(r"\d+", m.group(1))), text

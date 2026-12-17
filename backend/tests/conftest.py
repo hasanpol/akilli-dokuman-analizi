@@ -30,6 +30,7 @@ CLASSIC_PIPELINE = {
     "embed_document_prefix": "",
     "default_model": "ministral-3b",
     "prompt_chat": "rag_chat@v1",
+    "prompt_chat_3b": "rag_chat@v1",
 }
 
 

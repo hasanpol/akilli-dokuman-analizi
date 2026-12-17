@@ -19,3 +19,5 @@ Bütün resim için önce [../ARCHITECTURE.md](../ARCHITECTURE.md), sonra sıray
 | [faz10.md](faz10.md) | Her biçimi okuma (OCR, Word, PowerPoint, Excel), yorumlu mod, doküman analizi |
 | [faz11.md](faz11.md) | Hız ölçümü, ısınma, tekrar eden parça, paralel OCR, analiz hızı, önden analiz, çok biçimli set, kapılı deneyler |
 | [faz12.md](faz12.md) | Kaynak paneli, kaynak kartları, kapsam çipleri, boş sohbet, doküman kartları, ölçüm panosu, komut paleti, erişilebilirlik |
+| [faz13.md](faz13.md) | Hocanın 116 sorusu: belgeler, referans cevaplar, saklı sorular, puanlama |
+| [faz14.md](faz14.md) | 8B'yi GPU'ya sığdırma, yeniden sıralamalı arama, örnekli istem ve dilbilgisi, hesap denetimi |

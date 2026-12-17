@@ -89,15 +89,15 @@ def build_prompt(
     num_ctx: int = 4096,
     previous: Sequence[str] = (),
     last_answer: str = "",
-    sums: Sequence[str] = (),
+    warnings: Sequence[str] = (),
 ) -> BuiltPrompt:
     """`history`: mesaj olarak eklenen geçmiş. `previous` / `last_answer`: `{{history}}` yeri
-    olan şablonlarda kullanıcının önceki sözleri ve (devam sorusunda) son cevap. `sums`: modelin
-    ilk denemede yanlış yaptığı hesapların doğrusu (F14.3)."""
+    olan şablonlarda kullanıcının önceki sözleri ve (devam sorusunda) son cevap. `warnings`:
+    modelin ilk denemesinde bulunan hatalar (yanlış hesap, uydurma alıntı; F14.3, F14.5)."""
     as_note = "{{history}}" in template.sections.get("user", "")
     note = history_note(previous, last_answer) + term_notes(question) if as_note else ""
-    if as_note and sums:
-        note += f"Doğru hesap (bu sonuçları kullan): {'; '.join(sums)}\n\n"
+    if as_note and warnings:
+        note += "".join(f"{warning}\n" for warning in warnings) + "\n"
     use_history = template.family == "chat" and not as_note
     fixed = "".join(template.sections.values()) + question + note
     fixed += "".join(asked + answered for asked, answered in template.examples)
