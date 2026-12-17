@@ -3,7 +3,7 @@
 Bu dosya projede çalışan kod ajanları içindir. Her oturumun başında okunur.
 
 ## Proje
-**Akıllı Doküman Analizi:** Türkçe PDF'lere yerel dil modelleriyle, kaynak gösteren soru-cevap. Modeller: Ollama'da `ministral-3:3b` / `ministral-3:8b`, llama.cpp'de BİLGE 9B Base. Çukurova Üniversitesi bitirme projesi (Hasan PÖL). Şu an v1'den (Streamlit) v2'ye (FastAPI + React + liquid-glass) **yeniden yazım** sürüyor.
+**Akıllı Doküman Analizi:** Türkçe PDF'lere yerel dil modelleriyle, kaynak gösteren soru-cevap. Modeller: llama.cpp'de Ministral 8B (varsayılan) ve BİLGE 9B Base, Ollama'da `ministral-3:3b`. Çukurova Üniversitesi bitirme projesi (Hasan PÖL). Şu an v1'den (Streamlit) v2'ye (FastAPI + React + liquid-glass) **yeniden yazım** sürüyor.
 
 - Ne yapılacak: [`docs/PLAN.md`](docs/PLAN.md)
 - Nerede kalındı: [`docs/ILERLEME.md`](docs/ILERLEME.md)
@@ -49,6 +49,7 @@ Bu dosya projede çalışan kod ajanları içindir. Her oturumun başında okunu
 - Node.js LTS + npm (F0.3'ten sonra).
 - Ollama modelleri: `ministral-3:3b`, `ministral-3:8b`, `embeddinggemma`.
 - BİLGE 9B: model `C:\AI\Bilge-9B\yimila-Bilge-9B-Base-IQ4_XS.gguf`, sunucu `C:\AI\llama-bilge\build\bin\Release\llama-server.exe` (özel derleme; standart llama.cpp/Ollama bu tokenizer'ı tanımaz). Base model, sohbet şablonu yok.
+- Ministral 8B (F14): `C:\AI\models\Ministral-3-8B-Instruct-2512-IQ4_XS.gguf`, yeniden sıralayıcı `C:\AI\models\bge-reranker-v2-m3-Q8_0.gguf`; ikisi de aynı llama-server ile çalışır. Kurulum: `scripts\setup-models.ps1`.
 - GPU: RTX 4050 Laptop, 6 GB VRAM → aynı anda tek büyük model (PLAN §4.4).
 
 ## Numaralandırma

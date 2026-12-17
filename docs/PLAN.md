@@ -300,6 +300,8 @@ C:\Bitirmeprojesi
 
 ### 4.7 Bir sorunun yolculuğu
 
+> İlk tasarım. Faz 14'ten sonraki güncel hâli: [ARCHITECTURE.md → Bir sorunun yolculuğu](ARCHITECTURE.md).
+
 1. Arayüz `POST …/messages` gönderir: `{content, model_id, temperature, scope}`.
 2. `ChatService` kullanıcı mesajını kaydeder ve son 3 soru-cevabı (geçmiş penceresi) alır.
 3. Kapsam boşsa genel sohbet istemi (`general_chat@v1`) kullanılır ve 7. adıma geçilir.
@@ -326,6 +328,8 @@ C:\Bitirmeprojesi
 | Bağlam | `[Sayfa N]` | aynı (`rag_chat@v1`) | Numaralı kaynak + dosya adı + sayfa + token bütçesi |
 | İstem | 4 satırlık sistem + kullanıcı mesajında kurallar | aynı | `rag_chat@v2` (aşağıda), BİLGE için `rag_base@v1` |
 | Son işlem | Alt dizgi araması | Normalize edilmiş "yok" tespiti | Atıf ayrıştırma, cevap durumu |
+
+**Güncel hat (Faz 14, K-44/K-45):** temizlik `basic` → parçalama `article` 1200/100 → önekli embedding (CPU) → dense 40 + BM25 40 → RRF ile 50 aday → `bge-reranker-v2-m3` → birim ve belge düzeltmesi → belge belge gruplanmış bağlam (en çok 9500 karakter) → `rag_chat@v4` + çıktı dilbilgisi → hesap denetimi → atıf ve durum.
 
 **Kural:** Önce v1 eşdeğerliği kanıtlanır (F2.4), sonra her deney **tek bir değişiklik** yapar. Kalite kapısını geçmeyen değişiklik varsayılan olmaz.
 
@@ -404,7 +408,7 @@ v1'deki birleştirme yöntemi varsayılan kalır (ölçümde en iyi, model çağ
 - **Tek kod yolu:** `eval/runners/*` doğrudan `backend/app` paketini içe aktarır. Ölçülen hat, kullanıcının kullandığı hattın kendisidir.
 - **Arama:** Recall@1/2/4/6/8 (kanıt ifadesini içeren parça kaçıncı sırada) ve MRR, kategori kırılımıyla.
 - **Üretim:** Her soru için otomatik etiketler üretilir: doğru "yok", yanlış "yok", beklenen cevapla kelime örtüşmesi (F1), sayı eşleşmesi, atıf geçerliliği. Son puan elle verilir (0/1/2, v1 ile karşılaştırılabilir). İsteğe bağlı olarak 8B ikinci puanlayıcı olur ve insanla uyumu (Cohen κ) raporlanır; bu, v1'deki "tek puanlayıcı" sınırlılığını azaltır.
-- **Kapı kuralları:** Arama değişikliği Recall@4'ü 0,01'den fazla düşüremez. İstem değişikliği 3B üretim puanını düşüremez. "Yok" soruları her zaman 6/6 olmalı. Sıcaklık 0'da ±2 puan gürültü kabul edilir (v1'de tekrar ölçümünde 59/63 cevap aynı çıktı).
+- **Kapı kuralları** (Faz 14'ten beri geçerli hâli K-47'de)**:** Arama değişikliği Recall@4'ü 0,01'den fazla düşüremez. İstem değişikliği 3B üretim puanını düşüremez. "Yok" soruları her zaman 6/6 olmalı. Sıcaklık 0'da ±2 puan gürültü kabul edilir (v1'de tekrar ölçümünde 59/63 cevap aynı çıktı).
 - **Kayıt:** Her deney `eval/results/experiments.csv`'ye bir satır olarak yazılır (etiket, ayarlar, index_version, prompt_version, metrikler, tarih). Soru soru sonuçlar `eval/results/runs/<etiket>.csv`'ye gider.
 
 ---

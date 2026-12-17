@@ -13,13 +13,16 @@ VRAM politikası (PLAN §4.4, RTX 4050 6 GB):
       Yönetici ona dokunmaz.
   V5. Yeniden sıralayıcı (~420 MB, F14.2) sohbet modelinin yanında durur; BİLGE'nin yanına
       sığmadığı için o seçilince kapatılır. Açılamazsa arama sıralayıcısız sürer.
+  V6. Süren bir cevap bitmeden başka modele geçilmez: yeni istek bekler, süren işin sonraki
+      parçası da sırasını ona bırakır (`ManagedProvider`).
 Sunucular bir süre kullanılmazsa `shutdown_if_idle()` hepsini kapatır; sonraki soru açar.
 """
 
+import contextlib
 import logging
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, Protocol
@@ -28,7 +31,14 @@ import ollama
 
 from app.core.config import LARGE_MODEL_ID, Settings
 from app.core.errors import AppError, ModelUnavailableError
-from app.llm.base import GenerationParams, LLMProvider, Prompt, collect, messages
+from app.llm.base import (
+    GenerationParams,
+    LLMProvider,
+    Prompt,
+    StreamEvent,
+    collect,
+    messages,
+)
 from app.llm.llamacpp_provider import LlamaCppProvider
 from app.llm.ollama_provider import OllamaProvider, model_installed
 from app.llm.process import (
@@ -49,6 +59,7 @@ BILGE_ID = "bilge-9b"
 _LARGE_FLAGS = ("-b", "2048", "-ub", "512", "-ctk", "q8_0", "-ctv", "q8_0", "--jinja")
 _RERANKER_FLAGS = ("--reranking", "-b", "1024", "-ub", "1024")
 _RERANKER_CTX = 2048  # iki paralel istek, her biri 1024 token
+RESERVE_SECONDS = 10.0  # hazırlanan model, ilk sorusu gelene kadar en çok bu kadar bekletilir
 _LABELS = {BILGE_ID: "BİLGE", LARGE_MODEL_ID: "Ministral 8B"}
 
 
@@ -73,6 +84,30 @@ class ServerProcess(Protocol):
     def is_running(self) -> bool: ...
 
 
+class ManagedProvider:
+    """Yöneticinin verdiği sağlayıcı. Her üretimde modelin hâlâ hazır olduğuna bakar (araya başka
+    model girdiyse yeniden yükletir) ve üretim sürerken modelin kapatılmasını engeller."""
+
+    def __init__(self, manager: "ModelManager", model_id: str, inner: LLMProvider) -> None:
+        self._manager = manager
+        self._model_id = model_id
+        self.inner = inner
+
+    @property
+    def name(self) -> str:
+        return self.inner.name
+
+    def stream(
+        self,
+        prompt: Prompt,
+        params: GenerationParams,
+        cancel: threading.Event | None = None,
+    ) -> Iterator[StreamEvent]:
+        with self._manager.in_use(self._model_id) as inner:
+            self.inner = inner
+            yield from inner.stream(prompt, params, cancel)
+
+
 class ModelManager:
     def __init__(
         self,
@@ -89,6 +124,10 @@ class ModelManager:
         self._process_factory = process_factory or LlamaServerProcess
         self._clock = clock
         self._lock = threading.RLock()
+        self._freed = threading.Condition(self._lock)  # bir üretim bitince haber verir
+        self._streams = 0  # süren üretim sayısı (hepsi active_model_id ile)
+        self._reserved: tuple[str, float] | None = None  # (sırası gelen model, son an)
+        self._provider: LLMProvider | None = None  # active_model_id'nin sağlayıcısı
         self._process: ServerProcess | None = None  # üretim modelinin sunucusu
         self._server_model: str | None = None  # o sunucudaki model
         self._server_url = ""
@@ -193,10 +232,59 @@ class ModelManager:
         return result
 
     # ---------------------------------------------------------------- etkinleştirme
-    def ensure_ready(self, model_id: str, on_status: StatusCallback | None = None) -> LLMProvider:
-        """Modeli kullanıma hazırlar (VRAM politikasıyla) ve sağlayıcısını döner."""
+    def ensure_ready(
+        self, model_id: str, on_status: StatusCallback | None = None
+    ) -> ManagedProvider:
+        """Modeli kullanıma hazırlar (VRAM politikasıyla) ve sağlayıcısını döner. Başka modelin
+        süren cevabı varsa bitmesini bekler."""
         spec = self.spec(model_id)
         notify = on_status or (lambda _message: None)
+        with self._lock:
+            if self._other_streaming(spec.id):
+                notify("Süren cevabın bitmesi bekleniyor…")
+                while self._other_streaming(spec.id):
+                    self._reserve(spec.id)
+                    self._freed.wait(timeout=1.0)
+            inner = self._activate(spec, notify)
+            self._reserve(spec.id)
+            return ManagedProvider(self, spec.id, inner)
+
+    @contextlib.contextmanager
+    def in_use(self, model_id: str) -> Iterator[LLMProvider]:
+        """Üretim süresince modeli elde tutar."""
+        spec = self.spec(model_id)
+        with self._lock:
+            while self._other_streaming(spec.id) or self._reserved_for_other(spec.id):
+                self._freed.wait(timeout=0.25)
+            inner = self._provider
+            if inner is None or self.active_model_id != spec.id or not self._alive(spec.id):
+                inner = self._activate(spec, lambda _message: None)
+            self._reserved = None
+            self._streams += 1
+        try:
+            yield inner
+        finally:
+            with self._lock:
+                self._streams -= 1
+                self._last_used = self._clock()
+                self._freed.notify_all()
+
+    def _other_streaming(self, model_id: str) -> bool:
+        return self._streams > 0 and self.active_model_id not in (None, model_id)
+
+    def _reserve(self, model_id: str) -> None:
+        self._reserved = (model_id, time.monotonic() + RESERVE_SECONDS)
+
+    def _reserved_for_other(self, model_id: str) -> bool:
+        if self._reserved is None:
+            return False
+        owner, deadline = self._reserved
+        return owner != model_id and time.monotonic() < deadline
+
+    def _alive(self, model_id: str) -> bool:
+        return not self.uses_server(model_id) or self._server_running(model_id)
+
+    def _activate(self, spec: ModelSpec, notify: StatusCallback) -> LLMProvider:
         with self._lock:
             provider: LLMProvider | None = None
             if self.uses_server(spec.id):
@@ -205,6 +293,7 @@ class ModelManager:
                 provider = self._activate_ollama(spec)
             self.ensure_reranker(spec.id)
             self.active_model_id = spec.id
+            self._provider = provider
             self._last_used = self._clock()
             return provider
 
@@ -374,7 +463,7 @@ class ModelManager:
         """Sunucular uzun süre kullanılmadıysa kapatır, VRAM boşalır (BİLGE 15 dk, 8B 60 dk)."""
         with self._lock:
             server = self._process is not None and self._process.is_running()
-            if not server and self.reranker_url() is None:
+            if self._streams or (not server and self.reranker_url() is None):
                 return False
             idle = self._clock() - (self._last_used or 0.0)
             s = self.settings

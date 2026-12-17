@@ -1,6 +1,8 @@
 """ModelManager: VRAM politikası (V1–V3), uygunluk, boşta kapatma; gerçek geçiş testi."""
 
 import subprocess
+import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -8,7 +10,7 @@ import pytest
 
 from app.core.config import Settings
 from app.core.errors import ModelStartError, ModelUnavailableError
-from app.llm.base import CompletionPrompt, GenerationParams, collect, messages
+from app.llm.base import CompletionPrompt, GenerationParams, TokenEvent, collect, messages
 from app.llm.llamacpp_provider import LlamaCppProvider
 from app.llm.manager import ModelManager
 from app.llm.ollama_provider import OllamaProvider
@@ -109,7 +111,7 @@ def test_v2_bilge_secilince_ollama_bosaltilir(bilge_settings: Settings) -> None:
     client.loaded = {"ministral-3:3b", "embeddinggemma:latest"}
     manager = make(bilge_settings, client)
     messages_seen: list[str] = []
-    provider = manager.ensure_ready("bilge-9b", messages_seen.append)
+    provider = manager.ensure_ready("bilge-9b", messages_seen.append).inner
     assert isinstance(provider, LlamaCppProvider)
     assert client.unloaded == ["ministral-3:3b"]  # embedding modeline dokunulmaz (V4)
     assert messages_seen == ["BİLGE yükleniyor…"]
@@ -124,7 +126,7 @@ def test_v3_ve_v1_ollama_gecisleri(bilge_settings: Settings) -> None:
     client = FakeOllama(ALL)
     manager = make(bilge_settings, client)
     manager.ensure_ready("bilge-9b")
-    provider = manager.ensure_ready("ministral-8b")
+    provider = manager.ensure_ready("ministral-8b").inner
     assert isinstance(provider, OllamaProvider) and provider.model == "ministral-3:8b"
     assert not FakeProcess.instances[0].running  # V3
     client.loaded = {"ministral-3:8b"}
@@ -260,7 +262,7 @@ def test_8b_dosyasi_varsa_sunucuda_calisir(server_settings: Settings) -> None:
     client.loaded = {"ministral-3:3b"}
     manager = make(server_settings, client)
     seen: list[str] = []
-    provider = manager.ensure_ready("ministral-8b", seen.append)
+    provider = manager.ensure_ready("ministral-8b", seen.append).inner
     assert isinstance(provider, LlamaCppProvider) and provider.label == "ministral-8b"
     assert seen == ["Ministral 8B yükleniyor…"] and client.unloaded == ["ministral-3:3b"]
     chat, reranker = FakeProcess.instances
@@ -310,7 +312,7 @@ def test_8b_sunucusu_acilamazsa_ollamaya_doner(server_settings: Settings) -> Non
     manager = make(server_settings, FakeOllama(ALL))
     manager._process_factory = factory
     seen: list[str] = []
-    assert isinstance(manager.ensure_ready("ministral-8b", seen.append), OllamaProvider)
+    assert isinstance(manager.ensure_ready("ministral-8b", seen.append).inner, OllamaProvider)
     assert "yedek kipte" in seen[-1]
     started = len(FakeProcess.instances)
     manager.ensure_ready("ministral-8b")
@@ -329,3 +331,74 @@ def test_3b_ile_acik_kalan_siralayici_da_bosta_kapanir(server_settings: Settings
     assert manager.reranker_url() is not None and not manager.shutdown_if_idle()
     clock.now += 61 * 60
     assert manager.shutdown_if_idle() and manager.reranker_url() is None
+
+
+# ---------------------------------------------------------------- V6: süren cevap kesilmez
+class _SlowProvider:
+    """Parçalarını `release` kurulunca bitiren sahte sağlayıcı."""
+
+    name = "sahte"
+
+    def __init__(self) -> None:
+        self.release = threading.Event()
+
+    def stream(self, prompt: Any, params: GenerationParams, cancel: Any = None) -> Any:
+        yield TokenEvent("a")
+        assert self.release.wait(5)
+        yield TokenEvent("b")
+
+
+def test_suren_cevap_bitmeden_model_degismez(server_settings: Settings) -> None:
+    manager = make(server_settings, FakeOllama(ALL))
+    provider = manager.ensure_ready("ministral-8b")
+    slow = _SlowProvider()
+    manager._provider = slow
+    stream = provider.stream(messages(("user", "x")), GenerationParams())
+    assert next(stream) == TokenEvent("a")
+
+    seen: list[str] = []
+    other = threading.Thread(target=manager.ensure_ready, args=("bilge-9b", seen.append))
+    other.start()
+    deadline = time.monotonic() + 5
+    while not seen and time.monotonic() < deadline:
+        time.sleep(0.01)
+    large = FakeProcess.instances[0]
+    assert "bekleniyor" in seen[0] and large.running  # 8B hâlâ açık
+    assert not manager.shutdown_if_idle()
+
+    slow.release.set()
+    assert next(stream) == TokenEvent("b")
+    assert list(stream) == []
+    other.join(5)
+    assert not large.running and manager.active_model_id == "bilge-9b"
+
+
+def test_araya_model_girerse_sonraki_uretim_kendi_modelini_geri_yukler(
+    server_settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Uzun analiz sürerken başka modelle soru sorulabilir; analiz kaldığı yerden sürer."""
+    monkeypatch.setattr("app.llm.manager.RESERVE_SECONDS", 0.0)
+    manager = make(server_settings, FakeOllama(ALL))
+    manager.ensure_ready("ministral-8b")
+    manager.ensure_ready("bilge-9b")
+    with manager.in_use("ministral-8b") as inner:
+        assert isinstance(inner, LlamaCppProvider) and inner.label == "ministral-8b"
+        assert manager.active_model_id == "ministral-8b"
+
+
+def test_coken_sunucu_sonraki_uretimde_yeniden_acilir(server_settings: Settings) -> None:
+    manager = make(server_settings, FakeOllama(ALL))
+    manager.ensure_ready("ministral-8b")
+    FakeProcess.instances[0].running = False  # süreç öldü
+    with manager.in_use("ministral-8b"):
+        assert FakeProcess.instances[-1].running and len(FakeProcess.instances) == 3
+
+
+def test_hazirlanan_model_ilk_sorusuna_kadar_bekletilir(server_settings: Settings) -> None:
+    """Analizin sonraki bölümü, yeni hazırlanan modeli ilk cevabını veremeden kapatmasın."""
+    manager = make(server_settings, FakeOllama(ALL))
+    manager.ensure_ready("bilge-9b")
+    assert manager._reserved_for_other("ministral-8b")
+    with manager.in_use("bilge-9b"):
+        pass
+    assert not manager._reserved_for_other("ministral-8b")

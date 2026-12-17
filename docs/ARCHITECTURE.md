@@ -11,8 +11,9 @@ Akıllı Doküman Analizi v2'nin yapısı. Bu belge, kodun bugünkü hâlini anl
  FastAPI (backend/app) · tek süreç, port 8000, derlenmiş arayüzü de sunar
     api/routes ──► services/ ──► rag/ (ingestion · retrieval · query · prompting · generation)
                        │             │
-                       │             └─► llm/ ModelManager ─┬─► Ollama: ministral-3:3b, ministral-3:8b, embeddinggemma
-                       │                                    └─► llama-server (alt süreç): BİLGE 9B Base
+                       │             └─► llm/ ModelManager ─┬─► Ollama: ministral-3:3b, embeddinggemma (CPU)
+                       │                                    ├─► llama-server (alt süreç): Ministral 8B ya da BİLGE 9B
+                       │                                    └─► llama-server (alt süreç): yeniden sıralayıcı
                        └─► storage/ ── SQLite (data/app.db) · Chroma (data/chroma) · PDF (data/documents)
 ```
 
@@ -35,21 +36,21 @@ Bağımlılık yalnızca içe doğrudur: `api → services → rag / llm / stora
 
 | Alt paket | Ne yapar |
 |---|---|
-| `ingestion` | PDF yükleme (PyMuPDF), isteğe bağlı temizlik, parçalama (500/50, v1 ile aynı bölücü), parmak izi (SHA-256'nın ilk 16 hanesi) |
+| `ingestion` | PDF yükleme (PyMuPDF), isteğe bağlı temizlik, madde sınırından parçalama (`article`, 1200/100), parmak izi (SHA-256'nın ilk 16 hanesi) |
 | `embedding` | Ollama embedding istemcisi; 32'lik gruplar hâlinde |
-| `retrieval` | Varsayılan `dense` (Chroma, L2). Deney için `bm25`, `hybrid` (RRF), `mmr` da var; `factory.py` ayardan seçer |
-| `query` | Devam sorusu kuralı: bağlantı kelimesi varsa arama metni önceki soruyla birleştirilir |
-| `prompting` | Sürümlü istem şablonları (`templates/*.md`, ör. `rag_chat@v1`), numaralı kaynaklarla bağlam kurucu, token bütçesi |
-| `generation` | Son işlem: "dokümanda yok" tespiti, atıf (`[1]`) ayrıştırma, cevap durumu |
+| `retrieval` | Varsayılan `rerank`: dense (Chroma) + BM25 adayları `bge-reranker-v2-m3` ile yeniden sıralanır (`reranked.py`). Deney için `dense`, `bm25`, `hybrid`, `mmr` da var; `factory.py` ayardan seçer |
+| `query` | Arama metni: önceki sözlerle birleştirme (`followup.py`), günlük dil → mevzuat dili sözlüğü (`glossary.py`), fakülteye özel belgeler (`units.py`), özet isteği ve talimat sızdırma tanıma (`intent.py`) |
+| `prompting` | Sürümlü istem şablonları (`templates/*.md`, ör. `rag_chat@v4`), örnek soru-cevaplar, çıktı dilbilgisi (`rag_sections.gbnf`), numaralı kaynaklarla bağlam kurucu, token bütçesi |
+| `generation` | Bölümlü cevabı ayırma (`structured.py`), hesap denetimi (`arithmetic.py`), "dokümanda yok" tespiti, atıf (`[1]`) ayrıştırma, cevap durumu (`postprocess.py`) |
 
 ## Bir sorunun yolculuğu
 
 1. Arayüz `POST /api/conversations/{id}/messages` gönderir: soru, model, sıcaklık, kapsam (seçili dokümanlar).
 2. `ChatService` kullanıcı mesajını kaydeder, son 3 soru-cevabı geçmiş olarak alır.
-3. Kapsam boşsa genel sohbet istemiyle 6. adıma geçilir.
-4. Devam kuralı arama metnini kurar. `Retriever` kapsamdaki dokümanlarda 4 parça getirir. Bağlam kurucu bunları numaralı kaynaklar olarak bütçeye sığdırır. Arayüze `meta` olayı gider (kaynaklar, arama metni).
-5. Model ailesine ve moda göre şablon seçilir: sohbet modelleri için mesaj listesi (`rag_chat@v1`; yorumlu modda `rag_analysis@v4`, cevap + **Değerlendirme**), BİLGE için few-shot tamamlama metni (`rag_base@v1`). Soru "bu dokümanı özetle" türündeyse (`rag/query/intent.py`, ≤3 doküman) arama yapılmaz; cevap aşağıdaki doküman analizidir.
-6. `ModelManager.ensure_ready()` modeli hazırlar (gerekirse `status` olayı: "BİLGE yükleniyor"). Ardından sağlayıcı `token` olaylarını akıtır.
+3. `ModelManager.ensure_ready()` modeli ve yeniden sıralayıcıyı hazırlar (gerekirse `status` olayı: "Ministral 8B yükleniyor…"). Kapsam boşsa arama atlanır, genel sohbet istemi kullanılır.
+4. Önceki sözler arama metnine katılır. `Retriever` kapsamdaki dokümanlarda arar ve sıralar; bağlam kurucu en iyi parçaları (en çok 9500 karakter) belge belge, numaralı kaynaklar olarak isteme koyar. Arayüze `meta` olayı gider (kaynaklar, arama metni).
+5. Model ailesine ve moda göre şablon seçilir: sohbet modelleri için mesaj listesi (`rag_chat@v4`; yorumlu modda `rag_analysis@v4`, cevap + **Değerlendirme**), BİLGE için few-shot tamamlama metni (`rag_base@v1`). Soru "bu dokümanı özetle" türündeyse (`rag/query/intent.py`, ≤3 doküman) arama yapılmaz; cevap aşağıdaki doküman analizidir.
+6. Model önce dayandığı hükmü, sonra değerlendirmesini, en son cevabı yazar. İlk ikisi `status` olaylarıyla bildirilir ve `metrics.basis` içinde saklanır; `token` olarak yalnız cevap akar. Değerlendirmede yanlış hesap bulunursa cevap gösterilmeden, doğru sonuçla bir kez yeniden yazdırılır.
 7. Son işlem durumu belirler (`answered`, `not_found`, `stopped`, `error`). Mesaj ve sorgu kaydı SQLite'a yazılır, `done` olayı gider. Bağlantı koparsa üretim durur, eldeki yarım cevap `stopped` olarak saklanır.
 
 ## Doküman ekleme
@@ -70,7 +71,12 @@ Veri klasörü `ADA_DATA_DIR` ile değiştirilebilir. Testler ve ölçümler her
 
 ## Modeller ve ekran kartı belleği
 
-`registry.py` üç modeli tanımlar: `ministral-3b` (varsayılan), `ministral-8b` (Ollama, sohbet ailesi) ve `bilge-9b` (llama.cpp, Base ailesi). 6 GB VRAM'de aynı anda tek üretim modeli tutulur. BİLGE seçilince Ollama sohbet modelleri boşaltılır ve `llama-server` başlatılır. Ollama modeline dönülünce `llama-server` durdurulur. 15 dakika kullanılmazsa da kapatılır. Embedding modeli küçük olduğu için yerinde kalır. Uygulama yalnız kendi başlattığı `llama-server` sürecini kapatır.
+`registry.py` üç modeli tanımlar: `ministral-8b` (varsayılan), `ministral-3b` (Ollama) ve `bilge-9b` (Base ailesi). 6 GB VRAM'de aynı anda tek üretim modeli tutulur; model değişince önceki boşaltılır.
+
+- **8B** `.env`'deki IQ4_XS GGUF dosyasıyla `llama-server`'da, bütünüyle GPU'da çalışır. Dosya yoksa ya da sunucu açılamazsa Ollama'daki 8B kullanılır (daha yavaş).
+- **Yeniden sıralayıcı** Ministral modellerinin yanında ikinci bir `llama-server`'dır. BİLGE'nin yanına sığmadığı için o seçilince kapanır; arama onsuz sürer.
+- **Embedding** CPU'da çalışır; ekran kartı modele kalır.
+- Kullanılmayan sunucular kapanır: BİLGE 15, 8B ve sıralayıcı 60 dakika sonra. Uygulama yalnız kendi başlattığı süreçleri kapatır; uygulama ansızın kapanırsa Windows Job Object onları da kapatır (`job_object.py`).
 
 ## Çok biçimli okuma ve doküman analizi (Faz 10)
 

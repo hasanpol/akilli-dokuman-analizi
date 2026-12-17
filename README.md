@@ -11,10 +11,10 @@ Bu, projenin 2. sürümüdür (v2: FastAPI + React). İlk sürüm (v1, Streamlit
 ## Nasıl çalışır
 
 1. **Okuma (her biçim):** Her dosya önce sayfalara bölünmüş metne ve bir **önizleme PDF'ine** çevrilir; atıflardaki sayfa numarası bu önizlemeye göredir (sunumda 1 slayt = 1 sayfa). PDF'i PyMuPDF okur. Metni olmayan ya da bozuk görünen sayfalar **OCR** ile (Tesseract, Türkçe + İngilizce, yan ya da ters taranmış sayfa kendiliğinden döndürülür) okunur. Word'de başlıklar, listeler, tablolar ve metin kutuları; PowerPoint'te slayt metni, tablolar, grafik verileri ve konuşmacı notları; Excel/CSV'de her satır sütun adlarıyla ("Ay: Ocak · Tutar: 1000") okunur. Belgelerin ve sunumların içindeki resimlerdeki yazı da OCR ile okunur. Eski biçimler (.doc, .ppt, .xls, .odt…) LibreOffice kuruluysa çevrilir; değilse hangi biçimle kaydedileceği söylenir. Şifreli, bozuk ya da okunamayan dosyada Türkçe hata mesajı verilir.
-2. **Parçalama:** Metin 500 karakterlik parçalara bölünür (art arda iki parça 50 karakter ortak).
+2. **Parçalama:** Metin madde ve başlık sınırlarından, en çok 1200 karakterlik parçalara bölünür.
 3. **Embedding:** Her parça `embeddinggemma` modeliyle bir sayı dizisine (vektöre) çevrilip Chroma'ya kaydedilir.
-4. **Arama:** Soru da vektöre çevrilir, seçili dokümanlarda en yakın 4 parça getirilir. "Peki bunun cezası ne?" gibi devam sorularında arama metni önceki soruyla birleştirilir.
-5. **Cevap:** Parçalar, son 3 soru-cevap ve soru seçilen modele gider. Cevap ekrana kelime kelime akar. Bilgi parçalarda yoksa model "Bu bilgi dokümanda yok." der. Cevabın altında kaynak kartları durur; bir karta ya da `[n]` atfına tıklayınca sağdaki **kaynak panelinde** alıntı ve PDF'in o sayfası açılır. Hangi dokümanlarla konuşulacağı yazı kutusunun üstündeki çiplerle seçilir; `Ctrl+K` komut paletiyle sohbet ve dokümanlara atlanır.
+4. **Arama:** Soru hem anlamıyla (vektör) hem kelimeleriyle (BM25) aranır; gelen 50 parçayı küçük bir model soruya göre yeniden sıralar. Sohbette önceki sözlerin de aramaya katılır.
+5. **Cevap:** En iyi parçalar ve soru modele gider. Model önce dayandığı hükmü, sonra değerlendirmesini, en son cevabı yazar; ekrana yalnız cevap akar, gerisi cevabın altındaki **Dayanak** bölümünde açılır. Bilgi parçalarda yoksa model "Bu bilgi dokümanda yok." der. Cevabın altında kaynak kartları durur; bir karta ya da `[n]` atfına tıklayınca sağdaki **kaynak panelinde** alıntı ve PDF'in o sayfası açılır. Yeni sohbet bütün dokümanlarla açılır; kapsam yazı kutusunun üstündeki çiplerle daraltılır; `Ctrl+K` komut paletiyle sohbet ve dokümanlara atlanır.
 6. **Yorumlu mod:** Yazı kutusundaki **Kaynağa sadık / Yorumlu** düğmesiyle seçilir. Yorumlu modda cevap yine `[n]` atıflıdır; altına ayrıca modelin **Değerlendirme**'si (ne anlama geldiği, nelere dikkat edilmeli) eklenir. En güvenilir sonucu 8B verir.
 7. **Doküman analizi:** Dokümanın tamamı bölüm bölüm okunur, notlar birleştirilir ve **Özet / Ana konular / Önemli bilgiler / Değerlendirme** raporu `(s. N)` sayfa atıflarıyla yazılır. Doküman sayfasındaki **Analiz** sekmesinden ya da sohbette "Bu dokümanı özetle" diyerek açılır. Rapor saklanır; ikinci açılış anında gelir (112 sayfa ilk seferde ~2 dk, 3B). 30 sayfaya kadar olan dokümanların analizi yüklemeden sonra arka planda kendiliğinden hazırlanır; bu sırada sorulan soru beklemez.
 
@@ -22,8 +22,8 @@ Bu, projenin 2. sürümüdür (v2: FastAPI + React). İlk sürüm (v1, Streamlit
 
 | Model | Ne zaman | Nasıl çalışır |
 |---|---|---|
-| Ministral 3B (varsayılan) | Hızlı cevap, ilk kelime ~0,5 sn | Ollama |
-| Ministral 8B | Daha doğru, ilk kelime ~0,9 sn | Ollama |
+| Ministral 8B (varsayılan) | En doğru cevap, uzun mevzuat sorusunda ~13 sn | llama.cpp `llama-server`; dosyası yoksa Ollama |
+| Ministral 3B | Daha hızlı, daha az doğru | Ollama |
 | BİLGE 9B (deneysel) | Türkçe odaklı Base model, ilk kelime ~2 sn | llama.cpp `llama-server` (isteğe bağlı kurulum) |
 
 Ayrıntılı mimari: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Ölçülen sonuçlar: [docs/RESULTS.md](docs/RESULTS.md).
@@ -52,7 +52,7 @@ Ayrıntılı mimari: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Ölçülen so
 | Python 3.13 | python.org; kurulumda "Add python.exe to PATH" işaretli |
 | Ollama | ollama.com (0.40 ve üstü). Modelleri yerelde çalıştırır |
 | Node.js LTS | nodejs.org. Yalnız arayüzü **derlemek** için. Derlendikten sonra çalışırken gerekmez |
-| Bellek ve disk | 16 GB RAM önerilir. NVIDIA ekran kartı (6 GB) hızlandırır, şart değil. Modeller ~10 GB |
+| Bellek ve disk | 16 GB RAM önerilir. NVIDIA ekran kartı (6 GB) hızlandırır, şart değil. Modeller ~15 GB |
 | BİLGE 9B (isteğe bağlı) | Model dosyası (GGUF) ve özel derlenmiş `llama-server`. Yoksa diğer iki model çalışır |
 
 ## Kurulum (bir kez)
@@ -65,6 +65,9 @@ ollama pull ministral-3:3b
 ollama pull ministral-3:8b
 ollama pull embeddinggemma
 
+# 8B'nin ekran kartına sığan sürümü ve yeniden sıralayıcı (~5,3 GB; llama-server gerekir)
+powershell -ExecutionPolicy Bypass -File scripts\setup-models.ps1
+
 # 2) Python ortamı: denenmiş tam sürümler + uygulamanın kendisi
 py -3.13 -m venv backend\.venv
 backend\.venv\Scripts\pip install -r backend\requirements.lock
@@ -73,8 +76,8 @@ backend\.venv\Scripts\pip install -e "backend[dev]" --no-deps
 # 3) Arayüz paketleri (Node.js gerekir). Derlemeyi başlatıcı kendisi yapar.
 npm --prefix frontend ci
 
-# 4) Makineye özel ayarlar (BİLGE kullanılmayacaksa bu adım atlanabilir)
-Copy-Item .env.example .env   # sonra .env içindeki BİLGE yollarını düzenle
+# 4) Makineye özel ayarlar: model dosyalarının ve llama-server'ın yolları
+Copy-Item .env.example .env   # sonra .env içindeki yolları düzenle
 ```
 
 **Masaüstü kısayolu:** `Baslat.bat`'a sağ tık → Gönder → Masaüstü (kısayol oluştur). Kısayolun Özellikler'inden simgeyi `frontend\public\favicon.ico` yap.
@@ -87,7 +90,7 @@ Copy-Item .env.example .env   # sonra .env içindeki BİLGE yollarını düzenle
 2. Arayüz derlenmemişse ya da kaynaklar değişmişse derler (~2 sn).
 3. Uygulamayı `http://127.0.0.1:8000/` adresinde başlatır ve tarayıcıyı açar (ölçülen: ~6 sn).
 
-Kapatmak için açılan siyah pencereyi kapat. BİLGE seçilirse `llama-server` uygulama tarafından açılır. 15 dakika kullanılmazsa ekran kartı belleği boşalsın diye kapatılır.
+Kapatmak için açılan siyah pencereyi kapat. Model sunucularını uygulama kendisi açar; uzun süre kullanılmazsa ekran kartı belleği boşalsın diye kapatır.
 
 **Kullanım:** Kenar menüsünden ya da mesaj kutusundaki **Dosya ekle** ile doküman ekle. Kapsam kutucuklarıyla hangi dokümanlarda aranacağını seç ve soru yaz. Doküman seçili değilse model genel sohbet yapar. **Dokümanlar** sayfası önizlemeyi, analiz raporunu, sayfa metnini ve parçaları gösterir; PDF dışı dosyanın orijinali de indirilebilir. **Laboratuvar** sayfası aramanın iç işleyişini (sıralar, skorlar, modele giden istem) ve deney tablosunu gösterir.
 

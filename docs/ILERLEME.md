@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | 14: 8B'nin potansiyeli (hız, arama, cevap düzeni); ardından F13.7 (teslim **28 Aralık 2026**) |
-| Sürmekte olan adım | F14.5: ölçüm ve kalite kapısı (istem düzeltmesi 34 soruda deneniyor) |
+| Sürmekte olan adım | F14.5: ölçüm ve kalite kapısı (üretim ölçümleri sürüyor) |
 | Sıradaki adım | F14.5'i bitir (63'lük set, çok biçimli set, devam soruları, 3 model) → F14.7 belgeler ve duman testi → F13.7 son koşu |
-| Son commit | `F14.1–F14.4, F14.6: 8B GPU'da, yeniden sıralamalı arama, örnekli istem, arayüz` |
+| Son commit | `F14.5 [yarım]: arama kapısı, istem düzeltmesi, model geçişi güvenliği` |
 | Engeller | – |
 | Son güncelleme | 2026-12-17 |
 
@@ -203,6 +203,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-17 · F14.5 [yarım] Arama kapısı, istem düzeltmesi, model geçişi güvenliği
+- **Ne yapıldı:** (1) `rag_chat@v4`'e "hüküm neyin kuralıysa yalnız ona uygulanır" maddesi; bölüm sınırları genişletildi. (2) Arama ölçümleri yeni hatla alındı. (3) `ModelManager`: süren bir cevap bitmeden başka modele geçilmiyor. Önceden ikinci sekmede başka model seçmek süren cevabı ya da analizi yarıda kesiyordu. Çöken sunucu da sonraki soruda yeniden açılıyor. (4) README, ARCHITECTURE, AGENTS, eval/README yeni hatta göre yazıldı.
+- **Doğrulama:** 63'lük set R@1 0,70 → **0,95**, R@4 0,95 → **0,98**, MRR 0,818 → 0,965. Çok biçimli set R@4 1,00. Devam soruları 9/10 → **10/10**. İstem düzeltmesi 24 zayıf geliştirme sorusunun 14'ünü iyileştirdi, 4'ünü geriletti. Bu sorular en zayıflardan seçildiği için kazancın bir kısmı şans olabilir. `check.ps1` 8/8.
+- **Kalan:** Üretim ölçümleri (8B, çok biçimli 8B, 3B, BİLGE) ve hakem puanı.
 
 ### 2026-12-17 · F14.1–F14.4, F14.6 Hattın yeniden kurulması
 - **Yapılan:** Kullanıcının tam yetkisiyle bütün hat incelendi. 8B, IQ4_XS GGUF ile llama-server'da bütünüyle GPU'da (açılmazsa Ollama'ya döner); embedding CPU'da. Arama: dense 40 + BM25 40 → 50 aday → `bge-reranker-v2-m3` → birim ve belge düzeltmesi. `rag_chat@v4`: üç örnek + GBNF; kullanıcı yalnız CEVAP'ı görür, gerisi "Dayanak"ta. Değerlendirmedeki yanlış hesap kodla yakalanır, cevap doğrusuyla yeniden yazılır. Sohbette önceki sözler aramaya ve isteme girer.

@@ -9,7 +9,7 @@
 #   3) Ollama çalışıyor mu?                         değilse başlatır; kurulu değilse uyarır
 #   4) Uygulama bu portta zaten açık mı?            açıksa yalnız tarayıcıyı açar
 #   5) Backend'i bu pencerede başlatır; hazır olunca tarayıcıyı açar
-# BİLGE 9B'yi (llama-server) backend, o model seçildiğinde kendisi açar ve kapatır.
+# Ministral 8B'yi, yeniden sıralayıcıyı ve BİLGE'yi (llama-server) backend kendisi açar ve kapatır.
 # Durdurmak: bu pencereyi kapat ya da Ctrl+C.
 
 param(

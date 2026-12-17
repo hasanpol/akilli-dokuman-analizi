@@ -15,7 +15,7 @@ Proje kökünde:
 ```
 backend\.venv\Scripts\python -m eval.runners.retrieval --label <ad> [--description "..."]
     [--chunk-size 500 --overlap 50 --clean none|basic --query-prefix "..." --doc-prefix "..."]
-    [--retriever dense] [--k 4] [--compare eval/results/v1/olcumler/baseline.csv] [--no-save]
+    [--retriever rerank|dense|bm25|hybrid|mmr] [--k 4] [--compare eval/results/v1/olcumler/baseline.csv] [--no-save]
 ```
 - Kütüphane her koşuda **geçici klasörde**, uygulamanın kendi `IngestionService`'iyle kurulur (gerçek `data/`'ya dokunulmaz).
 - Devam sorularında arama metni uygulamadaki `build_search_query` ile kurulur.
@@ -24,7 +24,7 @@ backend\.venv\Scripts\python -m eval.runners.retrieval --label <ad> [--descripti
 
 ## Devam sorusu ölçümü (F2.7)
 ```
-backend\.venv\Scripts\python -m eval.runners.followup --label <ad> [--followup v1|v2a|v2] [--retriever dense|hybrid] [--no-save]
+backend\.venv\Scripts\python -m eval.runners.followup --label <ad> [--followup v1|v2a|v2] [--retriever rerank|dense|hybrid] [--no-save]
 ```
 Zincirleri sohbet gibi oynatır; arama metnini uygulamanın `build_search_query`'siyle kurar. Kanıt ilk k parçada mı diye bakar; kontrol sorularının (yok, konu değişimi) birleştirilmediğini denetler. Özet `results/followup_experiments.csv`'ye yazılır.
 
@@ -38,10 +38,7 @@ Hocanın tablosu `datasets/mevzuat/CU_RAG_Test_Senaryolari.xlsx` olarak durur (g
 
 Referans cevaplar (F13.4) `datasets/mevzuat/referans/*.json`'dadır (git dışı). `eval.runners.referans check` her alıntıyı belgenin söylenen sayfasında arar; `review --group personel` onaylanacak tabloyu `results/mevzuat/referans_kontrol_personel.xlsx`'e yazar ve var olan tablonun üstüne yazmaz.
 
-İyileştirme deneyleri (F13.6): `results/F13_6_iyilestirme.md`. Mevzuat ayar takımıyla koşu:
-```
-backend\.venv\Scripts\python -m eval.runners.senaryo run --label <ad> --set chunker=article chunk_size=1200 chunk_overlap=100 skip_superseded=true top_k=12 "embed_query_prefix=task: search result | query: " "embed_document_prefix=title: " prompt_chat=rag_chat@v3
-```
+İyileştirme deneyleri: `results/F13_6_iyilestirme.md` ve `results/F14_sonuc.md`. Faz 14'ten beri en iyi ayarlar uygulamanın varsayılanıdır; `run` hiçbir `--set` almadan kullanıcının gördüğü hattı ölçer (8B ve yeniden sıralayıcı `.env`'deki yollardan açılır). Eski bir ayarı denemek için: `--set retriever=dense top_k=4 prompt_chat=rag_chat@v1`.
 
 Puanlama (F13.5) `eval.runners.puan` ile izlenir. Puan elle verilir (0–100), `results/mevzuat/puan_<etiket>.json`'a yazılır (git dışı); `report` özetini `ozet_<etiket>.md`'ye çıkarır.
 - **100–80 Başarılı:** zorunlu bilgiler var, yanlış yok. **79–40 Kısmen:** öz doğru, önemli bilgi eksik ya da hatalı. **39–0 Başarısız.**
