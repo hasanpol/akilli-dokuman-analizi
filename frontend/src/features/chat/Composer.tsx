@@ -232,7 +232,7 @@ export function Composer({
           <details className="scope-toggle">
             <summary className="glass-btn glass-btn--sm glass-btn--ghost">
               <Layers size={15} aria-hidden />
-              {scope.length ? "Doküman ekle" : "Doküman seç"}
+              Kütüphaneden seç
             </summary>
             <div className="scope-options glass">
               {!documents.data?.length && (
@@ -317,7 +317,7 @@ export function Composer({
               onClick={() => input.current?.click()}
             >
               <Paperclip size={15} aria-hidden />{" "}
-              <span className="compact-label">Dosya ekle</span>
+              <span className="compact-label">Sohbete yükle</span>
             </button>
             <ModeToggle disabled={busy || !scope.length} />
           </div>

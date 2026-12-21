@@ -75,7 +75,7 @@ export function Library() {
   const oldFailures = seen.current ?? new Set<string>();
   return (
     <section className="side-section" aria-label={strings.library}>
-      {/* Başlık ve "Dosya ekle" kaymaz (F15.3): kaç doküman olursa olsun elinin altındadır. */}
+      {/* Başlık ve "Yükle" kaymaz (F15.3): kaç doküman olursa olsun elinin altındadır. */}
       <div className="side-section__head">
         <h2 className="glass-pill">{strings.library}</h2>
         <input

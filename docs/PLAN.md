@@ -817,6 +817,7 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 | F15.5 | Gerçek tarayıcıda önce/sonra karşılaştırması, `check.ps1`, belgeler, `docs/walkthrough/faz15.md`, `v2-faz15` | Faz kabulü |
 | F15.6 | PÖL logosu: kenar menüsü (üstte logo, altta amblem ve imza, daraltılmışta simge), boş sohbet, cevap başlığı, sekme simgesi | Logo dosyaları değişmeden sunulur; açık/kapalı menü, boş/dolu sohbet ve dar pencere tarayıcıda denetlendi; `check.ps1` kontrolleri yeşil |
 | F15.7 | Kenar menüsü: Model ve Yaratıcılık açılıp kapanan "Ayarlar"da (kapalı başlar, seçili model görünür); logo 130 px; açılan yer listelere. Yer daralınca önce Sohbetler kısalır, hiç sohbet yoksa yazısı kadar yer tutar | 1920×940 ve 1536×730 pencerede, ayarlar kapalıyken Kütüphane'de en az 4 doküman |
+| F15.8 | Düğme adları: "Yükle" (Kütüphane), "Sohbete yükle" ve "Kütüphaneden seç" (yazı kutusu); davranış aynı | Eski adlar arayüzde kalmaz; dar pencerede yazı kutusu taşmaz |
 
 **Faz kabul:** On maddenin hepsi tarayıcıda ölçülerek doğrulandı ya da doğrulanamayan açıkça yazıldı.
 

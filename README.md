@@ -94,7 +94,7 @@ Copy-Item .env.example .env   # sonra .env içindeki yolları düzenle
 
 Kapatmak için açılan siyah pencereyi kapat. Model sunucularını uygulama kendisi açar; uzun süre kullanılmazsa ekran kartı belleği boşalsın diye kapatır.
 
-**Kullanım:** Kenar menüsünde Kütüphane başlığının yanındaki ya da mesaj kutusundaki **Dosya ekle** ile doküman ekle. Kapsam kutucuklarıyla hangi dokümanlarda aranacağını seç ve soru yaz. Doküman seçili değilse model genel sohbet yapar. **Dokümanlar** sayfası önizlemeyi, analiz raporunu, sayfa metnini ve parçaları gösterir; PDF dışı dosyanın orijinali de indirilebilir. **Laboratuvar** sayfası aramanın iç işleyişini (sıralar, skorlar, modele giden istem) ve deney tablosunu gösterir.
+**Kullanım:** Kenar menüsündeki **Yükle** dosyayı Kütüphane'ye ekler; mesaj kutusundaki **Sohbete yükle** ayrıca o sohbete de ekler. **Kütüphaneden seç** ile hangi dokümanlarda aranacağını seç ve soru yaz. Doküman seçili değilse model genel sohbet yapar. **Dokümanlar** sayfası önizlemeyi, analiz raporunu, sayfa metnini ve parçaları gösterir; PDF dışı dosyanın orijinali de indirilebilir. **Laboratuvar** sayfası aramanın iç işleyişini (sıralar, skorlar, modele giden istem) ve deney tablosunu gösterir.
 
 **Verin nerede:** `data\` klasöründe (veritabanı, vektörler, PDF kopyaları, günlükler; git dışı). Yedek almak için önce uygulamayı kapat, sonra şunu çalıştır: `powershell -ExecutionPolicy Bypass -File scripts\backup-data.ps1` (çıktı: `backups\ada-data-<tarih>.zip`).
 

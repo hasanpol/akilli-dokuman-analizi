@@ -10,7 +10,7 @@
 | Aktif faz | Yok: Faz 15 bitti (`v2-faz15`). Teslim **28 Aralık 2026** |
 | Sürmekte olan adım | – |
 | Sıradaki adım | Hasan'ın dosya okuma talimatları (bilinen hata: 5461'den çok parçalı dosya yüklenemiyor, bkz. F15.3); sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
-| Son commit | `F15.7: kenar menüsünde Ayarlar bölümü` |
+| Son commit | `F15.8: yükleme ve seçme düğmelerinin adları` |
 | Engeller | – |
 | Son güncelleme | 2026-12-21 |
 
@@ -187,6 +187,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F15.5 Tarayıcı karşılaştırması ve kapanış
 - [x] ✅ F15.6 PÖL logosu (kapanıştan sonra, kullanıcı isteği)
 - [x] ✅ F15.7 Kenar menüsünde Ayarlar bölümü, listelere yer
+- [x] ✅ F15.8 Yükleme ve seçme düğmelerinin adları
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
@@ -215,10 +216,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 
 ## GÜNLÜK (en yeni en üstte)
 
+### 2026-12-21 · F15.8 Yükleme ve seçme düğmelerinin adları
+- **Yapılan:** Kütüphane başlığındaki "Dosya ekle" → "Yükle"; yazı kutusundaki "Dosya ekle" → "Sohbete yükle"; "Doküman ekle" / "Doküman seç" → "Kütüphaneden seç". Davranış değişmedi. Üç düğme de kaldı (Hasan'ın onayı): iki yükleme düğmesinin farkı, ikincisinin dosyayı sohbetin kapsamına da eklemesi. README güncellendi.
+- **Doğrulama:** başsız Chrome, 1536, 768, 660 ve 390 px: yazı kutusundan taşan düğme yok, eski adlar sayfada yok; araç satırının yüksekliği 768–1024 px arasında eski adla aynı. ruff, mypy, pytest 483, eslint, tsc, vitest 75, derleme geçti.
+
 ### 2026-12-21 · F15.7 Kenar menüsünde Ayarlar bölümü
 - **Yapılan:** Model ve Yaratıcılık "Ayarlar" altında; her açılışta kapalı, kapalıyken seçili model ve durum noktası görünür. Logo 140 → 130 px. Kütüphane'nin temel yüksekliği dört doküman (`--library-four`); yer daralınca önce Sohbetler kısalır, hiç sohbet yoksa bölüm yazısı kadar yer tutar. Doküman satırı 52 → 50 px.
 - **Doğrulama:** başsız Chrome, kütüphanenin geçici kopyası, ayarlar kapalı. Tam görünen doküman (sohbetsiz / 10 sohbetle): 1920×940 9 / 5, 1536×730 5 / 4, 1536×700 4 / 4. Ayarlar açıkken 1536×730'da 2 / 1. Yaratıcılık ve model değişimi kaydediliyor. ruff, mypy, pytest 483, eslint, tsc, vitest 75, derleme geçti.
-- **Bekleyen:** "Dosya ekle" (iki yerde) ve "Doküman ekle" düğmelerinin yeni adları Hasan'ın onayında.
 
 ### 2026-12-21 · F15.6 PÖL logosu
 - **Yapılan:** Uygulamanın adı PÖL (K-50). Beş logo dosyası `frontend/public/` içinde, kaynağıyla bayt bayt aynı. Kenar menüsü: üstte logo ve soluk "Akıllı Doküman Analizi", altta üniversite amblemi ve imza; daraltılmışta yalnız simge. Cevap başlığı "PÖL" ve 22 px simge. Boş sohbet: büyük logo ve iki satır yazı. Sekme simgesi SVG, yedeği ICO; başlık aynı. Kullanılmayan `AnalysisMark.tsx` ve stilleri silindi.

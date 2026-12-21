@@ -42,7 +42,7 @@ it("kütüphane seçim değil gezinme listesidir: onay kutusu yok, satır doküm
   expect(screen.getByTestId("where").textContent).toBe("/documents/doc1");
 });
 
-it("'Dosya ekle' başlığın yanındadır, kayan listenin dışında kalır (F15.3)", () => {
+it("'Yükle' başlığın yanındadır, kayan listenin dışında kalır (F15.3)", () => {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter>
@@ -50,7 +50,7 @@ it("'Dosya ekle' başlığın yanındadır, kayan listenin dışında kalır (F1
       </MemoryRouter>
     </QueryClientProvider>,
   );
-  const button = screen.getByRole("button", { name: "Dosya ekle" });
+  const button = screen.getByRole("button", { name: "Yükle" });
   expect(button.closest(".side-section__head")?.textContent).toContain(
     "Kütüphane",
   );

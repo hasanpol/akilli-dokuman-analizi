@@ -14,7 +14,7 @@ export const strings = {
   renameChat: "Sohbeti yeniden adlandır",
   chatName: "Sohbet adı",
   library: "Kütüphane",
-  uploadPdf: "Dosya ekle",
+  uploadPdf: "Yükle",
   noPdfs: "Henüz doküman yok.",
   openDocument: "Ayrıntıları aç",
   chatWithDocument: "Bu dokümanla sohbet et",
