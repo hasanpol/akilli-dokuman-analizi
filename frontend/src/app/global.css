@@ -278,18 +278,81 @@ footer {
 .toggle-side svg {
   width: 18px;
 }
+/* Sohbetler ve Kütüphane (F15.3): iki bölüm yüksekliği paylaşır, her birinin başlığı sabittir ve
+ * yalnız kendi listesi kayar. Pencere çok kısaysa (en küçük boylar sığmazsa) alan bütünüyle kayar. */
 .lists {
-  /* Yatay taşma kapalı: ⋯ düğmesinin cam tuvali düğmeden taşar, kaydırma çubuğu açmasın. */
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   overflow: hidden auto;
   flex: 1;
   min-height: 0;
   scrollbar-width: thin;
 }
-.lists section {
-  padding: 14px 0 6px;
+.lists > p {
+  flex: none;
 }
-.lists h2.glass-pill {
-  margin: 0 0 10px;
+.side-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 92px;
+}
+.lists > .side-section {
+  flex: 0 1 auto;
+  max-height: 46%;
+}
+.library-target {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 118px;
+}
+.library-target > .side-section {
+  flex: 1;
+  min-width: 0;
+}
+/* Kısa pencere (büyük yakınlaştırma): menü sıkışır ki Kütüphane başlığı ve düğmesi görünsün. */
+@media (max-height: 640px) {
+  .panel-body:not([data-rail="true"]) {
+    gap: 8px;
+    padding-block: 12px;
+  }
+  .panel-body:not([data-rail="true"]) .toggle-side {
+    top: 16px;
+  }
+  .panel-content {
+    gap: 8px;
+  }
+  .panel-content .model-settings {
+    gap: 6px;
+    padding-top: 6px;
+  }
+  .lists {
+    gap: 6px;
+  }
+  .side-section {
+    min-height: 70px;
+  }
+  .library-target {
+    min-height: 90px;
+  }
+}
+.side-section__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+.side-section__list {
+  /* Yatay taşma kapalı: ⋯ düğmesinin cam tuvali düğmeden taşar, kaydırma çubuğu açmasın. */
+  overflow: hidden auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-right: 4px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(190, 207, 198, 0.35) transparent;
 }
 .lists h3,
 .quiet,
@@ -299,13 +362,15 @@ footer {
   font-size: 0.74rem;
   color: var(--muted);
 }
+.job-row {
+  padding: 2px 4px 8px;
+}
 .lists h3 {
-  padding: 8px 4px 4px;
+  padding: 4px 4px 4px;
 }
 .conversation-row,
 .doc-row,
 .actions,
-.text-action,
 .job-row {
   display: flex;
   align-items: center;
@@ -449,9 +514,6 @@ footer {
 }
 .dot.missing {
   background: var(--error);
-}
-.lists .text-action {
-  margin-top: 4px;
 }
 .actions {
   justify-content: flex-end;

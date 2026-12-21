@@ -41,3 +41,21 @@ it("kütüphane seçim değil gezinme listesidir: onay kutusu yok, satır doküm
   fireEvent.click(screen.getByTitle("Ayrıntıları aç"));
   expect(screen.getByTestId("where").textContent).toBe("/documents/doc1");
 });
+
+it("'Dosya ekle' başlığın yanındadır, kayan listenin dışında kalır (F15.3)", () => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <Library />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  const button = screen.getByRole("button", { name: "Dosya ekle" });
+  expect(button.closest(".side-section__head")?.textContent).toContain(
+    "Kütüphane",
+  );
+  expect(button.closest(".side-section__list")).toBeNull();
+  expect(
+    screen.getByTitle("Ayrıntıları aç").closest(".side-section__list"),
+  ).toBeTruthy();
+});

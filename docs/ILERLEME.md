@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 15: Sohbet arayüzünün son hâli** (Hasan'ın on maddelik geri bildirimi). Teslim **28 Aralık 2026** |
-| Sürmekte olan adım | F15.3 |
-| Sıradaki adım | F15.3 → F15.5; sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
-| Son commit | `F15.2: cam mercekli cevap modu, sade boş sohbet` |
+| Sürmekte olan adım | F15.4 |
+| Sıradaki adım | F15.4 → F15.5; sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
+| Son commit | `F15.3: kenar menüsünde sabit Dosya ekle` |
 | Engeller | – |
 | Son güncelleme | 2026-12-21 |
 
@@ -182,8 +182,8 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 ### Faz 15: Sohbet arayüzünün son hâli
 - [x] ✅ F15.1 Kaydırma mimarisi, yazı kutusunun yeri, boş sohbet
 - [x] ✅ F15.2 Cam merceği olan cevap modu, sade yazı alanı
-- [ ] 🔄 F15.3 Kenar menüsünde sabit "Dosya ekle"
-- [ ] ⬜ F15.4 Kompakt kanıt alanı, ayrı değerlendirme
+- [x] ✅ F15.3 Kenar menüsünde sabit "Dosya ekle"
+- [ ] 🔄 F15.4 Kompakt kanıt alanı, ayrı değerlendirme
 - [ ] ⬜ F15.5 Tarayıcı karşılaştırması ve kapanış
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
@@ -212,6 +212,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-21 · F15.3 Kenar menüsünde sabit "Dosya ekle"
+- **Yapılan:** "Dosya ekle" Kütüphane başlığının yanında. Sohbetler ve Kütüphane yüksekliği paylaşıyor; başlıklar sabit, yalnız kendi listeleri kayıyor. Süren ve yeni başarısız yüklemeler listenin başında. Kısa pencerede menü sıkışıyor. Ray ve çekmece aynı.
+- **Doğrulama:** Chrome, 53 doküman: düğme 1920×960'tan 1024×487'ye her boyda ve listeler kaydırılınca görünür. vitest 72/72.
+- **Bulgu (yapılmadı, backend):** `Güneş Paneli Kalite Verisi Genişletilmiş.xlsx` iki kez yüklenemedi: 6488 parça tek seferde Chroma'ya yazılıyor, sınır 5461 (`data/logs/app.log`, 17 Aralık). Yazma paketlere bölünmeli.
 
 ### 2026-12-21 · F15.2 Cam mercekli cevap modu, sade boş sohbet
 - **Yapılan:** `components/ui/Segmented`: satıcının `GlassLens` merceği (topbar'daki ile aynı) seçimler arasında akıyor. Hazır `GlassTabs` kullanılmadı: kapalı durum ve seçenek ipucu desteklemiyor. Doküman ve soru öneri kartları ile "Sorunu yaz…" satırı kalktı; kütüphane boşken bırakma alanı duruyor. Ekran okuyucu etiketleri aynı.

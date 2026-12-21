@@ -63,114 +63,101 @@ export function Library() {
     onSuccess: () => client.invalidateQueries({ queryKey: ["jobs"] }),
     onError: notifyError,
   });
+  // Süren ve bu oturumda başarısız olan yüklemeler listenin başında, eskiden kalanlar sonunda.
+  const visible = (jobs.data ?? []).filter((j) =>
+    ["queued", "running", "failed"].includes(j.status),
+  );
+  const seen = useRef<Set<string> | null>(null);
+  if (!seen.current && jobs.data)
+    seen.current = new Set(
+      jobs.data.filter((j) => j.status === "failed").map((j) => j.id),
+    );
+  const oldFailures = seen.current ?? new Set<string>();
   return (
-    <section>
-      <h2 className="glass-pill">{strings.library}</h2>
-      {docs.isPending && <p>{strings.loadingDocs}</p>}
-      {docs.error && <p role="alert">{docs.error.message}</p>}
-      {docs.data?.length === 0 && <p className="quiet">{strings.noPdfs}</p>}
-      {docs.data?.map((d) => (
-        <div key={d.id} className="doc-row">
-          <button
-            type="button"
-            className="doc-pick"
-            onClick={() => navigate("/documents/" + d.id)}
-            title={strings.openDocument}
-          >
-            <span>
-              <strong title={d.filename}>{d.filename}</strong>
-              <small>
-                {kindInfo(d.kind).label} · {sizeText(d)} ·{" "}
-                {d.stale
-                  ? strings.stale
-                  : d.status === "ready"
-                    ? strings.ready
-                    : d.status === "processing"
-                      ? strings.processing
-                      : strings.notReady}
-              </small>
-            </span>
-          </button>
-          {/* Satır işlemleri: sohbet satırındaki ⋯ menüsünün aynısı (asChild yok, bkz.
-              ConversationList). Silmek için Dokümanlar sayfasına gitmek gerekmez. */}
-          <Menu>
-            <MenuTrigger
-              className="row-menu"
-              aria-label={d.filename + " işlemleri"}
+    <section className="side-section" aria-label={strings.library}>
+      {/* Başlık ve "Dosya ekle" kaymaz (F15.3): kaç doküman olursa olsun elinin altındadır. */}
+      <div className="side-section__head">
+        <h2 className="glass-pill">{strings.library}</h2>
+        <input
+          ref={input}
+          hidden
+          type="file"
+          accept={ACCEPT}
+          multiple
+          onChange={(e) => {
+            const files = Array.from(e.target.files ?? []);
+            if (files.length) upload.mutate(files);
+            e.target.value = "";
+          }}
+        />
+        <button
+          className="glass-btn glass-btn--sm glass-btn--ghost"
+          disabled={upload.isPending}
+          onClick={() => input.current?.click()}
+        >
+          <FilePlus2 size={16} /> {strings.uploadPdf}
+        </button>
+      </div>
+      <div className="side-section__list">
+        {/* Süren yüklemeler listenin başında: uzun kütüphanede de görünür. */}
+        {jobs.error && <p role="alert">{jobs.error.message}</p>}
+        {jobRows(visible.filter((j) => !oldFailures.has(j.id)))}
+        {docs.isPending && <p>{strings.loadingDocs}</p>}
+        {docs.error && <p role="alert">{docs.error.message}</p>}
+        {docs.data?.length === 0 && <p className="quiet">{strings.noPdfs}</p>}
+        {docs.data?.map((d) => (
+          <div key={d.id} className="doc-row">
+            <button
+              type="button"
+              className="doc-pick"
+              onClick={() => navigate("/documents/" + d.id)}
+              title={strings.openDocument}
             >
-              <Ellipsis aria-hidden />
-            </MenuTrigger>
-            <MenuContent align="end">
-              <MenuItem
-                onSelect={() => {
-                  setDraftScope([d.id]);
-                  navigate("/chat");
-                }}
+              <span>
+                <strong title={d.filename}>{d.filename}</strong>
+                <small>
+                  {kindInfo(d.kind).label} · {sizeText(d)} ·{" "}
+                  {d.stale
+                    ? strings.stale
+                    : d.status === "ready"
+                      ? strings.ready
+                      : d.status === "processing"
+                        ? strings.processing
+                        : strings.notReady}
+                </small>
+              </span>
+            </button>
+            {/* Satır işlemleri: sohbet satırındaki ⋯ menüsünün aynısı (asChild yok, bkz.
+              ConversationList). Silmek için Dokümanlar sayfasına gitmek gerekmez. */}
+            <Menu>
+              <MenuTrigger
+                className="row-menu"
+                aria-label={d.filename + " işlemleri"}
               >
-                <MessageSquarePlus aria-hidden /> {strings.chatWithDocument}
-              </MenuItem>
-              <MenuItem onSelect={() => navigate("/documents/" + d.id)}>
-                <FileSearch aria-hidden /> {strings.openDocument}
-              </MenuItem>
-              <MenuSeparator />
-              <MenuItem destructive onSelect={() => setTarget(d)}>
-                <Trash2 aria-hidden /> {strings.removeDocument}
-              </MenuItem>
-            </MenuContent>
-          </Menu>
-        </div>
-      ))}
-      {jobs.error && <p role="alert">{jobs.error.message}</p>}
-      {jobs.data
-        ?.filter((j) => ["queued", "running", "failed"].includes(j.status))
-        .map((j) => (
-          <div key={j.id} className="job-row">
-            {j.status !== "failed" && (
-              <svg
-                viewBox="0 0 24 24"
-                width="24"
-                role="progressbar"
-                aria-label={j.filename}
-                aria-valuenow={Math.round(j.progress * 100)}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="9"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  pathLength="100"
-                  strokeDasharray={j.progress * 100 + " 100"}
-                />
-              </svg>
-            )}
-            <span>
-              {j.filename} · {j.message}
-            </span>
+                <Ellipsis aria-hidden />
+              </MenuTrigger>
+              <MenuContent align="end">
+                <MenuItem
+                  onSelect={() => {
+                    setDraftScope([d.id]);
+                    navigate("/chat");
+                  }}
+                >
+                  <MessageSquarePlus aria-hidden /> {strings.chatWithDocument}
+                </MenuItem>
+                <MenuItem onSelect={() => navigate("/documents/" + d.id)}>
+                  <FileSearch aria-hidden /> {strings.openDocument}
+                </MenuItem>
+                <MenuSeparator />
+                <MenuItem destructive onSelect={() => setTarget(d)}>
+                  <Trash2 aria-hidden /> {strings.removeDocument}
+                </MenuItem>
+              </MenuContent>
+            </Menu>
           </div>
         ))}
-      <input
-        ref={input}
-        hidden
-        type="file"
-        accept={ACCEPT}
-        multiple
-        onChange={(e) => {
-          const files = Array.from(e.target.files ?? []);
-          if (files.length) upload.mutate(files);
-          e.target.value = "";
-        }}
-      />
-      <button
-        className="text-action glass-btn glass-btn--sm glass-btn--ghost"
-        disabled={upload.isPending}
-        onClick={() => input.current?.click()}
-      >
-        <FilePlus2 size={16} /> {strings.uploadPdf}
-      </button>
+        {jobRows(visible.filter((j) => oldFailures.has(j.id)))}
+      </div>
       <Dialog
         open={!!target}
         onOpenChange={(open) => {
@@ -204,4 +191,36 @@ export function Library() {
       </Dialog>
     </section>
   );
+}
+
+function jobRows(jobs: Job[]) {
+  return jobs.map((j) => (
+    <div key={j.id} className="job-row">
+      {j.status !== "failed" && (
+        <svg
+          viewBox="0 0 24 24"
+          width="24"
+          role="progressbar"
+          aria-label={j.filename}
+          aria-valuenow={Math.round(j.progress * 100)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            pathLength="100"
+            strokeDasharray={j.progress * 100 + " 100"}
+          />
+        </svg>
+      )}
+      <span>
+        {j.filename} · {j.message}
+      </span>
+    </div>
+  ));
 }

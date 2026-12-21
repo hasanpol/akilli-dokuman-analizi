@@ -46,77 +46,83 @@ export function ConversationList({
       .includes(search.trim().toLocaleLowerCase("tr")),
   );
   return (
-    <section aria-label={strings.chats}>
-      <h2 className="glass-pill">{strings.chats}</h2>
-      {!filtered.length && (
-        <p className="quiet">{search ? strings.noMatch : strings.noChats}</p>
-      )}
-      {groups.map((group) => {
-        const items = filtered.filter((c) => groupFor(c.updated_at) === group);
-        return (
-          items.length > 0 && (
-            <div key={group}>
-              <h3>{group}</h3>
-              {items.map((c) => (
-                <div
-                  className="conversation-row"
-                  key={c.id}
-                  data-current={c.id === active}
-                >
-                  <Link
-                    to={"/chat/" + c.id}
-                    onClick={close}
-                    title={c.title}
-                    aria-current={c.id === active ? "page" : undefined}
+    <section className="side-section" aria-label={strings.chats}>
+      <div className="side-section__head">
+        <h2 className="glass-pill">{strings.chats}</h2>
+      </div>
+      <div className="side-section__list">
+        {!filtered.length && (
+          <p className="quiet">{search ? strings.noMatch : strings.noChats}</p>
+        )}
+        {groups.map((group) => {
+          const items = filtered.filter(
+            (c) => groupFor(c.updated_at) === group,
+          );
+          return (
+            items.length > 0 && (
+              <div key={group}>
+                <h3>{group}</h3>
+                {items.map((c) => (
+                  <div
+                    className="conversation-row"
+                    key={c.id}
+                    data-current={c.id === active}
                   >
-                    {c.title}
-                  </Link>
-                  {/* asChild kullanılmaz: vendor, cam açılma animasyonunu kendi
-                      tetikleyicisine bağlar; asChild'de liste görünmez kalıyordu. */}
-                  <Menu>
-                    <MenuTrigger
-                      className="row-menu"
-                      aria-label={c.title + " işlemleri"}
+                    <Link
+                      to={"/chat/" + c.id}
+                      onClick={close}
+                      title={c.title}
+                      aria-current={c.id === active ? "page" : undefined}
                     >
-                      <Ellipsis aria-hidden />
-                    </MenuTrigger>
-                    <MenuContent align="end">
-                      <MenuItem
-                        onSelect={() => {
-                          setEdit({ row: c, action: "rename" });
-                          setTitle(c.title);
-                        }}
+                      {c.title}
+                    </Link>
+                    {/* asChild kullanılmaz: vendor, cam açılma animasyonunu kendi
+                      tetikleyicisine bağlar; asChild'de liste görünmez kalıyordu. */}
+                    <Menu>
+                      <MenuTrigger
+                        className="row-menu"
+                        aria-label={c.title + " işlemleri"}
                       >
-                        <Pencil aria-hidden /> {strings.rename}
-                      </MenuItem>
-                      <MenuItem
-                        onSelect={() => {
-                          const a = document.createElement("a");
-                          a.href =
-                            "/api/conversations/" +
-                            encodeURIComponent(c.id) +
-                            "/export";
-                          a.download = "sohbet.md";
-                          a.click();
-                        }}
-                      >
-                        <Download aria-hidden /> {strings.download}
-                      </MenuItem>
-                      <MenuSeparator />
-                      <MenuItem
-                        destructive
-                        onSelect={() => setEdit({ row: c, action: "delete" })}
-                      >
-                        <Trash2 aria-hidden /> {strings.removeChat}
-                      </MenuItem>
-                    </MenuContent>
-                  </Menu>
-                </div>
-              ))}
-            </div>
-          )
-        );
-      })}
+                        <Ellipsis aria-hidden />
+                      </MenuTrigger>
+                      <MenuContent align="end">
+                        <MenuItem
+                          onSelect={() => {
+                            setEdit({ row: c, action: "rename" });
+                            setTitle(c.title);
+                          }}
+                        >
+                          <Pencil aria-hidden /> {strings.rename}
+                        </MenuItem>
+                        <MenuItem
+                          onSelect={() => {
+                            const a = document.createElement("a");
+                            a.href =
+                              "/api/conversations/" +
+                              encodeURIComponent(c.id) +
+                              "/export";
+                            a.download = "sohbet.md";
+                            a.click();
+                          }}
+                        >
+                          <Download aria-hidden /> {strings.download}
+                        </MenuItem>
+                        <MenuSeparator />
+                        <MenuItem
+                          destructive
+                          onSelect={() => setEdit({ row: c, action: "delete" })}
+                        >
+                          <Trash2 aria-hidden /> {strings.removeChat}
+                        </MenuItem>
+                      </MenuContent>
+                    </Menu>
+                  </div>
+                ))}
+              </div>
+            )
+          );
+        })}
+      </div>
       <Dialog
         open={!!edit}
         onOpenChange={(open) => {
