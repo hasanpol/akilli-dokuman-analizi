@@ -243,12 +243,15 @@ h1 {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   padding-right: 32px;
   min-height: 40px;
 }
+.panel-body:not([data-rail="true"]) {
+  padding-block: 14px;
+}
 .brand img {
-  width: 140px;
+  width: 130px;
   height: auto;
 }
 .brand small {
@@ -289,14 +292,16 @@ h1 {
 .toggle-side {
   position: absolute;
   right: 12px;
-  top: 24px;
+  top: 18px;
 }
 .toggle-side svg {
   width: 18px;
 }
 /* Sohbetler ve Kütüphane (F15.3): iki bölüm yüksekliği paylaşır, her birinin başlığı sabittir ve
- * yalnız kendi listesi kayar. Pencere çok kısaysa (en küçük boylar sığmazsa) alan bütünüyle kayar. */
+ * yalnız kendi listesi kayar. Yer daralınca önce Sohbetler kısalır: Kütüphane dört dokümanlık
+ * yerini korur. Hiç sohbet yoksa Sohbetler yazısı kadar yer tutar. Pencere çok kısaysa (en küçük boylar sığmazsa) alan bütünüyle kayar. */
 .lists {
+  --library-four: 252px; /* başlık + dört doküman satırı */
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -311,15 +316,19 @@ h1 {
 .side-section {
   display: flex;
   flex-direction: column;
-  min-height: 92px;
+  min-height: 86px;
 }
 .lists > .side-section {
-  flex: 0 1 auto;
+  flex: 0 1000 auto;
   max-height: 46%;
+}
+.lists > .side-section:has(> .side-section__list > .quiet) {
+  flex: none;
+  min-height: 0;
 }
 .library-target {
   display: flex;
-  flex: 1 1 0;
+  flex: 1 1 var(--library-four);
   min-height: 118px;
 }
 .library-target > .side-section {
@@ -404,7 +413,8 @@ h1 {
     box-shadow var(--normal) var(--ease-soft);
 }
 .doc-row {
-  margin-bottom: 6px;
+  margin-bottom: 4px;
+  padding-block: 5px;
   padding-right: 4px;
   border-color: rgba(220, 243, 226, 0.1);
   background: var(--glass-sheen), rgba(201, 245, 216, 0.04);
@@ -512,7 +522,51 @@ h1 {
   display: grid;
   gap: 12px;
   border-top: 1px solid var(--line);
-  padding-top: 12px;
+  padding-top: 8px;
+}
+/* Açılıp kapanan Ayarlar satırı: kapalıyken seçili model sağda okunur. */
+.settings-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 4px;
+  border-radius: var(--r-sm);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--normal) var(--ease-soft);
+}
+.settings-toggle:hover {
+  background: rgba(201, 245, 216, 0.09);
+}
+.settings-toggle svg {
+  flex: none;
+  color: var(--muted);
+}
+.settings-toggle svg:last-child {
+  margin-left: auto;
+  transition: transform var(--normal) var(--ease-soft);
+}
+.settings-toggle[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.settings-toggle__model {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.settings-toggle__model + svg:last-child {
+  margin-left: 0;
+}
+.settings-body {
+  display: grid;
+  gap: 12px;
 }
 .dot {
   display: inline-block;

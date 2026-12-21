@@ -22,6 +22,7 @@ export const strings = {
   confirmDocumentDelete: "Doküman silinsin mi?",
   loadingDocs: "Belgeler yükleniyor…",
   loadingChats: "Sohbetler yükleniyor…",
+  settings: "Ayarlar",
   model: "Model",
   pickModel: "Model seç",
   bilgeCredit: "Bilge ile geliştirilmiştir",

@@ -4,11 +4,13 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+  ChevronDown,
   Plus,
   PanelLeftClose,
   PanelLeftOpen,
   Library as LibraryIcon,
   Search,
+  SlidersHorizontal,
 } from "lucide-react";
 import { usePreferences } from "@/app/preferences";
 import { Surface, Temperature } from "@/components/ui/Glass";
@@ -35,6 +37,7 @@ export function Sidebar({ active }: { active?: string }) {
       window.matchMedia("(max-width:767px)").matches,
   );
   const [open, setOpen] = useState(false);
+  const [settings, setSettings] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const prefs = usePreferences();
@@ -46,6 +49,7 @@ export function Sidebar({ active }: { active?: string }) {
   const current = conversations.data?.find((c) => c.id === active);
   const scope = current?.scope ?? draftScope;
   const model = current?.model_id ?? prefs.model;
+  const selected = models.data?.find((m) => m.id === model);
   useEffect(() => {
     const media = window.matchMedia("(max-width:767px)");
     const resize = () => {
@@ -178,43 +182,69 @@ export function Sidebar({ active }: { active?: string }) {
               <Library />
             </div>
           </div>
+          {/* Ayarlar kapalı başlar; kapalıyken seçili model ve durumu düğmede okunur. */}
           <div className="model-settings">
             {models.error && <p role="alert">{models.error.message}</p>}
-            <Select
-              label={strings.model}
-              value={model}
-              placeholder={strings.pickModel}
-              disabled={!models.data?.length || mutation.isPending}
-              options={(models.data ?? []).map((m) => ({
-                value: m.id,
-                label: (
-                  <span
-                    title={[m.label, states[m.state], m.note]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  >
-                    <i
-                      className={"dot " + m.state}
-                      role="img"
-                      aria-label={states[m.state]}
-                    />
-                    {shortName(m.label)}
-                  </span>
-                ),
-              }))}
-              onValueChange={(id) => {
-                if (id)
-                  mutation.mutate(async () => {
-                    if (current) await update(current.id, { model_id: id });
-                    prefs.setModel(id);
-                  });
-              }}
-            />
-            {model === "bilge-9b" && <small>{strings.bilgeCredit}</small>}
-            <Temperature
-              value={prefs.temperature}
-              onChange={prefs.setTemperature}
-            />
+            <button
+              type="button"
+              className="settings-toggle"
+              aria-expanded={settings}
+              aria-controls={settings ? "sidebar-settings" : undefined}
+              onClick={() => setSettings((open) => !open)}
+            >
+              <SlidersHorizontal size={16} aria-hidden />
+              {strings.settings}
+              {!settings && selected && (
+                <span className="settings-toggle__model">
+                  <i
+                    className={"dot " + selected.state}
+                    role="img"
+                    aria-label={states[selected.state]}
+                  />
+                  {shortName(selected.label)}
+                </span>
+              )}
+              <ChevronDown size={16} aria-hidden />
+            </button>
+            {settings && (
+              <div id="sidebar-settings" className="settings-body">
+                <Select
+                  label={strings.model}
+                  value={model}
+                  placeholder={strings.pickModel}
+                  disabled={!models.data?.length || mutation.isPending}
+                  options={(models.data ?? []).map((m) => ({
+                    value: m.id,
+                    label: (
+                      <span
+                        title={[m.label, states[m.state], m.note]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      >
+                        <i
+                          className={"dot " + m.state}
+                          role="img"
+                          aria-label={states[m.state]}
+                        />
+                        {shortName(m.label)}
+                      </span>
+                    ),
+                  }))}
+                  onValueChange={(id) => {
+                    if (id)
+                      mutation.mutate(async () => {
+                        if (current) await update(current.id, { model_id: id });
+                        prefs.setModel(id);
+                      });
+                  }}
+                />
+                {model === "bilge-9b" && <small>{strings.bilgeCredit}</small>}
+                <Temperature
+                  value={prefs.temperature}
+                  onChange={prefs.setTemperature}
+                />
+              </div>
+            )}
           </div>
           <div className="side-credit">
             <img src={emblem} alt="" />
