@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { expect, it } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { MessageView } from "./MessageView";
+import { MessageView, splitCommentary } from "./MessageView";
 import type { ChatMessage } from "./types";
+
+afterEach(cleanup);
 it("atıf PDF sayfasına gider ve model metni HTML çalıştırmaz", () => {
   const message: ChatMessage = {
     id: 1,
@@ -121,19 +123,32 @@ const cited: ChatMessage = {
   ],
 };
 
-it("kaynak kartları varsayılan görünür, kanıt şeridi model ve süreleri yazar", () => {
-  const html = renderToStaticMarkup(
+it("kanıt kapalı gelir: kaynak sayısı, dosya ve sayfa görünür; açınca alıntı ve skor", () => {
+  const { container } = render(
     <MessageView message={cited} modelName="Ministral 3B" />,
   );
-  expect(html).toContain('class="source-card"');
-  expect(html).toContain("yonetmelik.docx");
-  expect(html).toContain("s. 2");
-  expect(html).toContain('style="width:50%"'); // 0,4 / 0,8
-  expect(html).toContain("Ministral 3B");
-  expect(html).toContain("2 kaynak");
-  expect(html).toContain("ilk token 0,5 sn");
-  expect(html).toContain("toplam 2,3 sn");
-  expect(html).not.toContain("<details open");
+  const tab = screen.getByRole("button", { name: "2 kaynak" });
+  expect(tab.getAttribute("aria-expanded")).toBe("false");
+  const chip = screen.getByRole("link", { name: /Kaynak 1: yonetmelik.docx/ });
+  expect(chip.className).toBe("source-chip");
+  expect(chip.textContent).toContain("s. 1");
+  fireEvent.click(tab);
+  expect(tab.getAttribute("aria-expanded")).toBe("true");
+  const card = screen.getByRole("link", { name: /Kaynak 2: tablo.xlsx/ });
+  expect(card.className).toBe("source-card"); // çipler kartlara dönüştü
+  expect(card.textContent).toContain("İzin: 14 gün");
+  expect(container.innerHTML).toContain("width: 50%"); // 0,4 / 0,8
+});
+
+it("model adı ve süre alt satırda; ilk token ve arama metni tıklayınca açılır", () => {
+  render(<MessageView message={cited} modelName="Ministral 3B" />);
+  const more = screen.getByRole("button", { name: "Ministral 3B · 2,3 sn" });
+  const facts = document.getElementById(more.getAttribute("aria-controls")!)!;
+  expect(facts.getAttribute("aria-hidden")).toBe("true");
+  fireEvent.click(more);
+  expect(facts.getAttribute("aria-hidden")).toBe("false");
+  expect(facts.textContent).toContain("İlk token0,5 sn");
+  expect(facts.textContent).toContain("Arama metnideneme süresi");
 });
 
 it("metindeki [n] ile n. kart karşılıklı parlar", () => {
@@ -148,13 +163,34 @@ it("metindeki [n] ile n. kart karşılıklı parlar", () => {
   expect(mark.getAttribute("data-active")).toBe("true");
 });
 
-it("atıf yapılmayan parçalar katlanır, kaç kaynağın kullanıldığı yazılır", () => {
+it("atıf yapılmayan parçalar ayrıca katlanır, kaç kaynağın kullanıldığı yazılır", () => {
   const message = { ...cited, content: "İzin 14 gündür [2]." };
   render(<MessageView message={message} />);
-  const folded = screen.getByText("Modele verilen diğer parçalar (1)");
-  expect(folded.parentElement!.textContent).toContain("yonetmelik.docx");
-  expect(folded.parentElement!.textContent).not.toContain("tablo.xlsx");
+  expect(screen.queryByRole("link", { name: /yonetmelik.docx/ })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "1 kaynak" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Modele verilen diğer parçalar (1)" }),
+  );
+  expect(
+    screen.getByRole("link", { name: /Kaynak 1: yonetmelik.docx/ }),
+  ).toBeTruthy();
   expect(screen.getByText("2 parçadan 1 kaynak")).toBeTruthy();
+});
+
+it("yorumlu cevapta değerlendirme ayrı kartta durur, kaynaklı cevaba karışmaz", () => {
+  const message = {
+    ...cited,
+    prompt_version: "rag_analysis@v4",
+    content: "İzin 14 gündür [2].\n\n**Değerlendirme:** Süre kısadır.",
+  };
+  const { container } = render(<MessageView message={message} />);
+  const card = screen.getByRole("complementary", { name: "Değerlendirme" });
+  expect(card.textContent).toContain("Süre kısadır.");
+  expect(container.querySelector(".answer-text")!.textContent).not.toContain(
+    "Süre kısadır.",
+  );
+  // Başka istemlerde metin bölünmez.
+  expect(splitCommentary(message.content, "rag_chat@v4").commentary).toBe("");
 });
 
 it("dayanak bölümü hükmü ve değerlendirmeyi atıf bağlantılarıyla gösterir", () => {

@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 15: Sohbet arayüzünün son hâli** (Hasan'ın on maddelik geri bildirimi). Teslim **28 Aralık 2026** |
-| Sürmekte olan adım | F15.4 |
-| Sıradaki adım | F15.4 → F15.5; sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
-| Son commit | `F15.3: kenar menüsünde sabit Dosya ekle` |
+| Sürmekte olan adım | F15.5 |
+| Sıradaki adım | F15.5; sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
+| Son commit | `F15.4: kompakt kanıt alanı` |
 | Engeller | – |
 | Son güncelleme | 2026-12-21 |
 
@@ -183,8 +183,8 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F15.1 Kaydırma mimarisi, yazı kutusunun yeri, boş sohbet
 - [x] ✅ F15.2 Cam merceği olan cevap modu, sade yazı alanı
 - [x] ✅ F15.3 Kenar menüsünde sabit "Dosya ekle"
-- [ ] 🔄 F15.4 Kompakt kanıt alanı, ayrı değerlendirme
-- [ ] ⬜ F15.5 Tarayıcı karşılaştırması ve kapanış
+- [x] ✅ F15.4 Kompakt kanıt alanı, ayrı değerlendirme
+- [ ] 🔄 F15.5 Tarayıcı karşılaştırması ve kapanış
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
@@ -212,6 +212,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-21 · F15.4 Kompakt kanıt alanı
+- **Yapılan:** `Evidence.tsx` (eski `SourcesPanel.tsx`): kapalıyken iki ince satır. Değerlendirme mavimsi, kaynaklar yeşil kapsül; ilk iki kaynağın dosya ve sayfası açıkta. Model · süre satırı ilk token, parça sayısı ve arama metnini açıyor. Yorumlu modun "Değerlendirme" paragrafı ayrı kartta. Model adı `shortName` ile kısa ("daha doğru" yok); kimlik ve kayıt defteri aynı.
+- **Doğrulama:** Chrome, 1536×730, aynı mesaj: cevabın altındaki kanıt alanı 264 → 89 px (−%66), eylem düğmeleri dahil 329 → 107 px (−%67). Alıntı, skor, öbür parçalar, PDF paneli ve arama metni açılınca yerinde. vitest 74/74.
 
 ### 2026-12-21 · F15.3 Kenar menüsünde sabit "Dosya ekle"
 - **Yapılan:** "Dosya ekle" Kütüphane başlığının yanında. Sohbetler ve Kütüphane yüksekliği paylaşıyor; başlıklar sabit, yalnız kendi listeleri kayıyor. Süren ve yeni başarısız yüklemeler listenin başında. Kısa pencerede menü sıkışıyor. Ray ve çekmece aynı.

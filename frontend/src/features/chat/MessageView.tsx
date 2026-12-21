@@ -13,12 +13,12 @@ import Markdown from "react-markdown";
 import { unwrapAnswer } from "@/lib/answerText";
 import remarkGfm from "remark-gfm";
 import type { ChatMessage, Source } from "./types";
-import { EvidenceStrip, SourcesPanel } from "./SourcesPanel";
+import { Evidence } from "./Evidence";
 import {
   viewerLinkHandler,
   type ViewerSource,
 } from "@/features/sources/viewerStore";
-import { Sparkles, UserRound } from "lucide-react";
+import { Lightbulb, Sparkles, UserRound } from "lucide-react";
 import { useSmoothText } from "./useSmoothText";
 
 // Doküman analizinde atıf sayfa numarasıdır: "(s. 12)", "(s. 3, 5)", "(s. 4–6)" (F10.6).
@@ -145,6 +145,21 @@ function basisText(message: ChatMessage): string {
     .join("\n\n");
 }
 
+/** Yorumlu modda (F10.5) cevabın sonundaki "**Değerlendirme:**" paragrafı: modelin yorumudur,
+ * kaynaklı cevaptan ayrı kartta gösterilir (F15.4). */
+const COMMENTARY = /(?:^|\n)\s*\*\*Değerlendirme:?\*\*:?\s*/;
+
+export function splitCommentary(content: string, promptVersion: string) {
+  const match = promptVersion?.startsWith("rag_analysis")
+    ? COMMENTARY.exec(content)
+    : null;
+  if (!match) return { answer: content, commentary: "" };
+  return {
+    answer: content.slice(0, match.index).trimEnd(),
+    commentary: content.slice(match.index + match[0].length),
+  };
+}
+
 export function MessageView({
   message,
   streaming = false,
@@ -154,8 +169,9 @@ export function MessageView({
   message: ChatMessage;
   /** Bu cevap şu an akıyor mu: metin yumuşak açılır, sonunda imleç yanıp söner. */
   streaming?: boolean;
-  /** Kanıt şeridinde gösterilecek model adı (yoksa kimliği). */
+  /** Cevabın altında gösterilecek model adı (yoksa kimliği). */
   modelName?: string;
+  /** Cevabın altındaki eylemler (Kopyala, Yeniden üret). */
   children?: ReactNode;
 }) {
   // Metindeki [n] ile n. kaynak kartı karşılıklı parlar (F12.2).
@@ -163,6 +179,10 @@ export function MessageView({
   const glow = useMemo<Glow>(() => ({ active, set: setActive }), [active]);
   // Model cevabı bir kod çitine sarmışsa (```markdown) düz yazı olarak çizilsin.
   const content = unwrapAnswer(useSmoothText(message.content, streaming));
+  const { answer, commentary } = splitCommentary(
+    content,
+    message.prompt_version,
+  );
   const basis = basisText(message);
   // Tek dokümanın analizinde "(s. N)" o dokümanın sayfasına bağlanır.
   const pageDoc =
@@ -185,6 +205,11 @@ export function MessageView({
       img: ({ alt }: { alt?: string }) => <span>{alt}</span>,
     };
   }, [message.sources, pageDoc]);
+  const markdown = (text: string) => (
+    <Markdown remarkPlugins={[remarkGfm]} skipHtml components={components}>
+      {text}
+    </Markdown>
+  );
   return (
     <GlowContext.Provider value={glow}>
       <article
@@ -228,32 +253,27 @@ export function MessageView({
             Cevap tamamlanamadı. Yeniden deneyebilirsin.
           </p>
         )}
-        <div className="markdown">
-          <Markdown
-            remarkPlugins={[remarkGfm]}
-            skipHtml
-            components={components}
-          >
-            {content}
-          </Markdown>
-        </div>
-        {basis && (
-          <details className="sources-panel answer-basis">
-            <summary>Dayanak: hüküm ve değerlendirme</summary>
-            <Markdown
-              remarkPlugins={[remarkGfm]}
-              skipHtml
-              components={components}
-            >
-              {basis}
-            </Markdown>
-          </details>
+        <div className="markdown answer-text">{markdown(answer)}</div>
+        {commentary && (
+          <aside className="commentary markdown" aria-label="Değerlendirme">
+            <h3>
+              <Lightbulb size={14} aria-hidden /> Değerlendirme
+              <small>modelin yorumu</small>
+            </h3>
+            {markdown(commentary)}
+          </aside>
         )}
-        {message.role === "assistant" && !streaming && (
-          <EvidenceStrip message={message} modelName={modelName} />
+        {message.role === "assistant" && (
+          <Evidence
+            message={message}
+            basis={basis && markdown(basis)}
+            modelName={modelName}
+            streaming={streaming}
+            active={active}
+            onActive={setActive}
+            actions={children}
+          />
         )}
-        <SourcesPanel message={message} active={active} onActive={setActive} />
-        {children}
       </article>
     </GlowContext.Provider>
   );

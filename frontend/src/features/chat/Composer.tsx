@@ -316,7 +316,8 @@ export function Composer({
               disabled={uploading}
               onClick={() => input.current?.click()}
             >
-              <Paperclip size={15} aria-hidden /> Dosya ekle
+              <Paperclip size={15} aria-hidden />{" "}
+              <span className="compact-label">Dosya ekle</span>
             </button>
             <ModeToggle disabled={busy || !scope.length} />
           </div>
@@ -334,7 +335,8 @@ export function Composer({
                 className="glass-btn glass-btn--sm glass-btn--primary"
                 disabled={!text.trim()}
               >
-                Gönder <ArrowUp size={15} aria-hidden />
+                <span className="compact-label">Gönder</span>{" "}
+                <ArrowUp size={15} aria-hidden />
               </button>
             )}
           </div>

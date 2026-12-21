@@ -12,6 +12,7 @@ import { usePreferences } from "@/app/preferences";
 import { readyIds, useChatDraft, useDraftScope } from "./draft";
 import { DRAFT, useAutoScope } from "./autoScope";
 import {
+  shortName,
   useList,
   useModels,
   type Conversation,
@@ -99,6 +100,11 @@ export function ChatPage({
     scroller,
     messages.map((m) => m.content).join(""),
   );
+  /** Kısa ad: "Ministral 8B · daha doğru" etiketinden yalnız "Ministral 8B". */
+  const modelName = (modelId: string) => {
+    const label = models.data?.find((m) => m.id === modelId)?.label;
+    return label && shortName(label);
+  };
   const empty = !messages.length && !detail.isLoading;
   return (
     <>
@@ -153,9 +159,7 @@ export function ChatPage({
             <MessageView
               key={message.id + ":" + index}
               message={message}
-              modelName={
-                models.data?.find((m) => m.id === message.model_id)?.label
-              }
+              modelName={modelName(message.model_id)}
               streaming={
                 stream.busy &&
                 message.role === "assistant" &&
@@ -166,18 +170,19 @@ export function ChatPage({
               {message.role === "assistant" && (
                 <div className="message-actions">
                   <button
-                    className="glass-btn glass-btn--sm glass-btn--ghost"
+                    className="quiet-btn"
                     onClick={() =>
                       void navigator.clipboard
                         .writeText(message.content)
                         .catch(notifyError)
                     }
                   >
-                    <Copy size={14} aria-hidden /> Kopyala
+                    <Copy size={14} aria-hidden />{" "}
+                    <span className="compact-label">Kopyala</span>
                   </button>
                   {index === messages.length - 1 && (
                     <button
-                      className="glass-btn glass-btn--sm glass-btn--ghost"
+                      className="quiet-btn"
                       disabled={stream.busy}
                       onClick={() => {
                         const question = messages
@@ -188,7 +193,8 @@ export function ChatPage({
                         void stream.send(question.content);
                       }}
                     >
-                      <RefreshCw size={14} aria-hidden /> Yeniden üret
+                      <RefreshCw size={14} aria-hidden />{" "}
+                      <span className="compact-label">Yeniden üret</span>
                     </button>
                   )}
                 </div>
