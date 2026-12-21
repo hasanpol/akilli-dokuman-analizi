@@ -805,6 +805,21 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 
 ---
 
+### Faz 15: Sohbet arayüzünün son hâli
+**Amaç:** Hasan'ın 21 Aralık'taki on maddelik arayüz geri bildirimi. Bilgi ve işlev eksilmeden sohbet ekranı sadeleşir: ana cevap önde, kanıt tek tık uzakta. Backend, arama, istem ve model ayarları değişmez (değerlendirme kapısı gerekmez).
+
+| Adım | İş | Kabul |
+|---|---|---|
+| F15.1 | Kaydırma mimarisi: mesajlar kendi kaydırma kutusunda, yazı kutusu onun altında kardeş satır (`sticky` değil). Boş sohbet ekrana oturur; yapay zekâ uyarısı ve imza yazı kutusunun altında tek satır | Boş sohbette taşma 0 px; mesaj yazı kutusunun arkasına ya da altına geçmiyor; son mesaj tam okunuyor; T1–T8 bozulmadı |
+| F15.2 | Cevap modu kontrolü satıcının cam merceğiyle (`GlassLens`), `components/ui/Segmented`; öneri kartları ve "Sorunu yaz" yazısı kalkar | Klavye ve kapalı durum aynı; WebGL bağlamı ≤ 4 (G2); WebGL'siz ve hareket azaltmada okunur |
+| F15.3 | Kenar menüsü: "Dosya ekle" Kütüphane başlığının yanında sabit; sohbetler ve dokümanlar ayrı ayrı kayar | 53 dokümanda düğme hep görünür; S1–S8 bozulmadı |
+| F15.4 | Kanıt alanı: varsayılan kapalı, tek satır kapsüller (Değerlendirme · Kaynaklar · dosya ve sayfa) + ince alt satır (model, süre, eylemler). Değerlendirme ve kaynaklar ayrı renkli kartlarda açılır; model adında "daha doğru" yok | Kapalı alan eskisinden en az %60 kısa; bütün eski bilgiler açılınca erişilebilir |
+| F15.5 | Gerçek tarayıcıda önce/sonra karşılaştırması, `check.ps1`, belgeler, `docs/walkthrough/faz15.md`, `v2-faz15` | Faz kabulü |
+
+**Faz kabul:** On maddenin hepsi tarayıcıda ölçülerek doğrulandı ya da doğrulanamayan açıkça yazıldı.
+
+---
+
 ## 9. Risk kaydı
 
 | # | Risk | Olasılık | Etki | Önlem |
@@ -897,3 +912,4 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 | K-46 | 2026-12-17 | Arayüz: sıcaklık 0, "kaynağa sadık" kip ve bütün hazır dokümanlar varsayılan | Ölçülen sistemle kullanıcının gördüğü sistem aynı olmalı. Boş kapsam, kullanıcı fark etmeden belgesiz cevap üretiyordu |
 | K-47 | 2026-12-17 | (a) Her model kendi en iyi ayarıyla çalışır: 8B `rag_chat@v4` + 9500 karakter; 3B `rag_chat@v2d` + 4 parça; BİLGE `rag_base@v1`. Kapı (§5.4) artık model model bakılır: yeni ayar o modelin üretim puanını düşüremez, sohbet modellerinde "yok" 6/6 olmalı. (b) Cevap gösterilmeden alıntılar ve hesaplar kodla denetlenir; uydurma alıntı ya da yanlış hesap varsa cevap bir kez yeniden yazdırılır, ikinci denemede de bütün alıntılar uydurmaysa "Bu bilgi dokümanda yok." denir; yanlış kaynak numarası düzeltilir. (c) Aynı sözü yineleyen üretim durdurulur; resmî belge (onay yazısı, diploma…) hazırlama isteğinde model ayrıca uyarılır | 3B, Ollama'da çıktı dilbilgisi olmadan v4'ün biçimini tutamadı ("yok" 0/6); v2d ile 90 → 101. 8B 98 → 111, "yok" 6/6. Alıntıların ~%14'ünde kaynak numarası yanlıştı; mevzuat koşusunda bir cevap sonsuz "---" döngüsüne girdi, döngü engellenince sahte onay yazısı yazdı |
 | K-48 | 2026-12-17 | Embedding sorguda CPU'da kalır (K-44); belge yüklenirken geçici olarak GPU'ya alınır (`ADA_EMBED_BULK_GPU`, varsayılan açık), 15 sn boşta kalınca CPU'ya döner, GPU hatasında CPU ile sürer | CPU'da 4,7, GPU'da 57 parça/sn; vektörler neredeyse aynı (benzerlik ≥ 0,9999), varsayılan aramanın bütün kapı puanları aynı. 8B + sıralayıcı yüklüyken 5,87/6,14 GB, üretim hızı düşmedi. 53 belge 350 → 42 sn, 112 sayfa 23,3 → 5,9 sn |
+| K-49 | 2026-12-21 | Faz 15 açıldı (arayüzün son hâli). Yazı kutusu mesajların kaydırma kutusundan çıktı; kaynak kartları, dayanak ve arama ayrıntısı varsayılan kapalı (F12.2'nin "kartlar varsayılan görünür" kararının yerine geçer); boş sohbetin öneri kartları (F12.4) kalktı; yapay zekâ uyarısı yazı kutusunun altına indi. Yeni bağımlılık yok | Kullanıcı geri bildirimi: kanıt alanı cevabı bastırıyordu (kapalıyken 264 px), mesajlar yazı kutusunun altından görünüyordu. `sticky` kutu, altındaki boşluğu örtemez; ayrı satır bu hatayı yapısal olarak yok eder |

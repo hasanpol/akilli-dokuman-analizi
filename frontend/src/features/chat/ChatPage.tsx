@@ -2,8 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { request, json } from "@/lib/api";
 import type { ConversationDetail } from "./types";
 import { MessageView } from "./MessageView";
-import { useEffect, useRef, type RefObject } from "react";
-import { Copy, Info, MessagesSquare, RefreshCw } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { ArrowDown, Copy, MessagesSquare, RefreshCw } from "lucide-react";
 import { EmptyChat, StreamSteps } from "./EmptyChat";
 import { Banner } from "@/components/ui/Banner";
 import { useNavigate } from "react-router-dom";
@@ -20,13 +20,17 @@ import {
 import { useChatStream } from "./useChatStream";
 import { useChatScroll } from "./useChatScroll";
 import { notifyError } from "@/lib/notifyError";
+import { strings } from "@/lib/strings";
 
 export function ChatPage({
   id,
-  scrollRef,
+  scroller,
+  scrollerRef,
 }: {
   id?: string;
-  scrollRef: RefObject<HTMLElement | null>;
+  /** Mesajların kaydırma kutusu; konumunu ve topbar'ı AppShell yönetir. */
+  scroller: HTMLElement | null;
+  scrollerRef: (element: HTMLElement | null) => void;
 }) {
   const stream = useChatStream(id);
   const client = useQueryClient(),
@@ -92,109 +96,126 @@ export function ChatPage({
     navigate("/chat/" + c.id);
   }
   const scroll = useChatScroll(
-    scrollRef,
+    scroller,
     messages.map((m) => m.content).join(""),
   );
+  const empty = !messages.length && !detail.isLoading;
   return (
-    <section className="chat-page">
-      <h1 className="chat-title glass" title={detail.data?.title}>
-        <MessagesSquare size={16} aria-hidden />
-        <span>{detail.data?.title ?? "Sohbet"}</span>
-      </h1>
-      {detail.isLoading && <Banner>Sohbet yükleniyor…</Banner>}
-      {detail.error && <Banner tone="error">{detail.error.message}</Banner>}
-      {models.error && (
-        <Banner tone="error">
-          Backend bağlantısı kurulamadı. {models.error.message}
-        </Banner>
-      )}
-      {selected?.state === "offline" && (
-        <Banner tone="warning">
-          {model === "bilge-9b"
-            ? "BİLGE kapalı. İlk soruda başlatılacak."
-            : "Ollama kapalı. Ollama uygulamasını başlat."}
-        </Banner>
-      )}
-      {selected?.state === "loading" && (
-        <Banner>{model === "bilge-9b" ? "BİLGE" : "Model"} yükleniyor…</Banner>
-      )}
-      {selected?.state === "missing" && (
-        <Banner tone="warning">
-          Seçili model kurulu değil. Başka bir model seç.
-        </Banner>
-      )}
-      {!messages.length && !detail.isLoading && (
-        <EmptyChat
-          documents={documents.data}
-          scope={scope}
-          onScope={changeScope}
-          onPick={() => picker.current?.()}
-          onAsk={(text) => void ask(text).catch(notifyError)}
-        />
-      )}
-      {messages.map((message, index) => (
-        <MessageView
-          key={message.id + ":" + index}
-          message={message}
-          modelName={models.data?.find((m) => m.id === message.model_id)?.label}
-          streaming={
-            stream.busy &&
-            message.role === "assistant" &&
-            message.id < 0 &&
-            index === messages.length - 1
-          }
-        >
-          {message.role === "assistant" && (
-            <div className="message-actions">
-              <button
-                className="glass-btn glass-btn--sm glass-btn--ghost"
-                onClick={() =>
-                  void navigator.clipboard
-                    .writeText(message.content)
-                    .catch(notifyError)
-                }
-              >
-                <Copy size={14} aria-hidden /> Kopyala
-              </button>
-              {index === messages.length - 1 && (
-                <button
-                  className="glass-btn glass-btn--sm glass-btn--ghost"
-                  disabled={stream.busy}
-                  onClick={() => {
-                    const question = messages
-                      .slice(0, index)
-                      .findLast((m) => m.role === "user");
-                    if (question) void stream.send(question.content);
-                  }}
-                >
-                  <RefreshCw size={14} aria-hidden /> Yeniden üret
-                </button>
-              )}
-            </div>
+    <>
+      <div
+        ref={scrollerRef}
+        className="page-scroll chat-scroll"
+        data-empty={empty || undefined}
+        role="region"
+        aria-label="Sohbet geçmişi"
+        tabIndex={empty ? -1 : 0}
+      >
+        <section className="chat-page">
+          {/* Boş sohbette başlığı karşılama yazısı taşır; bu yalnız ekran okuyucu içindir. */}
+          <h1
+            className={empty ? "sr-only" : "chat-title glass"}
+            title={detail.data?.title}
+          >
+            <MessagesSquare size={16} aria-hidden />
+            <span>{detail.data?.title ?? "Sohbet"}</span>
+          </h1>
+          {detail.isLoading && <Banner>Sohbet yükleniyor…</Banner>}
+          {detail.error && <Banner tone="error">{detail.error.message}</Banner>}
+          {models.error && (
+            <Banner tone="error">
+              Backend bağlantısı kurulamadı. {models.error.message}
+            </Banner>
           )}
-        </MessageView>
-      ))}
-      <StreamSteps stage={stream.stage} />
-      <p role="status" aria-live="polite" className="stream-status">
-        {stream.status}
-      </p>
-      {stream.error && <Banner tone="error">{stream.error}</Banner>}
-      {scroll.away && (
-        <button
-          className="to-bottom glass-btn glass-btn--sm"
-          onClick={scroll.bottom}
-        >
-          ↓ En sona git
-        </button>
-      )}
-      {/* Uyarı yazı kutusunun hemen üstünde ve onunla birlikte ekranın altına yapışık:
-          sohbet uzasa da her zaman görünür. */}
-      <div className="composer-dock">
-        <p className="ai-disclaimer" role="note">
-          <Info size={13} aria-hidden />
-          Bu bir yapay zekâdır, hata yapabilir. Önemli bilgileri kaynaklarından
-          kontrol et.
-        </p>
+          {selected?.state === "offline" && (
+            <Banner tone="warning">
+              {model === "bilge-9b"
+                ? "BİLGE kapalı. İlk soruda başlatılacak."
+                : "Ollama kapalı. Ollama uygulamasını başlat."}
+            </Banner>
+          )}
+          {selected?.state === "loading" && (
+            <Banner>
+              {model === "bilge-9b" ? "BİLGE" : "Model"} yükleniyor…
+            </Banner>
+          )}
+          {selected?.state === "missing" && (
+            <Banner tone="warning">
+              Seçili model kurulu değil. Başka bir model seç.
+            </Banner>
+          )}
+          {empty && (
+            <EmptyChat
+              documents={documents.data}
+              scope={scope}
+              onScope={changeScope}
+              onPick={() => picker.current?.()}
+              onAsk={(text) => void ask(text).catch(notifyError)}
+            />
+          )}
+          {messages.map((message, index) => (
+            <MessageView
+              key={message.id + ":" + index}
+              message={message}
+              modelName={
+                models.data?.find((m) => m.id === message.model_id)?.label
+              }
+              streaming={
+                stream.busy &&
+                message.role === "assistant" &&
+                message.id < 0 &&
+                index === messages.length - 1
+              }
+            >
+              {message.role === "assistant" && (
+                <div className="message-actions">
+                  <button
+                    className="glass-btn glass-btn--sm glass-btn--ghost"
+                    onClick={() =>
+                      void navigator.clipboard
+                        .writeText(message.content)
+                        .catch(notifyError)
+                    }
+                  >
+                    <Copy size={14} aria-hidden /> Kopyala
+                  </button>
+                  {index === messages.length - 1 && (
+                    <button
+                      className="glass-btn glass-btn--sm glass-btn--ghost"
+                      disabled={stream.busy}
+                      onClick={() => {
+                        const question = messages
+                          .slice(0, index)
+                          .findLast((m) => m.role === "user");
+                        if (!question) return;
+                        scroll.bottom();
+                        void stream.send(question.content);
+                      }}
+                    >
+                      <RefreshCw size={14} aria-hidden /> Yeniden üret
+                    </button>
+                  )}
+                </div>
+              )}
+            </MessageView>
+          ))}
+          <StreamSteps stage={stream.stage} />
+          <p role="status" aria-live="polite" className="stream-status">
+            {stream.status}
+          </p>
+          {stream.error && <Banner tone="error">{stream.error}</Banner>}
+        </section>
+      </div>
+      {/* Yazı kutusu kaydırma kutusunun dışında, onun altındaki satırdır (F15.1): mesajlar
+          arkasına ya da altına geçemez; kutu büyüyünce mesaj alanı yukarı doğru kısalır. */}
+      <div className="chat-dock">
+        {scroll.away && (
+          <button
+            className="to-bottom glass-btn glass-btn--sm"
+            onClick={scroll.bottom}
+          >
+            <ArrowDown size={14} aria-hidden /> En sona git
+          </button>
+        )}
         <Composer
           busy={stream.busy}
           scope={scope}
@@ -205,7 +226,14 @@ export function ChatPage({
           pickerRef={picker}
           send={ask}
         />
+        <div className="dock-foot">
+          <p role="note">
+            Bu bir yapay zekâdır, hata yapabilir. Önemli bilgileri
+            kaynaklarından kontrol et.
+          </p>
+          <small>{strings.credit}</small>
+        </div>
       </div>
-    </section>
+    </>
   );
 }

@@ -7,7 +7,7 @@ import {
   useModels,
   type Conversation,
 } from "./sidebarData";
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef } from "react";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { Surface } from "@/components/ui/Glass";
 import { Tabs } from "@/components/ui/Controls";
@@ -17,13 +17,14 @@ import { strings } from "@/lib/strings";
 export function Topbar({
   page,
   route,
-  scrollRef,
+  scroller,
 }: {
   page: Page;
   route: string;
-  scrollRef: RefObject<HTMLElement | null>;
+  /** Sayfanın o anki kaydırma kutusu; sayfa yüklenene kadar yok. */
+  scroller: HTMLElement | null;
 }) {
-  const hidden = useScrollDirection(scrollRef, route);
+  const hidden = useScrollDirection(scroller, route);
   const lastRoutes = useRef(new Map<string, string>());
   useEffect(() => {
     lastRoutes.current.set(page.value, route);

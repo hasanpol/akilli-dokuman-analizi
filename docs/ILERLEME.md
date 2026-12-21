@@ -7,12 +7,12 @@
 
 | | |
 |---|---|
-| Aktif faz | Yok: Faz 13 ve 14 bitti (`v2-faz13`, `v2-faz14`). Teslim **28 Aralık 2026** |
-| Sürmekte olan adım | – |
-| Sıradaki adım | Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
-| Son commit | `F14.8: tırnak içinde sorulan soru` |
+| Aktif faz | **Faz 15: Sohbet arayüzünün son hâli** (Hasan'ın on maddelik geri bildirimi). Teslim **28 Aralık 2026** |
+| Sürmekte olan adım | F15.2 |
+| Sıradaki adım | F15.2 → F15.5; sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
+| Son commit | `F15.1: sohbet kaydırma mimarisi` |
 | Engeller | – |
-| Son güncelleme | 2026-12-17 |
+| Son güncelleme | 2026-12-21 |
 
 ## FAZ ÖZETİ
 
@@ -33,6 +33,7 @@
 | 12 | Arayüz ve jüri vitrini | ✅ | 2026-12-14 | 2026-12-14 | `v2-faz12`, `v2.3.0` |
 | 13 | ÇÜ mevzuat testi (116 senaryo, 8B) | ✅ | 2026-12-16 | 2026-12-17 | `v2-faz13` |
 | 14 | 8B'nin potansiyeli: hız, arama, cevap düzeni | ✅ | 2026-12-17 | 2026-12-17 | `v2-faz14` |
+| 15 | Sohbet arayüzünün son hâli | 🔄 | 2026-12-21 | | |
 
 ## ADIMLAR
 
@@ -178,6 +179,13 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F14.7 Kurulum betiği, belgeler, duman testi, belge yükleme hızı
 - [x] ✅ F14.8 Tırnak içinde sorulan soru (Hasan'ın denemesinden)
 
+### Faz 15: Sohbet arayüzünün son hâli
+- [x] ✅ F15.1 Kaydırma mimarisi, yazı kutusunun yeri, boş sohbet
+- [ ] 🔄 F15.2 Cam merceği olan cevap modu, sade yazı alanı
+- [ ] ⬜ F15.3 Kenar menüsünde sabit "Dosya ekle"
+- [ ] ⬜ F15.4 Kompakt kanıt alanı, ayrı değerlendirme
+- [ ] ⬜ F15.5 Tarayıcı karşılaştırması ve kapanış
+
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
 Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
@@ -204,6 +212,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-21 · F15.1 Sohbet kaydırma mimarisi (K-49)
+- **Neden:** Yazı kutusu, mesajlarla aynı kaydırma kutusunda `sticky` duruyordu. Altındaki 92 px'lik boşluktan mesajlar görünüyor, boş sohbet 250 px taşıyordu.
+- **Yapılan:** Mesajlar kendi kaydırma kutusunda; yazı kutusu onun altında kardeş satır. `AppShell` kaydırma kutusunu ref yerine durum olarak tutuyor (sohbette kutu, sayfa tembel yüklendikten sonra oluşuyor). Uyarı ve imza kutunun altında tek satır. `useChatScroll` yazı kutusu büyüyünce de son mesajı izliyor.
+- **Doğrulama:** gerçek Chrome, 1536×730: yazı kutusunun altındaki boşluk 92 → 40 px (içinde uyarı satırı); mesaj alanı yazı kutusunun üstünde bitiyor. tsc, eslint, vitest 73/73.
 
 ### 2026-12-17 · F14.8 Tırnak içinde sorulan soru
 - **Bulgu (Hasan, uygulamada):** "Genel not ortalamam 1,85. Üst sınıftan ders alabilir miyim?" tırnak içinde yapıştırılınca model doğru maddenin yanlış cümlesini aldı (GNO 2,00; doğrusu 3,00). Tırnak aramada alt sıradaki parçaları ve modelin seçtiği alıntıyı değiştiriyor.

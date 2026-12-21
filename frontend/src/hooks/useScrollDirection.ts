@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useState } from "react";
 
 export function scrollTracker(
   initial: number,
@@ -32,13 +32,13 @@ export function scrollToEnd(element: HTMLElement) {
 }
 
 export function useScrollDirection(
-  ref: RefObject<HTMLElement | null>,
+  element: HTMLElement | null,
   route: string,
   { hideAfter = 24, showAfter = 4 } = {},
 ) {
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
-    const element = ref.current!;
+    if (!element) return;
     const track = scrollTracker(element.scrollTop, hideAfter, showAfter);
     let frame = 0,
       user = false;
@@ -90,6 +90,6 @@ export function useScrollDirection(
       listeners.abort();
       cancelAnimationFrame(frame);
     };
-  }, [ref, route, hideAfter, showAfter]);
+  }, [element, route, hideAfter, showAfter]);
   return hidden;
 }
