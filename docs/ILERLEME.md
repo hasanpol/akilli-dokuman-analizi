@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | **Faz 15: Sohbet arayüzünün son hâli** (Hasan'ın on maddelik geri bildirimi). Teslim **28 Aralık 2026** |
-| Sürmekte olan adım | F15.2 |
-| Sıradaki adım | F15.2 → F15.5; sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
-| Son commit | `F15.1: sohbet kaydırma mimarisi` |
+| Sürmekte olan adım | F15.3 |
+| Sıradaki adım | F15.3 → F15.5; sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
+| Son commit | `F15.2: cam mercekli cevap modu, sade boş sohbet` |
 | Engeller | – |
 | Son güncelleme | 2026-12-21 |
 
@@ -181,8 +181,8 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 
 ### Faz 15: Sohbet arayüzünün son hâli
 - [x] ✅ F15.1 Kaydırma mimarisi, yazı kutusunun yeri, boş sohbet
-- [ ] 🔄 F15.2 Cam merceği olan cevap modu, sade yazı alanı
-- [ ] ⬜ F15.3 Kenar menüsünde sabit "Dosya ekle"
+- [x] ✅ F15.2 Cam merceği olan cevap modu, sade yazı alanı
+- [ ] 🔄 F15.3 Kenar menüsünde sabit "Dosya ekle"
 - [ ] ⬜ F15.4 Kompakt kanıt alanı, ayrı değerlendirme
 - [ ] ⬜ F15.5 Tarayıcı karşılaştırması ve kapanış
 
@@ -212,6 +212,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-21 · F15.2 Cam mercekli cevap modu, sade boş sohbet
+- **Yapılan:** `components/ui/Segmented`: satıcının `GlassLens` merceği (topbar'daki ile aynı) seçimler arasında akıyor. Hazır `GlassTabs` kullanılmadı: kapalı durum ve seçenek ipucu desteklemiyor. Doküman ve soru öneri kartları ile "Sorunu yaz…" satırı kalktı; kütüphane boşken bırakma alanı duruyor. Ekran okuyucu etiketleri aynı.
+- **Doğrulama:** Chrome: WebGL bağlamı 2 (değişmedi, sınır 4), WebGL kapalıyken kapsül görünüyor, ok tuşu seçimi değiştiriyor. Boş sohbette taşma 1536×730, 1229×584, 1024×487 ve 390×844'te 0 px. vitest 71/71 (öneri kartlarının 3 testi kalktı, 1 test eklendi).
 
 ### 2026-12-21 · F15.1 Sohbet kaydırma mimarisi (K-49)
 - **Neden:** Yazı kutusu, mesajlarla aynı kaydırma kutusunda `sticky` duruyordu. Altındaki 92 px'lik boşluktan mesajlar görünüyor, boş sohbet 250 px taşıyordu.

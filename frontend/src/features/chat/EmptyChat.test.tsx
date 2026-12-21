@@ -1,35 +1,32 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { EmptyChat, StreamSteps, SUGGESTIONS } from "./EmptyChat";
+import { EmptyChat, StreamSteps } from "./EmptyChat";
 import type { DocumentInfo } from "@/components/layout/sidebarData";
 
 afterEach(cleanup);
 const doc = (id: string, filename: string) =>
   ({ id, filename, kind: "pdf", status: "ready" }) as unknown as DocumentInfo;
 
-function setup(documents: DocumentInfo[], scope: string[]) {
-  const handlers = { onScope: vi.fn(), onPick: vi.fn(), onAsk: vi.fn() };
-  render(<EmptyChat documents={documents} scope={scope} {...handlers} />);
-  return handlers;
+function setup(documents: DocumentInfo[]) {
+  const onPick = vi.fn();
+  render(<EmptyChat documents={documents} onPick={onPick} />);
+  return { onPick };
 }
 
 it("kütüphane boşken büyük bırakma alanı dosya penceresini açar", () => {
-  const { onPick } = setup([], []);
+  const { onPick } = setup([]);
   fireEvent.click(screen.getByRole("button", { name: /Dosyanı buraya bırak/ }));
   expect(onPick).toHaveBeenCalledOnce();
 });
 
-it("kapsam boşken doküman seçtirir, seçince kapsam o doküman olur", () => {
-  const { onScope } = setup([doc("a", "kanun.pdf")], []);
-  fireEvent.click(screen.getByRole("button", { name: "kanun.pdf" }));
-  expect(onScope).toHaveBeenCalledWith(["a"]);
-});
-
-it("kapsam doluyken öneri kartı soruyu olduğu gibi gönderir", () => {
-  const { onAsk } = setup([doc("a", "kanun.pdf")], ["a"]);
-  fireEvent.click(screen.getByRole("button", { name: SUGGESTIONS[0].text }));
-  expect(onAsk).toHaveBeenCalledWith(SUGGESTIONS[0].text);
+it("kütüphane doluyken yalnız karşılama yazısı görünür, öneri yoktur (F15.2)", () => {
+  setup([doc("a", "kanun.pdf"), doc("b", "yonerge.pdf")]);
+  expect(
+    screen.getByRole("heading", { name: /ne öğrenmek istersin/ }),
+  ).toBeTruthy();
+  expect(screen.queryByRole("button")).toBeNull();
+  expect(screen.queryByText(/kanun\.pdf|Sorunu yaz/)).toBeNull();
 });
 
 it("akış durumu adım adım: aranıyor → N parça bulundu → yazıyor", () => {
@@ -48,14 +45,4 @@ it("akış durumu adım adım: aranıyor → N parça bulundu → yazıyor", () 
   expect(screen.getByText("Yazıyor").getAttribute("aria-current")).toBe("step");
   rerender(<StreamSteps stage={null} />);
   expect(screen.queryByText("Yazıyor")).toBeNull();
-});
-
-it("birden çok doküman seçiliyken tek dokümana inmeyi önerir", () => {
-  const { onScope } = setup(
-    [doc("a", "kanun.pdf"), doc("b", "yonerge.pdf")],
-    ["a", "b"],
-  );
-  expect(screen.getByText(/seçili 2 dokümanda aranır/)).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "yonerge.pdf" }));
-  expect(onScope).toHaveBeenCalledWith(["b"]);
 });

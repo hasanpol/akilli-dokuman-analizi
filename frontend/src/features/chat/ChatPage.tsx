@@ -146,10 +146,7 @@ export function ChatPage({
           {empty && (
             <EmptyChat
               documents={documents.data}
-              scope={scope}
-              onScope={changeScope}
               onPick={() => picker.current?.()}
-              onAsk={(text) => void ask(text).catch(notifyError)}
             />
           )}
           {messages.map((message, index) => (

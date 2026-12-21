@@ -8,14 +8,16 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowUp,
+  BookOpenCheck,
   Layers,
+  Lightbulb,
   UploadCloud,
   X,
-  MessageSquareQuote,
   Paperclip,
   Square,
 } from "lucide-react";
 import { Surface } from "@/components/ui/Glass";
+import { Segmented } from "@/components/ui/Segmented";
 import {
   useJobs,
   useList,
@@ -370,65 +372,34 @@ export function Composer({
   );
 }
 
-/** Cevap modu (F10.5), segmentli kontrol (F12.7): "Kaynağa sadık" yalnız kaynaktaki bilgiyi
- * verir; "Yorumlu" aynı kaynaklı cevabın altına ayrı bir "Değerlendirme" bölümü ekler.
- * Genel sohbette anlamı yok. */
+const MODES = [
+  {
+    value: "strict",
+    label: "Kaynağa sadık",
+    title: "Yalnız dokümandaki bilgi",
+    icon: BookOpenCheck,
+  },
+  {
+    value: "analysis",
+    label: "Yorumlu",
+    title:
+      "Kaynaklı cevap ve altında değerlendirme (en güvenilir sonuç 8B ile)",
+    icon: Lightbulb,
+  },
+] as const;
+
+/** Cevap modu (F10.5): "Kaynağa sadık" yalnız kaynaktaki bilgiyi verir; "Yorumlu" aynı
+ * kaynaklı cevabın altına ayrı bir "Değerlendirme" bölümü ekler. Genel sohbette anlamı yok. */
 function ModeToggle({ disabled }: { disabled: boolean }) {
   const mode = usePreferences((s) => s.mode);
   const setMode = usePreferences((s) => s.setMode);
-  const options = [
-    {
-      value: "strict",
-      label: "Kaynağa sadık",
-      title: "Yalnız dokümandaki bilgi",
-    },
-    {
-      value: "analysis",
-      label: "Yorumlu",
-      title:
-        "Kaynaklı cevap ve altında değerlendirme (en güvenilir sonuç 8B ile)",
-    },
-  ] as const;
   return (
-    <div
-      className="segmented"
-      role="radiogroup"
-      aria-label="Cevap modu"
-      aria-disabled={disabled || undefined}
-    >
-      <MessageSquareQuote size={14} aria-hidden />
-      {options.map((o, i) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={mode === o.value}
-          // Radyo grubu deseni: grupta tek sekme durağı, seçenekler arasında ok tuşları.
-          tabIndex={mode === o.value ? 0 : -1}
-          disabled={disabled}
-          title={o.title}
-          onClick={() => setMode(o.value)}
-          onKeyDown={(e) => {
-            const step =
-              e.key === "ArrowRight" || e.key === "ArrowDown"
-                ? 1
-                : e.key === "ArrowLeft" || e.key === "ArrowUp"
-                  ? -1
-                  : 0;
-            if (!step) return;
-            e.preventDefault();
-            const next = options[(i + step + options.length) % options.length];
-            setMode(next.value);
-            const buttons =
-              e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
-                '[role="radio"]',
-              );
-            buttons?.[options.indexOf(next)]?.focus();
-          }}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
+    <Segmented
+      label="Cevap modu"
+      options={MODES}
+      value={mode}
+      onChange={setMode}
+      disabled={disabled}
+    />
   );
 }
