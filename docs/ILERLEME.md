@@ -10,7 +10,7 @@
 | Aktif faz | Yok: Faz 15 bitti (`v2-faz15`). Teslim **28 Aralık 2026** |
 | Sürmekte olan adım | – |
 | Sıradaki adım | Hasan'ın dosya okuma talimatları (bilinen hata: 5461'den çok parçalı dosya yüklenemiyor, bkz. F15.3); sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
-| Son commit | `F15.5: arayüz fazının kapanışı` |
+| Son commit | `F15.6: PÖL logosu` |
 | Engeller | – |
 | Son güncelleme | 2026-12-21 |
 
@@ -185,6 +185,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F15.3 Kenar menüsünde sabit "Dosya ekle"
 - [x] ✅ F15.4 Kompakt kanıt alanı, ayrı değerlendirme
 - [x] ✅ F15.5 Tarayıcı karşılaştırması ve kapanış
+- [x] ✅ F15.6 PÖL logosu (kapanıştan sonra, kullanıcı isteği)
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
@@ -212,6 +213,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-21 · F15.6 PÖL logosu
+- **Yapılan:** Uygulamanın adı PÖL (K-50). Beş logo dosyası `frontend/public/` içinde, kaynağıyla bayt bayt aynı. Kenar menüsü: üstte logo ve soluk "Akıllı Doküman Analizi", altta üniversite amblemi ve imza; daraltılmışta yalnız simge. Cevap başlığı "PÖL" ve 22 px simge. Boş sohbet: büyük logo ve iki satır yazı. Sekme simgesi SVG, yedeği ICO; başlık aynı. Kullanılmayan `AnalysisMark.tsx` ve stilleri silindi.
+- **Doğrulama:** başsız Chrome, kütüphanenin geçici kopyası, 53 doküman: 1536×730 (açık/kapalı menü, boş/dolu sohbet, Dokümanlar), 1024×560, 390×844. Logo 140×72, simge 32 ve 22 px, büyük logo 380 px (telefonda 342); yatay taşma yok, dış istek 0. Gerçek 8B sorusu: karşılama 0,2 sn'de kayboldu. `check.ps1`'in 8 kontrolü ayrı ayrı çalıştırıldı, hepsi geçti (pytest 483, vitest 74); ilk JS 271,7 KB.
+- **Bulgu (yapılmadı):** 390 px'te açılan menüde kaydırma çubukları var. Cam yüzeyin tuvali 19 px taşıyor; logo ve imza çıkarılınca da sürüyor.
 
 ### 2026-12-21 · F15.5 Tarayıcı karşılaştırması ve kapanış (`v2-faz15`)
 - **Doğrulama:** gerçek Chrome (başsız), kütüphanenin geçici kopyası, 53 doküman. Gerçek 8B ile bir soru: akış boyunca sona uzaklık 0 px, mesaj alanı yazı kutusunun üstünde. Kaydırma, "En sona git", topbar, çok satırlı yazı, atıf ipucu, kaynak paneli, dosya bırakma, klavye ve hareket azaltma geçti. Uzun sohbette kaydırma 143 kare/sn. 390×844 telefon boyunda yatay taşma yok. `check.ps1` 8/8; ilk JS 271,5 KB (sınır 300).

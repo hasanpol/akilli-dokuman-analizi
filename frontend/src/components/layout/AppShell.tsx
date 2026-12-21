@@ -4,7 +4,6 @@ import { Sidebar } from "./Sidebar";
 import { usePreferences } from "@/app/preferences";
 import { Topbar } from "./Topbar";
 import type { Page } from "@/app/pages";
-import { strings } from "@/lib/strings";
 import { Notifications } from "@/components/ui/Controls";
 import { SourceViewer } from "@/features/sources/SourceViewer";
 import { CommandPalette } from "./CommandPalette";
@@ -89,8 +88,6 @@ export function AppShell({ page }: { page: Page }) {
             )}
           </Suspense>
         </main>
-        {/* Sohbette imza, yazı kutusunun altındaki satırdadır. */}
-        {!chat && <footer>{strings.credit}</footer>}
       </div>
       <SourceViewer />
       <CommandPalette />

@@ -11,6 +11,7 @@ import {
 } from "react";
 import Markdown from "react-markdown";
 import { unwrapAnswer } from "@/lib/answerText";
+import { strings } from "@/lib/strings";
 import remarkGfm from "remark-gfm";
 import type { ChatMessage, Source } from "./types";
 import { Evidence } from "./Evidence";
@@ -18,7 +19,7 @@ import {
   viewerLinkHandler,
   type ViewerSource,
 } from "@/features/sources/viewerStore";
-import { Lightbulb, Sparkles, UserRound } from "lucide-react";
+import { Lightbulb, UserRound } from "lucide-react";
 import { useSmoothText } from "./useSmoothText";
 
 // Doküman analizinde atıf sayfa numarasıdır: "(s. 12)", "(s. 3, 5)", "(s. 4–6)" (F10.6).
@@ -227,13 +228,13 @@ export function MessageView({
             {message.role === "user" ? (
               <UserRound size={13} />
             ) : (
-              <Sparkles size={13} />
+              <img src="/pol-simge.svg" alt={strings.brand} />
             )}
           </span>
-          {message.role === "user" ? "Sen" : "Asistan"}
+          {message.role === "user" ? "Sen" : strings.brand}
         </header>
         {streaming && !message.content && (
-          <span className="typing" role="status" aria-label="Asistan yazıyor">
+          <span className="typing" role="status" aria-label="PÖL yazıyor">
             <i />
             <i />
             <i />

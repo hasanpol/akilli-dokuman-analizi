@@ -1,11 +1,11 @@
 import { FileUp } from "lucide-react";
-import { AnalysisMark } from "@/components/ui/AnalysisMark";
 import type { DocumentInfo } from "@/components/layout/sidebarData";
 import { FORMAT_HINT } from "@/lib/formats";
+import { strings } from "@/lib/strings";
 import type { Stage } from "./useChatStream";
 
 /**
- * Boş sohbet ekranı (F12.4, F15.2): karşılama yazısı; kütüphane boşsa altında büyük bir bırakma
+ * Boş sohbet ekranı (F12.4, F15.2): logo ve karşılama yazısı; kütüphane boşsa altında büyük bir bırakma
  * alanı. Kapsam yazı kutusunun üstündeki çiplerden seçilir, burada ayrıca öneri gösterilmez.
  */
 export function EmptyChat({
@@ -17,18 +17,17 @@ export function EmptyChat({
 }) {
   return (
     <div className="chat-empty">
-      {/* Cam küre içinde analiz işareti: yavaşça süzülür, çevresinde yeşil bir hale
-          nefes alır (hareket azaltmada durağan). Yalnız CSS; WebGL cam kullanılmaz. */}
-      <div className="hero-orb" aria-hidden>
-        <span className="hero-orb__halo" />
-        <span className="hero-orb__glass">
-          <AnalysisMark size={46} />
-        </span>
+      <img
+        className="chat-empty__logo"
+        src="/pol-logo.png"
+        alt={strings.brand}
+        width={1188}
+        height={606}
+      />
+      <div className="chat-empty__text">
+        <h2>{strings.tagline}</h2>
+        <p>{strings.promise}</p>
       </div>
-      <h2 className="hero-title">
-        Dokümanların hakkında{" "}
-        <span className="hero-title__accent">ne öğrenmek istersin?</span>
-      </h2>
       {documents && !documents.length && (
         <button type="button" className="drop-zone" onClick={onPick}>
           <FileUp size={30} aria-hidden />

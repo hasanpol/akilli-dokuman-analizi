@@ -24,7 +24,7 @@ import {
   states,
   type Conversation,
 } from "./sidebarData";
-import logo from "@/assets/brand/cu_logo.webp";
+import emblem from "@/assets/brand/cu_logo.webp";
 
 export function Sidebar({ active }: { active?: string }) {
   const [search, setSearch] = useState("");
@@ -100,8 +100,11 @@ export function Sidebar({ active }: { active?: string }) {
     <Surface className="sidebar-surface rounded-[24px]">
       <div ref={panel} className="panel-body" data-rail={rail}>
         <header className="brand">
-          <img src={logo} alt={strings.university} />
-          <strong>{strings.name}</strong>
+          <img
+            src={rail ? "/pol-simge.svg" : "/pol-logo-sade.svg"}
+            alt={strings.brand}
+          />
+          {!rail && <small>{strings.name}</small>}
         </header>
         <button
           className="toggle-side"
@@ -212,6 +215,13 @@ export function Sidebar({ active }: { active?: string }) {
               value={prefs.temperature}
               onChange={prefs.setTemperature}
             />
+          </div>
+          <div className="side-credit">
+            <img src={emblem} alt="" />
+            <p>
+              {strings.university}
+              <small>{strings.credit}</small>
+            </p>
           </div>
         </div>
       </div>

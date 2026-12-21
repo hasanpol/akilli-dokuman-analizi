@@ -20,10 +20,14 @@ it("kütüphane boşken büyük bırakma alanı dosya penceresini açar", () => 
   expect(onPick).toHaveBeenCalledOnce();
 });
 
-it("kütüphane doluyken yalnız karşılama yazısı görünür, öneri yoktur (F15.2)", () => {
+it("kütüphane doluyken yalnız logo ve karşılama yazısı görünür, öneri yoktur (F15.2)", () => {
   setup([doc("a", "kanun.pdf"), doc("b", "yonerge.pdf")]);
+  expect(screen.getByRole("img", { name: "PÖL" })).toBeTruthy();
   expect(
-    screen.getByRole("heading", { name: /ne öğrenmek istersin/ }),
+    screen.getByRole("heading", { name: "Parçala · Özümse · Lafa dök" }),
+  ).toBeTruthy();
+  expect(
+    screen.getByText("Belgelerin sende kalır, cevaplar PÖL'den gelir."),
   ).toBeTruthy();
   expect(screen.queryByRole("button")).toBeNull();
   expect(screen.queryByText(/kanun\.pdf|Sorunu yaz/)).toBeNull();

@@ -21,7 +21,6 @@ import {
 import { useChatStream } from "./useChatStream";
 import { useChatScroll } from "./useChatScroll";
 import { notifyError } from "@/lib/notifyError";
-import { strings } from "@/lib/strings";
 
 export function ChatPage({
   id,
@@ -234,7 +233,6 @@ export function ChatPage({
             Bu bir yapay zekâdır, hata yapabilir. Önemli bilgileri
             kaynaklarından kontrol et.
           </p>
-          <small>{strings.credit}</small>
         </div>
       </div>
     </>
