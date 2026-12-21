@@ -27,6 +27,8 @@ export function useChatScroll(scroller: HTMLElement | null, revision: unknown) {
     const hold = () => {
       follow.current = false;
     };
+    // Sekmeden dönünce AppShell eski konumu geri koyar (T6); ortadaysak sona çekme.
+    if (scroller.scrollTop > 0) check();
     scroller.addEventListener("scroll", check, { passive: true });
     scroller.addEventListener(DISCLOSURE_EVENT, hold);
     return () => {

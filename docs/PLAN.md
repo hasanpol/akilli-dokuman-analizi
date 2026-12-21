@@ -473,7 +473,7 @@ Uygulama: `useScrollDirection(scrollRef, { hideAfter: 24, showAfter: 4 })` hook'
 - Akıllı otomatik kaydırma: kullanıcı yukarı kaydırdıysa aşağı çekilmez, "↓ En sona git" düğmesi çıkar.
 - Composer: Enter gönderir, Shift+Enter yeni satır. PDF sürükle-bırakla eklenir ve ilerleme rozeti gösterir. Kapsam rozeti ("2 doküman içinde") her sohbete ayrı kaydedilir.
 - Model durumu görünürdür: "BİLGE yükleniyor…" (ilerleme göstergesiyle), "Ollama kapalı" bandı.
-- Boş durumda örnek sorular gösterilir. Hatalar kırmızı kutu değil, açıklayıcı bant ya da toast ile gösterilir.
+- Boş durumda yalnız karşılama yazısı (kütüphane boşsa bırakma alanı) vardır, ekran kaymaz (F15.2). Yazı kutusu mesajların kaydırma kutusunun dışındadır (F15.1); kanıt varsayılan kapalıdır (F15.4). Hatalar kırmızı kutu değil, açıklayıcı bant ya da toast ile gösterilir.
 
 ### 6.6 liquid-glass kullanım kuralları
 - **G1** Cam yalnızca "krom" yüzeylerde kullanılır: Sidebar, Topbar, Composer, Dialog, Popover, Toast, Dropdown. Mesaj balonları, liste satırları ve doküman metni cam değildir, yarı saydam CSS zemin kullanır (performans ve okunabilirlik).

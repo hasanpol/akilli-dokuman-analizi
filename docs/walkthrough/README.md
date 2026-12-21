@@ -21,3 +21,4 @@ Bütün resim için önce [../ARCHITECTURE.md](../ARCHITECTURE.md), sonra sıray
 | [faz12.md](faz12.md) | Kaynak paneli, kaynak kartları, kapsam çipleri, boş sohbet, doküman kartları, ölçüm panosu, komut paleti, erişilebilirlik |
 | [faz13.md](faz13.md) | Hocanın 116 sorusu: belgeler, referans cevaplar, saklı sorular, puanlama |
 | [faz14.md](faz14.md) | 8B'yi GPU'ya sığdırma, yeniden sıralamalı arama, örnekli istem ve dilbilgisi, hesap denetimi |
+| [faz15.md](faz15.md) | Sohbetin kaydırma düzeni, cam cevap modu, sabit "Dosya ekle", kompakt kanıt alanı |

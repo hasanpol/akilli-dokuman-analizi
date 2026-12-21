@@ -27,7 +27,7 @@ Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıy
 
 ## 3. Kaynaklı cevap (1:15–2:15)
 
-**Yap:** İki doküman çip olarak seçiliyken "İşveren risk değerlendirmesi yapmak zorunda mı?" diye sor. Önce "aranıyor → 4 parça bulundu → yazıyor" adımlarını, sonra cevabın kelime kelime aktığını göster. Cevabın altındaki kanıt şeridini (model · 4 kaynak · ilk token · süre) ve kaynak kartlarını göster. Bir karta ya da metindeki `[1]` atfına tıkla: sağda **kaynak paneli** açılır, üstte alıntılanan parça, altta PDF'in o sayfası. ←/→ ile öbür kaynaklara geç, Esc ile kapat.
+**Yap:** İki doküman çip olarak seçiliyken "İşveren risk değerlendirmesi yapmak zorunda mı?" diye sor. Önce "aranıyor → 4 parça bulundu → yazıyor" adımlarını, sonra cevabın kelime kelime aktığını göster. Cevabın altındaki tek satırlık kanıt alanını göster: **Değerlendirme** kapsülü (modelin dayandığı hüküm), **kaynak** kapsülü (alıntı kartları, skorlar, modele giden öbür parçalar) ve **model · süre** yazısı (ilk token, arama metni). Bir kaynağa ya da metindeki `[1]` atfına tıkla: sağda **kaynak paneli** açılır, üstte alıntılanan parça, altta PDF'in o sayfası. ←/→ ile öbür kaynaklara geç, Esc ile kapat.
 **Söyle:** "Soru da vektöre çevriliyor, en yakın 4 parça bulunuyor ve modele yalnız bu parçalar veriliyor. Hangi dosyanın hangi sayfasının kullanıldığı her cevabın altında; tıklayınca uygulamadan çıkmadan PDF'in o sayfası açılıyor. Yani cevap kontrol edilebilir."
 
 ## 4. Devam sorusu (2:15–2:45)
@@ -99,7 +99,7 @@ Her provada işaretle. Erişilebilirlik maddeleri `docs/accessibility-faz8.md` s
 
 - [ ] Kaynak paneli: `[n]` atfı ve kaynak kartı sağdaki paneli açıyor; ←/→ geçiş, Esc kapatma, odak sohbete dönüyor
 - [ ] Kapsam yalnız yazı kutusundaki çiplerle seçiliyor; × çipi kaldırıyor; kenar menüsü satırı dokümanı açıyor
-- [ ] Boş sohbet: dosya pencerenin her yerine bırakılabiliyor; öneri kartı tıklanınca soru gidiyor
+- [ ] Boş sohbet: dosya pencerenin her yerine bırakılabiliyor; ekran kaymıyor, yalnız karşılama yazısı ve yazı kutusu var
 - [ ] Dokümanlar: küçük resimler, "Analiz hazır" rozeti, "Sohbete başla"; geniş ekranda bölünmüş ayrıntı
 - [ ] Laboratuvar: üç alt sekme, ölçüm panosu ve grafik koyu ve açık temada okunaklı
 - [ ] `Ctrl+K` paleti klavyeyle açılıp kapanıyor; cevap modu ←/→ ile değişiyor; ekran okuyucu uyarıları (Banner) okuyor
