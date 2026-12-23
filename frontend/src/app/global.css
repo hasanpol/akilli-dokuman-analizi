@@ -297,11 +297,13 @@ h1 {
 .toggle-side svg {
   width: 18px;
 }
-/* Sohbetler ve Kütüphane (F15.3): iki bölüm yüksekliği paylaşır, her birinin başlığı sabittir ve
- * yalnız kendi listesi kayar. Yer daralınca önce Sohbetler kısalır: Kütüphane dört dokümanlık
- * yerini korur. Hiç sohbet yoksa Sohbetler yazısı kadar yer tutar. Pencere çok kısaysa (en küçük boylar sığmazsa) alan bütünüyle kayar. */
+/* Sohbetler ve Kütüphane (F15.3, F15.9): iki bölüm yüksekliği paylaşır, her birinin başlığı sabittir
+ * ve yalnız kendi listesi kayar. Ağırlık Sohbetler'dedir: alanın %60'ına kadar büyür, Kütüphane
+ * kalanı alır. Yer daralınca önce Sohbetler kısalır: Kütüphane iki dokümanlık yerini korur. Sohbet
+ * azsa boş kalan yer Kütüphane'ye geçer; hiç sohbet yoksa Sohbetler yazısı kadar yer tutar.
+ * Pencere çok kısaysa (en küçük boylar sığmazsa) alan bütünüyle kayar. */
 .lists {
-  --library-four: 252px; /* başlık + dört doküman satırı */
+  --library-base: 152px; /* başlık + iki doküman satırı (satır 50 px) */
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -320,7 +322,7 @@ h1 {
 }
 .lists > .side-section {
   flex: 0 1000 auto;
-  max-height: 46%;
+  max-height: 60%;
 }
 .lists > .side-section:has(> .side-section__list > .quiet) {
   flex: none;
@@ -328,7 +330,7 @@ h1 {
 }
 .library-target {
   display: flex;
-  flex: 1 1 var(--library-four);
+  flex: 1 1 var(--library-base);
   min-height: 118px;
 }
 .library-target > .side-section {

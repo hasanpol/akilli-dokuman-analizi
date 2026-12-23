@@ -28,6 +28,14 @@ Seçim değişince yeşil kapsül, topbar'daki gibi camdan bir mercek olarak kay
 
 Her bölüm iki parçadır: `side-section__head` (sabit) ve `side-section__list` (kayar). "Dosya ekle" başlık parçasında olduğu için 53 dokümanda da kaybolmaz.
 
+**Yer paylaşımı (F15.9):** İki bölüm `.lists` kutusunun yüksekliğini paylaşır. Kurallar `global.css`'te üç satırdır:
+
+- `.lists > .side-section { max-height: 60% }`: Sohbetler en fazla alanın %60'ı kadar büyür.
+- `.library-target { flex: 1 1 var(--library-base) }`: Kütüphane'nin temel boyu 152 px'tir (başlık + iki doküman). Baştaki `1` "artan yeri al" demektir; sohbet azsa boş kalan yer Kütüphane'ye geçer.
+- Sohbetler'deki `flex: 0 1000 auto`: ortadaki `1000` "yer daralınca önce sen kısal" demektir. Böylece küçük pencerede de Kütüphane iki dokümanını korur.
+
+Denemek için: `--library-base` değerini 252px yap; Kütüphane büyür, Sohbetler kısalır.
+
 ## 4. Kanıt alanı (F15.4): `Evidence.tsx`, `Disclosure.tsx`
 
 Kapalıyken iki satır:

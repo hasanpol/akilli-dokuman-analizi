@@ -10,9 +10,9 @@
 | Aktif faz | Yok: Faz 15 bitti (`v2-faz15`). Teslim **28 Aralık 2026** |
 | Sürmekte olan adım | – |
 | Sıradaki adım | Hasan'ın dosya okuma talimatları (bilinen hata: 5461'den çok parçalı dosya yüklenemiyor, bkz. F15.3); sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
-| Son commit | `F15.8: yükleme ve seçme düğmelerinin adları` |
+| Son commit | `F15.9: kenar menüsünde sohbetlere daha çok yer` |
 | Engeller | – |
-| Son güncelleme | 2026-12-21 |
+| Son güncelleme | 2026-12-24 |
 
 ## FAZ ÖZETİ
 
@@ -188,6 +188,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F15.6 PÖL logosu (kapanıştan sonra, kullanıcı isteği)
 - [x] ✅ F15.7 Kenar menüsünde Ayarlar bölümü, listelere yer
 - [x] ✅ F15.8 Yükleme ve seçme düğmelerinin adları
+- [x] ✅ F15.9 Kenar menüsünde sohbetlere daha çok yer (kullanıcı isteği, K-51)
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
@@ -215,6 +216,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-24 · F15.9 Kenar menüsünde sohbetlere daha çok yer
+- **Yapılan:** Hasan'ın isteği: sohbet bölümü büyüsün, Kütüphane küçülsün (K-51). `global.css`: Sohbetler'in üst sınırı %46 → %60; Kütüphane'nin korunan temel yüksekliği `--library-four` 252 px → `--library-base` 152 px (başlık + iki doküman). Yer daralınca yine önce Sohbetler kısalır; sohbet azsa boş yer Kütüphane'ye geçer. Yalnız CSS, bileşen değişmedi.
+- **Doğrulama:** başsız Chrome, kütüphanenin geçici kopyası (53 doküman), ayarlar kapalı, 12 sohbet. Sohbetler / Kütüphane yüksekliği (tam görünen satır), önce → sonra: 1920×940 272 (4) / 307 (5) → 354 (6) / 224 (3); 1536×730 116 (1) / 252 (3) → 216 (3) / 152 (2); 1536×700 86 (0) / 252 (3) → 186 (2) / 152 (2); 1366×620 70 (0) / 208 (3) → 126 (1) / 152 (2). 2 sohbetle 1920×940'ta Kütüphane 430 px (7 doküman). Hiçbir boyda menü bütünüyle kaymıyor, Yükle düğmesi görünür. `check.ps1` sekiz kontrol yeşil.
 
 ### 2026-12-21 · F15.8 Yükleme ve seçme düğmelerinin adları
 - **Yapılan:** Kütüphane başlığındaki "Dosya ekle" → "Yükle"; yazı kutusundaki "Dosya ekle" → "Sohbete yükle"; "Doküman ekle" / "Doküman seç" → "Kütüphaneden seç". Davranış değişmedi. Üç düğme de kaldı (Hasan'ın onayı): iki yükleme düğmesinin farkı, ikincisinin dosyayı sohbetin kapsamına da eklemesi. README güncellendi.
