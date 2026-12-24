@@ -170,7 +170,7 @@ class Settings(BaseSettings):
             "ne yapılacağını söyleyen bir hatayla reddedilir."
         ),
     )
-    table_max_rows: int = 20000  # Excel/CSV: çalışma sayfası başına okunacak en fazla satır
+    table_max_rows: int = 50000  # Excel/CSV: çalışma sayfası başına okunacak en fazla satır
     table_rows_per_page: int = 40  # Excel/CSV önizlemesinde bir sayfadaki satır sayısı
 
     # ---- API (F4) ----

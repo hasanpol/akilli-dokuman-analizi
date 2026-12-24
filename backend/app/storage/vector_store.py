@@ -62,6 +62,11 @@ class VectorStore:
         config: Any = self._collection.configuration
         return str(config["hnsw"]["space"])
 
+    @property
+    def max_batch_size(self) -> int:
+        """Chroma'nın tek yazmada kabul ettiği en fazla kayıt."""
+        return int(self._client.get_max_batch_size())
+
     def add(
         self,
         document_id: str,
@@ -71,23 +76,27 @@ class VectorStore:
     ) -> None:
         if len(chunks) != len(embeddings):
             raise ValueError("Parça ve vektör sayıları eşit olmalı.")
-        if not chunks:
-            return
-        self._collection.add(
-            ids=[f"{document_id}_{c.index}" for c in chunks],
-            embeddings=_as_vectors(embeddings),
-            documents=[c.text for c in chunks],
-            metadatas=[
-                {
-                    "document_id": document_id,
-                    "filename": filename,
-                    "page": c.page,
-                    "chunk_index": c.index,
-                    **({"heading": c.heading} if c.heading else {}),
-                }
-                for c in chunks
-            ],
-        )
+        # F16.1: Chroma tek seferde sınırlı sayıda kayıt alır (5461); fazlası hata verir.
+        # Büyük dokümanlar bu yüzden paket paket yazılır. Yarıda hata olursa yükleme servisi
+        # dokümanın bütün parçalarını siler.
+        size = self.max_batch_size
+        for first in range(0, len(chunks), size):
+            batch = chunks[first : first + size]
+            self._collection.add(
+                ids=[f"{document_id}_{c.index}" for c in batch],
+                embeddings=_as_vectors(embeddings[first : first + size]),
+                documents=[c.text for c in batch],
+                metadatas=[
+                    {
+                        "document_id": document_id,
+                        "filename": filename,
+                        "page": c.page,
+                        "chunk_index": c.index,
+                        **({"heading": c.heading} if c.heading else {}),
+                    }
+                    for c in batch
+                ],
+            )
 
     def delete_document(self, document_id: str) -> None:
         self._collection.delete(where={"document_id": document_id})

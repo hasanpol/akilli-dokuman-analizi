@@ -156,6 +156,20 @@ def test_parca_ve_vektor_sayisi_esit_olmali(settings: Settings) -> None:
         VectorStore(settings.chroma_dir).add(DOC_A, "a.pdf", _chunks(2), [[1.0, 0.0]])
 
 
+def test_tek_yazma_sinirindan_buyuk_dokuman(settings: Settings) -> None:
+    """F16.1: Chroma tek seferde 5461 kayıt alıyordu, büyük Excel dosyası yüklenemiyordu."""
+    store = VectorStore(settings.chroma_dir)
+    count = store.max_batch_size + 10
+    store.add("d1", "büyük.xlsx", _chunks(count), [[float(i), 1.0] for i in range(count)])
+    assert store.count("d1") == count
+    # ikinci paketin ilk parçası kendi vektörüyle yazılmış (parça no 1'den, vektör 0'dan başlar)
+    first = store.max_batch_size
+    assert [h.chunk.chunk_index for h in store.query([float(first), 1.0], k=1)] == [first + 1]
+    assert [c.chunk_index for c in store.get_document_chunks("d1")] == list(range(1, count + 1))
+    store.delete_document("d1")
+    assert store.count() == 0
+
+
 def test_zamanlar_saat_dilimiyle_geri_okunur(settings: Settings) -> None:
     """SQLite saat dilimi saklamaz; okunan zaman yine UTC etiketli olmalı (F4.4)."""
     engine = create_db_engine(settings.db_path)

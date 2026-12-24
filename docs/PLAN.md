@@ -822,6 +822,18 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 
 **Faz kabul:** On maddenin hepsi tarayıcıda ölçülerek doğrulandı ya da doğrulanamayan açıkça yazıldı.
 
+### Faz 16: Büyük tablolar (Excel ve CSV)
+**Amaç:** `Güneş Paneli Kalite Verisi Genişletilmiş.xlsx` (41.570 satır, 20 sütun) yüklenebilsin ve "kaç tane", "ortalama kaç", "en çok hangisi" soruları bütün satırlar üzerinden doğru cevaplansın. Parça araması tek soruda en çok ~27 satır gösterebildiği için sayım yapamaz; hesabı veritabanı yapar (K-52).
+
+| Adım | İş | Kabul |
+|---|---|---|
+| F16.1 | Vektörler Chroma'ya paket paket yazılır; satır sınırı 20.000 → 50.000 | 5461'den çok parça yazılır ve okunur (test); gerçek dosyanın bütün satırları okunur |
+| F16.2 | Tablo deposu: satırlar yüklemede dokümana ait SQLite dosyasına da yazılır. Büyük tabloda satırlar vektöre çevrilmez; sütun özeti ve ilk 1000 satırın önizlemesi üretilir | Gerçek dosya 2 dakikadan kısa sürede yüklenir; satır sayısı ve toplamlar openpyxl ile aynı; küçük tablo ve PDF yolu değişmez |
+| F16.3 | Tablo sorusu: model yalnız işlem, sütun ve filtre seçer (JSON şemasıyla sınırlı), sorguyu kod kurar ve çalıştırır. Cevapta kullanılan filtre görünür; tabloya uymayan soru olağan aramaya gider | Beklenen sonucu elle yazılmış sorularda ölçülür, sonuç yazılır; tablo olmayan kapsamda davranış aynı |
+| F16.4 | Gerçek dosyayla uçtan uca deneme, `check.ps1`, `docs/walkthrough/faz16.md`, `v2-faz16` | Faz kabulü |
+
+**Faz kabul:** Gerçek dosya yüklenir, tablo soruları ölçülmüş doğrulukla cevaplanır, mevzuat sorularının yolu değişmez.
+
 ---
 
 ## 9. Risk kaydı
@@ -919,3 +931,4 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 | K-49 | 2026-12-21 | Faz 15 açıldı (arayüzün son hâli). Yazı kutusu mesajların kaydırma kutusundan çıktı; kaynak kartları, dayanak ve arama ayrıntısı varsayılan kapalı (F12.2'nin "kartlar varsayılan görünür" kararının yerine geçer); boş sohbetin öneri kartları (F12.4) kalktı; yapay zekâ uyarısı yazı kutusunun altına indi. Yeni bağımlılık yok | Kullanıcı geri bildirimi: kanıt alanı cevabı bastırıyordu (kapalıyken 264 px), mesajlar yazı kutusunun altından görünüyordu. `sticky` kutu, altındaki boşluğu örtemez; ayrı satır bu hatayı yapısal olarak yok eder |
 | K-50 | 2026-12-21 | Uygulamanın adı PÖL. Logolar `frontend/public/` kökünden olduğu gibi sunulur; `pol-logo.png` (528 KB) derlemenin 250 KB görsel sınırının ölçtüğü `assets/` klasöründe değildir. Boş sohbetin cam küresi ve "ne öğrenmek istersin?" başlığı, "Made By" imzasının sayfa altındaki yeri (F15.1) kalktı | Kullanıcı isteği: logo dosyaları değiştirilmesin. Uygulama yerelde çalıştığı için boyut açılışı yavaşlatmaz |
 | K-51 | 2026-12-24 | Kenar menüsünde Sohbetler alanın %60'ına kadar büyür (önce %46); Kütüphane'nin korunan temel yüksekliği iki doküman satırıdır (152 px, önce dört satır 252 px). F15.7'nin "Kütüphane'de en az 4 doküman" ölçütünün yerine geçer. Yeni bağımlılık yok | Kullanıcı isteği: sohbet bölümü büyüsün, Kütüphane ona göre küçülsün. Doküman seçimi yazı kutusundaki "Kütüphaneden seç" ile de yapılabildiği için kenar menüsündeki liste kısalabilir; liste kendi içinde kaydığı için doküman kaybolmaz |
+| K-52 | 2026-12-24 | Faz 16 açıldı. Tablo soruları için satırlar SQLite'a yazılır; model SQL yazmaz, yalnız işlem, sütun ve filtre seçer, sorguyu kod kurar. Büyük tablonun satırları vektöre çevrilmez, önizlemesi ilk 1000 satırdır. Yeni bağımlılık yok | 8B'nin serbest SQL'i 10 soruda 5 doğru verdi (boş hücreyi en sık hata saydı, sayım yerine liste döndürdü). Satırların hepsi vektör olsaydı 13.507 parça, kütüphanenin yaklaşık %88'i olurdu ve yükleme ~7 dk sürerdi |

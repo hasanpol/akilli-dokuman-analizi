@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | Yok: Faz 15 bitti (`v2-faz15`). Teslim **28 Aralık 2026** |
-| Sürmekte olan adım | – |
-| Sıradaki adım | Hasan'ın dosya okuma talimatları (bilinen hata: 5461'den çok parçalı dosya yüklenemiyor, bkz. F15.3); sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
-| Son commit | `F15.9: kenar menüsünde sohbetlere daha çok yer` |
+| Aktif faz | **Faz 16: Büyük tablolar (Excel ve CSV)**. Teslim **28 Aralık 2026** |
+| Sürmekte olan adım | F16.2 tablo deposu |
+| Sıradaki adım | F16.3 ve F16.4; sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
+| Son commit | `F16.1: büyük dosyaların vektörleri paket paket yazılıyor` |
 | Engeller | – |
 | Son güncelleme | 2026-12-24 |
 
@@ -34,6 +34,7 @@
 | 13 | ÇÜ mevzuat testi (116 senaryo, 8B) | ✅ | 2026-12-16 | 2026-12-17 | `v2-faz13` |
 | 14 | 8B'nin potansiyeli: hız, arama, cevap düzeni | ✅ | 2026-12-17 | 2026-12-17 | `v2-faz14` |
 | 15 | Sohbet arayüzünün son hâli | ✅ | 2026-12-21 | 2026-12-21 | `v2-faz15` |
+| 16 | Büyük tablolar (Excel ve CSV) | 🔄 | 2026-12-24 | | |
 
 ## ADIMLAR
 
@@ -190,6 +191,12 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F15.8 Yükleme ve seçme düğmelerinin adları
 - [x] ✅ F15.9 Kenar menüsünde sohbetlere daha çok yer (kullanıcı isteği, K-51)
 
+### Faz 16: Büyük tablolar (Excel ve CSV)
+- [x] ✅ F16.1 Paketli vektör yazma, satır sınırı 50.000
+- [ ] 🔄 F16.2 Tablo deposu, büyük tabloda hızlı yükleme
+- [ ] ⬜ F16.3 Tablo sorusu: plan → sorgu → cevap
+- [ ] ⬜ F16.4 Gerçek dosyayla deneme ve kapanış
+
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
 Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
@@ -216,6 +223,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-24 · F16.1 Büyük dosyaların vektörleri paket paket yazılıyor
+- **Neden:** `Güneş Paneli Kalite Verisi Genişletilmiş.xlsx` yüklenemiyordu: 6488 parça tek seferde yazılıyordu, Chroma'nın sınırı 5461. Satır sınırı da 41.570 satırın 21.570'ini atıyordu.
+- **Yapılan:** `VectorStore.add` parçaları `max_batch_size`'lık paketlerle yazar. `table_max_rows` 20.000 → 50.000.
+- **Doğrulama:** hata geçici klasörde aynen yeniden üretildi; 6488 parça iki pakette yazıldı. Gerçek dosyada bütün satırlar okunuyor (1041 sayfa, 13.507 parça, 12,4 sn; vektörler rastgele, embedding çalıştırılmadı). 5471 parçalık yeni test. `check.ps1`'in kontrolleri geçti.
 
 ### 2026-12-24 · F15.9 Kenar menüsünde sohbetlere daha çok yer
 - **Yapılan:** Hasan'ın isteği: sohbet bölümü büyüsün, Kütüphane küçülsün (K-51). `global.css`: Sohbetler'in üst sınırı %46 → %60; Kütüphane'nin korunan temel yüksekliği `--library-four` 252 px → `--library-base` 152 px (başlık + iki doküman). Yer daralınca yine önce Sohbetler kısalır; sohbet azsa boş yer Kütüphane'ye geçer. Yalnız CSS, bileşen değişmedi.

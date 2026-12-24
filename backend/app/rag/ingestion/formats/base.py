@@ -31,7 +31,7 @@ class ConvertOptions:
     ocr_dpi: int = 300
     ocr_min_chars: int = 25
     libreoffice_path: Path | None = None
-    table_max_rows: int = 20000
+    table_max_rows: int = 50000
     table_rows_per_page: int = 40
     max_ocr_images: int = 60  # Word/PowerPoint içindeki resimlerden en fazla kaçı OCR'lanır
 
