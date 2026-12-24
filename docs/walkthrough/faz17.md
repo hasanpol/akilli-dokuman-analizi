@@ -15,8 +15,8 @@ Başka dosyalar `var(--brand-700)` yazarak bu rengi kullanır. Değişkeni deği
 
 ## 2. Arka plan üç kattır
 
-1. **Fotoğraf:** `karadelik.webp`, `filter: blur(1.5px)` ile hafif bulanık. Önce eskisi gibi 4 px idi; ışık çizgileri görünsün diye düşürüldü (K-54).
-2. **Örtü:** fotoğrafın üstünde yarı saydam koyu bir geçiş. Solda 0,62, sağda 0,76. Sağ taraf daha koyu, çünkü karadeliğin beyaz halkası orada ve üstündeki yazının okunması gerekiyor.
+1. **Fotoğraf:** `karadelik.webp`, 2944×1752 piksel. Ekrandan büyük olduğu için bulanıklık olmadan net görünür. Önce 4 px, sonra 1,5 px bulanıktı; yüksek çözünürlüklü fotoğraf gelince kaldırıldı (K-55).
+2. **Örtü:** fotoğrafın üstünde yarı saydam koyu bir geçiş. Solda 0,62, sağda 0,78. Sağ taraf daha koyu, çünkü karadeliğin beyaz halkası orada ve üstündeki yazının okunması gerekiyor.
 3. **Işımalar:** köşelerde çok hafif bakır ışıklar (`body::after`).
 
 ## 3. Logo nasıl saydam oldu?
