@@ -26,9 +26,7 @@ it("kütüphane doluyken yalnız logo ve karşılama yazısı görünür, öneri
   expect(
     screen.getByRole("heading", { name: "Parçala · Özümse · Lafa dök" }),
   ).toBeTruthy();
-  expect(
-    screen.getByText("Belgelerin sende kalır, cevaplar PÖL'den gelir."),
-  ).toBeTruthy();
+  expect(screen.queryByText(/sende kalır/)).toBeNull();
   expect(screen.queryByRole("button")).toBeNull();
   expect(screen.queryByText(/kanun\.pdf|Sorunu yaz/)).toBeNull();
 });

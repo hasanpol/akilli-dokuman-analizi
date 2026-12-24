@@ -10,7 +10,7 @@
 | Aktif faz | Yok: Faz 17 bitti (`v2-faz17`). Teslim **28 Aralık 2026** |
 | Sürmekte olan adım | – |
 | Sıradaki adım | Hasan: güneş paneli dosyasını uygulamada yükle ve dene. Sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
-| Son commit | `F17.1: daha keskin arka plan fotoğrafı, bulanıklık 1,5 px` |
+| Son commit | `F17.1: boş sohbetten "Belgelerin sende kalır" yazısı kaldırıldı` |
 | Engeller | – |
 | Son güncelleme | 2026-12-24 |
 
@@ -227,6 +227,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-24 · F17.1 Boş sohbetteki alt yazı kaldırıldı (kullanıcı isteği)
+- **Yapılan:** "Belgelerin sende kalır, cevaplar PÖL'den gelir." cümlesi boş sohbet ekranından kaldırıldı; logo ve "Parçala · Özümse · Lafa dök" kaldı. Kullanılmayan metin ve stil silindi, test güncellendi.
+- **Doğrulama:** `check.ps1`'in kontrolleri geçti.
 
 ### 2026-12-24 · F17.1 Daha keskin arka plan (K-54)
 - **Yapılan:** Hasan'ın gönderdiği yeni karadelik fotoğrafı (1672×941; pakette 217 KB) ve 1,5 px bulanıklık (önce 4 px). Örtü aynı.

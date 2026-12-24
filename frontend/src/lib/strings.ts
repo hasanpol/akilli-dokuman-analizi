@@ -37,7 +37,6 @@ export const strings = {
   notReady: "Hazır değil",
   brand: "PÖL",
   tagline: "Parçala · Özümse · Lafa dök",
-  promise: "Belgelerin sende kalır, cevaplar PÖL'den gelir.",
   name: "Akıllı Doküman Analizi",
   credit: "Made By Hasan PÖL",
   clear: "Temizle",

@@ -27,7 +27,6 @@ export function EmptyChat({
       />
       <div className="chat-empty__text">
         <h2>{strings.tagline}</h2>
-        <p>{strings.promise}</p>
       </div>
       {documents && !documents.length && (
         <button type="button" className="drop-zone" onClick={onPick}>
