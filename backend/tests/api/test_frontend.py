@@ -63,7 +63,10 @@ def test_paket_dosyasi_uzun_onbellekle_sunulur(client: TestClient) -> None:
 
 
 def test_dist_kokundeki_dosya_sunulur(client: TestClient) -> None:
-    assert client.get("/favicon.svg").text == "<svg/>"
+    response = client.get("/favicon.svg")
+    assert response.text == "<svg/>"
+    # Adı değişmeden yenilenen logo tarayıcı önbelleğinde eski kalmamalı.
+    assert response.headers["cache-control"] == "no-cache"
 
 
 def test_olmayan_uzantili_dosya_404(client: TestClient) -> None:

@@ -1,6 +1,7 @@
 import { FileUp } from "lucide-react";
 import type { DocumentInfo } from "@/components/layout/sidebarData";
 import { FORMAT_HINT } from "@/lib/formats";
+import { LOGO } from "@/lib/brand";
 import { strings } from "@/lib/strings";
 import type { Stage } from "./useChatStream";
 
@@ -19,7 +20,7 @@ export function EmptyChat({
     <div className="chat-empty">
       <img
         className="chat-empty__logo"
-        src="/pol-logo.png"
+        src={LOGO}
         alt={strings.brand}
         width={1188}
         height={606}

@@ -10,7 +10,7 @@
 | Aktif faz | Yok: Faz 17 bitti (`v2-faz17`). Teslim **28 Aralık 2026** |
 | Sürmekte olan adım | – |
 | Sıradaki adım | Hasan: güneş paneli dosyasını uygulamada yükle ve dene. Sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
-| Son commit | `F17.1: karadelik teması, yeni logo ve simgeler` |
+| Son commit | `F17.1: eski logoların tarayıcı önbelleğinde kalması düzeltildi` |
 | Engeller | – |
 | Son güncelleme | 2026-12-24 |
 
@@ -227,6 +227,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-24 · F17.1 Eski logoların önbellekte kalması (düzeltme)
+- **Hata:** tema değişti ama Hasan'ın ekranında logolar ve sekme simgesi yeşil kaldı. Dosyalar yeniydi; `public/` kökündeki dosyalar adları değişmeden ve `Cache-Control` başlığı olmadan sunulduğu için Chrome eski kopyayı kullandı.
+- **Yapılan:** logo adresleri `lib/brand.ts`'te toplandı ve `?v=2` sürümü aldı. `api/frontend.py` kök dosyaları `no-cache` ile sunar; test eklendi.
+- **Doğrulama:** eski kopyanın adresi artık istenmiyor; başlık ve ekran tarayıcıda denetlendi. `check.ps1`'in kontrolleri geçti.
 
 ### 2026-12-24 · F17.1 Karadelik teması
 - **Yapılan:** Hasan'ın üç görseli uygulandı (K-53). Arka plan `karadelik.webp` (151 KB; özgünü `karadelik.png`), bulanıklık aynı (4 px), örtü yeni resme göre ayarlandı. `pol-logo.png` yeni logodan, koyu zemini saydamlığa çevrilerek ve eski dosyayla aynı ölçüde (1188×606) üretildi. `favicon.ico` yeni Başlat simgesi (16–256 px, 7 boyut). Kenar menüsü logosu, simge ve sekme simgesinin (SVG) yalnız renkleri değişti; dosya değişince geçersizleşen C2PA imzaları çıkarıldı. Bütün yeşil tonlar `tokens.css`, `glass.css`, `global.css` ve iki `ui/` sarmalayıcısında bakır karşılıklarına çevrildi; satıcı kodu değişmedi.

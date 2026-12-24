@@ -1,3 +1,4 @@
+import { LOGO_ICON, LOGO_PLAIN } from "@/lib/brand";
 import { strings } from "@/lib/strings";
 import { useDraftScope } from "@/features/chat/draft";
 import { useState, useEffect, useRef } from "react";
@@ -104,10 +105,7 @@ export function Sidebar({ active }: { active?: string }) {
     <Surface className="sidebar-surface rounded-[24px]">
       <div ref={panel} className="panel-body" data-rail={rail}>
         <header className="brand">
-          <img
-            src={rail ? "/pol-simge.svg" : "/pol-logo-sade.svg"}
-            alt={strings.brand}
-          />
+          <img src={rail ? LOGO_ICON : LOGO_PLAIN} alt={strings.brand} />
           {!rail && <small>{strings.name}</small>}
         </header>
         <button

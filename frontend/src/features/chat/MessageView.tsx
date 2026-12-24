@@ -11,6 +11,7 @@ import {
 } from "react";
 import Markdown from "react-markdown";
 import { unwrapAnswer } from "@/lib/answerText";
+import { LOGO_ICON } from "@/lib/brand";
 import { strings } from "@/lib/strings";
 import remarkGfm from "remark-gfm";
 import type { ChatMessage, Source } from "./types";
@@ -228,7 +229,7 @@ export function MessageView({
             {message.role === "user" ? (
               <UserRound size={13} />
             ) : (
-              <img src="/pol-simge.svg" alt={strings.brand} />
+              <img src={LOGO_ICON} alt={strings.brand} />
             )}
           </span>
           {message.role === "user" ? "Sen" : strings.brand}

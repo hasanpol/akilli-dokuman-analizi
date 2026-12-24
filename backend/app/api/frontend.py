@@ -7,7 +7,8 @@
 Bu modül varsa üç kural uygular:
   1) `/assets/...` → dosya olduğu gibi gönderilir. Adı içerikle değiştiği için tarayıcı
      uzun süre önbellekte tutabilir.
-  2) dist kökündeki başka bir dosya (ör. `/favicon.svg`) → o dosya.
+  2) dist kökündeki başka bir dosya (ör. `/favicon.svg`) → o dosya; tarayıcı her seferinde
+     değişip değişmediğini sorar.
   3) Geri kalan her GET adresi (ör. `/sohbet/12`, `/dokumanlar`) → `index.html`.
      Sayfa yönlendirmesini tarayıcıdaki React Router yapar; sunucu yalnız giriş dosyasını
      verir. Böylece derin bağlantı ya da F5 (yenile) 404 vermez.
@@ -35,7 +36,8 @@ logger = logging.getLogger(__name__)
 RESERVED_PREFIXES = ("api/", "docs", "redoc", "openapi.json")
 
 # index.html her açılışta yeniden istenmeli; yoksa yeni derlemeden sonra tarayıcı
-# eski paket adlarını arar. Paket dosyaları ise adları değişmedikçe aynıdır.
+# eski paket adlarını arar. Kökteki logolar da adları değişmeden yenilenebildiği için
+# her seferinde sorulur (değişmediyse 304). Paket dosyaları ise adları değişmedikçe aynıdır.
 NO_CACHE = {"Cache-Control": "no-cache"}
 LONG_CACHE = "public, max-age=31536000, immutable"
 
@@ -83,7 +85,7 @@ def install_frontend(app: FastAPI, dist: Path | None) -> bool:
             candidate = (root / full_path).resolve()
             # `..` ile dist dışına çıkmaya çalışan adresler dosya olarak sunulmaz.
             if candidate.is_relative_to(root) and candidate.is_file():
-                return FileResponse(candidate)
+                return FileResponse(candidate, headers=NO_CACHE)
             # Uzantılı ama olmayan dosya (ör. eski paket adı) gerçekten 404'tür;
             # index.html dönmek tarayıcıda anlaşılmaz bir "JS değil HTML geldi" hatası verir.
             if Path(full_path).suffix:
