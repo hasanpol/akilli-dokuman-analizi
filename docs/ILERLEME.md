@@ -10,7 +10,7 @@
 | Aktif faz | Yok: Faz 17 bitti (`v2-faz17`). Teslim **28 Aralık 2026** |
 | Sürmekte olan adım | – |
 | Sıradaki adım | Hasan: güneş paneli dosyasını uygulamada yükle ve dene. Sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
-| Son commit | `F17.1: masaüstü kısayolunun simgesi` |
+| Son commit | `F17.1: daha keskin arka plan fotoğrafı, bulanıklık 1,5 px` |
 | Engeller | – |
 | Son güncelleme | 2026-12-24 |
 
@@ -227,6 +227,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-24 · F17.1 Daha keskin arka plan (K-54)
+- **Yapılan:** Hasan'ın gönderdiği yeni karadelik fotoğrafı (1672×941; pakette 217 KB) ve 1,5 px bulanıklık (önce 4 px). Örtü aynı.
+- **Doğrulama:** başsız Chrome, geçici veri kopyası: üç sayfa, örnek sohbet, komut paleti, 390 px. En düşük kontrast 4,81:1 (satır içi atıf numarası). `check.ps1`'in kontrolleri geçti.
 
 ### 2026-12-24 · F17.1 Masaüstü kısayolunun simgesi (düzeltme)
 - **Hata:** kısayol yeni `favicon.ico`'yu gösterdiği hâlde Windows simge önbelleğindeki yeşil simge göründü.

@@ -55,7 +55,7 @@ body::before {
   background:
     linear-gradient(110deg, rgba(16, 10, 8, 0.62), rgba(24, 15, 11, 0.76)),
     url("../assets/brand/karadelik.webp") center/cover;
-  filter: blur(4px);
+  filter: blur(1.5px);
 }
 /* Fotoğrafın üstünde, köşelerde çok hafif bakır ışımalar.
  * Ayrı katmandır: fotoğrafı ve örtüyü değiştirmez, ortadaki okuma alanı temiz kalır. */
