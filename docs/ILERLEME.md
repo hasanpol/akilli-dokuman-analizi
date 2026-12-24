@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | **Faz 16: Büyük tablolar (Excel ve CSV)**. Teslim **28 Aralık 2026** |
-| Sürmekte olan adım | F16.2 tablo deposu |
-| Sıradaki adım | F16.3 ve F16.4; sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
-| Son commit | `F16.1: büyük dosyaların vektörleri paket paket yazılıyor` |
+| Aktif faz | Yok: Faz 16 bitti (`v2-faz16`). Teslim **28 Aralık 2026** |
+| Sürmekte olan adım | – |
+| Sıradaki adım | Hasan: güneş paneli dosyasını uygulamada yükle ve dene. Sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
+| Son commit | `F16.4: büyük tablo fazının kapanışı` |
 | Engeller | – |
 | Son güncelleme | 2026-12-24 |
 
@@ -34,7 +34,7 @@
 | 13 | ÇÜ mevzuat testi (116 senaryo, 8B) | ✅ | 2026-12-16 | 2026-12-17 | `v2-faz13` |
 | 14 | 8B'nin potansiyeli: hız, arama, cevap düzeni | ✅ | 2026-12-17 | 2026-12-17 | `v2-faz14` |
 | 15 | Sohbet arayüzünün son hâli | ✅ | 2026-12-21 | 2026-12-21 | `v2-faz15` |
-| 16 | Büyük tablolar (Excel ve CSV) | 🔄 | 2026-12-24 | | |
+| 16 | Büyük tablolar (Excel ve CSV) | ✅ | 2026-12-24 | 2026-12-24 | `v2-faz16` |
 
 ## ADIMLAR
 
@@ -193,9 +193,9 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 
 ### Faz 16: Büyük tablolar (Excel ve CSV)
 - [x] ✅ F16.1 Paketli vektör yazma, satır sınırı 50.000
-- [ ] 🔄 F16.2 Tablo deposu, büyük tabloda hızlı yükleme
-- [ ] ⬜ F16.3 Tablo sorusu: plan → sorgu → cevap
-- [ ] ⬜ F16.4 Gerçek dosyayla deneme ve kapanış
+- [x] ✅ F16.2 Tablo deposu, büyük tabloda hızlı yükleme
+- [x] ✅ F16.3 Tablo sorusu: plan → sorgu → cevap
+- [x] ✅ F16.4 Gerçek dosyayla deneme ve kapanış
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
@@ -223,6 +223,20 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-24 · F16.4 Gerçek dosyayla deneme ve kapanış
+- **Doğrulama:** uygulama geçici veri klasörü ve 8123 portuyla açıldı. Güneş paneli dosyası ile bir yönerge PDF'i birlikte 20,6 sn'de hazır. Tablo soruları 2,5–3,4 sn, devam sorusu ("Peki yalnız T2 tabberında?") doğru; iki belgeli kapsamda yönerge sorusu olağan aramayla cevaplandı. Cevaplardaki sayılar bağımsız SQLite kopyasıyla aynı. `check.ps1`'in kontrolleri geçti: pytest 514, vitest, derleme.
+- **Bulgu:** "E1 olayı nedir?" (olağan arama) olayı doğru anlattı ama EL-MC ile EL-KH kodlarının adlarını yer değiştirdi. Tablo yolunun hatası değil, 8B'nin metin cevabı; düzeltilmedi.
+
+### 2026-12-24 · F16.3 Tablo sorusu: plan → sorgu → cevap
+- **Yapılan:** `rag/tables/` ve `services/tables.py`. Model işlem, sütun ve filtre seçer; çıktısı tablonun sütunlarından üretilen GBNF ile sınırlı; SQL'i kod kurar. Cevabın altında "Hesap: …" satırı koşulu gösterir. Plan çıkmazsa ya da bozuksa soru olağan aramaya gider.
+- **Ölçüm (8B, gerçek dosya, beklenen elle yazılmış SQL):** ilk koşularda geliştirme 27/30, kontrol 17/20, son set 13/15. **Tarafsız sayı 13/15'tir** (o âna kadar görülmemiş sorular). Yanlışlara bakılarak yapılan düzeltmelerden sonra 65 sorunun 63'ü (29/30, 19/20, 15/15); sonra eklenen son kural bir soruyu daha düzeltti (uygulamada denendi, setler yeniden koşulmadı). Kalan yanlış: "Hangi günde üretim en düşük olmuş?". Soru başına ~2–4 sn.
+- **Mevzuat yolu:** karışık kapsamda tablo planı 116 senaryonun 1'inde, 63'lük setin 0'ında soruluyor. 41 tablo sorusunun 4'ü karışık kapsamda tanınmıyor (yalnız tablo seçiliyken sorun yok). 116 senaryonun cevapları yeniden ölçülmedi. 3B ile ölçüm yapılmadı.
+
+### 2026-12-24 · F16.2 Tablo deposu, büyük tabloda hızlı yükleme
+- **Yapılan:** 25 satırdan uzun tablolar `<kimlik>.tables.db`'ye (SQLite) yazılır. 1000 satırdan uzunsa satırlar vektöre çevrilmez; sütun özeti aranır, önizleme ilk 1000 satırdır. Yeni bağımlılık ve şema değişikliği yok.
+- **Doğrulama:** gerçek dosya 17–21 sn'de yüklendi (27 sayfa, 14 parça); 41.570 satırın hepsi sorgulanıyor. Testler: büyük, orta ve kısa tablo, yeniden indeksleme, silme.
+- **Not:** F16.2 ve F16.3 aynı dosyalara dokunduğu için tek commit'te.
 
 ### 2026-12-24 · F16.1 Büyük dosyaların vektörleri paket paket yazılıyor
 - **Neden:** `Güneş Paneli Kalite Verisi Genişletilmiş.xlsx` yüklenemiyordu: 6488 parça tek seferde yazılıyordu, Chroma'nın sınırı 5461. Satır sınırı da 41.570 satırın 21.570'ini atıyordu.
