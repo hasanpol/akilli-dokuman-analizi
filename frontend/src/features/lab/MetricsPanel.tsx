@@ -2,10 +2,10 @@ import { useState } from "react";
 import { CheckCircle2, CircleDot, Info } from "lucide-react";
 import { QUALITY_GATES, SPEED_GATES, type Gate } from "./gates";
 
-/** Grafik renkleri (dataviz doğrulayıcısı, koyu yüzey #13261c: bütün denetimler geçti). */
+/** Grafik renkleri (dataviz doğrulayıcısı, koyu yüzey #1d130e: bütün denetimler geçti). */
 const SERIES = [
-  { key: "r1", label: "Recall@1", color: "#338ced" },
-  { key: "r4", label: "Recall@4", color: "#0aac23" },
+  { key: "r1", label: "Recall@1", color: "#8b83e6" },
+  { key: "r4", label: "Recall@4", color: "#d9701f" },
 ] as const;
 
 export interface ExperimentPoint {

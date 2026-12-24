@@ -52,7 +52,7 @@ export function Temperature(
       min={0}
       max={1}
       step={0.1}
-      color="#01692C"
+      color="#8f4512"
       label={label}
       showValue={false}
       {...props}

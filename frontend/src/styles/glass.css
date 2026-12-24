@@ -9,10 +9,10 @@
  * (global.css).
  */
 :root {
-  --glass-fill: rgba(18, 40, 30, 0.42);
-  --glass-fill-strong: rgba(14, 32, 24, 0.62);
-  --glass-edge: rgba(220, 243, 226, 0.2);
-  --glass-edge-hover: rgba(220, 243, 226, 0.34);
+  --glass-fill: rgba(38, 25, 18, 0.42);
+  --glass-fill-strong: rgba(30, 19, 14, 0.62);
+  --glass-edge: rgba(255, 232, 208, 0.2);
+  --glass-edge-hover: rgba(255, 232, 208, 0.34);
   --glass-light:
     inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
   --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
@@ -22,8 +22,8 @@
     rgba(255, 255, 255, 0.03) 45%,
     rgba(255, 255, 255, 0) 100%
   );
-  --green-glow:
-    0 0 0 4px rgba(83, 189, 123, 0.13), 0 0 28px rgba(83, 189, 123, 0.2);
+  --brand-glow:
+    0 0 0 4px rgba(238, 150, 69, 0.13), 0 0 28px rgba(238, 150, 69, 0.2);
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -62,7 +62,7 @@
   transition: opacity var(--normal) var(--ease-soft);
 }
 
-/* ---- Başlık baloncuğu (yeşil) ---- */
+/* ---- Başlık baloncuğu (bakır) ---- */
 .glass-pill {
   display: inline-flex;
   align-items: center;
@@ -70,11 +70,11 @@
   width: fit-content;
   padding: 5px 12px;
   border-radius: 999px;
-  border-color: rgba(133, 214, 162, 0.38);
-  background: var(--glass-sheen), rgba(1, 105, 44, 0.42);
+  border-color: rgba(249, 184, 114, 0.38);
+  background: var(--glass-sheen), rgba(143, 69, 18, 0.42);
   box-shadow:
     var(--glass-light),
-    0 4px 16px rgba(1, 105, 44, 0.28);
+    0 4px 16px rgba(143, 69, 18, 0.28);
   color: var(--brand-50);
   font-size: 0.74rem;
   font-weight: 650;
@@ -127,18 +127,18 @@
   font-size: 0.78rem;
 }
 .glass-btn--primary {
-  border-color: rgba(133, 214, 162, 0.45);
-  background: var(--glass-sheen), rgba(1, 105, 44, 0.78);
+  border-color: rgba(249, 184, 114, 0.45);
+  background: var(--glass-sheen), rgba(143, 69, 18, 0.78);
   box-shadow:
     var(--glass-light),
-    0 8px 24px rgba(1, 105, 44, 0.35);
+    0 8px 24px rgba(143, 69, 18, 0.35);
   color: #fff;
 }
 .glass-btn--primary:hover:not(:disabled) {
-  border-color: rgba(183, 232, 198, 0.6);
+  border-color: rgba(255, 213, 163, 0.6);
   box-shadow:
     var(--glass-light),
-    0 12px 32px rgba(1, 105, 44, 0.45);
+    0 12px 32px rgba(143, 69, 18, 0.45);
 }
 .glass-btn--danger:hover:not(:disabled) {
   border-color: rgba(255, 170, 164, 0.55);
@@ -146,7 +146,7 @@
   color: #ffe3e0;
 }
 .glass-btn--ghost {
-  background: var(--glass-sheen), rgba(18, 40, 30, 0.22);
+  background: var(--glass-sheen), rgba(38, 25, 18, 0.22);
   box-shadow: var(--glass-light);
 }
 
@@ -169,25 +169,25 @@
   border-color: var(--glass-edge-hover);
 }
 .glass-chip:has(input:checked) {
-  border-color: rgba(133, 214, 162, 0.55);
-  background: var(--glass-sheen), rgba(1, 105, 44, 0.5);
+  border-color: rgba(249, 184, 114, 0.55);
+  background: var(--glass-sheen), rgba(143, 69, 18, 0.5);
 }
 .glass-chip:has(input:focus-visible) {
-  box-shadow: var(--glass-light), var(--green-glow);
+  box-shadow: var(--glass-light), var(--brand-glow);
 }
 .glass-chip input {
   accent-color: var(--brand-400);
 }
 
 /* ---- Alanlar (input, select, textarea) ----
- * Sert odak çerçevesi yerine yumuşak yeşil parıltı: kenar yeşile döner, çevresine
+ * Sert odak çerçevesi yerine yumuşak bakır parıltı: kenar bakıra döner, çevresine
  * sprey gibi hafif bir ışık yayılır. Görünür odak işareti olarak bu yeterlidir. */
 .glass-field {
   min-height: 40px;
   padding: 9px 14px;
   border: 1px solid var(--glass-edge);
   border-radius: 14px;
-  background: var(--glass-sheen), rgba(8, 20, 14, 0.5);
+  background: var(--glass-sheen), rgba(17, 11, 8, 0.5);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
   color: var(--ink);
   backdrop-filter: blur(12px) saturate(150%);
@@ -198,7 +198,7 @@
     background-color var(--normal) var(--ease-soft);
 }
 .glass-field::placeholder {
-  color: rgba(190, 207, 198, 0.7);
+  color: rgba(214, 200, 188, 0.7);
 }
 .glass-field:hover {
   border-color: var(--glass-edge-hover);
@@ -206,22 +206,22 @@
 .glass-field:focus,
 .glass-field:focus-visible {
   outline: none;
-  border-color: rgba(133, 214, 162, 0.6);
+  border-color: rgba(249, 184, 114, 0.6);
   box-shadow:
     inset 0 1px 2px rgba(0, 0, 0, 0.35),
-    var(--green-glow);
+    var(--brand-glow);
 }
 select.glass-field {
   appearance: none;
   padding-right: 38px;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23b7e8c6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23ffd5a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")
       right 14px center / 16px no-repeat,
     var(--glass-sheen),
-    rgba(8, 20, 14, 0.5);
+    rgba(17, 11, 8, 0.5);
 }
 select.glass-field option {
-  background: #12251b;
+  background: #23170f;
   color: var(--ink);
 }
 
@@ -259,10 +259,10 @@ progress.glass-progress {
   border: 0;
   border-radius: 999px;
   overflow: hidden;
-  background: rgba(8, 20, 14, 0.55);
+  background: rgba(17, 11, 8, 0.55);
 }
 progress.glass-progress::-webkit-progress-bar {
-  background: rgba(8, 20, 14, 0.55);
+  background: rgba(17, 11, 8, 0.55);
 }
 progress.glass-progress::-webkit-progress-value {
   border-radius: 999px;
@@ -282,6 +282,6 @@ progress.glass-progress::-moz-progress-bar {
   .glass-chip,
   .glass-panel,
   .glass-field {
-    background-color: rgba(16, 34, 26, 0.92);
+    background-color: rgba(33, 22, 16, 0.92);
   }
 }

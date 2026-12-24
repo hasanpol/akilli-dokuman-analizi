@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | Yok: Faz 16 bitti (`v2-faz16`). Teslim **28 Aralık 2026** |
+| Aktif faz | Yok: Faz 17 bitti (`v2-faz17`). Teslim **28 Aralık 2026** |
 | Sürmekte olan adım | – |
 | Sıradaki adım | Hasan: güneş paneli dosyasını uygulamada yükle ve dene. Sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
-| Son commit | `F16.4: büyük tablo fazının kapanışı` |
+| Son commit | `F17.1: karadelik teması, yeni logo ve simgeler` |
 | Engeller | – |
 | Son güncelleme | 2026-12-24 |
 
@@ -35,6 +35,7 @@
 | 14 | 8B'nin potansiyeli: hız, arama, cevap düzeni | ✅ | 2026-12-17 | 2026-12-17 | `v2-faz14` |
 | 15 | Sohbet arayüzünün son hâli | ✅ | 2026-12-21 | 2026-12-21 | `v2-faz15` |
 | 16 | Büyük tablolar (Excel ve CSV) | ✅ | 2026-12-24 | 2026-12-24 | `v2-faz16` |
+| 17 | Karadelik teması | ✅ | 2026-12-24 | 2026-12-24 | `v2-faz17` |
 
 ## ADIMLAR
 
@@ -197,6 +198,9 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F16.3 Tablo sorusu: plan → sorgu → cevap
 - [x] ✅ F16.4 Gerçek dosyayla deneme ve kapanış
 
+### Faz 17: Karadelik teması
+- [x] ✅ F17.1 Arka plan, logo, simgeler ve renkler (kullanıcı isteği, K-53)
+
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
 Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
@@ -223,6 +227,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-24 · F17.1 Karadelik teması
+- **Yapılan:** Hasan'ın üç görseli uygulandı (K-53). Arka plan `karadelik.webp` (151 KB; özgünü `karadelik.png`), bulanıklık aynı (4 px), örtü yeni resme göre ayarlandı. `pol-logo.png` yeni logodan, koyu zemini saydamlığa çevrilerek ve eski dosyayla aynı ölçüde (1188×606) üretildi. `favicon.ico` yeni Başlat simgesi (16–256 px, 7 boyut). Kenar menüsü logosu, simge ve sekme simgesinin (SVG) yalnız renkleri değişti; dosya değişince geçersizleşen C2PA imzaları çıkarıldı. Bütün yeşil tonlar `tokens.css`, `glass.css`, `global.css` ve iki `ui/` sarmalayıcısında bakır karşılıklarına çevrildi; satıcı kodu değişmedi.
+- **Karar:** "hazır / geçti" işaretleri ve üniversite amblemi yeşil kaldı. Kampüs fotoğrafı `assets/brand/`'de duruyor, pakete girmiyor.
+- **Doğrulama:** başsız Chrome, geçici veri kopyası: üç sayfa, örnek sohbet ve açık kanıt alanı, komut paleti, 390 px. Yazıların arkasındaki gerçek piksellerle en düşük kontrast 4,76:1 (satır içi atıf numarası). Grafik renkleri dataviz doğrulayıcısından geçti. Ruff, mypy, pytest 514, ESLint, tsc, Vitest 75 ve derleme bütçesi geçti.
 
 ### 2026-12-24 · F16.4 Gerçek dosyayla deneme ve kapanış
 - **Doğrulama:** uygulama geçici veri klasörü ve 8123 portuyla açıldı. Güneş paneli dosyası ile bir yönerge PDF'i birlikte 20,6 sn'de hazır. Tablo soruları 2,5–3,4 sn, devam sorusu ("Peki yalnız T2 tabberında?") doğru; iki belgeli kapsamda yönerge sorusu olağan aramayla cevaplandı. Cevaplardaki sayılar bağımsız SQLite kopyasıyla aynı. `check.ps1`'in kontrolleri geçti: pytest 514, vitest, derleme.

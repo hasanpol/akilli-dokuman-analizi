@@ -12,7 +12,7 @@ export interface SegmentedOption<T extends string> {
 /**
  * Cam segmentli kontrol (F15.2). Seçim değişince satıcının merceği (`GlassLens`, topbar'daki
  * ile aynı; ortak WebGL bağlamını kullanır) eski seçenekten yenisine akar. WebGL yoksa ya da
- * hareket azaltma açıksa yeşil kapsül yerinde değişir.
+ * hareket azaltma açıksa bakır kapsül yerinde değişir.
  *
  * Hazır `GlassTabs` yerine mercek doğrudan kullanılır: burada kapalı durum ve seçenek başına
  * ipucu gerekiyor. Klavye: grupta tek sekme durağı vardır, seçenekler arasında ok tuşları.

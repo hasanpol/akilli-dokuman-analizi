@@ -165,7 +165,7 @@ const CHIPS = 2;
  *   [Değerlendirme ▾] │ [2 kaynak ▾] [6] dosya s. 8  [7] dosya s. 9
  *   Ministral 8B · 22,3 sn ▾                         Kopyala  Yeniden üret
  *
- * Değerlendirme (modelin dayandığı hüküm ve akıl yürütmesi) mavimsi, kaynaklar yeşil karttır;
+ * Değerlendirme (modelin dayandığı hüküm ve akıl yürütmesi) soğuk beyaz, kaynaklar bakır karttır;
  * ayrı ayrı açılır. Alt satırdaki model adı teknik ayrıntıyı (süreler, parça sayısı, arama
  * metni) açar. Metindeki `[n]` ile n. kaynak karşılıklı parlar (`active`).
  */

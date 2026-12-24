@@ -13,7 +13,7 @@ export function PrimaryButton(props: GlassButtonProps) {
   return (
     <GlassButton
       material="tinted"
-      className="bg-[#01692c] text-white"
+      className="bg-[#8f4512] text-white"
       {...props}
     />
   );

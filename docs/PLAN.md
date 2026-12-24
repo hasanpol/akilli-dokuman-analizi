@@ -483,7 +483,7 @@ Uygulama: `useScrollDirection(scrollRef, { hideAfter: 24, showAfter: 4 })` hook'
 - **G5** Cam üzerindeki metin kontrastı WCAG AA'yı (4,5:1) sağlar; gerekirse `material="tinted"` kullanılır.
 
 ### 6.7 Tasarım belirteçleri (tokens)
-- Renk: marka `#01692C` (Çukurova yeşili) ve 50–900 tonları; koyu nötr zemin; yarı saydam yüzeyler `rgba(…, .55–.75)`; durum renkleri (başarı, uyarı, hata, bilgi).
+- Renk (K-53): marka `#8F4512` (bakır) ve 50–900 tonları; koyu sıcak zemin; yarı saydam yüzeyler `rgba(…, .55–.75)`; durum renkleri (başarı, uyarı, hata, bilgi).
 - Yarıçap 12 / 16 / 24 px. Boşluk 4 px ızgarası. Hareket 150 / 200 / 240 ms. Z katmanları: arka plan < içerik < topbar < sidebar < composer < popover < dialog < toast.
 - Font: Inter Variable (yerel, `@fontsource-variable/inter`). Rakamlar tabular.
 - Kimlik: sekme başlığı "Hasan PÖL 2023238064 BİTİRME ÖDEVİ", sayfa adı "Akıllı Doküman Analizi", sağ altta "Made By Hasan PÖL".
@@ -834,6 +834,15 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 
 **Faz kabul:** Gerçek dosya yüklenir, tablo soruları ölçülmüş doğrulukla cevaplanır, mevzuat sorularının yolu değişmez.
 
+### Faz 17: Karadelik teması
+**Amaç:** Hasan'ın 24 Aralık isteği: yeni arka plan fotoğrafı, yeni logo ve yeni Başlat simgesi; bütün renkler bu görsellere uyar. Yerleşim, işlev, cam tasarımı ve bulanıklık değişmez (K-53).
+
+| Adım | İş | Kabul |
+|---|---|---|
+| F17.1 | Arka plan, logo, sekme ve kısayol simgesi; renk belirteçleri ve bileşen renkleri yeşilden bakıra; grafik renkleri | Süs amaçlı yeşil kalmaz; ekrandaki yazılarda ölçülen kontrast ≥ 4,5:1; bulanıklık 4 px; `check.ps1` kontrolleri yeşil |
+
+**Faz kabul:** Üç sayfa, sohbet, komut paleti ve dar pencere tarayıcıda denetlendi.
+
 ---
 
 ## 9. Risk kaydı
@@ -932,3 +941,4 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 | K-50 | 2026-12-21 | Uygulamanın adı PÖL. Logolar `frontend/public/` kökünden olduğu gibi sunulur; `pol-logo.png` (528 KB) derlemenin 250 KB görsel sınırının ölçtüğü `assets/` klasöründe değildir. Boş sohbetin cam küresi ve "ne öğrenmek istersin?" başlığı, "Made By" imzasının sayfa altındaki yeri (F15.1) kalktı | Kullanıcı isteği: logo dosyaları değiştirilmesin. Uygulama yerelde çalıştığı için boyut açılışı yavaşlatmaz |
 | K-51 | 2026-12-24 | Kenar menüsünde Sohbetler alanın %60'ına kadar büyür (önce %46); Kütüphane'nin korunan temel yüksekliği iki doküman satırıdır (152 px, önce dört satır 252 px). F15.7'nin "Kütüphane'de en az 4 doküman" ölçütünün yerine geçer. Yeni bağımlılık yok | Kullanıcı isteği: sohbet bölümü büyüsün, Kütüphane ona göre küçülsün. Doküman seçimi yazı kutusundaki "Kütüphaneden seç" ile de yapılabildiği için kenar menüsündeki liste kısalabilir; liste kendi içinde kaydığı için doküman kaybolmaz |
 | K-52 | 2026-12-24 | Faz 16 açıldı. Tablo soruları için satırlar SQLite'a yazılır; model SQL yazmaz, yalnız işlem, sütun ve filtre seçer, sorguyu kod kurar. Büyük tablonun satırları vektöre çevrilmez, önizlemesi ilk 1000 satırdır. Yeni bağımlılık yok | 8B'nin serbest SQL'i 10 soruda 5 doğru verdi (boş hücreyi en sık hata saydı, sayım yerine liste döndürdü). Satırların hepsi vektör olsaydı 13.507 parça, kütüphanenin yaklaşık %88'i olurdu ve yükleme ~7 dk sürerdi |
+| K-53 | 2026-12-24 | Faz 17 açıldı: marka rengi Çukurova yeşilinden karadelik fotoğrafının bakır tonlarına geçti (`#8F4512` ve 50–900), arka plan `karadelik.webp`, logolar ve kısayol simgesi yenilendi. Yerleşim, cam bileşenleri ve 4 px bulanıklık aynı. Yeşil yalnız "hazır / geçti" durumlarında ve üniversite ambleminde kalır. K-50'nin "logo dosyaları değişmez" kuralı bu yenileme için geçersizdir. Yeni bağımlılık yok | Kullanıcı isteği. Fotoğraf örtüsü yeni resme göre ayarlandı (0,85/0,70 → 0,62/0,76): sol taraf zaten karanlık, sağdaki beyaz halka ise yazı kontrastını düşürüyordu | Hasan |
