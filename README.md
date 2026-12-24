@@ -83,7 +83,7 @@ npm --prefix frontend ci
 Copy-Item .env.example .env   # sonra .env içindeki yolları düzenle
 ```
 
-**Masaüstü kısayolu:** `Baslat.bat`'a sağ tık → Gönder → Masaüstü (kısayol oluştur). Kısayolun Özellikler'inden simgeyi `frontend\public\favicon.ico` yap.
+**Masaüstü kısayolu:** `Baslat.bat`'a sağ tık → Gönder → Masaüstü (kısayol oluştur). Kısayolun Özellikler'inden simgeyi `frontend\public\pol-baslat.ico` yap.
 
 ## Çalıştırma
 
