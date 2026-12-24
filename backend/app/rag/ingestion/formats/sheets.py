@@ -10,6 +10,9 @@ olmasını sağlar ("1000 neyin tutarı?").
 
 Excel'den okunan değer, formülün KAYITLI sonucudur (data_only). Tarih "13.12.2026", yüzde
 biçimli hücre "%15" olarak yazılır. Çok büyük sayfalar `table_max_rows`'ta kesilir, not düşülür.
+
+F16.2: Uzun tablolar ayrıca `Converted.tables`'a (→ SQLite) konur. `table_preview_rows`'tan uzun
+tabloda önizleme ilk satırlarla sınırlıdır; aramaya satırlar değil, sütun özeti sayfası girer.
 CSV: kodlama (UTF-8 / Windows-1254) ve ayırıcı (, ; sekme |) kendiliğinden bulunur. Türkçe
 Excel'in kaydettiği CSV'ler ";" ile ayrılır.
 """
@@ -17,7 +20,8 @@ Excel'in kaydettiği CSV'ler ";" ile ayrılır.
 import csv
 import io
 import zipfile
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable
+from dataclasses import replace
 from datetime import date, datetime, time
 from typing import Any
 
@@ -35,6 +39,7 @@ from app.rag.ingestion.formats.render import (
     row_text,
 )
 from app.rag.ingestion.formats.text import decode_text
+from app.rag.tables.data import Table, ValueRow, build_table, cell_value, describe
 
 Row = tuple[int, list[str]]  # (dosyadaki satır numarası, hücreler)
 
@@ -107,11 +112,58 @@ def sheet_pages(
     return pages
 
 
-def _finish(kind: str, sheets: Sequence[tuple[str, str]], notes: list[str], name: str) -> Converted:
-    if not sheets:
-        raise DocumentNoTextError(detail=f"{name}: boş tablo")
-    pdf, pages = render_fixed(sheets, A4_LANDSCAPE)
-    return Converted(kind, pdf, pages, notes=notes)
+def summary_page(table: Table) -> tuple[str, str]:
+    """Büyük tablonun aranan sayfası: satır sayısı, sütunlar, değer aralıkları ve kategoriler."""
+    info = table.info
+    title = f"Tablo özeti: {info.name}"
+    intro = f"{info.row_count} satır, {len(info.columns)} sütun."
+    lines = [describe(c) for c in info.columns]
+    html = paragraph_html(title, "h2") + paragraph_html(intro)
+    html += "<ul>" + "".join(f"<li>{esc(line)}</li>" for line in lines) + "</ul>"
+    return html, "\n".join([title, intro, *lines])
+
+
+class _Pages:
+    """Çalışma sayfalarını önizleme sayfalarına ve sorgulanabilir tablolara ayırır."""
+
+    def __init__(self, options: ConvertOptions, notes: list[str]) -> None:
+        self.options = options
+        self.notes = notes
+        self.sheets: list[tuple[str, str]] = []
+        self.hidden: set[int] = set()  # vektöre çevrilmeyen önizleme sayfaları
+        self.tables: list[Table] = []
+
+    def add(
+        self,
+        name: str,
+        rows: list[Row],
+        values: list[ValueRow],
+        *,
+        label: str = "Çalışma sayfası",
+        parse: bool = False,
+    ) -> None:
+        first = len(self.sheets) + 1
+        per_page, preview = self.options.table_rows_per_page, self.options.table_preview_rows
+        table = build_table(len(self.tables), name, first, values, parse=parse)
+        if table is not None:
+            self.tables.append(table)
+        if table is None or table.info.row_count <= preview:
+            self.sheets.extend(sheet_pages(name, rows, per_page, label))
+            return
+        self.sheets.append(summary_page(table))
+        self.sheets.extend(sheet_pages(name, rows[: preview + 1], per_page, label))
+        self.hidden.update(range(first + 1, len(self.sheets) + 1))
+        self.notes.append(
+            f"'{name}' tablosunda {table.info.row_count} satır var. Sorular bütün satırlar "
+            f"üzerinden hesaplanır; önizlemede ilk {preview} satır gösterilir."
+        )
+
+    def finish(self, kind: str, name: str) -> Converted:
+        if not self.sheets:
+            raise DocumentNoTextError(detail=f"{name}: boş tablo")
+        pdf, pages = render_fixed(self.sheets, A4_LANDSCAPE)
+        pages = [replace(p, searchable=p.number not in self.hidden) for p in pages]
+        return Converted(kind, pdf, pages, notes=self.notes, tables=self.tables)
 
 
 def convert_xlsx(data: bytes, options: ConvertOptions, progress: ProgressCallback) -> Converted:
@@ -120,20 +172,22 @@ def convert_xlsx(data: bytes, options: ConvertOptions, progress: ProgressCallbac
     except (InvalidFileException, zipfile.BadZipFile, KeyError, ValueError, OSError) as exc:
         raise DocumentUnreadableError(detail=f"xlsx: {type(exc).__name__}: {exc}") from exc
     notes: list[str] = []
-    sheets: list[tuple[str, str]] = []
+    pages = _Pages(options, notes)
     try:
         names = workbook.sheetnames
         for index, name in enumerate(names):
             progress(0.8 * index / max(len(names), 1), f"Çalışma sayfası: {name}")
             worksheet = workbook[name]
             rows: list[Row] = []
+            values: list[ValueRow] = []
             truncated = False
             for number, row in enumerate(worksheet.iter_rows(), start=1):
                 if len(rows) >= options.table_max_rows:
                     truncated = True
                     break
-                cells = [cell_text(c.value, getattr(c, "number_format", "General")) for c in row]
-                rows.append((number, cells))
+                pairs = [(c.value, getattr(c, "number_format", "General")) for c in row]
+                rows.append((number, [cell_text(v, f) for v, f in pairs]))
+                values.append((number, [cell_value(v, f) for v, f in pairs]))
             if truncated:
                 notes.append(
                     f"'{name}' sayfasının ilk {options.table_max_rows} satırı okundu, "
@@ -141,10 +195,10 @@ def convert_xlsx(data: bytes, options: ConvertOptions, progress: ProgressCallbac
                 )
             if getattr(worksheet, "sheet_state", "visible") != "visible":
                 notes.append(f"'{name}' gizli bir çalışma sayfası; o da okundu.")
-            sheets.extend(sheet_pages(name, rows, options.table_rows_per_page))
+            pages.add(name, rows, values)
     finally:
         workbook.close()
-    return _finish("xlsx", sheets, notes, "xlsx")
+    return pages.finish("xlsx", "xlsx")
 
 
 def sniff_delimiter(sample: str) -> str:
@@ -167,5 +221,7 @@ def convert_csv(data: bytes, options: ConvertOptions, progress: ProgressCallback
             break
         rows.append((number, [" ".join(c.split()) for c in cells]))
     progress(0.5, "Tablo hazırlanıyor")
-    sheets = sheet_pages("CSV", rows, options.table_rows_per_page, label="Tablo")
-    return _finish("csv", sheets, notes, "csv")
+    pages = _Pages(options, notes)
+    values: list[ValueRow] = [(n, [cell_value(c) for c in cells]) for n, cells in rows]
+    pages.add("CSV", rows, values, label="Tablo", parse=True)
+    return pages.finish("csv", "csv")

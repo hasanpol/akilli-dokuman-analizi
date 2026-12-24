@@ -38,6 +38,7 @@ from app.services.chat import (
     REASONING_STATUS,
     RULE_STATUS,
     SEARCH_STATUS,
+    TABLE_STATUS,
     ChatEvent,
     ChatRequest,
     ChatService,
@@ -49,6 +50,7 @@ from app.services.chat import (
     prompt_text,
 )
 from app.services.ingestion import IngestionService
+from app.services.tables import TableQuestions
 from app.storage.db import create_db_engine, make_session_factory
 from app.storage.repositories.conversations import ConversationRepository
 
@@ -580,3 +582,70 @@ def test_official_document_request_warns_model(settings: Settings, library: Libr
     assert OFFICIAL_DOCUMENT_WARNING in prompt_text(provider.prompts[0])
     run(service, ChatRequest(conversation.id, "Onay yazısını kim verir?"))
     assert OFFICIAL_DOCUMENT_WARNING not in prompt_text(provider.prompts[1])
+
+
+# ---------------------------------------------------------------- F16.3: tablo soruları
+def _table_chat(
+    settings: Settings, library: Library, answer: str
+) -> tuple[ChatService, ConversationRepository, FakeProvider, str]:
+    rows = ["No;Hat;Güç", *(f"M{i:04};{'AB'[i % 2]};{i}" for i in range(60))]
+    table = library.ingestion.ingest("\n".join(rows).encode(), "olcum.csv")
+    provider = FakeProvider([answer])
+    service, repo, _ = make_chat(settings, library, provider)
+    service.tables = TableQuestions(library.ingestion)
+    return service, repo, provider, table.id
+
+
+def test_table_question_is_computed(settings: Settings, library: Library) -> None:
+    plan = (
+        '{"tablo": "CSV", "islem": "say", "filtreler": '
+        '[{"sutun": "Hat", "kosul": "eşit", "deger": ["B"]}], "grupla": null}'
+    )
+    service, repo, provider, table_id = _table_chat(settings, library, plan)
+    conversation = repo.create(scope=[table_id])
+    events = run(service, ChatRequest(conversation.id, "B hattında kaç ölçüm var?"))
+    assert StatusEvent(TABLE_STATUS) in events and StatusEvent(SEARCH_STATUS) not in events
+    text = "".join(e.text for e in events if isinstance(e, TokenOut))
+    assert text.startswith("**30** satır.") and "Hat = B" in text
+    [meta] = [e for e in events if isinstance(e, MetaEvent)]
+    assert meta.sources[0]["filename"] == "olcum.csv" and meta.sources[0]["page"] == 1
+    done = events[-1]
+    assert isinstance(done, DoneOut) and (done.status, done.citations) == ("answered", [1])
+    saved = repo.messages(conversation.id)[-1]
+    assert (saved.id, saved.content) == (done.message_id, text)
+    assert len(provider.prompts) == 1 and provider.params[0].grammar is not None
+
+
+@pytest.mark.parametrize("answer", ['{"tablo": null}', "JSON değil", '{"tablo": "Uydurma"}'])
+def test_unsuitable_table_plan_falls_back_to_search(
+    settings: Settings, library: Library, answer: str
+) -> None:
+    service, repo, provider, table_id = _table_chat(settings, library, answer)
+    conversation = repo.create(scope=[table_id])
+    events = run(service, ChatRequest(conversation.id, "Bu ölçümler neden yapılmış?"))
+    assert StatusEvent(SEARCH_STATUS) in events
+    assert isinstance(events[-1], DoneOut)
+    assert len(provider.prompts) == 2
+
+
+def test_other_documents_do_not_ask_for_a_plan(settings: Settings, library: Library) -> None:
+    """Tablo yoksa ya da soru tablonun sözcüklerini taşımıyorsa modele plan sorulmaz."""
+    service, repo, provider, table_id = _table_chat(settings, library, "Cevap [1].")
+    for scope in ([library.isg], [library.isg, table_id]):
+        conversation = repo.create(scope=scope)
+        events = run(service, ChatRequest(conversation.id, "İşverenin yükümlülükleri nelerdir?"))
+        assert StatusEvent(TABLE_STATUS) not in events
+    assert len(provider.prompts) == 2
+
+
+def test_disconnect_while_table_answer_is_shown(settings: Settings, library: Library) -> None:
+    """İstemci cevap gösterilirken ayrılırsa cevap bir kez kaydedilir."""
+    plan = '{"tablo": "CSV", "islem": "say", "filtreler": [], "grupla": null}'
+    service, repo, _, table_id = _table_chat(settings, library, plan)
+    conversation = repo.create(scope=[table_id])
+    stream = service.ask(ChatRequest(conversation.id, "Kaç ölçüm var?"))
+    for event in stream:
+        if isinstance(event, TokenOut):
+            break
+    stream.close()  # type: ignore[attr-defined]
+    assert [m.role for m in repo.messages(conversation.id)] == ["user", "assistant"]

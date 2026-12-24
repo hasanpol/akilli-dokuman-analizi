@@ -60,6 +60,7 @@ from app.rag.query.intent import (
 )
 from app.rag.retrieval.base import Retriever
 from app.rag.retrieval.reranked import retrieve_merged
+from app.rag.tables.plan import PLAN_VERSION
 from app.rag.types import ScoredChunk
 from app.services.analysis import (
     REPORT_TEMPLATE,
@@ -69,6 +70,7 @@ from app.services.analysis import (
     AnalysisStatus,
     AnalysisToken,
 )
+from app.services.tables import TableQuestions, TableResult
 from app.storage.repositories.conversations import ConversationRepository
 
 logger = logging.getLogger(__name__)
@@ -81,6 +83,7 @@ MAX_PREVIOUS = 6  # isteme yazılan önceki kullanıcı sözü sayısı
 
 
 SEARCH_STATUS = "Belgeler aranıyor…"
+TABLE_STATUS = "Tablo hesaplanıyor…"
 RULE_STATUS = "İlgili hükümler çıkarılıyor…"
 REASONING_STATUS = "Şartlar değerlendiriliyor…"
 
@@ -195,8 +198,10 @@ class ChatService:
         index_version: Callable[[], str] = lambda: "",
         clock: Callable[[], float] = time.perf_counter,
         analysis: AnalysisService | None = None,
+        tables: TableQuestions | None = None,
     ) -> None:
         self.analysis = analysis
+        self.tables = tables
         self.settings = settings
         self.conversations = conversations
         self.retriever = retriever
@@ -303,6 +308,18 @@ class ChatService:
                 else:
                     provider = item
             assert provider is not None
+            # Sayma, ortalama, oran gibi tablo soruları: hesabı veritabanı yapar (F16.3, K-52).
+            candidates = (
+                self.tables.candidates(conversation.scope, request.content)
+                if self.tables is not None and rag and spec.family == "chat"
+                else []
+            )
+            if self.tables is not None and candidates:
+                yield StatusEvent(TABLE_STATUS)
+                table = self.tables.answer(provider, request.content, candidates, previous, cancel)
+                if table is not None:
+                    yield from self._table_answer(state, table, timer)
+                    return
             if rag:
                 yield StatusEvent(SEARCH_STATUS)
                 started = self.clock()
@@ -407,6 +424,49 @@ class ChatService:
         yield DoneOut(
             message_id, result.status, result.citations, result.invalid_citations, state.metrics
         )
+
+    def _table_answer(
+        self,
+        state: "_Answer",
+        table: TableResult,
+        timer: "_Timer",
+    ) -> Iterator[ChatEvent]:
+        """Veritabanının hesapladığı cevabı kaydeder ve gösterir (F16.3)."""
+        request, spec = state.request, state.spec
+        metrics: dict[str, Any] = {
+            "total_ms": timer.ms(),
+            "table_plan": table.plan,
+            "index_version": self.index_version(),
+        }
+        # `saved_id`: istemci bu sırada bağlantıyı keserse cevap ikinci kez kaydedilmez.
+        message_id = state.saved_id = self.conversations.add_message(
+            state.conversation_id,
+            "assistant",
+            table.text,
+            status="answered",
+            model_id=spec.id,
+            prompt_version=PLAN_VERSION,
+            search_query="",
+            sources=[table.source],
+            metrics=metrics,
+        )
+        self.conversations.add_query_log(
+            message_id,
+            context="",
+            prompt=prompt_text(table.prompt),
+            settings={
+                "model_id": spec.id,
+                "model_source": spec.source,
+                "prompt_version": PLAN_VERSION,
+                "question": request.content,
+                "route": "table",
+                "mode": request.mode,
+            },
+            metrics=metrics,
+        )
+        yield MetaEvent("", [table.source], spec.id, PLAN_VERSION)
+        yield TokenOut(table.text)
+        yield DoneOut(message_id, "answered", [1], [], metrics)
 
     def _summarize(
         self,

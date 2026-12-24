@@ -42,12 +42,14 @@ Bağımlılık yalnızca içe doğrudur: `api → services → rag / llm / stora
 | `query` | Arama metni: önceki sözlerle birleştirme (`followup.py`), günlük dil → mevzuat dili sözlüğü (`glossary.py`), fakülteye özel belgeler (`units.py`), özet isteği ve talimat sızdırma tanıma (`intent.py`) |
 | `prompting` | Sürümlü istem şablonları (`templates/*.md`, ör. `rag_chat@v4`), örnek soru-cevaplar, çıktı dilbilgisi (`rag_sections.gbnf`), numaralı kaynaklarla bağlam kurucu, token bütçesi |
 | `generation` | Bölümlü cevabı ayırma (`structured.py`), hesap denetimi (`arithmetic.py`), "dokümanda yok" tespiti, atıf (`[1]`) ayrıştırma, cevap durumu (`postprocess.py`) |
+| `tables` | Tablo soruları (F16, K-52): sütun türleri (`data.py`), modelin seçtiği plan ve dilbilgisi (`plan.py`), planı SQL'e çevirip hesaplama (`query.py`) |
 
 ## Bir sorunun yolculuğu
 
 1. Arayüz `POST /api/conversations/{id}/messages` gönderir: soru, model, sıcaklık, kapsam (seçili dokümanlar).
 2. `ChatService` kullanıcı mesajını kaydeder, son 3 soru-cevabı geçmiş olarak alır.
 3. `ModelManager.ensure_ready()` modeli ve yeniden sıralayıcıyı hazırlar (gerekirse `status` olayı: "Ministral 8B yükleniyor…"). Kapsam boşsa arama atlanır, genel sohbet istemi kullanılır.
+   Tablo sorusu (F16): kapsamda uzun bir Excel/CSV varsa aramadan önce `services/tables.py` modele hesap planı seçtirir. Plan çıkarsa cevabı SQLite hesaplar ve yolculuk burada biter; çıkmazsa arama sürer. Kapsamda başka belgeler de varsa plan yalnız soru tablonun sözcüklerini taşıyorsa sorulur.
 4. Önceki sözler arama metnine katılır. `Retriever` kapsamdaki dokümanlarda arar ve sıralar; bağlam kurucu en iyi parçaları (en çok 9500 karakter) belge belge, numaralı kaynaklar olarak isteme koyar. Arayüze `meta` olayı gider (kaynaklar, arama metni).
 5. Model ailesine ve moda göre şablon seçilir: sohbet modelleri için mesaj listesi (`rag_chat@v4`; yorumlu modda `rag_analysis@v4`, cevap + **Değerlendirme**), BİLGE için few-shot tamamlama metni (`rag_base@v1`). Soru "bu dokümanı özetle" türündeyse (`rag/query/intent.py`, ≤3 doküman) arama yapılmaz; cevap aşağıdaki doküman analizidir.
 6. Model önce dayandığı hükmü, sonra değerlendirmesini, en son cevabı yazar. İlk ikisi `status` olaylarıyla bildirilir ve `metrics.basis` içinde saklanır; `token` olarak yalnız cevap akar. Değerlendirmede yanlış hesap bulunursa cevap gösterilmeden, doğru sonuçla bir kez yeniden yazdırılır.
@@ -64,6 +66,7 @@ Bağımlılık yalnızca içe doğrudur: `api → services → rag / llm / stora
 | `data/app.db` (SQLite) | `documents`, `ingestion_jobs`, `conversations`, `messages` (kaynaklar ve ölçümler JSON), `query_logs`, `meta` (`schema_version`, `index_version`) |
 | `data/chroma/` | Parça vektörleri ve metinleri (doküman kimliği, dosya adı, sayfa, sıra etiketleriyle) |
 | `data/documents/<parmak_izi>.pdf` | Yüklenen PDF'in kopyası (önizleme ve yeniden indeksleme için) |
+| `data/documents/<parmak_izi>.tables.db` | Uzun Excel/CSV tablolarının satırları (SQLite, salt okunur açılır) |
 | `data/logs/` | Uygulama günlüğü |
 | `data/v1-arsiv/` | v1'in eski kütüphanesi ve sohbetleri (salt okunur arşiv) |
 

@@ -1,0 +1,16 @@
+soru;sql
+Retest'e giden kaç modül var?;select count(*) from veri where "Sınıf"='Retest'
+Hücre hizalama kayması en çok hangi laminatörde görülmüş?;select "Laminatör",count(*) from veri where "Hata Kodu"='HZ-KY' group by 1 order by 2 desc limit 1
+T1 tabberının ortalama lehim sıcaklığı kaç derece?;select avg("Lehim Sıcaklığı (°C)") from veri where Tabber='T1'
+Isc değeri 13,8 amperin altında olan modül sayısı nedir?;select count(*) from veri where "Isc (A)"<13.8
+1 Kasım 2026 tarihinde V2 vardiyasında kaç modül üretildi?;select count(*) from veri where "Üretim Günü" like '2026-11-01%' and Vardiya='V2'
+En yüksek Pmax hangi modülde ölçülmüş?;select "Modül No","Pmax (W)" from veri order by "Pmax (W)" desc limit 1
+Tabberlara göre hata oranlarını ver;select Tabber,100.0*sum("Hata Kodu" is not null)/count(*) from veri group by 1
+Hurda modüllerde hangi hatalar var?;select "Hata Tanımı",count(*) from veri where "Sınıf"='Hurda' group by 1
+C sınıfı modüllerin ortalama FF değeri nedir?;select avg("FF (%)") from veri where "Sınıf"='C'
+Ekim ayında kaç hatalı modül çıktı?;select count(*) from veri where "Hata Kodu" is not null and "Üretim Günü" like '2026-10%'
+M040000 modülünün üretim günü ve vardiyası nedir?;select "Üretim Günü",Vardiya from veri where "Modül No"='M040000'
+En fazla üretim yapılan üç gün hangileri?;select "Üretim Günü",count(*) from veri group by 1 order by 2 desc limit 3
+L2'de lehim sıcaklığı 245 ile 250 derece arasında olan kaç modül var?;select count(*) from veri where "Laminatör"='L2' and "Lehim Sıcaklığı (°C)" between 245 and 250
+Veri setine hangi sütunlar sonradan eklenmiş?;
+Laminasyon sıcaklığı neden önemli?;

@@ -11,6 +11,7 @@ from sqlalchemy import inspect
 
 from app.core.config import Settings
 from app.rag.ingestion import fingerprint, load_pdf
+from app.rag.tables.plan import parse_plan
 from app.services.ingestion import IngestionService
 from app.storage.db import create_db_engine, init_db, make_session_factory
 from app.storage.repositories.documents import DocumentRepository
@@ -143,3 +144,49 @@ def test_ayni_icerik_farkli_ad(make_service: ServiceFactory) -> None:
         service.ingest(data, "b.docx")
     assert getattr(caught.value, "code", "") == "DOCUMENT_EXISTS"
     assert fingerprint(data) == service.list_documents()[0].id
+
+
+def _big_csv(rows: int) -> bytes:
+    lines = ["No;Hat;Güç", *(f"M{i:05};{'AB'[i % 2]};{i},5" for i in range(rows))]
+    return "\n".join(lines).encode("utf-8")
+
+
+def test_buyuk_tablo_ozetiyle_yuklenir_satirlari_sorgulanir(make_service: ServiceFactory) -> None:
+    """F16.2: satırlar vektöre çevrilmez; hepsi SQLite'a girer, önizleme kısadır."""
+    service = make_service(table_preview_rows=100)
+    info = service.ingest(_big_csv(3000), "olcum.csv")
+    [table] = service.tables.infos(info.id)
+    assert (table.row_count, table.page) == (3000, 1)
+    assert [c.kind for c in table.columns] == ["metin", "metin", "sayı"]
+    assert info.page_count == 1 + 3  # özet + 100 satır / 40
+    assert any("3000 satır" in note for note in info.notes)
+    assert {c.page for c in service.get_chunks(info.id)} == {1}
+    assert "Hat (metin; değerler: A, B)" in service.get_chunks(info.id)[0].text
+    pages = service.get_pages(info.id)
+    assert [p.searchable for p in pages] == [True, False, False, False]
+    plan = parse_plan('{"tablo": "CSV", "islem": "toplam", "sutun": "Güç"}', [table])
+    assert plan is not None
+    assert "**4.500.000**" in service.tables.run(info.id, plan).text
+    # yeniden indeksleme satırları vektöre çevirmez, tabloyu bozmaz
+    changed = make_service(table_preview_rows=100, chunk_size=300)
+    changed.reindex()
+    assert {c.page for c in changed.get_chunks(info.id)} == {1}
+    assert changed.tables.infos(info.id) == [table]
+    service.delete(info.id)
+    assert list(service.files.root.glob(f"{info.id}.*")) == []
+
+
+def test_orta_boy_tablo_hem_aranir_hem_sorgulanir(make_service: ServiceFactory) -> None:
+    service = make_service()
+    info = service.ingest(_big_csv(60), "kisa.csv")
+    assert service.tables.infos(info.id)[0].row_count == 60
+    assert info.notes == () and info.page_count == 2
+    assert {c.page for c in service.get_chunks(info.id)} == {1, 2}
+
+
+def test_kisa_tablo_ve_word_tablo_dosyasi_birakmaz(make_service: ServiceFactory) -> None:
+    service = make_service()
+    for data, name in ((make_xlsx(), "tablo.xlsx"), (make_docx(), "yonetmelik.docx")):
+        info = service.ingest(data, name)
+        assert service.tables.infos(info.id) == []
+        assert not service.files.tables_path(info.id).exists()

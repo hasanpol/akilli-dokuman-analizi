@@ -1,0 +1,21 @@
+soru;sql
+L3 laminatöründen kaç modül geçmiş?;select count(*) from veri where "Laminatör"='L3'
+Rework sınıfına ayrılan modül sayısı nedir?;select count(*) from veri where "Sınıf"='Rework'
+Hangi tabberda en fazla hata oluşmuş?;select Tabber,count(*) from veri where "Hata Kodu" is not null group by 1 order by 2 desc limit 1
+Ortalama Voc değeri vardiyalara göre nasıl değişiyor?;select Vardiya,avg("Voc (V)") from veri group by 1
+En yüksek laminasyon sıcaklığı kaç derece?;select max("Laminasyon Sıcaklığı (°C)") from veri
+5 Kasım 2026'da kaç modül üretilmiş?;select count(*) from veri where "Üretim Günü" like '2026-11-05%'
+Hangi günde üretim en düşük olmuş?;select "Üretim Günü",count(*) from veri group by 1 order by 2 limit 1
+Yabancı partikül hatası kaç modülde var?;select count(*) from veri where "Hata Kodu"='YB-PR'
+A sınıfı modüllerin oranı yüzde kaç?;select 100.0*sum("Sınıf"='A')/count(*) from veri
+Pmax değeri 530'un altında kalan modül sayısı?;select count(*) from veri where "Pmax (W)"<530
+V1 vardiyasında T3 tabberından çıkan hurda sayısı kaç?;select count(*) from veri where Vardiya='V1' and Tabber='T3' and "Sınıf"='Hurda'
+Hatasız modüllerin ortalama Pmax değeri nedir?;select avg("Pmax (W)") from veri where "Hata Kodu" is null
+Aylara göre üretim adetleri nedir?;select substr("Üretim Günü",1,7),count(*) from veri group by 1
+M012345 modülünde hata var mı, sınıfı nedir?;select "Sınıf" from veri where "Modül No"='M012345'
+Laminatörlere göre kabarcık hatası sayıları?;select "Laminatör",count(*) from veri where "Hata Kodu"='LM-KB' group by 1
+Vakum basıncı 1 mbar'ın üzerinde olan kaç kayıt var?;select count(*) from veri where "Vakum Basıncı (mbar)">1
+FF değeri nasıl hesaplanır?;
+Raporda hangi kontrol grafiklerini kullanmalıyım?;
+Düzenleme Notu sütunu ne işe yarıyor?;
+Merhaba, nasılsın?;

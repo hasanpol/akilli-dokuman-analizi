@@ -46,6 +46,7 @@ from app.storage.db import create_db_engine, init_db, make_session_factory
 from app.storage.file_store import FileStore
 from app.storage.repositories.documents import DocumentInfo, DocumentRepository
 from app.storage.repositories.meta import MetaRepository
+from app.storage.table_store import TableStore
 from app.storage.vector_store import VectorStore
 
 logger = logging.getLogger(__name__)
@@ -89,6 +90,10 @@ class IngestionService:
     convert_options: ConvertOptions = field(default_factory=ConvertOptions)
 
     @property
+    def tables(self) -> TableStore:
+        return TableStore(self.files)
+
+    @property
     def index_version(self) -> str:
         return compute_index_version(self.chunker.name, self.embedder.name, self.clean_mode)
 
@@ -115,7 +120,7 @@ class IngestionService:
         converted = convert(data, filename, self.convert_options, convert_progress)
         extension = extension_of(filename) or ".pdf"
         pages = clean_pages(converted.pages, self.clean_mode)
-        chunks = self.chunker.split(pages)
+        chunks = self.chunker.split([p for p in pages if p.searchable])
         if not chunks:
             detail = f"{filename}: {len(pages)} sayfa, 0 parça"
             raise PdfNoTextError(detail) if converted.kind == "pdf" else DocumentNoTextError(detail)
@@ -134,6 +139,7 @@ class IngestionService:
             self.files.save(document_id, converted.pdf)
             self.files.save_original(document_id, extension, data)
             self.files.save_pages(document_id, converted.pages)
+            self.tables.save(document_id, converted.tables)
             self.documents.update(
                 document_id,
                 status="ready",
@@ -276,7 +282,7 @@ class IngestionService:
         for number, doc in enumerate(stale, start=1):
             report((number - 1) / len(stale), f"{doc.filename} ({number} / {len(stale)})")
             pages = clean_pages(self._raw_pages(doc.id), self.clean_mode)
-            chunks = self.chunker.split(pages)
+            chunks = self.chunker.split([p for p in pages if p.searchable])
             if not chunks:
                 raise PdfNoTextError(detail=f"{doc.filename}: yeni ayarlarla 0 parça")
             self.vectors.delete_document(doc.id)
@@ -347,4 +353,5 @@ def convert_options(settings: Settings) -> ConvertOptions:
         libreoffice_path=settings.libreoffice_path,
         table_max_rows=settings.table_max_rows,
         table_rows_per_page=settings.table_rows_per_page,
+        table_preview_rows=settings.table_preview_rows,
     )

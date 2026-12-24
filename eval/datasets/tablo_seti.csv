@@ -1,0 +1,31 @@
+soru;sql
+Toplam kaç modül üretilmiş?;select count(*) from veri
+Hurda sınıfında kaç modül var?;select count(*) from veri where "Sınıf"='Hurda'
+En sık görülen hata hangisi ve kaç adet?;select "Hata Tanımı",count(*) from veri where "Hata Tanımı" is not null group by 1 order by 2 desc limit 1
+Hangi laminatörün ortalama Pmax değeri en yüksek?;select "Laminatör",avg("Pmax (W)") from veri group by 1 order by 2 desc limit 1
+T2 tabberında kaç soğuk lehim hatası var?;select count(*) from veri where Tabber='T2' and "Hata Kodu"='LH-SL'
+M020500 numaralı modülün Pmax değeri kaç?;select "Pmax (W)" from veri where "Modül No"='M020500'
+26 Ekim 2026'da A sınıfı olmayan kaç modül var?;select count(*) from veri where "Üretim Günü" like '2026-10-26%' and "Sınıf"<>'A'
+Vardiyalara göre hatalı modül oranı (yüzde) nedir?;select Vardiya,100.0*sum("Hata Kodu" is not null)/count(*) from veri group by 1
+Kasım ayında kaç modül üretildi?;select count(*) from veri where "Üretim Günü" like '2026-11%'
+Lehim sıcaklığı 250 derecenin üstünde olan kaç modül var?;select count(*) from veri where "Lehim Sıcaklığı (°C)">250
+Ortalama vakum basıncı nedir?;select avg("Vakum Basıncı (mbar)") from veri
+En düşük Pmax değeri kaç ve hangi modülde?;select "Modül No","Pmax (W)" from veri order by "Pmax (W)" limit 1
+Hangi gün en çok hatalı modül çıkmış?;select "Üretim Günü",count(*) from veri where "Hata Kodu" is not null group by 1 order by 2 desc limit 1
+Her sınıfta kaç modül var?;select "Sınıf",count(*) from veri group by 1
+B ve C sınıfı toplam kaç modül var?;select count(*) from veri where "Sınıf" in ('B','C')
+Kaç farklı hata kodu var?;select count(distinct "Hata Kodu") from veri
+V3 vardiyasında mikro çatlak sayısı kaç?;select count(*) from veri where Vardiya='V3' and "Hata Kodu"='EL-MC'
+Genel hatalı ürün yüzdesi nedir?;select 100.0*sum("Hata Kodu" is not null)/count(*) from veri
+Pmax değeri 540 ile 545 W arasında olan kaç modül var?;select count(*) from veri where "Pmax (W)" between 540 and 545
+En az üretim yapan vardiya hangisi?;select Vardiya,count(*) from veri group by 1 order by 2 limit 1
+T1, T2 ve T3 tabberlarının ortalama lehim sıcaklıklarını karşılaştır;select Tabber,avg("Lehim Sıcaklığı (°C)") from veri group by 1
+M033333 hangi laminatörde üretilmiş ve sınıfı ne?;select "Laminatör","Sınıf" from veri where "Modül No"='M033333'
+L1 laminatöründe laminasyon kabarcığı oranı yüzde kaç?;select 100.0*sum("Hata Kodu"='LM-KB')/count(*) from veri where "Laminatör"='L1'
+Ekim ayında V1 vardiyasında üretilen modüllerin ortalama Pmax değeri?;select avg("Pmax (W)") from veri where Vardiya='V1' and "Üretim Günü" like '2026-10%'
+En çok görülen üç hata türü nedir?;select "Hata Tanımı",count(*) from veri where "Hata Tanımı" is not null group by 1 order by 2 desc limit 3
+Pmax nedir, ne anlama gelir?;
+Veri setindeki E1 olayı nedir?;
+Bu veri seti gerçek mi yoksa sentetik mi?;
+Soğuk lehim hatasının nedeni ne olabilir?;
+Yıllık izin süresi kaç gündür?;

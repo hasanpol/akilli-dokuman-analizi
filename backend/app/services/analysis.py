@@ -217,7 +217,8 @@ class AnalysisService:
         try:
             yield AnalysisStatus("Model hazırlanıyor", 0.0)
             provider = self.models.ensure_ready(model)
-            pages = self.ingestion.get_pages(document_id)
+            # Büyük tablonun önizleme satırları okunmaz, sütun özeti okunur (F16.2).
+            pages = [p for p in self.ingestion.get_pages(document_id) if p.searchable]
             notes_template = get_template(self.settings.analysis_notes_template)
             report_template = get_template(REPORT_TEMPLATE)
             num_ctx = self.settings.num_ctx

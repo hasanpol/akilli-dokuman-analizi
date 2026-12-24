@@ -31,6 +31,7 @@ from app.services.ingestion import IngestionService, build_ingestion_service
 from app.services.jobs import IngestionQueue
 from app.services.prefetch import AnalysisPrefetcher
 from app.services.search import SearchService
+from app.services.tables import TableQuestions
 from app.storage.db import create_db_engine, init_db, make_session_factory
 from app.storage.repositories.analyses import AnalysisRepository
 from app.storage.repositories.conversations import ConversationRepository
@@ -134,6 +135,7 @@ def build_services(
         model_control,
         index_version=lambda: ingestion.index_version,
         analysis=analysis,
+        tables=TableQuestions(ingestion) if settings.table_questions else None,
     )
     prefetch = AnalysisPrefetcher(settings, ingestion, analysis, model_control)
     return Services(

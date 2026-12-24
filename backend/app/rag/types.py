@@ -10,6 +10,8 @@ class Page:
 
     number: int
     text: str
+    # False: yalnız önizlemede görünür, vektöre çevrilmez (büyük tablonun satırları, F16.2)
+    searchable: bool = True
 
 
 @dataclass(frozen=True)

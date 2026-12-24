@@ -28,6 +28,12 @@ backend\.venv\Scripts\python -m eval.runners.followup --label <ad> [--followup v
 ```
 Zincirleri sohbet gibi oynatır; arama metnini uygulamanın `build_search_query`'siyle kurar. Kanıt ilk k parçada mı diye bakar; kontrol sorularının (yok, konu değişimi) birleştirilmediğini denetler. Özet `results/followup_experiments.csv`'ye yazılır.
 
+## Tablo soruları (F16)
+```
+backend\.venv\Scripts\python -m eval.runners.tables <dosya.xlsx> --sheet "Genişletilmiş Veri" [--dataset eval\datasets\tablo_seti_kontrol.csv] [--library <geçici klasör>]
+```
+Sorular `datasets/tablo_seti*.csv` (`soru;sql`; SQL boşsa soru tabloyla hesaplanmamalı). Beklenen değer, dosyanın ayrı bir SQLite kopyasında çalışan SQL'dir. `--library` yüklemeyi sonraki koşular için saklar. Excel dosyası git dışıdır.
+
 ## ÇÜ mevzuat testi (F13)
 ```
 backend\.venv\Scripts\python -m eval.runners.mevzuat download        # 53 PDF'i indirir

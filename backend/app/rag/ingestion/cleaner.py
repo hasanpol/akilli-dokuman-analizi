@@ -9,6 +9,7 @@ Hangisinin aramayı iyileştirdiği F2'de ölçülür; ölçülmeden varsayılan
 
 import re
 import unicodedata
+from dataclasses import replace
 
 from app.rag.types import Page
 
@@ -34,4 +35,4 @@ def clean_text(text: str, mode: str = "none") -> str:
 
 
 def clean_pages(pages: list[Page], mode: str = "none") -> list[Page]:
-    return [Page(number=p.number, text=clean_text(p.text, mode)) for p in pages]
+    return [replace(p, text=clean_text(p.text, mode)) for p in pages]

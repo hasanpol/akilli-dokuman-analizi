@@ -172,6 +172,10 @@ class Settings(BaseSettings):
     )
     table_max_rows: int = 50000  # Excel/CSV: çalışma sayfası başına okunacak en fazla satır
     table_rows_per_page: int = 40  # Excel/CSV önizlemesinde bir sayfadaki satır sayısı
+    # F16.2: bundan uzun tabloda yalnız ilk satırlar önizlenir ve satırlar vektöre çevrilmez;
+    # sorular tablonun SQLite kopyasında, bütün satırlar üzerinden hesaplanır.
+    table_preview_rows: int = 1000
+    table_questions: bool = True  # F16.3: sayma, ortalama, oran sorularını veritabanı hesaplar
 
     # ---- API (F4) ----
     # Geliştirmede Vite (5173) ayrı porttan çağırır; üretimde aynı port (CORS gerekmez).

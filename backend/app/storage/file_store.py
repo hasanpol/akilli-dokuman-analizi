@@ -4,6 +4,7 @@
     <parmak_izi>.original.docx   PDF olmayan dosyanın orijinali ("Orijinali indir")
     <parmak_izi>.pages.json      sayfa metinleri (OCR bir kez yapılır; yeniden indeksleme ve
                                  "Metin" sekmesi bu dosyayı okur)
+    <parmak_izi>.tables.db       Excel/CSV satırları (F16.2, table_store.py)
     <parmak_izi>.thumb.png       ilk sayfanın küçük resmi (F12.5; ilk istendiğinde üretilir)
 
 v2.0'da yüklenen dokümanlarda yalnız <parmak_izi>.pdf vardır; sayfa metni gerektiğinde PDF'ten
@@ -75,7 +76,10 @@ class FileStore:
         return self.root / f"{document_id}.pages.json"
 
     def save_pages(self, document_id: str, pages: list[Page]) -> None:
-        payload = [{"number": p.number, "text": p.text} for p in pages]
+        payload = [
+            {"number": p.number, "text": p.text, **({} if p.searchable else {"searchable": False})}
+            for p in pages
+        ]
         self.pages_path(document_id).write_text(
             json.dumps(payload, ensure_ascii=False), encoding="utf-8"
         )
@@ -86,7 +90,14 @@ class FileStore:
         if not target.exists():
             return None
         payload = json.loads(target.read_text(encoding="utf-8"))
-        return [Page(number=int(p["number"]), text=str(p["text"])) for p in payload]
+        return [
+            Page(int(p["number"]), str(p["text"]), bool(p.get("searchable", True))) for p in payload
+        ]
+
+    # ------------------------------------------------------------ tablo satırları
+    def tables_path(self, document_id: str) -> Path:
+        self._check(document_id)
+        return self.root / f"{document_id}.tables.db"
 
     # ------------------------------------------------------------ küçük resim
     def thumbnail(self, document_id: str) -> Path:

@@ -13,6 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from app.rag.tables.data import Table
 from app.rag.types import Page
 
 ProgressCallback = Callable[[float, str], None]
@@ -33,6 +34,7 @@ class ConvertOptions:
     libreoffice_path: Path | None = None
     table_max_rows: int = 50000
     table_rows_per_page: int = 40
+    table_preview_rows: int = 1000  # bundan uzun tabloda satırlar vektöre çevrilmez (F16.2)
     max_ocr_images: int = 60  # Word/PowerPoint içindeki resimlerden en fazla kaçı OCR'lanır
 
 
@@ -43,6 +45,7 @@ class Converted:
     pages: list[Page]
     ocr_pages: list[int] = field(default_factory=list)  # OCR ile okunan önizleme sayfaları
     notes: list[str] = field(default_factory=list)
+    tables: list[Table] = field(default_factory=list)  # sorgulanabilir tablolar (F16.2)
 
     @property
     def page_count(self) -> int:
