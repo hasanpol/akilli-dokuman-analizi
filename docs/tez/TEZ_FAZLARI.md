@@ -179,7 +179,7 @@ Kaynak: `eval/results/F3_uretim.md`, `F10_kapi.md`, `F11_dogruluk.md`, `F13_6_iy
 
 ### Puanların kontrolü
 
-Mevzuat testinden puanlara bakılmadan rastgele seçilen 24 soruyu yazar ayrıca puanladı; kontrol dosyasında mevcut puanlar yoktu.
+Mevzuat testinden rastgele seçilen 24 soruyu yazar, mevcut puanları görmeden ayrıca puanladı (Hasan 25 Aralık 2026'da teyit etti); kontrol dosyasında bu puanlar yoktu.
 
 | Ölçü | Sonuç |
 |---|---|

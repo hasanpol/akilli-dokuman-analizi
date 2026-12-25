@@ -57,7 +57,7 @@ P26, Ö41, Ö48 ve MT04'ün cevabı değişti, puanı değişmedi. Arada arama, 
 
 ## Puanların kontrolü
 
-Puanlara bakılmadan rastgele seçilen 24 soruyu Hasan ayrıca puanladı. Kontrol dosyasında mevcut puanlar yazmıyordu.
+Rastgele seçilen 24 soruyu Hasan, mevcut puanları görmeden ayrıca puanladı. Kontrol dosyasında bu puanlar yazmıyordu.
 
 | | Mevcut puan | Kontrol puanı |
 |---|---|---|
