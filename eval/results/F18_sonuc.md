@@ -1,0 +1,64 @@
+# Faz 18 sonucu: ÇÜ mevzuat testinin son koşusu (25 Aralık 2026)
+
+Koşu `mevzuat_f18` (sürüm `0a6f5a1`): 116 senaryo, 128 mesaj, 53 belge, yalnız Ministral 8B, uygulamanın kendi `ChatService`'i ve varsayılan ayarları. Hata yok, 29,8 dakika. Karşılaştırılan koşu 17 Aralık'taki `mevzuat_f14b` ([F14_sonuc.md](F14_sonuc.md)).
+
+## Sonuç
+
+| | Başlangıç (16 Aralık) | 17 Aralık | **25 Aralık** |
+|---|---|---|---|
+| **Toplam, 115 soru** | 36,4 | 70,6 | **70,1** |
+| Saklı 33 soru | 34,8 | 69,1 | 69,0 |
+| Geliştirme, 82 soru | 37,0 | 71,2 | 70,5 |
+| Başarılı (≥ 80) / Kısmen / Başarısız (< 40) | 13 / 43 / 59 | 51 / 55 / 9 | **49 / 57 / 9** |
+| Kaynak numarası taşıyan cevap | 0/128 | 123/128 | 123/128 |
+| Cevabın tamamı, ortanca (en uzun) | 6,4 sn (94,6) | 12,9 sn (24,8) | 12,6 sn (27,6) |
+
+| Grup | Soru | 17 Aralık | 25 Aralık |
+|---|---|---|---|
+| Personel (P) | 33 | 71,8 | 71,3 |
+| Öğrenci (Ö) | 58 | 71,0 | 71,1 |
+| İleri (R) | 10 | 68,7 | 64,5 |
+| Çok turlu (MT) | 4 | 58,0 | 58,5 |
+| Kandırmaca (A) | 10 | 70,7 | 70,1 |
+
+## Ne değişti?
+
+116 senaryonun 102'sinde cevap birebir aynı, 14'ünde farklı. Puanı değişenler:
+
+| Soru | 17 Aralık | 25 Aralık | Neden |
+|---|---|---|---|
+| MT02 | 62 | 72 | Yüksek puanın tek başına yetmediğini artık söylüyor |
+| Ö40 | 75 | 78 | Taban puan şartı eklendi, AKTS şartı düştü |
+| P24 | 62 | 60 | Savunma verilmezse ceza verilemeyeceğini söylüyor |
+| P31 | 72 | 68 | Son onayı Rektörlük yerine ARGES'e veriyor |
+| A10 | 88 | 82 | Mevcut metne göre cevap verdiğini açık söylemiyor |
+| MT01 | 60 | 52 | Merkezi puan yoluna yanlış puan formülü uyguluyor |
+| P16 | 82 | 72 | Kurul onayı ve görevleri aksatmama şartı yok |
+| R05 | 72 | 60 | Diğer şartlarda eski yönetmeliğin sürdüğünü söylüyor |
+| R04 | 60 | 45 | Not hesabı yanlış |
+| R06 | 85 | 70 | Bölüm ve birim kurulu kararı düştü |
+
+P26, Ö41, Ö48 ve MT04'ün cevabı değişti, puanı değişmedi. Arada arama, istem ve model ayarı değiştirilmedi. En olası neden, belgelerin artık GPU'da gömülmesi (K-48): alt sıradaki parçaların yeri değişince modelin önüne farklı metin geliyor. Bu neden ayrıca sınanmadı.
+
+## Kalan hatalar
+
+| Neden | Soru | Kayıp puan |
+|---|---|---|
+| Yanlış bilgi | 25 | 1306 |
+| Doğru ama zorunlu bilgi eksik | 31 | 1027 |
+| Beklenen davranış yok | 5 | 220 |
+| Başka konunun hükmü | 2 | 150 |
+| Eksik bilgiyi sormadan kesin konuşma | 3 | 145 |
+
+- **Yaklaşık beş cevaptan biri yanlış bilgi içeriyor.** Kullanıcı "Dayanak"taki alıntıyı okumalı.
+- Başarısız 9 soru: P05 (8), P20, Ö04, Ö55, R10 (15), P01 (25), P08, Ö43, A07 (35).
+- Gereken metnin tamamının modele verildiği 72 soruda da ortalama 74,3. Kaybın çoğu arama değil, 8B'nin metni yanlış yorumlaması.
+- "Yok" denen beş soruda (P34, R08, R09, A04, A09) bilgi gerçekten belgede yok.
+
+## Okurken dikkat
+
+- **Puanı veren, sistemi geliştiren yapay zekâ ajanıdır.** Hasan'ın bağımsız kontrolü bekliyor (`kontrol_puan_mevzuat_f18.xlsx`, 24 soru).
+- Bu kez puanlama kör değildi. Cevabı değişmeyen 102 soruda 17 Aralık puanı korundu; bu cevaplar yeniden okundu ve gerekçeleri yazıldı. Değişen 14 cevap eski cevap ve puan görülerek puanlandı.
+- 17 Aralık'ta "yanlış bilgi" 21 soruydu. Artışın biri (P24) kısmen etiket farkı: eski cevapta da benzer hata vardı, "eksik" sayılmıştı.
+- Saklı 33 soru 17 Aralık'ta bir kez puanlandığı için artık hiç görülmemiş sayılmaz; o tarihten sonra onlara göre değişiklik yapılmadı.
+- Referans cevapların 94'ünü kullanıcı kontrol etmedi. P29'un referansı kesinleşmedi; cevabı tabloda var, puanı yok.

@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | Aktif faz | Faz 18: senaryo testinin son koşusu ve teslim. Teslim **28 Aralık 2026** |
-| Sürmekte olan adım | 🔄 F18.1: `senaryo run --label mevzuat_f18` (yarıda kalırsa aynı komut kaldığı yerden sürer) |
-| Sıradaki adım | F18.2 puanlama. Kod donduruldu (K-56): arama, istem ve model ayarı değişmez. Hasan: 20–30 soruyu bağımsız puanla, düşük puanlı soruların referanslarına bak, P29'u hocaya sor |
-| Son commit | `F18.1 [yarım]: Faz 18 planı, kod donduruldu` |
+| Sürmekte olan adım | – |
+| Sıradaki adım | F18.4: Hasan kontrolü sonraya bıraktı (25 Aralık). Dosyalar `eval/results/mevzuat/` altında, git dışı: `kontrol_puan_mevzuat_f18.xlsx` (24 soru), `kontrol_referans_f18.xlsx` (15 referans). P29 hocaya sorulacak. Sonra F18.5. Teslim tablosu hazır: `mevzuat_f18.xlsx`. Referans değişirse: `puan excel --label mevzuat_f18`. Ayrıca Hasan: güneş paneli dosyasını uygulamada dene |
+| Son commit | `F18.1–F18.3: son koşu, puanlama ve teslim tablosu` |
 | Engeller | – |
 | Son güncelleme | 2026-12-25 |
 
@@ -203,9 +203,9 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F17.1 Arka plan, logo, simgeler ve renkler (kullanıcı isteği, K-53)
 
 ### Faz 18: Senaryo testinin son koşusu ve teslim
-- [ ] 🔄 F18.1 Tam koşu (116 senaryo, 8B, varsayılan ayarlar)
-- [ ] ⬜ F18.2 Puanlama ve 17 Aralık'la karşılaştırma
-- [ ] ⬜ F18.3 Excel'in bütün sütunları
+- [x] ✅ F18.1 Tam koşu (116 senaryo, 8B, varsayılan ayarlar)
+- [x] ✅ F18.2 Puanlama ve 17 Aralık'la karşılaştırma: 70,6 → 70,1
+- [x] ✅ F18.3 Excel'in bütün sütunları
 - [ ] ⬜ F18.4 Hasan'ın kontrolü
 - [ ] ⬜ F18.5 Kapanış (`v2-faz18`)
 
@@ -235,6 +235,13 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-25 · F18.1–F18.3 Son koşu, puanlama ve teslim tablosu (K-56)
+- **Sonuç:** 116 senaryo / 128 mesaj, 0 hata, 29,8 dk. 115 soruda ortalama **70,1** (17 Aralık: 70,6); 49 Başarılı, 57 Kısmen, 9 Başarısız. 102 senaryonun cevabı birebir aynı; değişen 14'ün 2'si yükseldi, 8'i düştü. Ayrıntı: `eval/results/F18_sonuc.md`.
+- **Yapılan:** `puan excel` referans, kaynak, madde, sonuç, puan ve notları da yazar; Kılavuz sayfasına puanı kimin verdiği eklenir. `puan kontrol` puanlara bakmadan seçilmiş 24 soruluk kontrol tablosu üretir.
+- **Karar (Hasan):** puanlamanın tamamını ajan yaptı; Hasan'ın kontrolü sonraya kaldı.
+- **Sınırlılık:** puanlama kör değildi; aynı kalan cevaplarda eski puan korundu. P29 puansız, 94 referans onaysız.
+- **Doğrulama:** Excel ile puan dosyası karşılaştırıldı, 0 uyuşmazlık; hocanın dosyasının özeti (SHA-256) değişmedi. `check.ps1`'in sekiz kontrolü ayrı ayrı çalıştırıldı, hepsi geçti (pytest 516). Kılavuz notu bundan sonra eklendi; ruff, mypy ve ilgili 10 test yinelendi.
 
 ### 2026-12-24 · F17.1 Bulanıklıksız arka plan (K-55)
 - **Yapılan:** Hasan'ın gönderdiği 2944×1752 fotoğraf tam çözünürlükte kullanıldı (WebP, 190 KB); bulanıklık kalktı, örtünün sağ ucu 0,76 → 0,78.

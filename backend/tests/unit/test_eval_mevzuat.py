@@ -8,6 +8,13 @@ import pymupdf
 import pytest
 
 from eval.runners.mevzuat import document_links, file_name
+from eval.runners.puan import (
+    BLIND_COLUMNS,
+    REVIEW_QUOTA,
+    add_scores,
+    choose_review,
+    write_blind,
+)
 from eval.runners.referans import APPROVALS, quote_problems, write_review
 from eval.runners.senaryo import (
     MAIN_SHEET,
@@ -111,6 +118,52 @@ def test_fill_workbook_writes_copy_only(workbook: Path, tmp_path: Path) -> None:
     ]
     with pytest.raises(ValueError, match="üstüne yazılmaz"):
         fill_workbook(workbook, workbook, records)
+
+
+def test_delivery_sheet_adds_reference_and_score(workbook: Path, tmp_path: Path) -> None:
+    book = openpyxl.load_workbook(workbook)
+    extra = [
+        "Referans cevap", "Kaynak doküman", "Madde / fıkra", "Zorunlu bilgiler",
+        "Yasak iddialar", "Cevaplanabilirlik", "Ek bilgi gerekli", "Mevzuat sürümü", "Notlar",
+    ]  # fmt: skip
+    for column, name in enumerate(extra, start=len(HEADER) + 1):
+        book[MAIN_SHEET].cell(1, column).value = name
+    target = tmp_path / "teslim.xlsx"
+    book.save(target)
+    first = _reference(1, "7 gun") | {"onay": "Onaylandı"}
+    first["kaynaklar"] = first["kaynaklar"] * 2  # aynı madde iki alıntıda: bir kez yazılır
+    second = _reference(1, "7 gun") | {"id": "MT01", "onay": "Emin değilim"}
+    scores = {"P01": {"puan": 60, "hata": "eksik", "gerekce": "süre yok"}}
+
+    assert add_scores(target, {"P01": first, "MT01": second}, scores) == 1
+
+    sheet = openpyxl.load_workbook(target)[MAIN_SHEET]
+    header, scored, unscored = (list(r) for r in sheet.iter_rows(values_only=True))
+    row = dict(zip(header, scored, strict=True))
+    assert (row["Sonuç"], row["Puan (0–100)"]) == ("Kısmen başarılı", 60)
+    assert (row["Kaynak doküman"], row["Madde / fıkra"]) == ("A", "Md. 1 (s. 1)")
+    assert row["Notlar"] == "Doğru ama zorunlu bilgi eksik: süre yok\nReferans onaylı."
+    row = dict(zip(header, unscored, strict=True))
+    assert (row["Sonuç"], row["Puan (0–100)"]) == (None, None)
+    assert row["Notlar"].startswith("Puanlanmadı")
+    assert "onaylanmadı" in row["Notlar"]
+
+
+def test_review_sample_is_fixed_and_hides_scores(tmp_path: Path) -> None:
+    ids = [f"{group}{n:02}" for group in REVIEW_QUOTA for n in range(1, 40)]
+    chosen = choose_review(ids)
+    assert chosen == choose_review(reversed(ids))  # sıra seçimi değiştirmez
+    assert len(set(chosen)) == sum(REVIEW_QUOTA.values()) == 24
+    assert "P29" not in chosen
+
+    target = tmp_path / "kontrol.xlsx"
+    write_blind([["P01", "Soru?", "", "=Cevap", "Ref", "", "", "A, Md. 1, s. 1"]], target)
+    sheet = openpyxl.load_workbook(target).active
+    header, row = sheet.iter_rows(values_only=True)
+    assert header == tuple(name for name, _ in BLIND_COLUMNS)
+    assert row[-3:] == (None, None, None)  # puanı kullanıcı verir
+    with pytest.raises(SystemExit, match="zaten var"):
+        write_blind([], target)
 
 
 def test_parse_overrides() -> None:

@@ -852,7 +852,7 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 |---|---|---|
 | F18.1 | Kod dondurulur; tam koşu: `senaryo run --label mevzuat_f18` | 116 senaryo / 128 mesaj, 0 hata; koşunun sürümü kayıtlı |
 | F18.2 | Puanlama: her cevap referansla karşılaştırılır (ölçüt: `eval/README.md`), `mevzuat_f14b` ile kıyaslanır | P29 dışında 115 soru puanlı; düşen ve yükselen sorular listeli |
-| F18.3 | `senaryo excel` referans, kaynak doküman, madde, zorunlu bilgiler, yasak iddialar, cevaplanabilirlik, ek bilgi, sürüm, sonuç, puan ve not sütunlarını da yazar | Hocanın dosyası değişmez (test); boş kalan hücrelerin nedeni belli |
+| F18.3 | `puan excel` cevapların yanına referans, kaynak doküman, madde, zorunlu bilgiler, yasak iddialar, cevaplanabilirlik, ek bilgi, sürüm, sonuç, puan ve not sütunlarını da yazar | Hocanın dosyası değişmez (test); boş kalan hücrelerin nedeni belli |
 | F18.4 | Hasan'ın kontrolü: 20–30 sorunun bağımsız puanı, düşük puanlı soruların referansları, P29'un hocaya sorulması | Ajan ile Hasan'ın puan farkı yazılı |
 | F18.5 | Kapanış: sonuç özeti, son Excel, `docs/walkthrough/faz18.md`, `v2-faz18` | `check.ps1` yeşil; Excel teslime hazır |
 
