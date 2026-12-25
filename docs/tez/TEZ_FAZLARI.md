@@ -230,7 +230,7 @@ Puanlanan 115 referansın hepsi kontrolden geçti: 21'ini yazar onayladı; kalan
 > Sistemin son hâli, Çukurova Üniversitesi mevzuatına ilişkin 116 senaryoyla denenmiştir. Her senaryo için mevzuat belgelerine dayanan bir referans cevap hazırlanmış, cevapta bulunması ve bulunmaması gereken bilgiler belirlenmiştir. Sistemin cevapları bu referanslarla karşılaştırılarak 0–100 arasında puanlanmıştır: 80 ve üzeri başarılı, 40–79 kısmen başarılı, 40'ın altı başarısız sayılmıştır. Referansı kesinleşmeyen bir senaryo puanlamaya alınmamıştır. Referansların hazırlanmasında ve puanlamada yapay zekâ araçlarından yardım alınmıştır. Puanların tutarlılığını sınamak için rastgele seçilen 24 senaryo, verilmiş puanlar görülmeden yazar tarafından ayrıca puanlanmış; iki puanlama arasındaki korelasyon 0,94 bulunmuştur.
 
 - Bulgular bölümünde ortalama 70,1 ile birlikte §5'teki kontrol tablosu verilir (ortalama fark 5,5 puan, κ 0,41).
-- "Bütün senaryoları yazar puanladı" yazılmaz: yazar 24 senaryoyu puanladı.
+- "Bütün senaryoları yazar puanladı" şimdilik yazılmaz: yazar 24 senaryoyu puanladı, kalan 91'ini puanlayacak. Bitince bu paragraf, beyan ve §5'teki sayılar yazarın puanlarına göre yenilenir.
 
 ### Yapay zekâ beyanı (taslak)
 

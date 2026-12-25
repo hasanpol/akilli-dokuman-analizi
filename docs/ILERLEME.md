@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | Faz 19: tez hazırlığı. Faz 18 bitti; teslim tarihi belli değil |
 | Sürmekte olan adım | – |
-| Sıradaki adım | Hasan tez kılavuzunu verecek; `docs/tez/TEZ_FAZLARI.md` §3 ve §7 ona göre kesinleşir. F19.2 (tezin yazılması) kullanıcının komutunu bekliyor. Teslim tablosu hazır: `eval/results/mevzuat/mevzuat_f18.xlsx` (git dışı). Ayrıca Hasan: demo senaryosunu ve güneş paneli dosyasını uygulamada dene |
-| Son commit | `F18.4: kalan 74 referans kaynak metinle karşılaştırıldı` |
+| Sıradaki adım | Hasan kalan 91 soruyu puanlıyor: `eval/results/mevzuat/kontrol_puan_kalan91_f18.xlsx` (git dışı). Bitince 24 + 91 puan birleştirilir, sonuçlar ve tez paragrafı buna göre güncellenir. Ayrıca Hasan tez kılavuzunu verecek; `docs/tez/TEZ_FAZLARI.md` §3 ve §7 ona göre kesinleşir. F19.2 (tezin yazılması) kullanıcının komutunu bekliyor. Teslim tablosu hazır: `eval/results/mevzuat/mevzuat_f18.xlsx` (git dışı). Ayrıca Hasan: demo senaryosunu ve güneş paneli dosyasını uygulamada dene |
+| Son commit | `F18.4: kalan 91 sorunun puanlama dosyası hazırlandı` |
 | Engeller | – |
 | Son güncelleme | 2026-12-25 |
 
@@ -241,6 +241,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-25 · F18.4 eki: kalan 91 sorunun puanlama dosyası
+- **Karar (Hasan):** tezde "bütün senaryoları yazar puanladı" yazılabilsin diye kalan 91 soruyu da kendisi puanlayacak. Bitene kadar mevcut paragraf ve 70,1 geçerli. Bittiğinde tezin ana sonucu Hasan'ın 115 puanından hesaplanır.
+- **Doğrulama:** 24 + 91 = 115 soru, çakışma yok, P29 dışarıda, verilmiş puan dosyada yok. Hasan'ın 24'lük dosyasına dokunulmadı.
 
 ### 2026-12-25 · F18.4 eki: kalan 74 referansın kontrolü
 - **Yapılan:** Hasan'ın isteğiyle, onaysız kalan 74 referans ajan tarafından kaynak belgelerin maddeleriyle karşılaştırıldı: 73'ü doğru, Ö23'te CC notu istisnası (Muafiyet Md. 7/2) eksikti. Ö23 referans dosyasında ve `mevzuat_f18.xlsx` tablosunda tamamlandı (ikisi de git dışı; tabloda iki hücre). Sonuç: `kontrol_referans_74_f18.xlsx` (git dışı).
