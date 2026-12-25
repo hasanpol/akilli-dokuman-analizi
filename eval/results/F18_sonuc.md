@@ -78,10 +78,18 @@ Aynı 24 sorunun referans cevabı, yapay zekâdan yardım alınarak kaynak belge
 - Referans, referans dosyasında ve teslim tablosunda düzeltildi (25 Aralık). Puan (65) değiştirilmedi; ne olursa olsun 70,1'lik ortalama en çok 0,6 puan oynar.
 - Bu karşılaştırma kullanıcı onayı yerine geçmez. Ayrıntı: `kontrol_referans_24_f18.xlsx` (git dışı).
 
+### Kalan 74 referans
+
+Kullanıcı onayı olmayan öbür 74 referans da aynı yolla karşılaştırıldı: **73'ü doğru, 1'inde eksik vardı.** Böylece puanlanan 115 referansın hepsi ya kullanıcı onayından (21) ya da bu karşılaştırmadan (94) geçti.
+
+- **Ö23 (yatay geçişle gelenin muafiyeti):** referans "kural olarak en az CC" diyordu, istisnayı yazmıyordu. Not ortalamasıyla geçişte ve ortalaması 2,00 veya üzeri olan merkezi puanla geçişte CC aranmaz (Md. 7/2). Referans dosyasına ve teslim tablosuna eklendi. Puan (52) değişmedi: gerekçesi başka eksiklerdi (10 iş günü, transkript, ders içerikleri).
+- Doğru sayılan 8 referansta (Ö26, Ö35, Ö44, Ö47, R03, R07, A01, MT01) sonucu değiştirmeyen küçük bir ayrıntı eksik; not edildi, metin değiştirilmedi.
+- Ayrıntı: `kontrol_referans_74_f18.xlsx` (git dışı).
+
 ## Okurken dikkat
 
 - Puanların yalnız 24 soruluk örneği ayrıca puanlandı; proje dışından bir değerlendirici yok.
 - Bu kez puanlama kör değildi. Cevabı değişmeyen 102 soruda 17 Aralık puanı korundu; bu cevaplar yeniden okundu ve gerekçeleri yazıldı. Değişen 14 cevap eski cevap ve puan görülerek puanlandı.
 - 17 Aralık'ta "yanlış bilgi" 21 soruydu. Artışın biri (P24) kısmen etiket farkı: eski cevapta da benzer hata vardı, "eksik" sayılmıştı.
 - Saklı 33 soru 17 Aralık'ta bir kez puanlandığı için artık hiç görülmemiş sayılmaz; o tarihten sonra onlara göre değişiklik yapılmadı.
-- Referans cevapların 94'ünü kullanıcı kontrol etmedi. P29'un referansı kesinleşmedi; cevabı tabloda var, puanı yok.
+- Referans cevapların 94'ünü kullanıcı kendisi kontrol etmedi; bunlar yapay zekâdan yardım alınarak kaynak metinle karşılaştırıldı (yukarıda). P29'un referansı kesinleşmedi; cevabı tabloda var, puanı yok.

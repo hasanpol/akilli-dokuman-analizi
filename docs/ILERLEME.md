@@ -10,7 +10,7 @@
 | Aktif faz | Faz 19: tez hazırlığı. Faz 18 bitti; teslim tarihi belli değil |
 | Sürmekte olan adım | – |
 | Sıradaki adım | Hasan tez kılavuzunu verecek; `docs/tez/TEZ_FAZLARI.md` §3 ve §7 ona göre kesinleşir. F19.2 (tezin yazılması) kullanıcının komutunu bekliyor. Teslim tablosu hazır: `eval/results/mevzuat/mevzuat_f18.xlsx` (git dışı). Ayrıca Hasan: demo senaryosunu ve güneş paneli dosyasını uygulamada dene |
-| Son commit | `F18.4–F18.5: 24 soruluk puan kontrolü ve kapanış` |
+| Son commit | `F18.4: kalan 74 referans kaynak metinle karşılaştırıldı` |
 | Engeller | – |
 | Son güncelleme | 2026-12-25 |
 
@@ -241,6 +241,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-25 · F18.4 eki: kalan 74 referansın kontrolü
+- **Yapılan:** Hasan'ın isteğiyle, onaysız kalan 74 referans ajan tarafından kaynak belgelerin maddeleriyle karşılaştırıldı: 73'ü doğru, Ö23'te CC notu istisnası (Muafiyet Md. 7/2) eksikti. Ö23 referans dosyasında ve `mevzuat_f18.xlsx` tablosunda tamamlandı (ikisi de git dışı; tabloda iki hücre). Sonuç: `kontrol_referans_74_f18.xlsx` (git dışı).
+- **Tez:** puanlama yöntemi paragrafının taslağı `docs/tez/TEZ_FAZLARI.md` §7'ye yazıldı; Hasan okuyacak.
+- **Doğrulama:** `referans check` → 116 taslak, 234 alıntı, 0 sorun. Tablo: 115 puan, ortalama 70,1 aynı. Kod değişmedi.
 
 ### 2026-12-25 · F18.4 eki: Ö17'nin referansı düzeltildi
 - **Yapılan:** Hasan'ın onayıyla Ö17'nin referans cevabı ve dayandığı maddeler (Md. 8/5, 9/1, 9/2) referans dosyasında ve `mevzuat_f18.xlsx` tablosunda düzeltildi (ikisi de git dışı). Tabloda yalnız iki hücre değişti; puan 65, ortalama 70,1 aynı.

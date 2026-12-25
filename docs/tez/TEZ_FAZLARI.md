@@ -191,7 +191,9 @@ Mevzuat testinden rastgele seçilen 24 soruyu yazar, mevcut puanları görmeden 
 
 Yorum: iki puanlama cevapları benzer sıralıyor, mevcut puanlama biraz daha katı. Sınıfı değişen 8 sorunun 6'sında puanlar 80 sınırının iki yanında kaldı. Ana sonuç 70,1 olarak kalır. κ değeri düşük olduğu için tezde gizlenmez, korelasyonla birlikte verilir.
 
-Aynı 24 sorunun referans cevapları, yapay zekâdan yardım alınarak kaynak metinle yeniden karşılaştırıldı: 23'ü doğru, 1'i (Ö17, yatay geçiş) kısmen hatalıydı ve düzeltildi. Tezde bu kontrol "yazar doğruladı" diye yazılmaz.
+### Referans cevapların kontrolü
+
+Puanlanan 115 referansın hepsi kontrolden geçti: 21'ini yazar onayladı; kalan 94'ü, yapay zekâdan yardım alınarak kaynak metinle yeniden karşılaştırıldı. Bu ikinci kontrolde iki kusur bulundu ve düzeltildi: Ö17 kısmen hatalıydı, Ö23'te bir istisna eksikti. Puanlar değişmedi. Tezde 94 referans için "yazar doğruladı" yazılmaz.
 
 **Bu satırlar okunurken:**
 
@@ -204,7 +206,7 @@ Aynı 24 sorunun referans cevapları, yapay zekâdan yardım alınarak kaynak me
 
 - Mevzuat testinde yaklaşık beş cevaptan biri yanlış bilgi içeriyor. Gereken metnin tamamı modele verildiğinde de ortalama 74,3: kaybın çoğu aramadan değil, modelin metni yanlış yorumlamasından.
 - Mevzuat puanlarının yalnız 24 soruluk örneği, o da yazar tarafından ayrıca puanlandı; proje dışından bir değerlendirici yok. 63 soruluk sette hakem, ölçülen modellerden biridir (8B).
-- 116 referans cevabın 94'ü kullanıcı onayından geçmedi. Kaynak metinle yeniden karşılaştırılan 24 referansın birinde hata bulundu; kalanlarda da hata olabilir. P29'un referansı kesinleşmediği için puanı yok.
+- Referans cevapları bir mevzuat uzmanı incelemedi. P29'un referansı kesinleşmediği için puanı yok.
 - 63 soruluk set, belgeler bilinerek hazırlandı. Çok turlu soru sayısı (4) kesin sonuç için az.
 - Mevzuat testi yalnız 8B ile, tablo ölçümü yalnız 8B ile yapıldı.
 - OCR'ın doğruluğu taramaya bağlıdır; el yazısı okunmaz.
@@ -219,13 +221,20 @@ Aynı 24 sorunun referans cevapları, yapay zekâdan yardım alınarak kaynak me
 |---|---|---|---|
 | 1 | ~~24 soruluk puan kontrolü~~ | Hasan | Bitti, sonucu §5'te |
 | 2 | ~~Kontrolün sonucunu işlemek~~ | – | Bitti |
-| 3 | Puanlamanın nasıl yapıldığını anlatan yöntem paragrafı | Hasan | Jüri sorar; gerçekte nasıl yapıldıysa öyle yazılır |
+| 3 | Puanlama yöntemi paragrafı: taslağı aşağıda | Hasan okuyacak | Jüri sorar; gerçekte nasıl yapıldıysa öyle yazılır |
 | 4 | Tez kılavuzunu projeye eklemek (Hasan'da var): sayfa düzeni, kaynak gösterme, yapay zekâ beyanının yeri | Hasan | Bölüm düzeni buna göre kesinleşir; beyanın metni aşağıda |
 | 5 | Literatür taraması | tez yazımı sırasında | Depoda yok; kaynaklar tek tek doğrulanır, uydurma kaynak yazılmaz |
 
+### Puanlama yöntemi paragrafı (taslak)
+
+> Sistemin son hâli, Çukurova Üniversitesi mevzuatına ilişkin 116 senaryoyla denenmiştir. Her senaryo için mevzuat belgelerine dayanan bir referans cevap hazırlanmış, cevapta bulunması ve bulunmaması gereken bilgiler belirlenmiştir. Sistemin cevapları bu referanslarla karşılaştırılarak 0–100 arasında puanlanmıştır: 80 ve üzeri başarılı, 40–79 kısmen başarılı, 40'ın altı başarısız sayılmıştır. Referansı kesinleşmeyen bir senaryo puanlamaya alınmamıştır. Referansların hazırlanmasında ve puanlamada yapay zekâ araçlarından yardım alınmıştır. Puanların tutarlılığını sınamak için rastgele seçilen 24 senaryo, verilmiş puanlar görülmeden yazar tarafından ayrıca puanlanmış; iki puanlama arasındaki korelasyon 0,94 bulunmuştur.
+
+- Bulgular bölümünde ortalama 70,1 ile birlikte §5'teki kontrol tablosu verilir (ortalama fark 5,5 puan, κ 0,41).
+- "Bütün senaryoları yazar puanladı" yazılmaz: yazar 24 senaryoyu puanladı.
+
 ### Yapay zekâ beyanı (taslak)
 
-> Bu çalışmada yazılımın geliştirilmesinde ve cevapların puanlanmasında yapay zekâ araçlarından yardım alınmıştır. Mevzuat testi puanlarının 24 soruluk rastgele bir örneği yazar tarafından ayrıca puanlanmıştır. Gereksinimlerin belirlenmesi ve çalışmanın sorumluluğu yazara aittir.
+> Bu çalışmada yazılımın geliştirilmesinde, referans cevapların hazırlanmasında ve sistem cevaplarının puanlanmasında yapay zekâ araçlarından yardım alınmıştır. Mevzuat testi puanlarının 24 soruluk rastgele bir örneği yazar tarafından ayrıca puanlanmıştır. Gereksinimlerin belirlenmesi ve çalışmanın sorumluluğu yazara aittir.
 
 - Tezde "yapay zekâ kullanıldı" yerine "yapay zekâdan yardım alındı" yazılır.
-- Yöntem bölümünde puanlamanın nasıl yapıldığı ayrıca anlatılır (3. satır). Danışman ya da kılavuz daha ayrıntılı beyan isterse o esas alınır.
+- Yöntem bölümünde puanlamanın nasıl yapıldığı ayrıca anlatılır (yukarıdaki paragraf). Danışman ya da kılavuz daha ayrıntılı beyan isterse o esas alınır.
