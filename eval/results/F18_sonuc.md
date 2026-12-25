@@ -74,8 +74,8 @@ Rastgele seçilen 24 soruyu Hasan, mevcut puanları görmeden ayrıca puanladı.
 
 Aynı 24 sorunun referans cevabı, yapay zekâdan yardım alınarak kaynak belgelerin metniyle yeniden karşılaştırıldı: **23'ü doğru, 1'i kısmen hatalı.**
 
-- **Ö17 (yatay geçiş):** referans, ortalamayla geçişte hep eşdeğer program şartı arandığını söylüyor. Bu şart yalnız kurumlar arası geçişte var (Md. 9/1); üniversite içinde merkezi puan için bir alt sınır aranıyor (Md. 8/5). Kurumlar arasında 70 ortalama yerine taban puanı sağlamanın yettiği de eksik (Md. 9/2).
-- Referans ve puan değiştirilmedi. Tek sorunun puanı ne olursa olsun 70,1'lik ortalama en çok 0,6 puan oynar.
+- **Ö17 (yatay geçiş):** referans, ortalamayla geçişte hep eşdeğer program şartı arandığını söylüyordu. Bu şart yalnız kurumlar arası geçişte var (Md. 9/1); üniversite içinde merkezi puan için bir alt sınır aranıyor (Md. 8/5). Kurumlar arasında 70 ortalama yerine taban puanı sağlamanın yettiği de eksikti (Md. 9/2).
+- Referans, referans dosyasında ve teslim tablosunda düzeltildi (25 Aralık). Puan (65) değiştirilmedi; ne olursa olsun 70,1'lik ortalama en çok 0,6 puan oynar.
 - Bu karşılaştırma kullanıcı onayı yerine geçmez. Ayrıntı: `kontrol_referans_24_f18.xlsx` (git dışı).
 
 ## Okurken dikkat

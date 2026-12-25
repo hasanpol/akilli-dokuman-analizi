@@ -242,6 +242,10 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 
 ## GÜNLÜK (en yeni en üstte)
 
+### 2026-12-25 · F18.4 eki: Ö17'nin referansı düzeltildi
+- **Yapılan:** Hasan'ın onayıyla Ö17'nin referans cevabı ve dayandığı maddeler (Md. 8/5, 9/1, 9/2) referans dosyasında ve `mevzuat_f18.xlsx` tablosunda düzeltildi (ikisi de git dışı). Tabloda yalnız iki hücre değişti; puan 65, ortalama 70,1 aynı.
+- **Doğrulama:** `referans check` → 116 taslak, 233 alıntı, 0 sorun.
+
 ### 2026-12-25 · F18.4 eki: 24 sorunun referans kontrolü
 - **Yapılan:** Hasan'ın isteğiyle, boş bıraktığı "Referans doğru mu?" kontrolü ajan tarafından yapıldı: 24 referans, kaynak belgelerin ilgili maddeleriyle karşılaştırıldı. 23'ü doğru, Ö17 kısmen hatalı (eşdeğer program şartı yalnız kurumlar arası geçişte).
 - **Karar:** Hasan'ın puan dosyasına yazılmadı; sonuç `kontrol_referans_24_f18.xlsx` dosyasında (git dışı). Referans, puan ve teslim tablosu değişmedi. Kullanıcı onayı sayılmaz: 94 onaysız referans sayısı aynı.

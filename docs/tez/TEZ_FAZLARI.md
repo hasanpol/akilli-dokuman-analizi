@@ -191,7 +191,7 @@ Mevzuat testinden rastgele seçilen 24 soruyu yazar, mevcut puanları görmeden 
 
 Yorum: iki puanlama cevapları benzer sıralıyor, mevcut puanlama biraz daha katı. Sınıfı değişen 8 sorunun 6'sında puanlar 80 sınırının iki yanında kaldı. Ana sonuç 70,1 olarak kalır. κ değeri düşük olduğu için tezde gizlenmez, korelasyonla birlikte verilir.
 
-Aynı 24 sorunun referans cevapları, yapay zekâdan yardım alınarak kaynak metinle yeniden karşılaştırıldı: 23'ü doğru, 1'i (Ö17, yatay geçiş) kısmen hatalı. Tezde bu kontrol "yazar doğruladı" diye yazılmaz.
+Aynı 24 sorunun referans cevapları, yapay zekâdan yardım alınarak kaynak metinle yeniden karşılaştırıldı: 23'ü doğru, 1'i (Ö17, yatay geçiş) kısmen hatalıydı ve düzeltildi. Tezde bu kontrol "yazar doğruladı" diye yazılmaz.
 
 **Bu satırlar okunurken:**
 
