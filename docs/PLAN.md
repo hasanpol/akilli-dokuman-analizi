@@ -845,6 +845,21 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 
 ---
 
+### Faz 18: Senaryo testinin son koşusu ve teslim (28 Aralık 2026)
+**Amaç:** Hocanın 116 senaryosu uygulamanın bugünkü hâline baştan sorulur, puanlanır ve hocanın tablosu bütün sütunlarıyla doldurulup teslim edilir. 17 Aralık koşusundan (`mevzuat_f14b`) sonra F14.8, Faz 16 ve K-48 geldi; o koşunun tablosunda puan, sonuç ve referans sütunları da boştu. Yalnız 8B, varsayılan ayarlar (K-41, K-56).
+
+| Adım | İş | Kabul |
+|---|---|---|
+| F18.1 | Kod dondurulur; tam koşu: `senaryo run --label mevzuat_f18` | 116 senaryo / 128 mesaj, 0 hata; koşunun sürümü kayıtlı |
+| F18.2 | Puanlama: her cevap referansla karşılaştırılır (ölçüt: `eval/README.md`), `mevzuat_f14b` ile kıyaslanır | P29 dışında 115 soru puanlı; düşen ve yükselen sorular listeli |
+| F18.3 | `senaryo excel` referans, kaynak doküman, madde, zorunlu bilgiler, yasak iddialar, cevaplanabilirlik, ek bilgi, sürüm, sonuç, puan ve not sütunlarını da yazar | Hocanın dosyası değişmez (test); boş kalan hücrelerin nedeni belli |
+| F18.4 | Hasan'ın kontrolü: 20–30 sorunun bağımsız puanı, düşük puanlı soruların referansları, P29'un hocaya sorulması | Ajan ile Hasan'ın puan farkı yazılı |
+| F18.5 | Kapanış: sonuç özeti, son Excel, `docs/walkthrough/faz18.md`, `v2-faz18` | `check.ps1` yeşil; Excel teslime hazır |
+
+**Faz kabul:** 116 senaryonun cevabı, kaynağı, referansı, puanı ve sonucu tabloda; puanı kimin verdiği ve bilinen hatalar özette açık.
+
+---
+
 ## 9. Risk kaydı
 
 | # | Risk | Olasılık | Etki | Önlem |
@@ -944,3 +959,4 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 | K-53 | 2026-12-24 | Faz 17 açıldı: marka rengi Çukurova yeşilinden karadelik fotoğrafının bakır tonlarına geçti (`#8F4512` ve 50–900), arka plan `karadelik.webp`, logolar ve kısayol simgesi yenilendi. Yerleşim, cam bileşenleri ve 4 px bulanıklık aynı. Yeşil yalnız "hazır / geçti" durumlarında ve üniversite ambleminde kalır. K-50'nin "logo dosyaları değişmez" kuralı bu yenileme için geçersizdir. Yeni bağımlılık yok | Kullanıcı isteği. Fotoğraf örtüsü yeni resme göre ayarlandı (0,85/0,70 → 0,62/0,76): sol taraf zaten karanlık, sağdaki beyaz halka ise yazı kontrastını düşürüyordu | Hasan |
 | K-54 | 2026-12-24 | Arka plan fotoğrafı daha keskin sürümüyle (1672×941) değişti, bulanıklık 4 px → 1,5 px. K-53'ün "bulanıklık aynı" kaydının ve F17.1'in 4 px ölçütünün yerine geçer | 0, 1,5 ve 4 px yan yana denendi: 4 px'te fotoğrafın ayrıntısı kayboluyor, 0 px'te keskin kıvrımlar boş sohbet yazılarının arkasında dikkat dağıtıyor | Hasan |
 | K-55 | 2026-12-24 | Arka plan fotoğrafı 2944×1752 sürümüyle değişti, bulanıklık tümüyle kalktı; örtünün sağ ucu 0,76 → 0,78. K-54'ün "1,5 px" kararının yerine geçer. Özgün dosya artık `karadelik.jpg` (`karadelik.png` silindi) | Kullanıcı isteği. Fotoğraf artık 1920×1080 ekrandan büyük olduğu için bulanıklık olmadan da net. 0,76 örtüde 1920 px genişlikte satır içi atıf numarasının kontrastı 4,45:1'e düştü; 0,78 ile 4,53:1 | Hasan |
+| K-56 | 2026-12-25 | Faz 18 açıldı: 116 senaryo baştan sorulur, kod teslime kadar dondurulur. Arama, istem ve model ayarı değişmez; yalnız çökme gibi ciddi bir hata düzeltilir. Saklı 33 soru bu koşuda da puanlanır, ama 17 Aralık'ta bir kez puanlandıkları için artık "hiç görülmemiş" sayılmaz | Teslime üç gün var. Son ölçümden sonra kod değişti; F13.6 da iyileştirmeyi 25 Aralık'ta durduruyordu. Bilinen zayıf cevaplar düzeltilmez, sonuçta açıkça yazılır | Hasan |

@@ -7,12 +7,12 @@
 
 | | |
 |---|---|
-| Aktif faz | Yok: Faz 17 bitti (`v2-faz17`). Teslim **28 Aralık 2026** |
-| Sürmekte olan adım | – |
-| Sıradaki adım | Hasan: güneş paneli dosyasını uygulamada yükle ve dene. Sonra senaryo testi (116 soru) en baştan (Hasan, 21 Aralık). Ayrıca Hasan: uygulamayı açıp birkaç soru dene; doldurulmuş tabloyu (`eval/results/mevzuat/mevzuat_f14b.xlsx`, git dışı) kontrol et, birkaç puanı kendin ver. 53 belge gerçek kütüphaneye yüklendi (Hasan'ın isteğiyle, 1759 parça) |
-| Son commit | `F17.1: yüksek çözünürlüklü arka plan, bulanıklık kaldırıldı` |
+| Aktif faz | Faz 18: senaryo testinin son koşusu ve teslim. Teslim **28 Aralık 2026** |
+| Sürmekte olan adım | 🔄 F18.1: `senaryo run --label mevzuat_f18` (yarıda kalırsa aynı komut kaldığı yerden sürer) |
+| Sıradaki adım | F18.2 puanlama. Kod donduruldu (K-56): arama, istem ve model ayarı değişmez. Hasan: 20–30 soruyu bağımsız puanla, düşük puanlı soruların referanslarına bak, P29'u hocaya sor |
+| Son commit | `F18.1 [yarım]: Faz 18 planı, kod donduruldu` |
 | Engeller | – |
-| Son güncelleme | 2026-12-24 |
+| Son güncelleme | 2026-12-25 |
 
 ## FAZ ÖZETİ
 
@@ -36,6 +36,7 @@
 | 15 | Sohbet arayüzünün son hâli | ✅ | 2026-12-21 | 2026-12-21 | `v2-faz15` |
 | 16 | Büyük tablolar (Excel ve CSV) | ✅ | 2026-12-24 | 2026-12-24 | `v2-faz16` |
 | 17 | Karadelik teması | ✅ | 2026-12-24 | 2026-12-24 | `v2-faz17` |
+| 18 | Senaryo testinin son koşusu ve teslim | 🔄 | 2026-12-25 | | |
 
 ## ADIMLAR
 
@@ -200,6 +201,13 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 
 ### Faz 17: Karadelik teması
 - [x] ✅ F17.1 Arka plan, logo, simgeler ve renkler (kullanıcı isteği, K-53)
+
+### Faz 18: Senaryo testinin son koşusu ve teslim
+- [ ] 🔄 F18.1 Tam koşu (116 senaryo, 8B, varsayılan ayarlar)
+- [ ] ⬜ F18.2 Puanlama ve 17 Aralık'la karşılaştırma
+- [ ] ⬜ F18.3 Excel'in bütün sütunları
+- [ ] ⬜ F18.4 Hasan'ın kontrolü
+- [ ] ⬜ F18.5 Kapanış (`v2-faz18`)
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
