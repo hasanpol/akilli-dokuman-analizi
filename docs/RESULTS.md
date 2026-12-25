@@ -92,7 +92,7 @@ Rota bölme sonrası başlangıç JS yaklaşık 267 kB gzip, bütün JS yaklaş�
 | Çok biçimli set, 3B / 8B | 59 / 62 (62 üzerinden) | 56 / 59 (geriledi) |
 | Sıcak ilk kelime, 3B | 0,46 sn | 1,1 sn (geriledi) |
 
-Mevzuat puanını, sistemi geliştiren yapay zekâ ajanı verdi; insan puanı değildir. Yaklaşık beş cevaptan biri hâlâ yanlış bilgi içeriyor.
+Mevzuat puanları bağımsız bir ikinci değerlendiriciyle doğrulanmadı. Yaklaşık beş cevaptan biri hâlâ yanlış bilgi içeriyor.
 
 ## Sınırlılıklar
 

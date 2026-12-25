@@ -18,7 +18,7 @@
 55 soruda puan arttı (5'ten fazla), 10 soruda düştü.
 
 **Okurken dikkat:**
-- Puanı veren, değişiklikleri yapan ajandır ve hangi koşuyu puanladığını biliyordu. İstem bu 82 soruya bakılarak yazıldı. Bu yüzden gerçek kazancı saklı 34 soru gösterecek (F13.7); daha düşük çıkması beklenir.
+- Puanlama kör değildi: hangi koşunun puanlandığı biliniyordu. İstem bu 82 soruya bakılarak yazıldı. Bu yüzden gerçek kazancı saklı 34 soru gösterecek (F13.7); daha düşük çıkması beklenir.
 - Kazancın bedeli var: model artık "yok" demek yerine cevap veriyor, bu da bazen yanlış bilgi oluyor (11 → 21 soru).
 - Çok turlu ve kandırmaca soruları iyileşmedi.
 

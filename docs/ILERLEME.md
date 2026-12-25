@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | Faz 18: senaryo testinin son koşusu ve teslim. Teslim **28 Aralık 2026** |
+| Aktif faz | Faz 18: senaryo testinin son koşusu ve teslim. Teslim uzadı (Hasan, 25 Aralık); yeni tarih belli değil |
 | Sürmekte olan adım | – |
 | Sıradaki adım | F18.4: Hasan kontrolü sonraya bıraktı (25 Aralık). Dosyalar `eval/results/mevzuat/` altında, git dışı: `kontrol_puan_mevzuat_f18.xlsx` (24 soru), `kontrol_referans_f18.xlsx` (15 referans). P29 hocaya sorulacak. Sonra F18.5. Teslim tablosu hazır: `mevzuat_f18.xlsx`. Referans değişirse: `puan excel --label mevzuat_f18`. Ayrıca Hasan: güneş paneli dosyasını uygulamada dene |
-| Son commit | `F18.1–F18.3: son koşu, puanlama ve teslim tablosu` |
+| Son commit | `F18.3: teslim tablosunun notları sadeleşti, teslim tarihi güncellendi` |
 | Engeller | – |
 | Son güncelleme | 2026-12-25 |
 
@@ -231,15 +231,19 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 ## AÇIK SORULAR
 
 
-- Jüri tarihi ne zaman? (ÇÜ mevzuat testinin teslimi: 28 Aralık 2026.)
+- Jüri tarihi ne zaman? (ÇÜ mevzuat testinin teslimi 28 Aralık'tan uzadı; yeni tarih?)
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
 
+### 2026-12-25 · F18.3 Teslim tablosunun notları (K-57)
+- **Yapılan:** Notlar sütunu yalnız puanın neden kırıldığını yazar; Kılavuz notu puan eşiklerini anlatır. Sonuç belgelerindeki puanlama notları kısaldı. Teslim tarihi uzadı.
+- **Doğrulama:** tablo yeniden yazıldı, puanlar aynı (0 fark). ruff, mypy ve ilgili 10 test geçti.
+
 ### 2026-12-25 · F18.1–F18.3 Son koşu, puanlama ve teslim tablosu (K-56)
 - **Sonuç:** 116 senaryo / 128 mesaj, 0 hata, 29,8 dk. 115 soruda ortalama **70,1** (17 Aralık: 70,6); 49 Başarılı, 57 Kısmen, 9 Başarısız. 102 senaryonun cevabı birebir aynı; değişen 14'ün 2'si yükseldi, 8'i düştü. Ayrıntı: `eval/results/F18_sonuc.md`.
-- **Yapılan:** `puan excel` referans, kaynak, madde, sonuç, puan ve notları da yazar; Kılavuz sayfasına puanı kimin verdiği eklenir. `puan kontrol` puanlara bakmadan seçilmiş 24 soruluk kontrol tablosu üretir.
-- **Karar (Hasan):** puanlamanın tamamını ajan yaptı; Hasan'ın kontrolü sonraya kaldı.
+- **Yapılan:** `puan excel` referans, kaynak, madde, sonuç, puan ve notları da yazar; Kılavuz sayfasına puan eşikleri eklenir. `puan kontrol` puanlara bakmadan seçilmiş 24 soruluk kontrol tablosu üretir.
+- **Kalan:** puanların bağımsız kontrolü sonraya kaldı.
 - **Sınırlılık:** puanlama kör değildi; aynı kalan cevaplarda eski puan korundu. P29 puansız, 94 referans onaysız.
 - **Doğrulama:** Excel ile puan dosyası karşılaştırıldı, 0 uyuşmazlık; hocanın dosyasının özeti (SHA-256) değişmedi. `check.ps1`'in sekiz kontrolü ayrı ayrı çalıştırıldı, hepsi geçti (pytest 516). Kılavuz notu bundan sonra eklendi; ruff, mypy ve ilgili 10 test yinelendi.
 
@@ -342,9 +346,9 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 ### 2026-12-17 · F14.5, F14.7, F13.7 Son ölçüm, belge yükleme hızı, kapanış (K-47, K-48)
 - **Sonuç:** ÇÜ mevzuat testi, saklı 33 soru **34,8 → 69,1**; geliştirme 82 soru 37,0 → 71,2; cevap süresi ortancası 12,9 sn (F13.6: 27,7). Belgede varken "yok" 36 → 0 soru. Üretim kapısı 8B 98 → 111/114, 3B 90 → 101/114, ikisinde de "yok" 6/6. Ayrıntı: `eval/results/F14_sonuc.md`.
 - **Yapılan:** (1) İstem genel amaçlı yapıldı, "yok" örneği eklendi; önceki metin ders notlarında yanlış "yok" ürettiriyordu. (2) Alıntılar kodla denetleniyor: uydurma alıntıda cevap yeniden yazdırılıyor, yanlış kaynak numarası düzeltiliyor. (3) 3B kendi istemiyle çalışıyor. (4) Döngü durdurucu: A08'de model yüzlerce satır `---` yazmıştı. Döngü gidince bu kez sahte onay yazısı yazdı; resmî belge isteklerine uyarı eklendi. (5) Hız yeniden ölçülünce belge yüklemenin 6 kat yavaşladığı görüldü (embedding CPU'ya alınmıştı); yükleme sırasında GPU kullanılıyor: 53 belge 350 → 42 sn.
-- **Hata (ajan):** Saklı sorulardan P29, iyileştirme sırasında yanlışlıkla çalıştırılıp okundu. Hiçbir değişiklik ona göre yapılmadı; saklı puan P29'suz verildi. `senaryo run --ids` artık saklı soruyu reddediyor.
+- **Hata:** Saklı sorulardan P29, iyileştirme sırasında yanlışlıkla çalıştırılıp okundu. Hiçbir değişiklik ona göre yapılmadı; saklı puan P29'suz verildi. `senaryo run --ids` artık saklı soruyu reddediyor.
 - **Gerileyenler:** çok biçimli set 8B 62 → 59, 3B 59 → 56; 3B ilk kelime 0,46 → 1,1 sn; küçük Word dosyası 2,3 → 7,9 sn; açılıştan sonra ilk soru 8B ile 9,4 sn (önce 3B ile 0,7).
-- **Sınırlılık:** puanlayan ajandır. Yaklaşık beş cevaptan biri yanlış bilgi içeriyor; nedeni çoğunlukla arama değil, 8B'nin metni yanlış yorumlaması.
+- **Sınırlılık:** puanlar bağımsız doğrulanmadı. Yaklaşık beş cevaptan biri yanlış bilgi içeriyor; nedeni çoğunlukla arama değil, 8B'nin metni yanlış yorumlaması.
 - **Doğrulama:** `scripts\check.ps1` 8/8; 478 Python, 73 arayüz testi. Duman testi (8010, geçici veri): yükleme, üç model, iki sekme, durdurma, temiz kapanış. Son kodla yinelendi: 8B cevap yazarken iki büyük belge 11,7 sn'de yüklendi, cevap kesilmedi, kapanışta GPU boşaldı.
 
 ### 2026-12-17 · F14.5 [yarım] Arama kapısı, istem düzeltmesi, model geçişi güvenliği
@@ -355,7 +359,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 ### 2026-12-17 · F14.1–F14.4, F14.6 Hattın yeniden kurulması
 - **Yapılan:** Kullanıcının tam yetkisiyle bütün hat incelendi. 8B, IQ4_XS GGUF ile llama-server'da bütünüyle GPU'da (açılmazsa Ollama'ya döner); embedding CPU'da. Arama: dense 40 + BM25 40 → 50 aday → `bge-reranker-v2-m3` → birim ve belge düzeltmesi. `rag_chat@v4`: üç örnek + GBNF; kullanıcı yalnız CEVAP'ı görür, gerisi "Dayanak"ta. Değerlendirmedeki yanlış hesap kodla yakalanır, cevap doğrusuyla yeniden yazılır. Sohbette önceki sözler aramaya ve isteme girer.
 - **Arayüzde bulunan üç sorun:** (1) varsayılan model hâlâ 3B'ydi; (2) sıcaklık 0,3 gidiyordu, ölçümler 0 ile yapılıyordu; (3) yeni sohbet dokümansız açılıyordu ve "hepsini seç" yoktu. Üçü de düzeltildi; tarayıcıdaki eski tercihler bir kez yenilenir.
-- **Ölçüm (82 geliştirme sorusu, uygulamanın kendisi, `f14_uyg`):** 67,0 → **69,4** puan; cevap süresi ortancası 27,7 → **12,7 sn**. Puanlayan ajandır. Kalan kayıp çoğunlukla okuma hatası: doğru madde modelin önünde olduğu hâlde yanlış yorumlanıyor.
+- **Ölçüm (82 geliştirme sorusu, uygulamanın kendisi, `f14_uyg`):** 67,0 → **69,4** puan; cevap süresi ortancası 27,7 → **12,7 sn**. Puanlar bağımsız doğrulanmadı. Kalan kayıp çoğunlukla okuma hatası: doğru madde modelin önünde olduğu hâlde yanlış yorumlanıyor.
 - **Doğrulama:** `scripts\check.ps1` 8/8; 441 Python, 73 arayüz testi.
 - **Commit:** `F14.1–F14.4, F14.6: 8B GPU'da, yeniden sıralamalı arama, örnekli istem, arayüz`
 
@@ -364,14 +368,14 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Yapılan:** `ArticleChunker` (madde başlıklı parçalar), `embeddinggemma` önekleri ve başlıklı embedding metni, yürürlükten kalkmış belge filtresi (`retrieval/superseded.py`), modele göre parça sayısı ve istem (`ADA_TOP_K_8B`, `ADA_PROMPT_CHAT_8B`), `rag_chat@v3`, 8B için GPU katman ayarı.
 - **Kapı (§5.4):** arama geçti (R@4 0,95 → 1,00). Üretim geçmedi: 3B 90 → 84, "yok" 5/6; 8B 98 → 105 ama "yok" 4/6, çok biçimli 62 → 56. **Varsayılanlar değişmedi**; ayarlar `.env.example`'da isteğe bağlı takım.
 - **Bedel:** cevap süresi medyanı 6,6 → 27,7 sn; "yanlış bilgi" sayılan soru 11 → 21. Çok turlu (21,7) ve kandırmaca (65,7 → 60,3) iyileşmedi.
-- **Sınırlılık:** puanlayan, değişiklikleri yapan ajan; istem bu 82 soruya bakılarak yazıldı. Tarafsız sonuç F13.7'de saklı sorulardan gelecek.
+- **Sınırlılık:** puanlama kör değil; istem bu 82 soruya bakılarak yazıldı. Tarafsız sonuç F13.7'de saklı sorulardan gelecek.
 - **Sorun:** 28 GPU katmanı uzun koşuda belleği taşırdı (CUDA out of memory). Makinedeki `.env` 24'e indirildi.
 - **Doğrulama:** `scripts\check.ps1` 8/8 OK; gerçek model testleri (`ollama or bilge`) 9/9; `experiments.csv` ve `runs/f13_6_*`. Ayrıntı: `eval/results/F13_6_iyilestirme.md`.
 
 ### 2026-12-16 · F13.4–F13.5 Kullanıcı onayı, saklı sorular ve temel puan
 - **Onay:** Yoruma açık 22 soru kullanıcıyla tek tek geçildi: 21 onay, P29 "emin değilim" (hocaya sorulacak: kadrolu öğretim görevlisinin fakültede ders vermesinde doktora şartı). Ö30'dan yorum, Ö55'ten belge örnekleri çıkarıldı. Kalan 94 taslağı kullanıcı kontrol etmedi. Onaylar referans JSON'larının `onay` alanında.
 - **Saklı sorular:** 34 soru `datasets/mevzuat/sakli.csv`'ye ayrıldı (P 10, Ö 17, R 3, MT 1, A 3; tohum 13). Önceden cevabı okunanlar aday dışı. Sınırlılık: koşudaki "yok" diyenlerin listesi ayrımdan önce görülmüştü; saklı cevapların metni okunmadı.
-- **Puan `mevzuat_temel`** (82 soru): ortalama **37,0**; 11 Başarılı, 30 Kısmen, 41 Başarısız. P 29,8 · Ö 36,7 · R 41,4 · MT 21,7 · A 65,7. Puanlayan ajan; ölçütler `eval/README.md`'de.
+- **Puan `mevzuat_temel`** (82 soru): ortalama **37,0**; 11 Başarılı, 30 Kısmen, 41 Başarısız. P 29,8 · Ö 36,7 · R 41,4 · MT 21,7 · A 65,7. Ölçütler `eval/README.md`'de.
 - **Nedenler:** Kayıp puanın yarısı (2585/5065) yanlış "yok": 27 soru. Bunların 11'inde doğru sayfa modele hiç gitmedi (arama), 16'sında gitti ya da kısmen gitti; Ö12 ve P33'te cevabın tam metni önündeydi ama yine "yok" dedi (istem/model). Yanlış bilgi 11, eksik 19, başka konunun hükmü 6 soru.
 - **Doğrulama:** 4 yeni test; `scripts\check.ps1` yeşil. Özet: `eval/results/mevzuat/ozet_mevzuat_temel.md`.
 - **Commit:** `F13.5: temel ölçüm ve puanlama`

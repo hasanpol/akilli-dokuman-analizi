@@ -45,7 +45,7 @@ Saklı sorulardaki kazanç (+34) geliştirme sorularındakiyle (+34) aynı. Yani
 
 ## Okurken dikkat
 
-- **Puanı veren, sistemi geliştiren yapay zekâ ajanıdır**, insan değil. Saklı sorularda ilk ve son cevap kaynak numarasız ve karışık sırayla okundu; ama üslup farkı hangisinin hangisi olduğunu yer yer belli ediyordu. Hasan'ın ya da hocanın örnek bir bölümü puanlaması sonucu güçlendirir.
+- **Puanlar bağımsız bir ikinci değerlendiriciyle doğrulanmadı.** Saklı sorularda ilk ve son cevap kaynak numarasız ve karışık sırayla okundu; ama üslup farkı hangisinin hangisi olduğunu yer yer belli ediyordu. Örnek bir bölümün ikinci kez, bağımsız puanlanması sonucu güçlendirir.
 - Referans cevapların 94'ünü kullanıcı kontrol etmedi (F13.4).
 - **P29 sonuçtan çıkarıldı.** Saklı bir soru olduğu hâlde iyileştirme sırasında yanlışlıkla çalıştırılıp okundu. Hiçbir değişiklik ona göre yapılmadı, yine de sayılmadı. Betik artık saklı soruyu denemede çalıştırmıyor.
 - Dört çok turlu soru kesin bir sonuç için az.

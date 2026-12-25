@@ -142,11 +142,10 @@ def test_delivery_sheet_adds_reference_and_score(workbook: Path, tmp_path: Path)
     row = dict(zip(header, scored, strict=True))
     assert (row["Sonuç"], row["Puan (0–100)"]) == ("Kısmen başarılı", 60)
     assert (row["Kaynak doküman"], row["Madde / fıkra"]) == ("A", "Md. 1 (s. 1)")
-    assert row["Notlar"] == "Doğru ama zorunlu bilgi eksik: süre yok\nReferans onaylı."
+    assert row["Notlar"] == "Doğru ama zorunlu bilgi eksik: süre yok"
     row = dict(zip(header, unscored, strict=True))
     assert (row["Sonuç"], row["Puan (0–100)"]) == (None, None)
     assert row["Notlar"].startswith("Puanlanmadı")
-    assert "onaylanmadı" in row["Notlar"]
 
 
 def test_review_sample_is_fixed_and_hides_scores(tmp_path: Path) -> None:

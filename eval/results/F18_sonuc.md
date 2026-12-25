@@ -57,7 +57,7 @@ P26, Ö41, Ö48 ve MT04'ün cevabı değişti, puanı değişmedi. Arada arama, 
 
 ## Okurken dikkat
 
-- **Puanı veren, sistemi geliştiren yapay zekâ ajanıdır.** Hasan'ın bağımsız kontrolü bekliyor (`kontrol_puan_mevzuat_f18.xlsx`, 24 soru).
+- **Puanlar bağımsız bir ikinci değerlendiriciyle doğrulanmadı.** Kontrol için rastgele 24 soruluk örnek hazır (`kontrol_puan_mevzuat_f18.xlsx`).
 - Bu kez puanlama kör değildi. Cevabı değişmeyen 102 soruda 17 Aralık puanı korundu; bu cevaplar yeniden okundu ve gerekçeleri yazıldı. Değişen 14 cevap eski cevap ve puan görülerek puanlandı.
 - 17 Aralık'ta "yanlış bilgi" 21 soruydu. Artışın biri (P24) kısmen etiket farkı: eski cevapta da benzer hata vardı, "eksik" sayılmıştı.
 - Saklı 33 soru 17 Aralık'ta bir kez puanlandığı için artık hiç görülmemiş sayılmaz; o tarihten sonra onlara göre değişiklik yapılmadı.

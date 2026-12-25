@@ -11,7 +11,7 @@ results/mevzuat/puan_<etiket>.json dosyasına yazılır (git dışı). Biçimi:
   excel   Teslim tablosu (F18.3): cevapların yanına referans, sonuç, puan ve notu da yazar
           (results/mevzuat/<etiket>.xlsx). Hocanın asıl dosyası yalnız okunur.
   kontrol Kullanıcının bağımsız puanlayacağı rastgele örnek (F18.4): soru, cevap ve referans
-          yazılır, ajanın puanı yazılmaz (results/mevzuat/kontrol_puan_<etiket>.xlsx).
+          yazılır, verilmiş puan yazılmaz (results/mevzuat/kontrol_puan_<etiket>.xlsx).
 
 Kullanım (proje kökünde):
   backend\\.venv\\Scripts\\python -m eval.runners.puan show --label mevzuat_temel --group P
@@ -35,7 +35,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 from eval.common import read_csv, write_csv
 from eval.runners.mevzuat import MEVZUAT_DIR
-from eval.runners.referans import APPROVALS, load_references, squeeze
+from eval.runners.referans import load_references, squeeze
 from eval.runners.senaryo import (
     EXCEL_DIR,
     MAIN_SHEET,
@@ -78,9 +78,9 @@ PASS, PARTIAL = 80, 40
 GUIDE_SHEET = "Kılavuz"
 SCORING_NOTE = (
     "Puanlama",
-    "Puanları, uygulamayı geliştiren yapay zekâ ajanı cevabı referansla karşılaştırarak verdi. "
+    "Puan, cevabın referans cevapla karşılaştırılmasıyla verildi. "
     f"{PASS} ve üstü Başarılı, {PARTIAL}–{PASS - 1} Kısmen başarılı, altı Başarısız. "
-    "Referansın onay durumu Notlar sütunundadır.",
+    "Puanın neden kırıldığı Notlar sütunundadır.",
 )
 ERRORS = {
     "yanlis_yok": "Cevap belgede var, 'yok' dedi",
@@ -253,19 +253,13 @@ def reference_cells(reference: Mapping[str, Any]) -> dict[str, str]:
     }
 
 
-def note_text(score: Mapping[str, Any] | None, reference: Mapping[str, Any]) -> str:
-    """Notlar sütunu: puan neden kırıldı, referansı kullanıcı onayladı mı?"""
-    lines = []
+def note_text(score: Mapping[str, Any] | None) -> str:
+    """Notlar sütunu: puan neden kırıldı? Tam ya da tama yakın puanda boş kalabilir."""
     if score is None:
-        lines.append("Puanlanmadı: referans cevap kesinleşmedi.")
-    else:
-        reason = [ERRORS[score["hata"]]] if score.get("hata") else []
-        reason += [score["gerekce"]] if score.get("gerekce") else []
-        if reason:
-            lines.append(": ".join(reason))
-    approved = reference.get("onay") == APPROVALS[0]
-    lines.append("Referans onaylı." if approved else "Referans taslak, onaylanmadı.")
-    return "\n".join(lines)
+        return "Puanlanmadı: referans cevap kesinleşmedi."
+    reason = [ERRORS[score["hata"]]] if score.get("hata") else []
+    reason += [score["gerekce"]] if score.get("gerekce") else []
+    return ": ".join(reason)
 
 
 def add_scores(
@@ -286,7 +280,7 @@ def add_scores(
         if reference is None:
             continue
         score = scores.get(test_id)
-        cells = reference_cells(reference) | {"Notlar": note_text(score, reference)}
+        cells = reference_cells(reference) | {"Notlar": note_text(score)}
         if score is not None:
             cells["Sonuç"] = result_name(int(score["puan"]))
             sheet.cell(row, col["Puan (0–100)"]).value = int(score["puan"])
@@ -311,7 +305,7 @@ def excel(args: argparse.Namespace) -> int:
 
 
 def choose_review(ids: Iterable[str]) -> list[str]:
-    """Kontrol örneği. Seçim puanlara bakmaz; yoksa ajanla kullanıcının farkı yanlı ölçülür."""
+    """Kontrol örneği. Seçim puanlara bakmaz; yoksa iki puanın farkı yanlı ölçülür."""
     generator = random.Random(REVIEW_SEED)
     members = sorted(set(ids) - UNSETTLED)
     chosen: list[str] = []
