@@ -10,7 +10,7 @@
 | Aktif faz | Faz 18: senaryo testinin son koşusu ve teslim. Teslim uzadı (Hasan, 25 Aralık); yeni tarih belli değil |
 | Sürmekte olan adım | – |
 | Sıradaki adım | F18.4: Hasan kontrolü sonraya bıraktı (25 Aralık). Dosyalar `eval/results/mevzuat/` altında, git dışı: `kontrol_puan_mevzuat_f18.xlsx` (24 soru), `kontrol_referans_f18.xlsx` (15 referans). P29 hocaya sorulacak. Sonra F18.5. Teslim tablosu hazır: `mevzuat_f18.xlsx`. Referans değişirse: `puan excel --label mevzuat_f18`. Ayrıca Hasan: güneş paneli dosyasını uygulamada dene. Tez (Faz 19): çerçeve `docs/tez/TEZ_FAZLARI.md`; yazım (F19.2) kullanıcının komutunu bekliyor, önce §7'deki işler |
-| Son commit | `F19.1: tez planı (son hâl, 7 aşama)` |
+| Son commit | `F19.1: README ve demo senaryosu son hâle göre güncellendi` |
 | Engeller | – |
 | Son güncelleme | 2026-12-25 |
 
@@ -240,6 +240,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-25 · F19.1 README ve demo senaryosu (kullanıcı isteği)
+- **Yapılan:** README'den v1 karşılaştırması çıktı, sonuçlar temel yapılandırma ↔ son hâl oldu. Demo senaryosu bugünkü uygulamaya göre baştan yazıldı (varsayılan 8B, üç bölümlü cevap, tablo sorusu, mevzuat testi). Tez planına yapay zekâ beyanı taslağı eklendi.
+- **Doğrulama:** demo soruları gerçek uygulamada denendi (geçici veri, 8123; süreç kapandı, GPU boş): sıcak 8B'de cevap 6–12 sn, 3B'den sonra 8B'ye dönüş 23 sn, 112 sayfa 9,8 / 9,1 / 6,2 sn.
+- **Bulgu (düzeltilmedi, K-56):** "Kıdem tazminatı nasıl hesaplanır?" iki dokümanlı kapsamda net "yok" almıyor. "Toplam satış tutarı en yüksek bölge hangisi?" bölge toplamı yerine tek satırın en yükseğini verdi. İkisi de senaryoda yok. Laboratuvar → Ölçümler ekranında hâlâ "v1" yazıyor.
 
 ### 2026-12-25 · F19.1 Tez planı (K-58)
 - **Yapılan:** `docs/tez/TEZ_FAZLARI.md`: projenin son hâli 7 konu aşamasında; yazım kuralları, karşılaştırılan seçenekler, kullanılacak sayılar, sınırlılıklar. `AGENTS.md`'ye tez kuralı eklendi. PLAN'ın eski fazları değişmedi.

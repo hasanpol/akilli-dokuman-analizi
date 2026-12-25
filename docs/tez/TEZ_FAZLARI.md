@@ -182,7 +182,7 @@ Kaynak: `eval/results/F3_uretim.md`, `F10_kapi.md`, `F11_dogruluk.md`, `F13_6_iy
 - Temel yapılandırmanın kısa süresi yanıltıcıdır: 128 cevabın 54'ü yalnız "Bu bilgi dokümanda yok." idi.
 - Saklı soruların 69,1'i 17 Aralık koşusundandır. Son koşuda 69,0 çıktı, ama sorular artık görülmüş sayılır.
 - 63 soruluk setin son puanları 17 Aralık'tandır; son üretim koşusundan sonra küçük güvenlik ekleri yapıldı.
-- 112 sayfalık test dosyası aynı kanunun dört kopyasıdır. Yükleme süresi verilecekse yeniden ölçülür: özet belgede 5,9 sn, ham ölçüm dosyasında 2,4 sn yazıyor.
+- 112 sayfalık test dosyası aynı kanunun dört kopyasıdır. Uygulamada, 8B yüklüyken üç yüklemede 9,8, 9,1 ve 6,2 sn'de hazır oldu (25 Aralık); tezde "6–10 sn" yazılır.
 
 ## 6. Sınırlılıklar ve gelecek çalışma
 
@@ -204,6 +204,13 @@ Kaynak: `eval/results/F3_uretim.md`, `F10_kapi.md`, `F11_dogruluk.md`, `F13_6_iy
 | 1 | 24 soruluk bağımsız puan kontrolü (`kontrol_puan_mevzuat_f18.xlsx`) | Hasan | Tezin ana sonucu 70,1; insan kontrolü olmadan zayıf kalır |
 | 2 | 15 referansın kontrolü (`kontrol_referans_f18.xlsx`), P29 | Hasan, danışman | Referans değişirse puan da değişir |
 | 3 | Puanlamanın nasıl yapıldığını anlatan yöntem paragrafı | Hasan | Jüri sorar; gerçekte nasıl yapıldıysa öyle yazılır |
-| 4 | Tez kılavuzu, sayfa düzeni, kaynak gösterme biçimi, yapay zekâ kullanım beyanı | Hasan, danışman | Bölüm düzeni buna göre kesinleşir |
+| 4 | Tez kılavuzu, sayfa düzeni, kaynak gösterme biçimi, yapay zekâ beyanının yeri ve biçimi | Hasan, danışman | Bölüm düzeni buna göre kesinleşir; beyanın metni aşağıda |
 | 5 | Literatür taraması | tez yazımı sırasında | Depoda yok; kaynaklar tek tek doğrulanır, uydurma kaynak yazılmaz |
-| 6 | Yükleme süresinin yeniden ölçülmesi | tez yazımından önce | §5'teki çelişki |
+
+### Yapay zekâ beyanı (taslak)
+
+> Bu çalışmada yazılımın geliştirilmesinde ve cevapların puanlanmasında yapay zekâ araçlarından yardım alınmıştır. Gereksinimlerin belirlenmesi, sonuçların denetlenmesi ve çalışmanın sorumluluğu yazara aittir.
+
+- Tezde "yapay zekâ kullanıldı" yerine "yapay zekâdan yardım alındı" yazılır.
+- "Sonuçların denetlenmesi" sözü, 1. ve 2. satırdaki kontroller yapılınca doğru olur; yapılmadan yazılmaz.
+- Yöntem bölümünde puanlamanın nasıl yapıldığı ayrıca anlatılır (3. satır). Danışman ya da kılavuz daha ayrıntılı beyan isterse o esas alınır.

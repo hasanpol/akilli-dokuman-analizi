@@ -2,11 +2,11 @@
 
 Çukurova Üniversitesi bitirme projesi · Hasan PÖL (2023238064)
 
-Türkçe dokümanları (PDF, taranmış PDF, Word, PowerPoint, Excel, CSV, metin, HTML, görüntü) yükleyip onlara soru sorabildiğin, dokümanın tamamını analiz ettirebildiğin, tamamen **kendi bilgisayarında** (internetsiz, ücretsiz) çalışan bir soru-cevap uygulaması. Cevaplar dokümandan bulunan parçalara dayanır. Her cevabın altındaki **Kullanılan parçalar** panelinde hangi dosyanın hangi sayfasının kullanıldığı görünür; tek tıkla PDF o sayfada açılır. Model cevabın içine `[1]` gibi numara yazarsa (bugün BİLGE yazıyor) o numara da tıklanabilir olur.
+Türkçe dokümanları (PDF, taranmış PDF, Word, PowerPoint, Excel, CSV, metin, HTML, görüntü) yükleyip onlara soru sorabildiğin, dokümanın tamamını analiz ettirebildiğin, tamamen **kendi bilgisayarında** (internetsiz, ücretsiz) çalışan bir soru-cevap uygulaması. Cevaplar dokümandan bulunan parçalara dayanır. Cevabın içindeki `[1]` gibi numaralar hangi dosyanın hangi sayfasının kullanıldığını gösterir; tıklayınca alıntı ve o sayfa sağdaki panelde açılır.
 
 **RAG (Retrieval-Augmented Generation, getirme destekli üretim):** Önce soruya en yakın doküman parçaları bulunur (getirme). Sonra bu parçalar soruyla birlikte dil modeline verilir ve model cevabı bu parçalara bakarak yazar (üretim).
 
-Bu, projenin 2. sürümüdür (v2: FastAPI + React). İlk sürüm (v1, Streamlit) `v1-streamlit` git etiketinde durur. Notları `docs/archive/v1/` klasöründedir.
+Arka uç FastAPI (Python), arayüz React ile yazıldı.
 
 ## Nasıl çalışır
 
@@ -27,25 +27,26 @@ Bu, projenin 2. sürümüdür (v2: FastAPI + React). İlk sürüm (v1, Streamlit
 | Ministral 3B | Daha hızlı, daha az doğru | Ollama |
 | BİLGE 9B (deneysel) | Türkçe odaklı Base model, ilk kelime ~2 sn | llama.cpp `llama-server` (isteğe bağlı kurulum) |
 
-Ayrıntılı mimari: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Ölçülen sonuçlar: [docs/RESULTS.md](docs/RESULTS.md).
+Ayrıntılı mimari: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Bütün ölçümlerin geçmişi: [docs/RESULTS.md](docs/RESULTS.md).
 
 ## Ölçülen sonuçlar (özet)
 
-63 soruluk test seti, iki doküman. Ayrıntı ve yöntem: [docs/RESULTS.md](docs/RESULTS.md).
+**Temel yapılandırma:** 500 karakterlik parçalar, yalnız anlamsal arama, modele giden 4 parça ve kısa istem. **Son hâl:** uygulamanın bugünkü varsayılanları.
 
-| Ölçüt | v1 | v2 |
+| Ölçüt | Temel yapılandırma | Son hâl |
 |---|---|---|
+| Çukurova Üniversitesi mevzuatı, 115 soru, 8B (100 üzerinden) | 36,4 | **70,1** ([ayrıntı](eval/results/F18_sonuc.md)) |
+| Aynı testte bir cevabın tamamı, ortanca | 6,4 sn (128 cevabın 54'ü yalnız "yok") | 12,6 sn |
+| Doğru parça ilk sırada (Recall@1), 63 soruluk set | 0,70 | **0,95** |
 | Doğru parça ilk 4 içinde (Recall@4) | 0,95 | **0,98** |
-| Doğru parça ilk sırada (Recall@1), aynı Ollama sürümünde | 0,70 | **0,95** |
-| Cevap puanı, 3B (114 üzerinden) | 91 | **101** |
-| Cevap puanı, 8B | 97 | **111** |
-| Gerçekten dokümanda olmayan 6 soruda "yok" (3B / 8B) | 6/6 | 6/6 / 6/6 |
-| 112 sayfalık PDF'i işleme | 19,9 sn | 5,9 sn |
-| 53 belge, 1759 parçalık kütüphaneyi yükleme | – | 42 sn |
-| Çukurova Üniversitesi mevzuatı, 8B: iyileştirmede bakılmayan 33 soru (100 üzerinden) | – | başlangıç 35 → **69** ([ayrıntı](eval/results/F14_sonuc.md)) |
-| Aynı testte bir cevabın tamamı (8B, ortanca) | – | 12,9 sn |
-| 112 sayfanın doküman analizi (3B) | – | 122 sn; ≤ 30 sayfalık dokümanda yüklemeden sonra kendiliğinden hazır |
-| Otomatik test | yok | 478 Python + 73 arayüz testi, çekirdek kapsamı %97 (F8 ölçümü) |
+| Cevap puanı, 8B (114 üzerinden) | 98 | **111** |
+| Cevap puanı, 3B | 90 | **101** |
+| Belgede olmayan 6 soruda "yok" deme (8B / 3B) | 6/6 / 6/6 | 6/6 / 6/6 |
+| Word, PowerPoint, Excel ve taranmış PDF seti, 8B / 3B (62 üzerinden) | 62 / 59 | 59 / 56 (geriledi) |
+
+Hız (RTX 4050 Laptop, 6 GB): 112 sayfalık test PDF'i 8B yüklüyken 6–10 sn'de, 53 mevzuat belgesi 42 sn'de hazır. 112 sayfanın doküman analizi 3B ile 122 sn.
+
+Otomatik test: 525 backend (9'u açık Ollama ya da BİLGE ister) ve 75 arayüz testi; `app/rag` ile `app/services` kapsamı %94.
 
 ## Gereksinimler
 
@@ -139,7 +140,7 @@ data\                   çalışma verisi (git dışı)
 
 ## Sınırlılıklar
 
-OCR'ın doğruluğu taramanın kalitesine bağlıdır; el yazısı okunmaz. Analiz raporu ve Değerlendirme modelin yorumudur, karar vermeden önce atıf verilen sayfalar kontrol edilmelidir. Yorumlu modda 3B, dokümanda olmayan bir ayrıntıyı bir kez genel bilgiyle tamamladı ("yok" 5/6; 8B 6/6). Test soruları dokümanlar bilinerek ekip tarafından yazıldı. Cevap puanlarını 8B model hakem olarak verdi, elle puanlamayla uyumu ölçüldü (κ 0,73). BİLGE Base modeli olduğu için "yok" sorularından birinde genel bilgiyle cevap verdi (5/6).
+OCR'ın doğruluğu taramanın kalitesine bağlıdır; el yazısı okunmaz. Analiz raporu ve Değerlendirme modelin yorumudur, karar vermeden önce atıf verilen sayfalar kontrol edilmelidir. Yorumlu modda 3B, dokümanda olmayan bir ayrıntıyı bir kez genel bilgiyle tamamladı ("yok" 5/6; 8B 6/6). Mevzuat testinde yaklaşık beş cevaptan biri yanlış bilgi içeriyor; önemli cevaplarda alıntı okunmalıdır. 63 soruluk set, dokümanlar bilinerek hazırlandı ve puanlarını 8B modeli hakem olarak verdi. Puanlar bağımsız bir değerlendiriciyle doğrulanmadı. BİLGE Base modeli olduğu için "yok" sorularından birinde genel bilgiyle cevap verdi (5/6).
 
 ## Atıf
 
