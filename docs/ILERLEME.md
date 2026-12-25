@@ -245,7 +245,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 ### 2026-12-25 · F18.4–F18.5 Puan kontrolü ve kapanış (`v2-faz18`)
 - **Sonuç:** Hasan 24 soruyu ayrıca puanladı: ortalama 79,8 (mevcut 74,3), korelasyon 0,94, ortalama fark +5,5, sınıf uyumu 16/24 (κ 0,41). Toplam 70,1 değişmedi. Ayrıntı: `eval/results/F18_sonuc.md`.
 - **Sınırlılık:** "Referans doğru mu?" sütunu 24 satırda da boş; 94 referans onaysız, P29 puansız kalır. Kontrolü yapan projenin sahibi.
-- **Doğrulama:** bu adımda yalnız belgeler değişti. Kodun son hâlinde (F19.1b) pytest 516, Vitest 75, eslint, tsc ve derleme geçmişti; ruff ve mypy'den sonra Python kodu değişmedi.
+- **Doğrulama:** `scripts\check.ps1` yeşil (ruff, mypy, pytest, eslint, tsc, Vitest, derleme); ilk JS 271.952 / 300.000 bayt. Bu adımda yalnız belgeler değişti; betik, `v2-faz18` etiketinden hemen sonra çalıştırıldı.
 
 ### 2026-12-25 · F19.1b Laboratuvar ölçüm ekranı (K-59)
 - **Yapılan:** "v1" yazıları kalktı. Eskimiş sayılar güncellendi: kapsam %94, 112 sayfa 6–10 sn (H1 artık "Sınırda"), mevzuat cevabı 12,6 sn. `experiments.csv` değişmedi; ham deney tablosunda eski ayar adları durur. ARCHITECTURE'da kapsam ve not şablonu düzeltildi.
