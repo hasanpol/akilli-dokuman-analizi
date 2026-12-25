@@ -9,7 +9,7 @@
 |---|---|
 | Aktif faz | Faz 18: senaryo testinin son koşusu ve teslim. Teslim uzadı (Hasan, 25 Aralık); yeni tarih belli değil |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F18.4: Hasan kontrolü sonraya bıraktı (25 Aralık). Dosyalar `eval/results/mevzuat/` altında, git dışı: `kontrol_puan_mevzuat_f18.xlsx` (24 soru), `kontrol_referans_f18.xlsx` (15 referans). P29 hocaya sorulacak. Sonra F18.5. Teslim tablosu hazır: `mevzuat_f18.xlsx`. Referans değişirse: `puan excel --label mevzuat_f18`. Ayrıca Hasan: güneş paneli dosyasını uygulamada dene. Tez (Faz 19): çerçeve `docs/tez/TEZ_FAZLARI.md`; yazım (F19.2) kullanıcının komutunu bekliyor, önce §7'deki işler |
+| Sıradaki adım | F18.4: Hasan 24 soruluk puan kontrolünü yapıyor (`eval/results/mevzuat/kontrol_puan_mevzuat_f18.xlsx`, git dışı; dosyanın üstüne yazma, `puan kontrol` çalıştırma). Bitince puanlar karşılaştırılır. 15 referansın ayrı kontrolü yapılmayacak, P29 hocaya sorulmayacak, puansız kalır (K-60). Sonra F18.5. Teslim tablosu hazır: `mevzuat_f18.xlsx`. Referans değişirse: `puan excel --label mevzuat_f18`. Ayrıca Hasan: güneş paneli dosyasını uygulamada dene. Tez (Faz 19): çerçeve `docs/tez/TEZ_FAZLARI.md`; yazım (F19.2) kullanıcının komutunu bekliyor, önce §7'deki işler |
 | Son commit | `F19.1: Laboratuvar ölçüm ekranındaki eski sürüm yazıları kalktı` |
 | Engeller | – |
 | Son güncelleme | 2026-12-25 |

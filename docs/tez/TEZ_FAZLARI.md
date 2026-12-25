@@ -188,7 +188,7 @@ Kaynak: `eval/results/F3_uretim.md`, `F10_kapi.md`, `F11_dogruluk.md`, `F13_6_iy
 
 - Mevzuat testinde yaklaşık beş cevaptan biri yanlış bilgi içeriyor. Gereken metnin tamamı modele verildiğinde de ortalama 74,3: kaybın çoğu aramadan değil, modelin metni yanlış yorumlamasından.
 - Puanlar bağımsız bir insan değerlendiriciyle doğrulanmadı. 63 soruluk sette hakem, ölçülen modellerden biridir (8B).
-- 116 referans cevabın 94'ü kullanıcı onayından geçmedi; P29'un referansı kesinleşmedi.
+- 116 referans cevabın 94'ü kullanıcı onayından geçmedi; P29'un referansı kesinleşmediği için puanı yok.
 - 63 soruluk set, belgeler bilinerek hazırlandı. Çok turlu soru sayısı (4) kesin sonuç için az.
 - Mevzuat testi yalnız 8B ile, tablo ölçümü yalnız 8B ile yapıldı.
 - OCR'ın doğruluğu taramaya bağlıdır; el yazısı okunmaz.
@@ -201,10 +201,10 @@ Kaynak: `eval/results/F3_uretim.md`, `F10_kapi.md`, `F11_dogruluk.md`, `F13_6_iy
 
 | # | İş | Kim | Neden |
 |---|---|---|---|
-| 1 | 24 soruluk bağımsız puan kontrolü (`kontrol_puan_mevzuat_f18.xlsx`) | Hasan | Tezin ana sonucu 70,1; insan kontrolü olmadan zayıf kalır |
-| 2 | 15 referansın kontrolü (`kontrol_referans_f18.xlsx`), P29 | Hasan, danışman | Referans değişirse puan da değişir |
+| 1 | 24 soruluk bağımsız puan kontrolü (`kontrol_puan_mevzuat_f18.xlsx`) | Hasan, sürüyor | Tezin ana sonucu 70,1; insan kontrolü olmadan zayıf kalır |
+| 2 | Kontrolün sonucunu işlemek: iki puan arasındaki fark, yanlış bulunan referanslar | 1'den sonra | §5 ve §6 buna göre güncellenir |
 | 3 | Puanlamanın nasıl yapıldığını anlatan yöntem paragrafı | Hasan | Jüri sorar; gerçekte nasıl yapıldıysa öyle yazılır |
-| 4 | Tez kılavuzu, sayfa düzeni, kaynak gösterme biçimi, yapay zekâ beyanının yeri ve biçimi | Hasan, danışman | Bölüm düzeni buna göre kesinleşir; beyanın metni aşağıda |
+| 4 | Tez kılavuzunu projeye eklemek (Hasan'da var): sayfa düzeni, kaynak gösterme, yapay zekâ beyanının yeri | Hasan | Bölüm düzeni buna göre kesinleşir; beyanın metni aşağıda |
 | 5 | Literatür taraması | tez yazımı sırasında | Depoda yok; kaynaklar tek tek doğrulanır, uydurma kaynak yazılmaz |
 
 ### Yapay zekâ beyanı (taslak)
@@ -212,5 +212,5 @@ Kaynak: `eval/results/F3_uretim.md`, `F10_kapi.md`, `F11_dogruluk.md`, `F13_6_iy
 > Bu çalışmada yazılımın geliştirilmesinde ve cevapların puanlanmasında yapay zekâ araçlarından yardım alınmıştır. Gereksinimlerin belirlenmesi, sonuçların denetlenmesi ve çalışmanın sorumluluğu yazara aittir.
 
 - Tezde "yapay zekâ kullanıldı" yerine "yapay zekâdan yardım alındı" yazılır.
-- "Sonuçların denetlenmesi" sözü, 1. ve 2. satırdaki kontroller yapılınca doğru olur; yapılmadan yazılmaz.
+- "Sonuçların denetlenmesi" sözü, 1. satırdaki kontrol yapılınca doğru olur ve "24 soruluk örnek" diye sınırı belirtilir; yapılmadan yazılmaz.
 - Yöntem bölümünde puanlamanın nasıl yapıldığı ayrıca anlatılır (3. satır). Danışman ya da kılavuz daha ayrıntılı beyan isterse o esas alınır.
