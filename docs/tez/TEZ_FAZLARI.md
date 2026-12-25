@@ -191,6 +191,8 @@ Mevzuat testinden puanlara bakılmadan rastgele seçilen 24 soruyu yazar ayrıca
 
 Yorum: iki puanlama cevapları benzer sıralıyor, mevcut puanlama biraz daha katı. Sınıfı değişen 8 sorunun 6'sında puanlar 80 sınırının iki yanında kaldı. Ana sonuç 70,1 olarak kalır. κ değeri düşük olduğu için tezde gizlenmez, korelasyonla birlikte verilir.
 
+Aynı 24 sorunun referans cevapları, yapay zekâdan yardım alınarak kaynak metinle yeniden karşılaştırıldı: 23'ü doğru, 1'i (Ö17, yatay geçiş) kısmen hatalı. Tezde bu kontrol "yazar doğruladı" diye yazılmaz.
+
 **Bu satırlar okunurken:**
 
 - Temel yapılandırmanın kısa süresi yanıltıcıdır: 128 cevabın 54'ü yalnız "Bu bilgi dokümanda yok." idi.
@@ -202,7 +204,7 @@ Yorum: iki puanlama cevapları benzer sıralıyor, mevcut puanlama biraz daha ka
 
 - Mevzuat testinde yaklaşık beş cevaptan biri yanlış bilgi içeriyor. Gereken metnin tamamı modele verildiğinde de ortalama 74,3: kaybın çoğu aramadan değil, modelin metni yanlış yorumlamasından.
 - Mevzuat puanlarının yalnız 24 soruluk örneği, o da yazar tarafından ayrıca puanlandı; proje dışından bir değerlendirici yok. 63 soruluk sette hakem, ölçülen modellerden biridir (8B).
-- 116 referans cevabın 94'ü kullanıcı onayından geçmedi; P29'un referansı kesinleşmediği için puanı yok.
+- 116 referans cevabın 94'ü kullanıcı onayından geçmedi. Kaynak metinle yeniden karşılaştırılan 24 referansın birinde hata bulundu; kalanlarda da hata olabilir. P29'un referansı kesinleşmediği için puanı yok.
 - 63 soruluk set, belgeler bilinerek hazırlandı. Çok turlu soru sayısı (4) kesin sonuç için az.
 - Mevzuat testi yalnız 8B ile, tablo ölçümü yalnız 8B ile yapıldı.
 - OCR'ın doğruluğu taramaya bağlıdır; el yazısı okunmaz.

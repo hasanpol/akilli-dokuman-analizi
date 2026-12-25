@@ -242,6 +242,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 
 ## GÜNLÜK (en yeni en üstte)
 
+### 2026-12-25 · F18.4 eki: 24 sorunun referans kontrolü
+- **Yapılan:** Hasan'ın isteğiyle, boş bıraktığı "Referans doğru mu?" kontrolü ajan tarafından yapıldı: 24 referans, kaynak belgelerin ilgili maddeleriyle karşılaştırıldı. 23'ü doğru, Ö17 kısmen hatalı (eşdeğer program şartı yalnız kurumlar arası geçişte).
+- **Karar:** Hasan'ın puan dosyasına yazılmadı; sonuç `kontrol_referans_24_f18.xlsx` dosyasında (git dışı). Referans, puan ve teslim tablosu değişmedi. Kullanıcı onayı sayılmaz: 94 onaysız referans sayısı aynı.
+- **Doğrulama:** `referans check` → 116 taslak, 230 alıntı, 0 sorun. Yalnız belgeler değişti.
+
 ### 2026-12-25 · F18.4–F18.5 Puan kontrolü ve kapanış (`v2-faz18`)
 - **Sonuç:** Hasan 24 soruyu ayrıca puanladı: ortalama 79,8 (mevcut 74,3), korelasyon 0,94, ortalama fark +5,5, sınıf uyumu 16/24 (κ 0,41). Toplam 70,1 değişmedi. Ayrıntı: `eval/results/F18_sonuc.md`.
 - **Sınırlılık:** "Referans doğru mu?" sütunu 24 satırda da boş; 94 referans onaysız, P29 puansız kalır. Kontrolü yapan projenin sahibi.

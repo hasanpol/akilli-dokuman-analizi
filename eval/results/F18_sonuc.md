@@ -68,7 +68,15 @@ Puanlara bakılmadan rastgele seçilen 24 soruyu Hasan ayrıca puanladı. Kontro
 - Kontrol puanı ortalama **5,5 puan daha yüksek** (%95 güven aralığı 2,3–8,4). 19 soruda daha yüksek, 2'sinde aynı, 3'ünde daha düşük.
 - Sınıf 16/24 soruda aynı (Cohen κ 0,41). Değişen 8 sorunun 6'sında iki puan 80 sınırının iki yanında.
 - Sıralama tutarlı, mevcut puanlama biraz daha katı. Toplam puan (70,1) değiştirilmedi.
-- Kontrolü yapan projenin sahibidir. "Referans doğru mu?" sütunu boş bırakıldı; referanslar bu kontrolle doğrulanmış sayılmaz.
+- Kontrolü yapan projenin sahibidir. "Referans doğru mu?" sütununu doldurmadı; bu iş ayrı yapıldı (aşağıda).
+
+### 24 sorunun referansları
+
+Aynı 24 sorunun referans cevabı, yapay zekâdan yardım alınarak kaynak belgelerin metniyle yeniden karşılaştırıldı: **23'ü doğru, 1'i kısmen hatalı.**
+
+- **Ö17 (yatay geçiş):** referans, ortalamayla geçişte hep eşdeğer program şartı arandığını söylüyor. Bu şart yalnız kurumlar arası geçişte var (Md. 9/1); üniversite içinde merkezi puan için bir alt sınır aranıyor (Md. 8/5). Kurumlar arasında 70 ortalama yerine taban puanı sağlamanın yettiği de eksik (Md. 9/2).
+- Referans ve puan değiştirilmedi. Tek sorunun puanı ne olursa olsun 70,1'lik ortalama en çok 0,6 puan oynar.
+- Bu karşılaştırma kullanıcı onayı yerine geçmez. Ayrıntı: `kontrol_referans_24_f18.xlsx` (git dışı).
 
 ## Okurken dikkat
 
