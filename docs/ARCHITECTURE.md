@@ -1,6 +1,6 @@
 # Mimari
 
-Akıllı Doküman Analizi v2'nin yapısı. Bu belge, kodun bugünkü hâlini anlatır. Tasarım gerekçeleri ve karar geçmişi [PLAN.md](PLAN.md) §4–§5 ve §11'de, ölçümler [RESULTS.md](RESULTS.md)'de.
+Akıllı Doküman Analizi'nin yapısı. Bu belge, kodun bugünkü hâlini anlatır. Tasarım gerekçeleri ve karar geçmişi [PLAN.md](PLAN.md) §4–§5 ve §11'de, ölçümler [RESULTS.md](RESULTS.md)'de.
 
 ## Genel görünüm
 
@@ -85,7 +85,7 @@ Veri klasörü `ADA_DATA_DIR` ile değiştirilebilir. Testler ve ölçümler her
 
 `rag/ingestion/formats/` her dosyayı aynı çıktıya çevirir: sayfa metinleri (`list[Page]`) + önizleme PDF'i. Arama, parçalama ve atıf bu ortak çıktı üzerinde çalışır; biçim ne olursa olsun "sayfa N" önizlemedeki sayfadır (K-30). Okuyucular: `pdf.py` (sayfa başına "OCR gerekli mi" kararı), `ocr.py` (PyMuPDF'in Tesseract'ı, `tessdata_fast` tur+eng, otomatik döndürme; K-31), `word.py`, `slides.py`, `sheets.py` (satırlar başlıklarıyla), `text.py` (kodlama tespiti: BOM, UTF-16, UTF-8, Windows-1254), `image.py`, `office_images.py` (gömülü resimlerde OCR), `legacy.py` (LibreOffice ile .doc/.ppt/.xls, isteğe bağlı). Office biçimleri HTML'e dökülüp PyMuPDF Story ile PDF'e dizilir; hangi bloğun hangi sayfaya düştüğü kaydedilir. Dosya deposu önizlemeyi (`<id>.pdf`), orijinali (`<id>.original.<uzantı>`) ve sayfa metinlerini (`<id>.pages.json`) tutar.
 
-`services/analysis.py` doküman analizini map-reduce ile yapar: sayfalar bağlam bütçesine sığan bölümlere ayrılır, her bölümden `(s. N)` atıflı notlar çıkarılır (`doc_notes@v1`), notlar gerekirse yoğunlaştırılır, sonra rapor yazılır (`doc_report@v1`: Özet / Ana konular / Önemli bilgiler / Değerlendirme). Rapor `document_analyses` tablosunda doküman + model başına saklanır; doküman silinince silinir. Sınıra takılan rapor görünür bir notla işaretlenir.
+`services/analysis.py` doküman analizini map-reduce ile yapar: sayfalar bağlam bütçesine sığan bölümlere ayrılır, her bölümden `(s. N)` atıflı notlar çıkarılır (`doc_notes@v2`), notlar gerekirse yoğunlaştırılır, sonra rapor yazılır (`doc_report@v1`: Özet / Ana konular / Önemli bilgiler / Değerlendirme). Rapor `document_analyses` tablosunda doküman + model başına saklanır; doküman silinince silinir. Sınıra takılan rapor görünür bir notla işaretlenir.
 
 ## API
 
@@ -129,4 +129,4 @@ Sunucu durumu TanStack Query'de, küçük arayüz durumları (kenar menüsü, mo
 
 ## Kalite
 
-`scripts/check.ps1` sekiz kontrolü çalıştırır: ruff (lint ve biçim), mypy, pytest, ESLint, tsc, Vitest, derleme ve paket bütçesi. `app/rag` ve `app/services` test kapsamı %97. Ollama ve BİLGE gerektiren testler işaretlidir (`-m ollama`, `-m bilge`) ve varsayılan koşuda seçilmez.
+`scripts/check.ps1` sekiz kontrolü çalıştırır: ruff (lint ve biçim), mypy, pytest, ESLint, tsc, Vitest, derleme ve paket bütçesi. `app/rag` ve `app/services` test kapsamı %94. Ollama ve BİLGE gerektiren testler işaretlidir (`-m ollama`, `-m bilge`) ve varsayılan koşuda seçilmez.

@@ -113,7 +113,7 @@ BİLGE için yazılacaklar: Base model olduğu için sohbet şablonu yoktur, ör
 - **Teknoloji:** React 19, TypeScript, Tailwind v4, hazır cam bileşen kütüphanesi (liquid-glass, MIT).
 
 **Sonraki aşamaya verdiği:** kullanıcının gördüğü bütün sistem.
-**Kaynak:** `frontend/src/`, `docs/ARCHITECTURE.md` "Arayüz", `docs/accessibility-faz8.md`. Ekran görüntüleri tez yazılırken yeni alınır.
+**Kaynak:** `frontend/src/`, `docs/ARCHITECTURE.md` "Arayüz", `docs/accessibility-faz8.md`. Ekran görüntüleri tez yazılırken yeni alınır. Laboratuvar için **Arama denemesi** ve **İstem** sekmeleri kullanılır; **Ölçümler** sekmesindeki deney grafiği ve ham tablo iç kayıt adları taşır, teze konmaz.
 
 ### Aşama 7: Test ve değerlendirme
 

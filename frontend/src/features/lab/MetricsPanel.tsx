@@ -172,8 +172,8 @@ export function MetricsPanel({ points }: { points: ExperimentPoint[] }) {
       <section className="glass-panel">
         <h2>Kalite kapıları</h2>
         <p className="muted">
-          v2, hiçbir ölçütte v1'in gerisine düşemez (PLAN §1). Kaynak:
-          docs/RESULTS.md.
+          Arama, istem ya da model ayarı değişince bu ölçütler yeniden ölçülür.
+          Kaynak her kartın altında yazar.
         </p>
         <ul className="gate-grid">
           {QUALITY_GATES.map((g) => (
@@ -182,8 +182,8 @@ export function MetricsPanel({ points }: { points: ExperimentPoint[] }) {
         </ul>
       </section>
       <section className="glass-panel">
-        <h2>Hız hedefleri (Faz 11)</h2>
-        <p className="muted">Kaynak: eval/results/F11_hiz.md.</p>
+        <h2>Hız hedefleri</h2>
+        <p className="muted">Kaynak her kartın altında yazar.</p>
         <ul className="gate-grid">
           {SPEED_GATES.map((g) => (
             <GateCard key={g.id} gate={g} />

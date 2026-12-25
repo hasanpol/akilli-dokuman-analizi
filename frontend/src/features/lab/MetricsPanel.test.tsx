@@ -18,6 +18,7 @@ it("deney satırları grafiğe girer: aynı etiketin son ölçümü, virgüllü 
   expect(html).toContain("Kalite kapıları");
   expect(html).toContain("Recall@4");
   expect(html).toContain("H8");
+  expect(html).not.toMatch(/\bv1\b/);
 });
 
 it("birden çok yöntemin bulduğu parça her sütunda aynı renk alır", () => {

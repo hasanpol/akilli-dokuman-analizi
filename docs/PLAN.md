@@ -864,6 +864,7 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 | Adım | İş | Kabul |
 |---|---|---|
 | F19.1 | `docs/tez/TEZ_FAZLARI.md`: 7 konu aşaması, yazım kuralları, karşılaştırılan seçenekler, kullanılacak sayılar, sınırlılıklar, açık işler | Sayılar kaynak dosyalarla karşılaştırıldı; geri alınan kararlar aşama anlatımında yok |
+| F19.1b | Laboratuvar → Ölçümler ekranı: v1 yazıları kalkar, eskimiş üç sayı güncellenir (K-59) | Yalnız ekrandaki metin değişir; `check.ps1` kontrolleri yeşil |
 | F19.2 | Tezin yazılması | Kullanıcının ayrı komutuyla başlar; `TEZ_FAZLARI.md` §7 önce gözden geçirilir |
 
 ---
@@ -970,3 +971,4 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 | K-56 | 2026-12-25 | Faz 18 açıldı: 116 senaryo baştan sorulur, kod teslime kadar dondurulur. Arama, istem ve model ayarı değişmez; yalnız çökme gibi ciddi bir hata düzeltilir. Saklı 33 soru bu koşuda da puanlanır, ama 17 Aralık'ta bir kez puanlandıkları için artık "hiç görülmemiş" sayılmaz | Teslime üç gün var. Son ölçümden sonra kod değişti; F13.6 da iyileştirmeyi 25 Aralık'ta durduruyordu. Bilinen zayıf cevaplar düzeltilmez, sonuçta açıkça yazılır | Hasan |
 | K-57 | 2026-12-25 | Testin teslimi 28 Aralık'tan ileri alındı; yeni tarih henüz yazılmadı. K-41 ve K-56'daki tarihin yerine geçer. Teslim tablosunun Notlar sütunu yalnız puanın neden kırıldığını yazar | Kullanıcı bildirdi | Hasan |
 | K-58 | 2026-12-25 | Faz 19 açıldı: tez, `docs/tez/TEZ_FAZLARI.md` çerçevesiyle yazılır. Bu dosyadaki fazlar ve ILERLEME çalışma kaydı olarak değişmeden kalır. Streamlit sürümü teze girmez, BİLGE karşılaştırma modeli olarak kalır; denenip seçilmeyen yöntemler yalnız karşılaştırma tablosunda geçer | Fazlar işin yapılış sırasını anlatıyor ve geri alınmış kararlar içeriyor; tez son hâli konu sırasıyla anlatmalı | Hasan |
+| K-59 | 2026-12-25 | K-56'daki kod dondurma, yalnız Laboratuvar → Ölçümler ekranının metni için aşıldı. Arama, istem, model ayarı ve ham deney kaydı (`experiments.csv`) değişmez | Ekran demoda ve tez görüntülerinde görünecek; v1 karşılaştırması tezden çıktı (K-58) | Hasan |

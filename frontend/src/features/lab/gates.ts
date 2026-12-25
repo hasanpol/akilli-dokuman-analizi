@@ -1,7 +1,8 @@
 /**
  * Kalite kapıları ve hız hedefleri (F12.6 ölçüm panosu). Değerler ölçüm raporlarından elle
  * aktarılır: Q1–Q12 `docs/RESULTS.md`, H1–H8 `eval/results/F11_hiz.md`,
- * Faz 14 değerleri `eval/results/F14_sonuc.md`. Ölçüm değişince bu
+ * Faz 14 ve 18 değerleri `eval/results/F14_sonuc.md` ve `F18_sonuc.md`, 25 Aralık'ta yinelenen
+ * ölçümler `docs/tez/TEZ_FAZLARI.md`. Ölçüm değişince bu
  * liste de güncellenir (panoda gösterilen her sayının kaynağı bir rapordur).
  */
 export interface Gate {
@@ -28,7 +29,7 @@ export const QUALITY_GATES: Gate[] = [
     id: "Q2",
     title: "Recall@1",
     value: "0,95",
-    target: "≥ 0,80 (v1: 0,70)",
+    target: "≥ 0,80 (başlangıç: 0,70)",
     state: "pass",
     source: "F14.5",
   },
@@ -83,10 +84,10 @@ export const QUALITY_GATES: Gate[] = [
   {
     id: "Q9",
     title: "112 sayfa işleme",
-    value: "5,9 sn",
+    value: "6–10 sn",
     target: "≤ 25 sn",
     state: "pass",
-    source: "F14.7",
+    source: "TEZ_FAZLARI",
   },
   {
     id: "Q10",
@@ -99,10 +100,10 @@ export const QUALITY_GATES: Gate[] = [
   {
     id: "Q11",
     title: "Çekirdek test kapsamı",
-    value: "%97",
+    value: "%94",
     target: "≥ %80",
     state: "pass",
-    source: "RESULTS",
+    source: "TEZ_FAZLARI",
   },
   {
     id: "Q12",
@@ -126,10 +127,10 @@ export const SPEED_GATES: Gate[] = [
   {
     id: "H1",
     title: "112 sayfa PDF işleme",
-    value: "5,9 sn",
+    value: "6–10 sn",
     target: "≤ 10 sn (önce 16,2)",
-    state: "pass",
-    source: "F14.7",
+    state: "near",
+    source: "TEZ_FAZLARI",
   },
   {
     id: "H2",
@@ -190,9 +191,9 @@ export const SPEED_GATES: Gate[] = [
   {
     id: "H9",
     title: "Mevzuat sorusu, cevabın tamamı (8B)",
-    value: "12,9 sn",
+    value: "12,6 sn",
     target: "≤ 15 sn (önce 27,7)",
     state: "pass",
-    source: "F14_sonuc",
+    source: "F18_sonuc",
   },
 ];
