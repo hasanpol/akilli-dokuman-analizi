@@ -858,6 +858,14 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 
 **Faz kabul:** 116 senaryonun cevabı, kaynağı, referansı, puanı ve sonucu tabloda; puanı kimin verdiği ve bilinen hatalar özette açık.
 
+### Faz 19: Tez hazırlığı
+**Amaç:** Projenin son hâli, tezde anlatılacak düzende tek dosyada toplanır. Kod, arama, istem ve model ayarı değişmez (K-58).
+
+| Adım | İş | Kabul |
+|---|---|---|
+| F19.1 | `docs/tez/TEZ_FAZLARI.md`: 7 konu aşaması, yazım kuralları, karşılaştırılan seçenekler, kullanılacak sayılar, sınırlılıklar, açık işler | Sayılar kaynak dosyalarla karşılaştırıldı; geri alınan kararlar aşama anlatımında yok |
+| F19.2 | Tezin yazılması | Kullanıcının ayrı komutuyla başlar; `TEZ_FAZLARI.md` §7 önce gözden geçirilir |
+
 ---
 
 ## 9. Risk kaydı
@@ -961,3 +969,4 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 | K-55 | 2026-12-24 | Arka plan fotoğrafı 2944×1752 sürümüyle değişti, bulanıklık tümüyle kalktı; örtünün sağ ucu 0,76 → 0,78. K-54'ün "1,5 px" kararının yerine geçer. Özgün dosya artık `karadelik.jpg` (`karadelik.png` silindi) | Kullanıcı isteği. Fotoğraf artık 1920×1080 ekrandan büyük olduğu için bulanıklık olmadan da net. 0,76 örtüde 1920 px genişlikte satır içi atıf numarasının kontrastı 4,45:1'e düştü; 0,78 ile 4,53:1 | Hasan |
 | K-56 | 2026-12-25 | Faz 18 açıldı: 116 senaryo baştan sorulur, kod teslime kadar dondurulur. Arama, istem ve model ayarı değişmez; yalnız çökme gibi ciddi bir hata düzeltilir. Saklı 33 soru bu koşuda da puanlanır, ama 17 Aralık'ta bir kez puanlandıkları için artık "hiç görülmemiş" sayılmaz | Teslime üç gün var. Son ölçümden sonra kod değişti; F13.6 da iyileştirmeyi 25 Aralık'ta durduruyordu. Bilinen zayıf cevaplar düzeltilmez, sonuçta açıkça yazılır | Hasan |
 | K-57 | 2026-12-25 | Testin teslimi 28 Aralık'tan ileri alındı; yeni tarih henüz yazılmadı. K-41 ve K-56'daki tarihin yerine geçer. Teslim tablosunun Notlar sütunu yalnız puanın neden kırıldığını yazar | Kullanıcı bildirdi | Hasan |
+| K-58 | 2026-12-25 | Faz 19 açıldı: tez, `docs/tez/TEZ_FAZLARI.md` çerçevesiyle yazılır. Bu dosyadaki fazlar ve ILERLEME çalışma kaydı olarak değişmeden kalır. Streamlit sürümü teze girmez, BİLGE karşılaştırma modeli olarak kalır; denenip seçilmeyen yöntemler yalnız karşılaştırma tablosunda geçer | Fazlar işin yapılış sırasını anlatıyor ve geri alınmış kararlar içeriyor; tez son hâli konu sırasıyla anlatmalı | Hasan |

@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | Faz 18: senaryo testinin son koşusu ve teslim. Teslim uzadı (Hasan, 25 Aralık); yeni tarih belli değil |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F18.4: Hasan kontrolü sonraya bıraktı (25 Aralık). Dosyalar `eval/results/mevzuat/` altında, git dışı: `kontrol_puan_mevzuat_f18.xlsx` (24 soru), `kontrol_referans_f18.xlsx` (15 referans). P29 hocaya sorulacak. Sonra F18.5. Teslim tablosu hazır: `mevzuat_f18.xlsx`. Referans değişirse: `puan excel --label mevzuat_f18`. Ayrıca Hasan: güneş paneli dosyasını uygulamada dene |
-| Son commit | `F18.3: teslim tablosunun notları sadeleşti, teslim tarihi güncellendi` |
+| Sıradaki adım | F18.4: Hasan kontrolü sonraya bıraktı (25 Aralık). Dosyalar `eval/results/mevzuat/` altında, git dışı: `kontrol_puan_mevzuat_f18.xlsx` (24 soru), `kontrol_referans_f18.xlsx` (15 referans). P29 hocaya sorulacak. Sonra F18.5. Teslim tablosu hazır: `mevzuat_f18.xlsx`. Referans değişirse: `puan excel --label mevzuat_f18`. Ayrıca Hasan: güneş paneli dosyasını uygulamada dene. Tez (Faz 19): çerçeve `docs/tez/TEZ_FAZLARI.md`; yazım (F19.2) kullanıcının komutunu bekliyor, önce §7'deki işler |
+| Son commit | `F19.1: tez planı (son hâl, 7 aşama)` |
 | Engeller | – |
 | Son güncelleme | 2026-12-25 |
 
@@ -37,6 +37,7 @@
 | 16 | Büyük tablolar (Excel ve CSV) | ✅ | 2026-12-24 | 2026-12-24 | `v2-faz16` |
 | 17 | Karadelik teması | ✅ | 2026-12-24 | 2026-12-24 | `v2-faz17` |
 | 18 | Senaryo testinin son koşusu ve teslim | 🔄 | 2026-12-25 | | |
+| 19 | Tez hazırlığı | 🔄 | 2026-12-25 | | |
 
 ## ADIMLAR
 
@@ -209,6 +210,10 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [ ] ⬜ F18.4 Hasan'ın kontrolü
 - [ ] ⬜ F18.5 Kapanış (`v2-faz18`)
 
+### Faz 19: Tez hazırlığı
+- [x] ✅ F19.1 Tez planı: `docs/tez/TEZ_FAZLARI.md`
+- [ ] ⬜ F19.2 Tezin yazılması (kullanıcının komutuyla)
+
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
 Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
@@ -235,6 +240,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-25 · F19.1 Tez planı (K-58)
+- **Yapılan:** `docs/tez/TEZ_FAZLARI.md`: projenin son hâli 7 konu aşamasında; yazım kuralları, karşılaştırılan seçenekler, kullanılacak sayılar, sınırlılıklar. `AGENTS.md`'ye tez kuralı eklendi. PLAN'ın eski fazları değişmedi.
+- **Bulgu:** `app/rag` + `app/services` kapsamı bugün %94 (README ve ARCHITECTURE'daki %97, F8 ölçümü). 112 sayfalık yükleme süresi özet belgede 5,9 sn, `speed/f14_hiz.json`'da 2,4 sn. `Demo_Senaryosu.md` eski ayarları anlatıyor (500 karakter, varsayılan 3B). Hakem kalibrasyonunda kullanılan 456 puan bağımsız insan puanı değil; tezde "elle" denmez.
+- **Doğrulama:** pytest 525 (Ollama ve BİLGE testleri dahil), Vitest 75.
 
 ### 2026-12-25 · F18.3 Teslim tablosunun notları (K-57)
 - **Yapılan:** Notlar sütunu yalnız puanın neden kırıldığını yazar; Kılavuz notu puan eşiklerini anlatır. Sonuç belgelerindeki puanlama notları kısaldı. Teslim tarihi uzadı.

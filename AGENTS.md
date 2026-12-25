@@ -41,6 +41,7 @@ Bu dosya projede çalışan kod ajanları içindir. Her oturumun başında okunu
 - Kod adları İngilizce; docstring, yorum, arayüz metni ve belgeler Türkçe.
 - Sunucular doğrulama için kısa süreli başlatılabilir. Ajan yalnızca kendi başlattığı süreci PID ile kapatır. Uygulamayı uzun süreli kullanan, kullanıcıdır.
 - Git geçmişi yeniden yazılmaz (force push, `rebase -i`, `--amend` yok). Tek istisna K-28 (2026-12-13, Hasan'ın onayıyla atıf satırlarının silinmesi).
+- **Tez:** yalnız `docs/tez/TEZ_FAZLARI.md` çerçevesiyle yazılır; PLAN, ILERLEME, walkthrough ve eski sonuç belgelerinden kendiliğinden konu ya da sayı alınmaz (K-58). Tez yazımı kullanıcının açık komutuyla başlar.
 - Hasan Python'a yeni başladı. Her faz sonunda `docs/walkthrough/faz<N>.md` dosyasında o fazın kodunu sade Türkçeyle anlat.
 
 ## Ortam
