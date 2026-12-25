@@ -11,7 +11,7 @@ Tez yazılırken **tek çerçeve bu dosyadır.** Projenin son hâlini, birbirini
 3. **Denenip seçilmeyen yöntem yalnız §4'teki tabloda geçer.** "Önce yaptık, sonra vazgeçtik" diye anlatılmaz, karşılaştırma olarak verilir.
 4. **Sayılar yalnız bu dosyadan alınır.** Kötüleşen sonuçlar ve sınırlılıklar da yazılır (§5, §6).
 5. **Başlangıç noktasının adı "temel yapılandırma"dır:** 500/50 karakterlik parça, yalnız anlamsal arama, 4 parça, kısa istem. Önce/sonra karşılaştırmaları bununla yapılır.
-6. **"Elle puanlandı" ya da "insan puanıyla uyumlu" yazılmaz.** Kaynak belgelerde bu sözler geçer, ama bağımsız bir insan puanlaması henüz yapılmadı (§7).
+6. **"Bütün cevaplar elle puanlandı" yazılmaz.** Yazarın puanladığı, mevzuat testindeki 24 soruluk örnektir (§5). Eski belgelerdeki "elle puan" ve "κ 0,73" sözleri teze alınmaz.
 7. Faz numaraları (F14.2), karar numaraları (K-45), sürüm adları, commit ve çalışma kuralları teze girmez.
 
 ### Teze girmeyecekler
@@ -177,6 +177,20 @@ Kaynak: `eval/results/F3_uretim.md`, `F10_kapi.md`, `F11_dogruluk.md`, `F13_6_iy
 | Çok biçimli set, 8B / 3B (62 üzerinden) | 62 / 59 | 59 / 56 (geriledi) |
 | 3B'de ilk kelime | 0,46 sn | 1,1 sn (geriledi) |
 
+### Puanların kontrolü
+
+Mevzuat testinden puanlara bakılmadan rastgele seçilen 24 soruyu yazar ayrıca puanladı; kontrol dosyasında mevcut puanlar yoktu.
+
+| Ölçü | Sonuç |
+|---|---|
+| Ortalama puan, mevcut / kontrol | 74,3 / 79,8 |
+| Korelasyon (Pearson) | 0,94 |
+| Ortalama fark | kontrol 5,5 puan daha yüksek (%95 güven aralığı 2,3–8,4) |
+| En çok 10 puan fark olan soru | 18/24 |
+| Aynı sınıfa düşen soru | 16/24 (Cohen κ 0,41) |
+
+Yorum: iki puanlama cevapları benzer sıralıyor, mevcut puanlama biraz daha katı. Sınıfı değişen 8 sorunun 6'sında puanlar 80 sınırının iki yanında kaldı. Ana sonuç 70,1 olarak kalır. κ değeri düşük olduğu için tezde gizlenmez, korelasyonla birlikte verilir.
+
 **Bu satırlar okunurken:**
 
 - Temel yapılandırmanın kısa süresi yanıltıcıdır: 128 cevabın 54'ü yalnız "Bu bilgi dokümanda yok." idi.
@@ -187,7 +201,7 @@ Kaynak: `eval/results/F3_uretim.md`, `F10_kapi.md`, `F11_dogruluk.md`, `F13_6_iy
 ## 6. Sınırlılıklar ve gelecek çalışma
 
 - Mevzuat testinde yaklaşık beş cevaptan biri yanlış bilgi içeriyor. Gereken metnin tamamı modele verildiğinde de ortalama 74,3: kaybın çoğu aramadan değil, modelin metni yanlış yorumlamasından.
-- Puanlar bağımsız bir insan değerlendiriciyle doğrulanmadı. 63 soruluk sette hakem, ölçülen modellerden biridir (8B).
+- Mevzuat puanlarının yalnız 24 soruluk örneği, o da yazar tarafından ayrıca puanlandı; proje dışından bir değerlendirici yok. 63 soruluk sette hakem, ölçülen modellerden biridir (8B).
 - 116 referans cevabın 94'ü kullanıcı onayından geçmedi; P29'un referansı kesinleşmediği için puanı yok.
 - 63 soruluk set, belgeler bilinerek hazırlandı. Çok turlu soru sayısı (4) kesin sonuç için az.
 - Mevzuat testi yalnız 8B ile, tablo ölçümü yalnız 8B ile yapıldı.
@@ -201,16 +215,15 @@ Kaynak: `eval/results/F3_uretim.md`, `F10_kapi.md`, `F11_dogruluk.md`, `F13_6_iy
 
 | # | İş | Kim | Neden |
 |---|---|---|---|
-| 1 | 24 soruluk bağımsız puan kontrolü (`kontrol_puan_mevzuat_f18.xlsx`) | Hasan, sürüyor | Tezin ana sonucu 70,1; insan kontrolü olmadan zayıf kalır |
-| 2 | Kontrolün sonucunu işlemek: iki puan arasındaki fark, yanlış bulunan referanslar | 1'den sonra | §5 ve §6 buna göre güncellenir |
+| 1 | ~~24 soruluk puan kontrolü~~ | Hasan | Bitti, sonucu §5'te |
+| 2 | ~~Kontrolün sonucunu işlemek~~ | – | Bitti |
 | 3 | Puanlamanın nasıl yapıldığını anlatan yöntem paragrafı | Hasan | Jüri sorar; gerçekte nasıl yapıldıysa öyle yazılır |
 | 4 | Tez kılavuzunu projeye eklemek (Hasan'da var): sayfa düzeni, kaynak gösterme, yapay zekâ beyanının yeri | Hasan | Bölüm düzeni buna göre kesinleşir; beyanın metni aşağıda |
 | 5 | Literatür taraması | tez yazımı sırasında | Depoda yok; kaynaklar tek tek doğrulanır, uydurma kaynak yazılmaz |
 
 ### Yapay zekâ beyanı (taslak)
 
-> Bu çalışmada yazılımın geliştirilmesinde ve cevapların puanlanmasında yapay zekâ araçlarından yardım alınmıştır. Gereksinimlerin belirlenmesi, sonuçların denetlenmesi ve çalışmanın sorumluluğu yazara aittir.
+> Bu çalışmada yazılımın geliştirilmesinde ve cevapların puanlanmasında yapay zekâ araçlarından yardım alınmıştır. Mevzuat testi puanlarının 24 soruluk rastgele bir örneği yazar tarafından ayrıca puanlanmıştır. Gereksinimlerin belirlenmesi ve çalışmanın sorumluluğu yazara aittir.
 
 - Tezde "yapay zekâ kullanıldı" yerine "yapay zekâdan yardım alındı" yazılır.
-- "Sonuçların denetlenmesi" sözü, 1. satırdaki kontrol yapılınca doğru olur ve "24 soruluk örnek" diye sınırı belirtilir; yapılmadan yazılmaz.
 - Yöntem bölümünde puanlamanın nasıl yapıldığı ayrıca anlatılır (3. satır). Danışman ya da kılavuz daha ayrıntılı beyan isterse o esas alınır.

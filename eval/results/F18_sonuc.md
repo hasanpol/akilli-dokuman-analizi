@@ -55,9 +55,24 @@ P26, Ö41, Ö48 ve MT04'ün cevabı değişti, puanı değişmedi. Arada arama, 
 - Gereken metnin tamamının modele verildiği 72 soruda da ortalama 74,3. Kaybın çoğu arama değil, 8B'nin metni yanlış yorumlaması.
 - "Yok" denen beş soruda (P34, R08, R09, A04, A09) bilgi gerçekten belgede yok.
 
+## Puanların kontrolü
+
+Puanlara bakılmadan rastgele seçilen 24 soruyu Hasan ayrıca puanladı. Kontrol dosyasında mevcut puanlar yazmıyordu.
+
+| | Mevcut puan | Kontrol puanı |
+|---|---|---|
+| Ortalama, 24 soru | 74,3 | 79,8 |
+| Başarılı / Kısmen / Başarısız | 10 / 13 / 1 | 16 / 7 / 1 |
+
+- Korelasyon (Pearson) **0,94**. Fark 24 sorunun 18'inde en çok 10, 23'ünde en çok 15 puan; en büyüğü 18 (Ö45).
+- Kontrol puanı ortalama **5,5 puan daha yüksek** (%95 güven aralığı 2,3–8,4). 19 soruda daha yüksek, 2'sinde aynı, 3'ünde daha düşük.
+- Sınıf 16/24 soruda aynı (Cohen κ 0,41). Değişen 8 sorunun 6'sında iki puan 80 sınırının iki yanında.
+- Sıralama tutarlı, mevcut puanlama biraz daha katı. Toplam puan (70,1) değiştirilmedi.
+- Kontrolü yapan projenin sahibidir. "Referans doğru mu?" sütunu boş bırakıldı; referanslar bu kontrolle doğrulanmış sayılmaz.
+
 ## Okurken dikkat
 
-- **Puanlar bağımsız bir ikinci değerlendiriciyle doğrulanmadı.** Kontrol için rastgele 24 soruluk örnek hazır (`kontrol_puan_mevzuat_f18.xlsx`).
+- Puanların yalnız 24 soruluk örneği ayrıca puanlandı; proje dışından bir değerlendirici yok.
 - Bu kez puanlama kör değildi. Cevabı değişmeyen 102 soruda 17 Aralık puanı korundu; bu cevaplar yeniden okundu ve gerekçeleri yazıldı. Değişen 14 cevap eski cevap ve puan görülerek puanlandı.
 - 17 Aralık'ta "yanlış bilgi" 21 soruydu. Artışın biri (P24) kısmen etiket farkı: eski cevapta da benzer hata vardı, "eksik" sayılmıştı.
 - Saklı 33 soru 17 Aralık'ta bir kez puanlandığı için artık hiç görülmemiş sayılmaz; o tarihten sonra onlara göre değişiklik yapılmadı.

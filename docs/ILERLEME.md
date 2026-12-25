@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Aktif faz | Faz 18: senaryo testinin son koşusu ve teslim. Teslim uzadı (Hasan, 25 Aralık); yeni tarih belli değil |
+| Aktif faz | Faz 19: tez hazırlığı. Faz 18 bitti; teslim tarihi belli değil |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F18.4: Hasan 24 soruluk puan kontrolünü yapıyor (`eval/results/mevzuat/kontrol_puan_mevzuat_f18.xlsx`, git dışı; dosyanın üstüne yazma, `puan kontrol` çalıştırma). Bitince puanlar karşılaştırılır. 15 referansın ayrı kontrolü yapılmayacak, P29 hocaya sorulmayacak, puansız kalır (K-60). Sonra F18.5. Teslim tablosu hazır: `mevzuat_f18.xlsx`. Referans değişirse: `puan excel --label mevzuat_f18`. Ayrıca Hasan: güneş paneli dosyasını uygulamada dene. Tez (Faz 19): çerçeve `docs/tez/TEZ_FAZLARI.md`; yazım (F19.2) kullanıcının komutunu bekliyor, önce §7'deki işler |
-| Son commit | `F19.1: Laboratuvar ölçüm ekranındaki eski sürüm yazıları kalktı` |
+| Sıradaki adım | Hasan tez kılavuzunu verecek; `docs/tez/TEZ_FAZLARI.md` §3 ve §7 ona göre kesinleşir. F19.2 (tezin yazılması) kullanıcının komutunu bekliyor. Teslim tablosu hazır: `eval/results/mevzuat/mevzuat_f18.xlsx` (git dışı). Ayrıca Hasan: demo senaryosunu ve güneş paneli dosyasını uygulamada dene |
+| Son commit | `F18.4–F18.5: 24 soruluk puan kontrolü ve kapanış` |
 | Engeller | – |
 | Son güncelleme | 2026-12-25 |
 
@@ -36,7 +36,7 @@
 | 15 | Sohbet arayüzünün son hâli | ✅ | 2026-12-21 | 2026-12-21 | `v2-faz15` |
 | 16 | Büyük tablolar (Excel ve CSV) | ✅ | 2026-12-24 | 2026-12-24 | `v2-faz16` |
 | 17 | Karadelik teması | ✅ | 2026-12-24 | 2026-12-24 | `v2-faz17` |
-| 18 | Senaryo testinin son koşusu ve teslim | 🔄 | 2026-12-25 | | |
+| 18 | Senaryo testinin son koşusu ve teslim | ✅ | 2026-12-25 | 2026-12-25 | `v2-faz18` |
 | 19 | Tez hazırlığı | 🔄 | 2026-12-25 | | |
 
 ## ADIMLAR
@@ -207,8 +207,8 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F18.1 Tam koşu (116 senaryo, 8B, varsayılan ayarlar)
 - [x] ✅ F18.2 Puanlama ve 17 Aralık'la karşılaştırma: 70,6 → 70,1
 - [x] ✅ F18.3 Excel'in bütün sütunları
-- [ ] ⬜ F18.4 Hasan'ın kontrolü
-- [ ] ⬜ F18.5 Kapanış (`v2-faz18`)
+- [x] ✅ F18.4 Hasan'ın kontrolü: 24 soru, korelasyon 0,94 (K-60)
+- [x] ✅ F18.5 Kapanış (`v2-faz18`)
 
 ### Faz 19: Tez hazırlığı
 - [x] ✅ F19.1 Tez planı: `docs/tez/TEZ_FAZLARI.md`
@@ -241,6 +241,11 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-25 · F18.4–F18.5 Puan kontrolü ve kapanış (`v2-faz18`)
+- **Sonuç:** Hasan 24 soruyu ayrıca puanladı: ortalama 79,8 (mevcut 74,3), korelasyon 0,94, ortalama fark +5,5, sınıf uyumu 16/24 (κ 0,41). Toplam 70,1 değişmedi. Ayrıntı: `eval/results/F18_sonuc.md`.
+- **Sınırlılık:** "Referans doğru mu?" sütunu 24 satırda da boş; 94 referans onaysız, P29 puansız kalır. Kontrolü yapan projenin sahibi.
+- **Doğrulama:** bu adımda yalnız belgeler değişti. Kodun son hâlinde (F19.1b) pytest 516, Vitest 75, eslint, tsc ve derleme geçmişti; ruff ve mypy'den sonra Python kodu değişmedi.
 
 ### 2026-12-25 · F19.1b Laboratuvar ölçüm ekranı (K-59)
 - **Yapılan:** "v1" yazıları kalktı. Eskimiş sayılar güncellendi: kapsam %94, 112 sayfa 6–10 sn (H1 artık "Sınırda"), mevzuat cevabı 12,6 sn. `experiments.csv` değişmedi; ham deney tablosunda eski ayar adları durur. ARCHITECTURE'da kapsam ve not şablonu düzeltildi.

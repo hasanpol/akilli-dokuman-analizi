@@ -24,3 +24,4 @@ Bütün resim için önce [../ARCHITECTURE.md](../ARCHITECTURE.md), sonra sıray
 | [faz15.md](faz15.md) | Sohbetin kaydırma düzeni, cam cevap modu, sabit "Dosya ekle", kompakt kanıt alanı |
 | [faz16.md](faz16.md) | Büyük Excel ve CSV tabloları: SQLite tablo deposu, tablo sorusu planı |
 | [faz17.md](faz17.md) | Karadelik teması: renk belirteçleri, fotoğraf örtüsü, saydam logo |
+| [faz18.md](faz18.md) | Senaryo testinin son koşusu, puanların 24 soruluk kontrolü |

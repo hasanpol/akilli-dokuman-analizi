@@ -140,7 +140,7 @@ data\                   çalışma verisi (git dışı)
 
 ## Sınırlılıklar
 
-OCR'ın doğruluğu taramanın kalitesine bağlıdır; el yazısı okunmaz. Analiz raporu ve Değerlendirme modelin yorumudur, karar vermeden önce atıf verilen sayfalar kontrol edilmelidir. Yorumlu modda 3B, dokümanda olmayan bir ayrıntıyı bir kez genel bilgiyle tamamladı ("yok" 5/6; 8B 6/6). Mevzuat testinde yaklaşık beş cevaptan biri yanlış bilgi içeriyor; önemli cevaplarda alıntı okunmalıdır. 63 soruluk set, dokümanlar bilinerek hazırlandı ve puanlarını 8B modeli hakem olarak verdi. Puanlar bağımsız bir değerlendiriciyle doğrulanmadı. BİLGE Base modeli olduğu için "yok" sorularından birinde genel bilgiyle cevap verdi (5/6).
+OCR'ın doğruluğu taramanın kalitesine bağlıdır; el yazısı okunmaz. Analiz raporu ve Değerlendirme modelin yorumudur, karar vermeden önce atıf verilen sayfalar kontrol edilmelidir. Yorumlu modda 3B, dokümanda olmayan bir ayrıntıyı bir kez genel bilgiyle tamamladı ("yok" 5/6; 8B 6/6). Mevzuat testinde yaklaşık beş cevaptan biri yanlış bilgi içeriyor; önemli cevaplarda alıntı okunmalıdır. 63 soruluk set, dokümanlar bilinerek hazırlandı ve puanlarını 8B modeli hakem olarak verdi. Mevzuat puanlarının 24 soruluk rastgele örneğini proje sahibi ayrıca puanladı (korelasyon 0,94); proje dışından bir değerlendirici yok. BİLGE Base modeli olduğu için "yok" sorularından birinde genel bilgiyle cevap verdi (5/6).
 
 ## Atıf
 
