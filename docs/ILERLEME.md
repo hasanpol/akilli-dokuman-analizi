@@ -9,8 +9,8 @@
 |---|---|
 | Aktif faz | Faz 19: tez hazırlığı. Faz 18 bitti; teslim tarihi belli değil |
 | Sürmekte olan adım | – |
-| Sıradaki adım | Hasan tez kılavuzunu verecek; `docs/tez/TEZ_FAZLARI.md` §3 ve §7 ona göre kesinleşir. F19.2 (tezin yazılması) kullanıcının komutunu bekliyor. Teslim tablosu hazır: `eval/results/mevzuat/mevzuat_f18.xlsx` (git dışı). Ayrıca Hasan: demo senaryosunu ve güneş paneli dosyasını uygulamada dene |
-| Son commit | `F18.4: mevzuat testinin ana sonucu yazarın 115 puanı oldu` |
+| Sıradaki adım | F19.2 (tezin yazılması) Hasan'ın komutunu bekliyor; **yeni oturumda** başlar ve önce `docs/tez/SKILL_KURULUMU.md` okunur. Hasan kılavuzu verdi (2022); danışmana sorulacaklar aynı dosyanın §6'sında. Teslim tablosu hazır: `eval/results/mevzuat/mevzuat_f18.xlsx` (git dışı). Ayrıca Hasan: demo senaryosunu ve güneş paneli dosyasını uygulamada dene |
+| Son commit | `F19.1c: tez skill'leri kuruldu ve denendi` |
 | Engeller | – |
 | Son güncelleme | 2026-12-27 |
 
@@ -213,6 +213,7 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 ### Faz 19: Tez hazırlığı
 - [x] ✅ F19.1 Tez planı: `docs/tez/TEZ_FAZLARI.md`
 - [x] ✅ F19.1b Laboratuvar → Ölçümler ekranının metni (K-59)
+- [x] ✅ F19.1c Tez skill'leri: `docs/tez/SKILL_KURULUMU.md` (K-62)
 - [ ] ⬜ F19.2 Tezin yazılması (kullanıcının komutuyla)
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
@@ -241,6 +242,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-27 · F19.1c Tez skill'leri (K-62, kullanıcı isteği)
+- **Yapılan:** find-skills ile Türkçe ve İngilizce arama yapıldı, adayların dosyaları ve güvenlik kayıtları okundu. Dokuz skill `.claude/skills` klasörüne kuruldu; betikler için ayrı `.claude/tez-venv` ortamı açıldı (ikisi de git dışı). Kayıt, kullanım sırası ve kılavuz özeti: `docs/tez/SKILL_KURULUMU.md`.
+- **Doğrulama:** kurulan dosyalar incelenen commit'lerle aynı; yeni bir Claude Code oturumu dokuzunu da görüyor. Kaynak doğrulama, BibTeX, diyagram, grafik ve Word → PDF zinciri küçük örneklerle denendi. Denenmeyenler belgede yazılı.
+- **Kontroller:** ruff, mypy, 516 backend testi (Ollama ve BİLGE isteyen 9 test atlandı), eslint, tsc, vitest ve build geçti. `check.ps1` yerine aynı komutlar iki parça hâlinde çalıştırıldı. Uygulama kodu ve `data/` değişmedi.
+- **Not:** `TEZ_FAZLARI.md` değiştirilmedi. Kılavuzla farkları `SKILL_KURULUMU.md` §6'da.
 
 ### 2026-12-27 · F18.4 eki: yazarın 115 puanı ana sonuç oldu (K-61)
 - **Yapılan:** Hasan'ın doldurduğu `Kalan 91 puanlandı.xlsx` ile 24 soruluk dosyası birleştirildi. `puan_mevzuat_f18.json`, özet ve teslim tablosunun puan/sonuç sütunları onun puanlarıyla yenilendi; önceki puanlar `on_puan_mevzuat_f18.json`'da (özet dışında hepsi git dışı). Tez planı, README, demo ve faz 18 anlatımı güncellendi.

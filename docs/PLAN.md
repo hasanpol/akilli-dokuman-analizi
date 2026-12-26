@@ -865,6 +865,7 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 |---|---|---|
 | F19.1 | `docs/tez/TEZ_FAZLARI.md`: 7 konu aşaması, yazım kuralları, karşılaştırılan seçenekler, kullanılacak sayılar, sınırlılıklar, açık işler | Sayılar kaynak dosyalarla karşılaştırıldı; geri alınan kararlar aşama anlatımında yok |
 | F19.1b | Laboratuvar → Ölçümler ekranı: v1 yazıları kalkar, eskimiş üç sayı güncellenir (K-59) | Yalnız ekrandaki metin değişir; `check.ps1` kontrolleri yeşil |
+| F19.1c | Tez skill'lerinin araştırılması, kurulması ve denenmesi: `docs/tez/SKILL_KURULUMU.md` (K-62) | Dokuz skill yeni oturumda görünüyor; denenen ve denenmeyen işlevler ayrı yazıldı; uygulama bağımlılıkları değişmedi |
 | F19.2 | Tezin yazılması | Kullanıcının ayrı komutuyla başlar; `TEZ_FAZLARI.md` §7 önce gözden geçirilir |
 
 ---
@@ -974,3 +975,4 @@ Aramaya giden metin her biçimde `list[Page]`'dir; parçalayıcı, embedding, ar
 | K-59 | 2026-12-25 | K-56'daki kod dondurma, yalnız Laboratuvar → Ölçümler ekranının metni için aşıldı. Arama, istem, model ayarı ve ham deney kaydı (`experiments.csv`) değişmez | Ekran demoda ve tez görüntülerinde görünecek; v1 karşılaştırması tezden çıktı (K-58) | Hasan |
 | K-60 | 2026-12-25 | F18.4 daraldı: yalnız 24 soruluk puan kontrolü yapılır (dosyadaki "Referans doğru mu?" sütunuyla o 24 referans da görülür). 15 referansın ayrı kontrolü yapılmaz; P29 danışmana sorulmaz, puansız kalır ve sınırlılık olarak yazılır | Kullanıcı kararı: şu anki hâli yeterli | Hasan |
 | K-61 | 2026-12-27 | Mevzuat testinin ana sonucu yazarın 115 puanıdır (71,1). Önceki puanlar "ön puan" (70,1) olarak saklanır; eski koşularla karşılaştırma onlarla yapılır. "Ön puanları görmeden" yalnız 24 soru için yazılır | Hasan kalan 91 soruyu da puanladı | Hasan |
+| K-62 | 2026-12-27 | Tez için dokuz skill proje kapsamında `.claude/skills` klasörüne, betikleri için ayrı bir Python ortamı `.claude/tez-venv` klasörüne kuruldu. `.claude/` ve `skills-lock.json` git dışında; kaynak ve commit'ler `docs/tez/SKILL_KURULUMU.md`'de | Üçüncü taraf ajan dosyaları depoya girmesin (K-28 ile aynı yaklaşım), uygulamanın ortamı değişmesin | Hasan (kurulum), ajan (seçim) |

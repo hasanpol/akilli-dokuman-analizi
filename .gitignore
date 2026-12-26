@@ -44,6 +44,9 @@ eval/results/mevzuat/on_puan_*.json
 
 # ---- Ajan yapılandırması (makinede kalır, K-28) ----
 CLAUDE.md
+# Tez skill'leri ve onların ayrı Python ortamı (F19); kaynak ve sürümleri docs/tez/SKILL_KURULUMU.md'de
+.claude/
+skills-lock.json
 
 # ---- İşletim sistemi / editör ----
 Thumbs.db
