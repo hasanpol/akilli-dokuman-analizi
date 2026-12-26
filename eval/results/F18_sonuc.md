@@ -2,7 +2,21 @@
 
 Koşu `mevzuat_f18` (sürüm `0a6f5a1`): 116 senaryo, 128 mesaj, 53 belge, yalnız Ministral 8B, uygulamanın kendi `ChatService`'i ve varsayılan ayarları. Hata yok, 29,8 dakika. Karşılaştırılan koşu 17 Aralık'taki `mevzuat_f14b` ([F14_sonuc.md](F14_sonuc.md)).
 
-## Sonuç
+## Yazarın puanları (27 Aralık, ana sonuç)
+
+115 cevabı Hasan puanladı: ortalama **71,1**; 55 Başarılı, 51 Kısmen, 9 Başarısız. Saklı 33 soru 68,8, geliştirme soruları 72,0. Gruplar: P 73,2, Ö 71,6, R 66,8, MT 60,5, A 69,4. Teslim tablosundaki puan ve sonuç sütunları bu puanlardır.
+
+| | 24 soru | Kalan 91 soru |
+|---|---|---|
+| Ön puan / yazarın puanı | 74,3 / 79,8 | 68,9 / 68,8 |
+| Ortalama mutlak fark (en büyük) | 8,3 (18) | 2,0 (5) |
+| Aynı sınıf | 16/24 | 91/91 |
+
+24 soru, ön puanlar görülmeden puanlandı. 91 soruda iki puan neredeyse aynı olduğu için bu bölüm bağımsız uyum kanıtı sayılmaz.
+
+Aşağıdaki bölümler **ön puanları** kullanır: 16 ve 17 Aralık koşuları yalnız öyle puanlandı, karşılaştırma aynı puanlamayla yapılmalı.
+
+## Sonuç (ön puanlar)
 
 | | Başlangıç (16 Aralık) | 17 Aralık | **25 Aralık** |
 |---|---|---|---|
@@ -67,7 +81,7 @@ Rastgele seçilen 24 soruyu Hasan, mevcut puanları görmeden ayrıca puanladı.
 - Korelasyon (Pearson) **0,94**. Fark 24 sorunun 18'inde en çok 10, 23'ünde en çok 15 puan; en büyüğü 18 (Ö45).
 - Kontrol puanı ortalama **5,5 puan daha yüksek** (%95 güven aralığı 2,3–8,4). 19 soruda daha yüksek, 2'sinde aynı, 3'ünde daha düşük.
 - Sınıf 16/24 soruda aynı (Cohen κ 0,41). Değişen 8 sorunun 6'sında iki puan 80 sınırının iki yanında.
-- Sıralama tutarlı, mevcut puanlama biraz daha katı. Toplam puan (70,1) değiştirilmedi.
+- Sıralama tutarlı, mevcut puanlama biraz daha katı. Bu kontrolden sonra ön puanlar (70,1) değiştirilmedi.
 - Kontrolü yapan projenin sahibidir. "Referans doğru mu?" sütununu doldurmadı; bu iş ayrı yapıldı (aşağıda).
 
 ### 24 sorunun referansları
@@ -88,8 +102,8 @@ Kullanıcı onayı olmayan öbür 74 referans da aynı yolla karşılaştırıld
 
 ## Okurken dikkat
 
-- Puanların yalnız 24 soruluk örneği ayrıca puanlandı; proje dışından bir değerlendirici yok.
-- Bu kez puanlama kör değildi. Cevabı değişmeyen 102 soruda 17 Aralık puanı korundu; bu cevaplar yeniden okundu ve gerekçeleri yazıldı. Değişen 14 cevap eski cevap ve puan görülerek puanlandı.
+- Proje dışından bir değerlendirici yok; ana sonucu projenin yazarı puanladı.
+- Ön puanlama kör değildi. Cevabı değişmeyen 102 soruda 17 Aralık puanı korundu; bu cevaplar yeniden okundu ve gerekçeleri yazıldı. Değişen 14 cevap eski cevap ve puan görülerek puanlandı.
 - 17 Aralık'ta "yanlış bilgi" 21 soruydu. Artışın biri (P24) kısmen etiket farkı: eski cevapta da benzer hata vardı, "eksik" sayılmıştı.
 - Saklı 33 soru 17 Aralık'ta bir kez puanlandığı için artık hiç görülmemiş sayılmaz; o tarihten sonra onlara göre değişiklik yapılmadı.
 - Referans cevapların 94'ünü kullanıcı kendisi kontrol etmedi; bunlar yapay zekâdan yardım alınarak kaynak metinle karşılaştırıldı (yukarıda). P29'un referansı kesinleşmedi; cevabı tabloda var, puanı yok.

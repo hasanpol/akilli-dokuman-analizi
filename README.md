@@ -35,7 +35,7 @@ Ayrıntılı mimari: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Bütün ölç
 
 | Ölçüt | Temel yapılandırma | Son hâl |
 |---|---|---|
-| Çukurova Üniversitesi mevzuatı, 115 soru, 8B (100 üzerinden) | 36,4 | **70,1** ([ayrıntı](eval/results/F18_sonuc.md)) |
+| Çukurova Üniversitesi mevzuatı, 115 soru, 8B (100 üzerinden) | 36,4 (ön puan) | **71,1** (yazarın puanı; [ayrıntı](eval/results/F18_sonuc.md)) |
 | Aynı testte bir cevabın tamamı, ortanca | 6,4 sn (128 cevabın 54'ü yalnız "yok") | 12,6 sn |
 | Doğru parça ilk sırada (Recall@1), 63 soruluk set | 0,70 | **0,95** |
 | Doğru parça ilk 4 içinde (Recall@4) | 0,95 | **0,98** |

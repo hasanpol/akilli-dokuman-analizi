@@ -62,7 +62,7 @@ Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıy
 **Yap:** README'deki sonuç tablosunu göster.
 **Söyle (sayılar):**
 
-- Üniversite mevzuatından 115 soruda ortalama puan, temel yapılandırmada **36,4**, son hâlde **70,1**.
+- Üniversite mevzuatından 115 soruda ortalama puan, temel yapılandırmada **36,4**, son hâlde **71,1**.
 - 63 soruluk sette doğru parçayı ilk sırada bulma oranı **0,70'ten 0,95'e** çıktı.
 - Aynı sette 8B **111/114**, 3B **101/114**, BİLGE **71/114** aldı.
 
@@ -83,7 +83,7 @@ Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıy
 - **Cevap neden 10 saniye sürüyor?** Model cevaptan önce hükmü ve değerlendirmesini yazıyor. Doğruluk için bu süre kabul edildi.
 - **Uydurmayı nasıl önlüyorsun?** Model yalnız getirilen parçaları görüyor. Alıntı kaynakta yoksa cevap yeniden yazdırılıyor, yine yoksa "Bu bilgi dokümanda yok." deniyor. Hataları tamamen bitirmiyor; doğru alıntıyı yanlış yorumlayabiliyor.
 - **Neden bu embedding ve arama yöntemi?** Seçenekleri aynı soru setiyle ölçtüm. Karşılaştırma tablosu: `docs/tez/TEZ_FAZLARI.md` §4.
-- **Puanları kim verdi?** 63 soruluk sette 8B modeli hakem oldu. Mevzuat testinin puanlanmasında yapay zekâdan yardım alındı. Rastgele 24 soruyu ayrıca kendim puanladım: iki puanlama büyük ölçüde uyumlu (korelasyon 0,94), benimki ortalama 5,5 puan daha yüksek.
+- **Puanları kim verdi?** 63 soruluk sette 8B modeli hakem oldu. Mevzuat testinin son hâlini, 115 cevabı, kendim puanladım; ön puanlamada yapay zekâdan yardım aldım. Rastgele 24 soruyu ön puanları görmeden puanladım: iki puanlama büyük ölçüde uyumlu (korelasyon 0,94), benimki ortalama 5,5 puan daha yüksek. Temel yapılandırmanın 36,4'ü ön puandır; aynı puanlamayla son hâl 70,1.
 - **Yapay zekâ kullandın mı?** "Evet, yazılımı geliştirirken yapay zekâ araçlarından yardım aldım." Ardından kendi yaptıklarını ve bir tasarım kararının gerekçesini kendi cümlelerinle anlat.
 - **BİLGE nedir?** TÜBİTAK BİLGEM'in Türkçe odaklı, 9 milyar parametreli açık Base modeli. Topluluğun hazırladığı resmî olmayan bir sürümünü kullandım; bu, TÜBİTAK onayı anlamına gelmez.
 

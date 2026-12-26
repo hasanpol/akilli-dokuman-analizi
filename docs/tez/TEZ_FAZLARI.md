@@ -11,7 +11,7 @@ Tez yazılırken **tek çerçeve bu dosyadır.** Projenin son hâlini, birbirini
 3. **Denenip seçilmeyen yöntem yalnız §4'teki tabloda geçer.** "Önce yaptık, sonra vazgeçtik" diye anlatılmaz, karşılaştırma olarak verilir.
 4. **Sayılar yalnız bu dosyadan alınır.** Kötüleşen sonuçlar ve sınırlılıklar da yazılır (§5, §6).
 5. **Başlangıç noktasının adı "temel yapılandırma"dır:** 500/50 karakterlik parça, yalnız anlamsal arama, 4 parça, kısa istem. Önce/sonra karşılaştırmaları bununla yapılır.
-6. **"Bütün cevaplar elle puanlandı" yazılmaz.** Yazarın puanladığı, mevzuat testindeki 24 soruluk örnektir (§5). Eski belgelerdeki "elle puan" ve "κ 0,73" sözleri teze alınmaz.
+6. **Mevzuat testinin 115 cevabını yazar puanladı** (§5). Bu cümle yalnız mevzuat testinin son koşusu içindir; 63 soruluk setin puanlarını 8B modeli verdi. Eski belgelerdeki "elle puan" ve "κ 0,73" sözleri teze alınmaz.
 7. Faz numaraları (F14.2), karar numaraları (K-45), sürüm adları, commit ve çalışma kuralları teze girmez.
 
 ### Teze girmeyecekler
@@ -167,9 +167,10 @@ Kaynak: `eval/results/F3_uretim.md`, `F10_kapi.md`, `F11_dogruluk.md`, `F13_6_iy
 
 | Ölçüt | Temel yapılandırma | Son hâl |
 |---|---|---|
-| **Mevzuat testi, 115 soru (100 üzerinden)** | 36,4 | **70,1** |
-| Saklı 33 soru, ilk kez puanlandığında | 34,8 | **69,1** |
-| Başarılı / Kısmen / Başarısız | 13 / 43 / 59 | **49 / 57 / 9** |
+| **Mevzuat testi, 115 soru (100 üzerinden)** | 36,4 (ön puan) | **71,1** (yazarın puanı) |
+| Aynı test, iki hâl de ön puanla | 36,4 | 70,1 |
+| Saklı 33 soru, ilk kez puanlandığında (ön puan) | 34,8 | **69,1** |
+| Başarılı / Kısmen / Başarısız | 13 / 43 / 59 (ön puan) | **55 / 51 / 9** (yazarın puanı) |
 | Kaynak numarası taşıyan cevap | 0/128 | **123/128** |
 | Mevzuat cevabının süresi, ortanca | 6,4 sn | 12,6 sn |
 | 8B, 63 soruluk set (114 üzerinden) | 98 | **111** |
@@ -177,23 +178,29 @@ Kaynak: `eval/results/F3_uretim.md`, `F10_kapi.md`, `F11_dogruluk.md`, `F13_6_iy
 | Çok biçimli set, 8B / 3B (62 üzerinden) | 62 / 59 | 59 / 56 (geriledi) |
 | 3B'de ilk kelime | 0,46 sn | 1,1 sn (geriledi) |
 
-### Puanların kontrolü
+### Puanlar nasıl verildi?
 
-Mevzuat testinden rastgele seçilen 24 soruyu yazar, mevcut puanları görmeden ayrıca puanladı (Hasan 25 Aralık 2026'da teyit etti); kontrol dosyasında bu puanlar yoktu.
+- **Ön puan:** bütün cevaplar önce yapay zekâdan yardım alınarak puanlandı (ortalama 70,1).
+- **Yazarın puanı:** 115 cevabı yazar puanladı (ortalama 71,1). Tezin ana sonucu budur. Hasan, puanları kendi değerlendirmesine göre verdiğini 27 Aralık 2026'da bildirdi.
+- **Temel yapılandırmayı** yazar puanlamadı. İki hâl yan yana verilirken bu belirtilir; aynı puanlamayla karşılaştırma 36,4 → 70,1'dir.
 
-| Ölçü | Sonuç |
+İki puanlamanın uyumu yalnız rastgele seçilen 24 soruda ölçülür: yazar onları ön puanları görmeden puanladı (25 Aralık'ta teyit etti).
+
+| Ölçü, 24 soru | Sonuç |
 |---|---|
-| Ortalama puan, mevcut / kontrol | 74,3 / 79,8 |
+| Ortalama, ön puan / yazar | 74,3 / 79,8 |
 | Korelasyon (Pearson) | 0,94 |
-| Ortalama fark | kontrol 5,5 puan daha yüksek (%95 güven aralığı 2,3–8,4) |
+| Ortalama fark | yazar 5,5 puan daha yüksek (%95 güven aralığı 2,3–8,4) |
 | En çok 10 puan fark olan soru | 18/24 |
 | Aynı sınıfa düşen soru | 16/24 (Cohen κ 0,41) |
 
-Yorum: iki puanlama cevapları benzer sıralıyor, mevcut puanlama biraz daha katı. Sınıfı değişen 8 sorunun 6'sında puanlar 80 sınırının iki yanında kaldı. Ana sonuç 70,1 olarak kalır. κ değeri düşük olduğu için tezde gizlenmez, korelasyonla birlikte verilir.
+Yorum: iki puanlama cevapları benzer sıralıyor, ön puanlama biraz daha katı. Sınıfı değişen 8 sorunun 6'sında puanlar 80 sınırının iki yanında kaldı. κ değeri düşük olduğu için tezde gizlenmez, korelasyonla birlikte verilir.
+
+Kalan 91 soruda iki puan neredeyse aynı (en büyük fark 5, sınıf 91/91). Bu yakınlık bağımsız uyum kanıtı olarak yazılmaz; 115 soru için korelasyon verilmez.
 
 ### Referans cevapların kontrolü
 
-Puanlanan 115 referansın hepsi kontrolden geçti: 21'ini yazar onayladı; kalan 94'ü, yapay zekâdan yardım alınarak kaynak metinle yeniden karşılaştırıldı. Bu ikinci kontrolde iki kusur bulundu ve düzeltildi: Ö17 kısmen hatalıydı, Ö23'te bir istisna eksikti. Puanlar değişmedi. Tezde 94 referans için "yazar doğruladı" yazılmaz.
+Puanlanan 115 referansın hepsi kontrolden geçti: 21'ini yazar onayladı; kalan 94'ü, yapay zekâdan yardım alınarak kaynak metinle yeniden karşılaştırıldı. Bu ikinci kontrolde iki kusur bulundu ve düzeltildi: Ö17 kısmen hatalıydı, Ö23'te bir istisna eksikti. Ön puanlar bu düzeltmelerden etkilenmedi. Tezde 94 referans için "yazar doğruladı" yazılmaz.
 
 **Bu satırlar okunurken:**
 
@@ -204,8 +211,8 @@ Puanlanan 115 referansın hepsi kontrolden geçti: 21'ini yazar onayladı; kalan
 
 ## 6. Sınırlılıklar ve gelecek çalışma
 
-- Mevzuat testinde yaklaşık beş cevaptan biri yanlış bilgi içeriyor. Gereken metnin tamamı modele verildiğinde de ortalama 74,3: kaybın çoğu aramadan değil, modelin metni yanlış yorumlamasından.
-- Mevzuat puanlarının yalnız 24 soruluk örneği, o da yazar tarafından ayrıca puanlandı; proje dışından bir değerlendirici yok. 63 soruluk sette hakem, ölçülen modellerden biridir (8B).
+- Mevzuat testinde yaklaşık beş cevaptan biri yanlış bilgi içeriyor. Gereken metnin tamamı modele verildiğinde de ortalama 76,0: kaybın çoğu aramadan değil, modelin metni yanlış yorumlamasından.
+- Mevzuat testini projenin yazarı puanladı; proje dışından bir değerlendirici yok. Temel yapılandırmanın ve hata türlerinin değerlendirmesi ön puanlamadan geliyor. 63 soruluk sette hakem, ölçülen modellerden biridir (8B).
 - Referans cevapları bir mevzuat uzmanı incelemedi. P29'un referansı kesinleşmediği için puanı yok.
 - 63 soruluk set, belgeler bilinerek hazırlandı. Çok turlu soru sayısı (4) kesin sonuç için az.
 - Mevzuat testi yalnız 8B ile, tablo ölçümü yalnız 8B ile yapıldı.
@@ -221,20 +228,20 @@ Puanlanan 115 referansın hepsi kontrolden geçti: 21'ini yazar onayladı; kalan
 |---|---|---|---|
 | 1 | ~~24 soruluk puan kontrolü~~ | Hasan | Bitti, sonucu §5'te |
 | 2 | ~~Kontrolün sonucunu işlemek~~ | – | Bitti |
-| 3 | Puanlama yöntemi paragrafı: taslağı aşağıda | Hasan okuyacak | Jüri sorar; gerçekte nasıl yapıldıysa öyle yazılır |
+| 3 | 115 cevabı yazar puanladı; yöntem paragrafı buna göre yazıldı (aşağıda) | Hasan okuyacak | Jüri sorar; gerçekte nasıl yapıldıysa öyle yazılır |
 | 4 | Tez kılavuzunu projeye eklemek (Hasan'da var): sayfa düzeni, kaynak gösterme, yapay zekâ beyanının yeri | Hasan | Bölüm düzeni buna göre kesinleşir; beyanın metni aşağıda |
 | 5 | Literatür taraması | tez yazımı sırasında | Depoda yok; kaynaklar tek tek doğrulanır, uydurma kaynak yazılmaz |
 
 ### Puanlama yöntemi paragrafı (taslak)
 
-> Sistemin son hâli, Çukurova Üniversitesi mevzuatına ilişkin 116 senaryoyla denenmiştir. Her senaryo için mevzuat belgelerine dayanan bir referans cevap hazırlanmış, cevapta bulunması ve bulunmaması gereken bilgiler belirlenmiştir. Sistemin cevapları bu referanslarla karşılaştırılarak 0–100 arasında puanlanmıştır: 80 ve üzeri başarılı, 40–79 kısmen başarılı, 40'ın altı başarısız sayılmıştır. Referansı kesinleşmeyen bir senaryo puanlamaya alınmamıştır. Referansların hazırlanmasında ve puanlamada yapay zekâ araçlarından yardım alınmıştır. Puanların tutarlılığını sınamak için rastgele seçilen 24 senaryo, verilmiş puanlar görülmeden yazar tarafından ayrıca puanlanmış; iki puanlama arasındaki korelasyon 0,94 bulunmuştur.
+> Sistemin son hâli, Çukurova Üniversitesi mevzuatına ilişkin 116 senaryoyla denenmiştir. Her senaryo için mevzuat belgelerine dayanan bir referans cevap hazırlanmış, cevapta bulunması ve bulunmaması gereken bilgiler belirlenmiştir. Sistemin cevapları bu referanslarla karşılaştırılarak yazar tarafından 0–100 arasında puanlanmıştır: 80 ve üzeri başarılı, 40–79 kısmen başarılı, 40'ın altı başarısız sayılmıştır. Referansı kesinleşmeyen bir senaryo puanlamaya alınmamıştır. Referans cevapların hazırlanmasında ve cevapların ön puanlamasında yapay zekâ araçlarından yardım alınmıştır. Rastgele seçilen 24 senaryoyu yazar, ön puanları görmeden puanlamış; bu senaryolarda iki puanlama arasındaki korelasyon 0,94 bulunmuştur.
 
-- Bulgular bölümünde ortalama 70,1 ile birlikte §5'teki kontrol tablosu verilir (ortalama fark 5,5 puan, κ 0,41).
-- "Bütün senaryoları yazar puanladı" şimdilik yazılmaz: yazar 24 senaryoyu puanladı, kalan 91'ini puanlayacak. Bitince bu paragraf, beyan ve §5'teki sayılar yazarın puanlarına göre yenilenir.
+- Bulgular bölümünde ortalama 71,1 ile birlikte §5'teki 24 soruluk uyum tablosu verilir (ortalama fark 5,5 puan, κ 0,41).
+- "Ön puanları görmeden" sözü yalnız 24 senaryo için kullanılır, 115'in hepsi için yazılmaz.
 
 ### Yapay zekâ beyanı (taslak)
 
-> Bu çalışmada yazılımın geliştirilmesinde, referans cevapların hazırlanmasında ve sistem cevaplarının puanlanmasında yapay zekâ araçlarından yardım alınmıştır. Mevzuat testi puanlarının 24 soruluk rastgele bir örneği yazar tarafından ayrıca puanlanmıştır. Gereksinimlerin belirlenmesi ve çalışmanın sorumluluğu yazara aittir.
+> Bu çalışmada yazılımın geliştirilmesinde, referans cevapların hazırlanmasında ve sistem cevaplarının ön puanlamasında yapay zekâ araçlarından yardım alınmıştır. Mevzuat testindeki cevapların puanlarını yazar vermiştir. Gereksinimlerin belirlenmesi ve çalışmanın sorumluluğu yazara aittir.
 
 - Tezde "yapay zekâ kullanıldı" yerine "yapay zekâdan yardım alındı" yazılır.
 - Yöntem bölümünde puanlamanın nasıl yapıldığı ayrıca anlatılır (yukarıdaki paragraf). Danışman ya da kılavuz daha ayrıntılı beyan isterse o esas alınır.

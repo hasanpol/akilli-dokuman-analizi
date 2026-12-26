@@ -30,5 +30,6 @@ Sen puanladıktan sonra iki puan karşılaştırıldı:
 
 ## 4. Jüri sorarsa
 
-- **Sonuç neden 70,1 olarak kaldı, puanların yüksekken?** 24 soru bütün testin yaklaşık beşte biri. Puanları değiştirmek için değil, güvenilir olup olmadığını görmek için kullanıldı.
+- **Ana sonuç neden 71,1?** 115 cevaba senin verdiğin puanların ortalaması bu. 70,1 ise yapay zekâ yardımıyla verilen ön puanların ortalaması.
+- **36,4 ile 71,1 doğrudan karşılaştırılır mı?** Tam değil: 36,4 ön puandır. Aynı puanlamayla karşılaştırma 36,4 → 70,1.
 - **Kontrolün sınırı ne?** Kontrolü yapan, projenin sahibi. Dışarıdan ikinci bir değerlendirici daha güçlü olurdu.

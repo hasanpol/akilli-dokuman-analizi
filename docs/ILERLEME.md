@@ -9,10 +9,10 @@
 |---|---|
 | Aktif faz | Faz 19: tez hazırlığı. Faz 18 bitti; teslim tarihi belli değil |
 | Sürmekte olan adım | – |
-| Sıradaki adım | Hasan kalan 91 soruyu puanlıyor: `eval/results/mevzuat/kontrol_puan_kalan91_f18.xlsx` (git dışı). Bitince 24 + 91 puan birleştirilir, sonuçlar ve tez paragrafı buna göre güncellenir. Ayrıca Hasan tez kılavuzunu verecek; `docs/tez/TEZ_FAZLARI.md` §3 ve §7 ona göre kesinleşir. F19.2 (tezin yazılması) kullanıcının komutunu bekliyor. Teslim tablosu hazır: `eval/results/mevzuat/mevzuat_f18.xlsx` (git dışı). Ayrıca Hasan: demo senaryosunu ve güneş paneli dosyasını uygulamada dene |
-| Son commit | `F18.4: kalan 91 sorunun puanlama dosyası hazırlandı` |
+| Sıradaki adım | Hasan tez kılavuzunu verecek; `docs/tez/TEZ_FAZLARI.md` §3 ve §7 ona göre kesinleşir. F19.2 (tezin yazılması) kullanıcının komutunu bekliyor. Teslim tablosu hazır: `eval/results/mevzuat/mevzuat_f18.xlsx` (git dışı). Ayrıca Hasan: demo senaryosunu ve güneş paneli dosyasını uygulamada dene |
+| Son commit | `F18.4: mevzuat testinin ana sonucu yazarın 115 puanı oldu` |
 | Engeller | – |
-| Son güncelleme | 2026-12-25 |
+| Son güncelleme | 2026-12-27 |
 
 ## FAZ ÖZETİ
 
@@ -241,6 +241,12 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-27 · F18.4 eki: yazarın 115 puanı ana sonuç oldu (K-61)
+- **Yapılan:** Hasan'ın doldurduğu `Kalan 91 puanlandı.xlsx` ile 24 soruluk dosyası birleştirildi. `puan_mevzuat_f18.json`, özet ve teslim tablosunun puan/sonuç sütunları onun puanlarıyla yenilendi; önceki puanlar `on_puan_mevzuat_f18.json`'da (özet dışında hepsi git dışı). Tez planı, README, demo ve faz 18 anlatımı güncellendi.
+- **Sonuç:** ortalama 71,1 (ön puan 70,1); 55 Başarılı, 51 Kısmen, 9 Başarısız.
+- **Not:** 91 soruda iki puan neredeyse aynı (en büyük fark 5, sınıf 91/91). Hasan puanları kendi değerlendirmesine göre verdiğini bildirdi. Bağımsız uyum yalnız 24 soruyla yazılır.
+- **Doğrulama:** 115 puan, çakışma ve eksik yok, P29 puansız. Tabloda yalnız puan (108 hücre) ve sonuç (8 hücre) değişti. Kod değişmedi.
 
 ### 2026-12-25 · F18.4 eki: kalan 91 sorunun puanlama dosyası
 - **Karar (Hasan):** tezde "bütün senaryoları yazar puanladı" yazılabilsin diye kalan 91 soruyu da kendisi puanlayacak. Bitene kadar mevcut paragraf ve 70,1 geçerli. Bittiğinde tezin ana sonucu Hasan'ın 115 puanından hesaplanır.
