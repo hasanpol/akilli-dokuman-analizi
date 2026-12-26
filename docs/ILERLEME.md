@@ -10,7 +10,7 @@
 | Aktif faz | Faz 19: tez hazırlığı. Faz 18 bitti; teslim tarihi belli değil |
 | Sürmekte olan adım | – |
 | Sıradaki adım | F19.2 (tezin yazılması) Hasan'ın komutunu bekliyor; **yeni oturumda** başlar ve önce `docs/tez/SKILL_KURULUMU.md` okunur. Hasan kılavuzu verdi (2022); danışmana sorulacaklar aynı dosyanın §6'sında. Teslim tablosu hazır: `eval/results/mevzuat/mevzuat_f18.xlsx` (git dışı). Ayrıca Hasan: demo senaryosunu ve güneş paneli dosyasını uygulamada dene |
-| Son commit | `F19.1c: tez skill'leri kuruldu ve denendi` |
+| Son commit | `F19.1: tez başlığı seçildi` |
 | Engeller | – |
 | Son güncelleme | 2026-12-27 |
 
@@ -242,6 +242,9 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - ~~Hocanın gerçek dokümanları geldi mi?~~ Geldi (2026-12-16): Faz 13.
 
 ## GÜNLÜK (en yeni en üstte)
+
+### 2026-12-27 · F19.1 Tez başlığı (K-63)
+- **Karar:** Hasan başlığı seçti: "Akıllı Doküman Analizi: Yerel Dil Modelleriyle Kaynak Gösteren Soru-Cevap Sistemi". Danışman onayı bekleniyor. Türkçe kapsamı özet ve girişte açıkça yazılır.
 
 ### 2026-12-27 · F19.1c Tez skill'leri (K-62, kullanıcı isteği)
 - **Yapılan:** find-skills ile Türkçe ve İngilizce arama yapıldı, adayların dosyaları ve güvenlik kayıtları okundu. Dokuz skill `.claude/skills` klasörüne kuruldu; betikler için ayrı `.claude/tez-venv` ortamı açıldı (ikisi de git dışı). Kayıt, kullanım sırası ve kılavuz özeti: `docs/tez/SKILL_KURULUMU.md`.
