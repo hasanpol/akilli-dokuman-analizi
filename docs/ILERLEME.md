@@ -245,6 +245,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 ### 2026-12-27 · F18.4 eki: yazarın 115 puanı ana sonuç oldu (K-61)
 - **Yapılan:** Hasan'ın doldurduğu `Kalan 91 puanlandı.xlsx` ile 24 soruluk dosyası birleştirildi. `puan_mevzuat_f18.json`, özet ve teslim tablosunun puan/sonuç sütunları onun puanlarıyla yenilendi; önceki puanlar `on_puan_mevzuat_f18.json`'da (özet dışında hepsi git dışı). Tez planı, README, demo ve faz 18 anlatımı güncellendi.
 - **Sonuç:** ortalama 71,1 (ön puan 70,1); 55 Başarılı, 51 Kısmen, 9 Başarısız.
+- **Anlatım (Hasan):** önceki koşular yapay zekâ yardımıyla, son koşu yazar tarafından puanlandı. Son koşunun ön puanı olduğu da yazılır; 24 soruluk uyum ona dayanır.
 - **Not:** 91 soruda iki puan neredeyse aynı (en büyük fark 5, sınıf 91/91). Hasan puanları kendi değerlendirmesine göre verdiğini bildirdi. Bağımsız uyum yalnız 24 soruyla yazılır.
 - **Doğrulama:** 115 puan, çakışma ve eksik yok, P29 puansız. Tabloda yalnız puan (108 hücre) ve sonuç (8 hücre) değişti. Kod değişmedi.
 

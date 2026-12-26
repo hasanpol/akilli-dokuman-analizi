@@ -4,7 +4,7 @@ Koşu `mevzuat_f18` (sürüm `0a6f5a1`): 116 senaryo, 128 mesaj, 53 belge, yaln�
 
 ## Yazarın puanları (27 Aralık, ana sonuç)
 
-115 cevabı Hasan puanladı: ortalama **71,1**; 55 Başarılı, 51 Kısmen, 9 Başarısız. Saklı 33 soru 68,8, geliştirme soruları 72,0. Gruplar: P 73,2, Ö 71,6, R 66,8, MT 60,5, A 69,4. Teslim tablosundaki puan ve sonuç sütunları bu puanlardır.
+16 ve 17 Aralık koşuları yapay zekâdan yardım alınarak puanlandı. Son koşunun 115 cevabını Hasan puanladı: ortalama **71,1**; 55 Başarılı, 51 Kısmen, 9 Başarısız. Saklı 33 soru 68,8, geliştirme soruları 72,0. Gruplar: P 73,2, Ö 71,6, R 66,8, MT 60,5, A 69,4. Teslim tablosundaki puan ve sonuç sütunları bu puanlardır.
 
 | | 24 soru | Kalan 91 soru |
 |---|---|---|
@@ -14,7 +14,7 @@ Koşu `mevzuat_f18` (sürüm `0a6f5a1`): 116 senaryo, 128 mesaj, 53 belge, yaln�
 
 24 soru, ön puanlar görülmeden puanlandı. 91 soruda iki puan neredeyse aynı olduğu için bu bölüm bağımsız uyum kanıtı sayılmaz.
 
-Aşağıdaki bölümler **ön puanları** kullanır: 16 ve 17 Aralık koşuları yalnız öyle puanlandı, karşılaştırma aynı puanlamayla yapılmalı.
+Aşağıdaki bölümler, son koşuya yapay zekâ yardımıyla verilen **ön puanları** kullanır: 16 ve 17 Aralık koşuları yalnız öyle puanlandı, karşılaştırma aynı puanlamayla yapılmalı.
 
 ## Sonuç (ön puanlar)
 

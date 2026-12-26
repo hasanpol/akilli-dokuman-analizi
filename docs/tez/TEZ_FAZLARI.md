@@ -180,9 +180,9 @@ Kaynak: `eval/results/F3_uretim.md`, `F10_kapi.md`, `F11_dogruluk.md`, `F13_6_iy
 
 ### Puanlar nasıl verildi?
 
-- **Ön puan:** bütün cevaplar önce yapay zekâdan yardım alınarak puanlandı (ortalama 70,1).
-- **Yazarın puanı:** 115 cevabı yazar puanladı (ortalama 71,1). Tezin ana sonucu budur. Hasan, puanları kendi değerlendirmesine göre verdiğini 27 Aralık 2026'da bildirdi.
-- **Temel yapılandırmayı** yazar puanlamadı. İki hâl yan yana verilirken bu belirtilir; aynı puanlamayla karşılaştırma 36,4 → 70,1'dir.
+- **Önceki koşular** (temel yapılandırma ve 17 Aralık koşusu) yapay zekâdan yardım alınarak puanlandı.
+- **Son koşunun** 115 cevabını yazar puanladı (ortalama 71,1). Tezin ana sonucu budur. Hasan, puanları kendi değerlendirmesine göre verdiğini 27 Aralık 2026'da bildirdi.
+- **Son koşunun ön puanı da var:** yazardan önce, yine yapay zekâ yardımıyla verildi (ortalama 70,1). İki işe yarar: temel yapılandırmayla aynı puanlamada karşılaştırma (36,4 → 70,1) ve aşağıdaki uyum ölçümü.
 
 İki puanlamanın uyumu yalnız rastgele seçilen 24 soruda ölçülür: yazar onları ön puanları görmeden puanladı (25 Aralık'ta teyit etti).
 
@@ -234,14 +234,14 @@ Puanlanan 115 referansın hepsi kontrolden geçti: 21'ini yazar onayladı; kalan
 
 ### Puanlama yöntemi paragrafı (taslak)
 
-> Sistemin son hâli, Çukurova Üniversitesi mevzuatına ilişkin 116 senaryoyla denenmiştir. Her senaryo için mevzuat belgelerine dayanan bir referans cevap hazırlanmış, cevapta bulunması ve bulunmaması gereken bilgiler belirlenmiştir. Sistemin cevapları bu referanslarla karşılaştırılarak yazar tarafından 0–100 arasında puanlanmıştır: 80 ve üzeri başarılı, 40–79 kısmen başarılı, 40'ın altı başarısız sayılmıştır. Referansı kesinleşmeyen bir senaryo puanlamaya alınmamıştır. Referans cevapların hazırlanmasında ve cevapların ön puanlamasında yapay zekâ araçlarından yardım alınmıştır. Rastgele seçilen 24 senaryoyu yazar, ön puanları görmeden puanlamış; bu senaryolarda iki puanlama arasındaki korelasyon 0,94 bulunmuştur.
+> Sistemin son hâli, Çukurova Üniversitesi mevzuatına ilişkin 116 senaryoyla denenmiştir. Her senaryo için mevzuat belgelerine dayanan bir referans cevap hazırlanmış, cevapta bulunması ve bulunmaması gereken bilgiler belirlenmiştir. Sistemin cevapları bu referanslarla karşılaştırılarak 0–100 arasında puanlanmıştır: 80 ve üzeri başarılı, 40–79 kısmen başarılı, 40'ın altı başarısız sayılmıştır. Referansı kesinleşmeyen bir senaryo puanlamaya alınmamıştır. Referans cevapların hazırlanmasında yapay zekâ araçlarından yardım alınmıştır. Temel yapılandırmanın ve geliştirme sürecindeki koşuların cevapları yapay zekâ yardımıyla, son hâlin cevapları yazar tarafından puanlanmıştır. Son hâl için yapay zekâ yardımıyla ön puanlar da çıkarılmıştır. Rastgele seçilen 24 senaryoyu yazar bu ön puanları görmeden puanlamış, iki puanlama arasındaki korelasyon 0,94 bulunmuştur.
 
 - Bulgular bölümünde ortalama 71,1 ile birlikte §5'teki 24 soruluk uyum tablosu verilir (ortalama fark 5,5 puan, κ 0,41).
 - "Ön puanları görmeden" sözü yalnız 24 senaryo için kullanılır, 115'in hepsi için yazılmaz.
 
 ### Yapay zekâ beyanı (taslak)
 
-> Bu çalışmada yazılımın geliştirilmesinde, referans cevapların hazırlanmasında ve sistem cevaplarının ön puanlamasında yapay zekâ araçlarından yardım alınmıştır. Mevzuat testindeki cevapların puanlarını yazar vermiştir. Gereksinimlerin belirlenmesi ve çalışmanın sorumluluğu yazara aittir.
+> Bu çalışmada yazılımın geliştirilmesinde, referans cevapların hazırlanmasında, geliştirme sürecindeki koşuların puanlanmasında ve son koşunun ön puanlamasında yapay zekâ araçlarından yardım alınmıştır. Mevzuat testinin son koşusundaki puanları yazar vermiştir. Gereksinimlerin belirlenmesi ve çalışmanın sorumluluğu yazara aittir.
 
 - Tezde "yapay zekâ kullanıldı" yerine "yapay zekâdan yardım alındı" yazılır.
 - Yöntem bölümünde puanlamanın nasıl yapıldığı ayrıca anlatılır (yukarıdaki paragraf). Danışman ya da kılavuz daha ayrıntılı beyan isterse o esas alınır.
