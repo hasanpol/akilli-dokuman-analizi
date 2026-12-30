@@ -82,7 +82,7 @@ Sunumun iskeleti. Her adımda **ne yapacağın** ve **ne söyleyeceğin** yazıy
 - **Neden varsayılan 8B?** Aynı sette 111 puan aldı, 3B 101. Sıkıştırılmış sürümü 6 GB ekran kartına bütünüyle sığıyor. Daha hızlı cevap isteyen 3B'yi seçebilir.
 - **Cevap neden 10 saniye sürüyor?** Model cevaptan önce hükmü ve değerlendirmesini yazıyor. Doğruluk için bu süre kabul edildi.
 - **Uydurmayı nasıl önlüyorsun?** Model yalnız getirilen parçaları görüyor. Alıntı kaynakta yoksa cevap yeniden yazdırılıyor, yine yoksa "Bu bilgi dokümanda yok." deniyor. Hataları tamamen bitirmiyor; doğru alıntıyı yanlış yorumlayabiliyor.
-- **Neden bu embedding ve arama yöntemi?** Seçenekleri aynı soru setiyle ölçtüm. Karşılaştırma tablosu: `docs/tez/TEZ_FAZLARI.md` §4.
+- **Neden bu embedding ve arama yöntemi?** Seçenekleri aynı soru setiyle ölçtüm. Ölçümler: `docs/RESULTS.md` ve `eval/results/F14_sonuc.md`.
 - **Puanları kim verdi?** 63 soruluk sette 8B modeli hakem oldu. Mevzuat testinde önceki koşuları yapay zekâdan yardım alarak, son koşunun 115 cevabını kendim puanladım. Son koşu için de yapay zekâ yardımıyla ön puan çıkarmıştım. Rastgele 24 soruyu ön puanları görmeden puanladım: iki puanlama büyük ölçüde uyumlu (korelasyon 0,94), benimki ortalama 5,5 puan daha yüksek. Temel yapılandırmanın 36,4'ü ön puandır; aynı puanlamayla son hâl 70,1.
 - **Yapay zekâ kullandın mı?** "Evet, yazılımı geliştirirken yapay zekâ araçlarından yardım aldım." Ardından kendi yaptıklarını ve bir tasarım kararının gerekçesini kendi cümlelerinle anlat.
 - **BİLGE nedir?** TÜBİTAK BİLGEM'in Türkçe odaklı, 9 milyar parametreli açık Base modeli. Topluluğun hazırladığı resmî olmayan bir sürümünü kullandım; bu, TÜBİTAK onayı anlamına gelmez.

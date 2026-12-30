@@ -2,7 +2,7 @@
  * Kalite kapıları ve hız hedefleri (F12.6 ölçüm panosu). Değerler ölçüm raporlarından elle
  * aktarılır: Q1–Q12 `docs/RESULTS.md`, H1–H8 `eval/results/F11_hiz.md`,
  * Faz 14 ve 18 değerleri `eval/results/F14_sonuc.md` ve `F18_sonuc.md`, 25 Aralık'ta yinelenen
- * ölçümler `docs/tez/TEZ_FAZLARI.md`. Ölçüm değişince bu
+ * ölçümler `docs/ILERLEME.md` F19.1b kaydı. Ölçüm değişince bu
  * liste de güncellenir (panoda gösterilen her sayının kaynağı bir rapordur).
  */
 export interface Gate {
@@ -87,7 +87,7 @@ export const QUALITY_GATES: Gate[] = [
     value: "6–10 sn",
     target: "≤ 25 sn",
     state: "pass",
-    source: "TEZ_FAZLARI",
+    source: "F19.1b",
   },
   {
     id: "Q10",
@@ -103,7 +103,7 @@ export const QUALITY_GATES: Gate[] = [
     value: "%94",
     target: "≥ %80",
     state: "pass",
-    source: "TEZ_FAZLARI",
+    source: "F19.1b",
   },
   {
     id: "Q12",
@@ -130,7 +130,7 @@ export const SPEED_GATES: Gate[] = [
     value: "6–10 sn",
     target: "≤ 10 sn (önce 16,2)",
     state: "near",
-    source: "TEZ_FAZLARI",
+    source: "F19.1b",
   },
   {
     id: "H2",

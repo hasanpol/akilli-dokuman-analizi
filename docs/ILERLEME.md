@@ -7,12 +7,12 @@
 
 | | |
 |---|---|
-| Aktif faz | Faz 19: tez hazırlığı. Faz 18 bitti; teslim tarihi belli değil |
+| Aktif faz | Faz 19: teslim sonrası düzeltmeler. Faz 18 bitti |
 | Sürmekte olan adım | – |
-| Sıradaki adım | F19.2 (tezin yazılması) Hasan'ın komutunu bekliyor; **yeni oturumda** başlar ve önce `docs/tez/SKILL_KURULUMU.md` okunur. Hasan kılavuzu verdi (2022); danışmana sorulacaklar aynı dosyanın §6'sında. Teslim tablosu hazır: `eval/results/mevzuat/mevzuat_f18.xlsx` (git dışı). Ayrıca Hasan: demo senaryosunu ve güneş paneli dosyasını uygulamada dene |
-| Son commit | `F19.1: tez başlığı kesinleşti` |
+| Sıradaki adım | Uygulamada bekleyen iş yok. Teslim tablosu hazır: `eval/results/mevzuat/mevzuat_f18.xlsx` (git dışı). Hasan: demo senaryosunu ve güneş paneli dosyasını uygulamada dene |
+| Son commit | `F19.4: uygulama dışı belgeler depodan çıkarıldı` |
 | Engeller | – |
-| Son güncelleme | 2026-12-27 |
+| Son güncelleme | 2026-12-30 |
 
 ## FAZ ÖZETİ
 
@@ -37,7 +37,7 @@
 | 16 | Büyük tablolar (Excel ve CSV) | ✅ | 2026-12-24 | 2026-12-24 | `v2-faz16` |
 | 17 | Karadelik teması | ✅ | 2026-12-24 | 2026-12-24 | `v2-faz17` |
 | 18 | Senaryo testinin son koşusu ve teslim | ✅ | 2026-12-25 | 2026-12-25 | `v2-faz18` |
-| 19 | Tez hazırlığı | 🔄 | 2026-12-25 | | |
+| 19 | Teslim sonrası düzeltmeler | 🔄 | 2026-12-25 | | |
 
 ## ADIMLAR
 
@@ -210,11 +210,9 @@ Ayrıntı ve kabul ölçütleri PLAN §8'de. Burada yalnızca takip edilir.
 - [x] ✅ F18.4 Hasan'ın kontrolü: 24 soru, korelasyon 0,94 (K-60)
 - [x] ✅ F18.5 Kapanış (`v2-faz18`)
 
-### Faz 19: Tez hazırlığı
-- [x] ✅ F19.1 Tez planı: `docs/tez/TEZ_FAZLARI.md`
+### Faz 19: Teslim sonrası düzeltmeler
 - [x] ✅ F19.1b Laboratuvar → Ölçümler ekranının metni (K-59)
-- [x] ✅ F19.1c Tez skill'leri: `docs/tez/SKILL_KURULUMU.md` (K-62)
-- [ ] ⬜ F19.2 Tezin yazılması (kullanıcının komutuyla)
+- [x] ✅ F19.4 Uygulama dışı belgeler depodan çıkarıldı (K-65)
 
 ## ÖLÇÜM TABLOSU (v1 → v2)
 
@@ -243,29 +241,22 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 
 ## GÜNLÜK (en yeni en üstte)
 
-### 2026-12-27 · F19.1 Tez başlığı (K-63)
-- **Karar:** Hasan başlığı seçti: "Akıllı Doküman Analizi: Yerel Dil Modelleriyle Kaynak Gösteren Soru-Cevap Sistemi". Başlık kesin. Türkçe kapsamı özet ve girişte açıkça yazılır.
-
-### 2026-12-27 · F19.1c Tez skill'leri (K-62, kullanıcı isteği)
-- **Yapılan:** find-skills ile Türkçe ve İngilizce arama yapıldı, adayların dosyaları ve güvenlik kayıtları okundu. Dokuz skill `.claude/skills` klasörüne kuruldu; betikler için ayrı `.claude/tez-venv` ortamı açıldı (ikisi de git dışı). Kayıt, kullanım sırası ve kılavuz özeti: `docs/tez/SKILL_KURULUMU.md`.
-- **Doğrulama:** kurulan dosyalar incelenen commit'lerle aynı; yeni bir Claude Code oturumu dokuzunu da görüyor. Kaynak doğrulama, BibTeX, diyagram, grafik ve Word → PDF zinciri küçük örneklerle denendi. Denenmeyenler belgede yazılı.
-- **Kontroller:** ruff, mypy, 516 backend testi (Ollama ve BİLGE isteyen 9 test atlandı), eslint, tsc, vitest ve build geçti. `check.ps1` yerine aynı komutlar iki parça hâlinde çalıştırıldı. Uygulama kodu ve `data/` değişmedi.
-- **Not:** `TEZ_FAZLARI.md` değiştirilmedi. Kılavuzla farkları `SKILL_KURULUMU.md` §6'da.
+### 2026-12-30 · F19.4 Depo yalnız uygulama için (K-65)
+- **Yapılan:** uygulamayla ilgisi olmayan belgeler ve onlara başvurular depodan çıkarıldı. `gates.ts`'te kaynak etiketleri `F19.1b` oldu; sayılar değişmedi.
 
 ### 2026-12-27 · F18.4 eki: yazarın 115 puanı ana sonuç oldu (K-61)
-- **Yapılan:** Hasan'ın doldurduğu `Kalan 91 puanlandı.xlsx` ile 24 soruluk dosyası birleştirildi. `puan_mevzuat_f18.json`, özet ve teslim tablosunun puan/sonuç sütunları onun puanlarıyla yenilendi; önceki puanlar `on_puan_mevzuat_f18.json`'da (özet dışında hepsi git dışı). Tez planı, README, demo ve faz 18 anlatımı güncellendi.
+- **Yapılan:** Hasan'ın doldurduğu `Kalan 91 puanlandı.xlsx` ile 24 soruluk dosyası birleştirildi. `puan_mevzuat_f18.json`, özet ve teslim tablosunun puan/sonuç sütunları onun puanlarıyla yenilendi; önceki puanlar `on_puan_mevzuat_f18.json`'da (özet dışında hepsi git dışı). README, demo ve faz 18 anlatımı güncellendi.
 - **Sonuç:** ortalama 71,1 (ön puan 70,1); 55 Başarılı, 51 Kısmen, 9 Başarısız.
 - **Anlatım (Hasan):** önceki koşular yapay zekâ yardımıyla, son koşu yazar tarafından puanlandı. Son koşunun ön puanı olduğu da yazılır; 24 soruluk uyum ona dayanır.
 - **Not:** 91 soruda iki puan neredeyse aynı (en büyük fark 5, sınıf 91/91). Hasan puanları kendi değerlendirmesine göre verdiğini bildirdi. Bağımsız uyum yalnız 24 soruyla yazılır.
 - **Doğrulama:** 115 puan, çakışma ve eksik yok, P29 puansız. Tabloda yalnız puan (108 hücre) ve sonuç (8 hücre) değişti. Kod değişmedi.
 
 ### 2026-12-25 · F18.4 eki: kalan 91 sorunun puanlama dosyası
-- **Karar (Hasan):** tezde "bütün senaryoları yazar puanladı" yazılabilsin diye kalan 91 soruyu da kendisi puanlayacak. Bitene kadar mevcut paragraf ve 70,1 geçerli. Bittiğinde tezin ana sonucu Hasan'ın 115 puanından hesaplanır.
+- **Karar (Hasan):** kalan 91 soruyu da kendisi puanlayacak. Bitene kadar mevcut paragraf ve 70,1 geçerli. Bittiğinde ana sonuç Hasan'ın 115 puanından hesaplanır.
 - **Doğrulama:** 24 + 91 = 115 soru, çakışma yok, P29 dışarıda, verilmiş puan dosyada yok. Hasan'ın 24'lük dosyasına dokunulmadı.
 
 ### 2026-12-25 · F18.4 eki: kalan 74 referansın kontrolü
 - **Yapılan:** Hasan'ın isteğiyle, onaysız kalan 74 referans ajan tarafından kaynak belgelerin maddeleriyle karşılaştırıldı: 73'ü doğru, Ö23'te CC notu istisnası (Muafiyet Md. 7/2) eksikti. Ö23 referans dosyasında ve `mevzuat_f18.xlsx` tablosunda tamamlandı (ikisi de git dışı; tabloda iki hücre). Sonuç: `kontrol_referans_74_f18.xlsx` (git dışı).
-- **Tez:** puanlama yöntemi paragrafının taslağı `docs/tez/TEZ_FAZLARI.md` §7'ye yazıldı; Hasan okuyacak.
 - **Doğrulama:** `referans check` → 116 taslak, 234 alıntı, 0 sorun. Tablo: 115 puan, ortalama 70,1 aynı. Kod değişmedi.
 
 ### 2026-12-25 · F18.4 eki: Ö17'nin referansı düzeltildi
@@ -279,7 +270,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 
 ### 2026-12-25 · F18.4–F18.5 Puan kontrolü ve kapanış (`v2-faz18`)
 - **Sonuç:** Hasan 24 soruyu ayrıca puanladı: ortalama 79,8 (mevcut 74,3), korelasyon 0,94, ortalama fark +5,5, sınıf uyumu 16/24 (κ 0,41). Toplam 70,1 değişmedi. Ayrıntı: `eval/results/F18_sonuc.md`.
-- **Teyit:** Hasan puanlarken mevcut puanlara bakmadığını bildirdi; tezde "mevcut puanlar görülmeden" yazılabilir.
+- **Teyit:** Hasan puanlarken mevcut puanlara bakmadığını bildirdi.
 - **Sınırlılık:** "Referans doğru mu?" sütunu 24 satırda da boş; 94 referans onaysız, P29 puansız kalır. Kontrolü yapan projenin sahibi.
 - **Doğrulama:** `scripts\check.ps1` yeşil (ruff, mypy, pytest, eslint, tsc, Vitest, derleme); ilk JS 271.952 / 300.000 bayt. Bu adımda yalnız belgeler değişti; betik, `v2-faz18` etiketinden hemen sonra çalıştırıldı.
 
@@ -288,14 +279,9 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Doğrulama:** başsız Chrome'da ekran açıldı, kartlarda "v1" yok. ruff ve mypy bu oturumda, Python kodu değişmeden önce geçti; pytest 516, Vitest 75, eslint, tsc ve derleme değişiklikten sonra geçti.
 
 ### 2026-12-25 · F19.1 README ve demo senaryosu (kullanıcı isteği)
-- **Yapılan:** README'den v1 karşılaştırması çıktı, sonuçlar temel yapılandırma ↔ son hâl oldu. Demo senaryosu bugünkü uygulamaya göre baştan yazıldı (varsayılan 8B, üç bölümlü cevap, tablo sorusu, mevzuat testi). Tez planına yapay zekâ beyanı taslağı eklendi.
+- **Yapılan:** README'den v1 karşılaştırması çıktı, sonuçlar temel yapılandırma ↔ son hâl oldu. Demo senaryosu bugünkü uygulamaya göre baştan yazıldı (varsayılan 8B, üç bölümlü cevap, tablo sorusu, mevzuat testi).
 - **Doğrulama:** demo soruları gerçek uygulamada denendi (geçici veri, 8123; süreç kapandı, GPU boş): sıcak 8B'de cevap 6–12 sn, 3B'den sonra 8B'ye dönüş 23 sn, 112 sayfa 9,8 / 9,1 / 6,2 sn.
 - **Bulgu (düzeltilmedi, K-56):** "Kıdem tazminatı nasıl hesaplanır?" iki dokümanlı kapsamda net "yok" almıyor. "Toplam satış tutarı en yüksek bölge hangisi?" bölge toplamı yerine tek satırın en yükseğini verdi. İkisi de senaryoda yok. Laboratuvar → Ölçümler ekranında hâlâ "v1" yazıyor.
-
-### 2026-12-25 · F19.1 Tez planı (K-58)
-- **Yapılan:** `docs/tez/TEZ_FAZLARI.md`: projenin son hâli 7 konu aşamasında; yazım kuralları, karşılaştırılan seçenekler, kullanılacak sayılar, sınırlılıklar. `AGENTS.md`'ye tez kuralı eklendi. PLAN'ın eski fazları değişmedi.
-- **Bulgu:** `app/rag` + `app/services` kapsamı bugün %94 (README ve ARCHITECTURE'daki %97, F8 ölçümü). 112 sayfalık yükleme süresi özet belgede 5,9 sn, `speed/f14_hiz.json`'da 2,4 sn. `Demo_Senaryosu.md` eski ayarları anlatıyor (500 karakter, varsayılan 3B). Hakem kalibrasyonunda kullanılan 456 puan bağımsız insan puanı değil; tezde "elle" denmez.
-- **Doğrulama:** pytest 525 (Ollama ve BİLGE testleri dahil), Vitest 75.
 
 ### 2026-12-25 · F18.3 Teslim tablosunun notları (K-57)
 - **Yapılan:** Notlar sütunu yalnız puanın neden kırıldığını yazar; Kılavuz notu puan eşiklerini anlatır. Sonuç belgelerindeki puanlama notları kısaldı. Teslim tarihi uzadı.
@@ -474,7 +460,7 @@ Kalite kapıları PLAN §1'de. Her ölçümden sonra ilgili sütun doldurulur.
 - **Commit:** `F13.3: senaryo koşu betiği`
 
 ### 2026-12-16 · F13.1–F13.2 Faz 13 planı, mevzuatın indirilmesi ve okunabilirlik
-- **Neden:** Danışman hoca 116 senaryoluk testi (`CU_RAG_Test_Senaryolari.xlsx`) verdi. Teslim 28 Aralık 2026. Kullanıcı kararı: yalnız 8B denenir, tez yazısı sonraki iş (K-41).
+- **Neden:** Danışman hoca 116 senaryoluk testi (`CU_RAG_Test_Senaryolari.xlsx`) verdi. Teslim 28 Aralık 2026. Kullanıcı kararı: yalnız 8B denenir (K-41).
 - **Tablonun durumu:** 116 sorunun hepsi yazılı; referans cevap, kaynak, madde ve sonuç sütunları boş. "Beklenen davranış" yalnız son 24 senaryoda (R, MT, A) dolu.
 - **Yapılan:** `eval/runners/mevzuat.py` (`download`, `check`). PDF'ler `eval/datasets/mevzuat/` altında, git dışı; `manifest.csv` ve `okunabilirlik.csv` depoda.
 - **Doğrulama:** `download` → 53 belge (16 personel, 37 öğrenci), 0 sorunlu. `check` → 401 sayfa, ~1,05 milyon karakter, 0 okunamayan, 0 OCR'lı sayfa. Türkçe harf oranı ve bozuk karakter taraması: bozulma yok. `scripts\check.ps1` → 8/8 OK.

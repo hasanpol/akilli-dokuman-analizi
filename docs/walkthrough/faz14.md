@@ -121,7 +121,7 @@ Modele artık 4 değil 10–15 parça gidiyor. Hepsini kart olarak göstermek, h
 
 ## 9. İşe yaramayan denemeler
 
-Bunlar da sonuçtur; tezde yazılabilir:
+Bunlar da sonuçtur:
 
 - Kaynakları modele seçtirmek: isabet neredeyse aynı, her soruya yaklaşık 4 saniye ekliyor.
 - Soruyu önce "mevzuat diline" çevirtip aramak: kazanç yok.
